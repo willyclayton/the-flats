@@ -34,7 +34,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // (a model's own origin is the middle of the field in its first year: it has moved twice)
-    models = new Models(group, (y) => { const c = y >= 2003 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c; return [c[0], gy + 0.3, c[1]]; });
+    models = new Models(group, (y) => { const c = y >= 2003 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c; return [c[0], gy + 0.3, c[1]]; }, (x,z) => terrain.heightAt(x,z));
     // the field's paint, sharp at any distance: lines and numbers from 1913 (with the mower's
     // stripes), and from the rebuilding of 2003 GT at midfield and GEORGIA TECH in the end zones
     // (gold edged in navy)

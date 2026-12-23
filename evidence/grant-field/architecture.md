@@ -45,3 +45,7 @@ Upper stairwell cuts span the recorded opening counts with estimated 3.02 m clea
 ### Street
 
 The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.
+
+### Horseshoe entrance
+
+The 1925 alumni photograph supplies the divided pivoting sash, blind arch heads, dark reveals, parapet steps and paired flag staffs. The 1955–56 views in observations-archives.md confirm six poles, tiled pent roofs and finials. Continuing this arrangement across the façade's lifespan is conjecture. The eleven spring points use the existing mapped 49.5 m frontage and estimated 3.7 m clear spans. Floor depth, grille bars, pole heights and tile sizes are estimated. The archival view does not establish an interior floor plan.

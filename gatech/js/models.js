@@ -31,8 +31,9 @@ function instanceKit(scene) {
 const NEAR = 6;      // years ahead of its own a model is fetched
 
 export class Models {
-  constructor(parent, originIn) {
+  constructor(parent, originIn, grade) {
     this.originIn = originIn;
+    this.grade = grade;
     this.group = new THREE.Group(); this.group.name = 'stadium-models';
     parent.add(this.group);
     this.list = []; this.onChange = null;
@@ -73,6 +74,8 @@ export class Models {
       if (m.turn) scene.rotation.y = -m.turn * Math.PI / 180;       // (degrees clockwise from above)
       const o = m.origin ? m.origin : this.originIn(m.from), d = m.move || [0, 0, 0];     // (move: [east, up, south], metres)
       scene.position.set(o[0] + d[0], o[1] + d[1], o[2] + d[2]);
+      if (m.sill) scene.position.y = Math.min(...m.sill.map(([x,z])=>this.grade(x,z))) - .7;
+      if (m.coping) scene.position.y = Math.max(...m.coping.map(([x,z])=>this.grade(x,z))) - .3;
       scene.visible = false; this.group.add(scene);
       m.obj = scene; m.state = 'ready';
       this.onChange?.();

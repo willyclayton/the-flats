@@ -320,6 +320,49 @@ for year,end,bays in [(2003,2024,12),(2024,99999,8)]:
             beam('steel',(x+4,y,h-4),(x,y,h),.23,.18)
             box('steel',x,y,h,8,.45,.58)
 
+# North Avenue. The spring and parapet refer to different terrain datums.
+front=[[153,136.6],[202.5,136.6]]
+kit('avenue-portals',1925,1985.95,113,focus=[0,7,112],sill=front)
+for i in range(11):
+    x=-23.75+i*4.5
+    arch(x,-112.54,3.65,1.93,.175,.16,'cream')
+    for j in range(-18,19):
+        h=math.sqrt(1.85**2-(j*.1)**2)
+        box('cement',x+j*.1,-112.18,3.65+h/2,.101,.28,h)
+    box('cream',x,-112.11,3.64,3.72,1.86,.19)
+    for s in [-1,1]:
+        box('cream',x+1.99*s,-111.66,1.8,.3,2.04,3.6)
+    box('dark',x,-110.59,1.83,3.78,.12,3.76)
+    for j in range(-6,7):
+        box('steel',x+j*.285,-110.91,1.64,.035,.051,3.27)
+    box('steel',x,-110.92,3.28,3.7,.06,.07)
+kit('avenue-parapet',1925,1985.95,139,focus=[0,8,112],coping=front)
+box('cream',-1.25,-112.18,8.5,49.6,.91,.22)
+for mid in [-17,-1.25,14.5]:
+    box('cream',mid,-112.23,8.26,3.6,.92,1.39)
+    box('cream',mid,-112.23,8.98,3.05,.98,.31)
+    for x in [mid-2.32,mid+2.32]:
+        beam('steel',(x,-112.72,5.89),(x,-112.72,13.4),.088)
+        for z in [6.1,8.11,13.42]:
+            beam('bronze',(x,-112.72,z),(x,-112.72,z+.15),.14)
+for name,x,z,w in [('west',150,134,6),('east',205.75,133,6.5)]:
+    kit('avenue-'+name,1925,1985.95,114,focus=[x-179,7,z-24.7],coping=[[x-w/2,z],[x+w/2,z]])
+    x,y=x-179,24.7-z-4
+    for s in [-1,1]:
+        u=x+s*.71
+        arch(u,y-.17,7.62,.658,.126,.22,'cream')
+        for dx in [-.59,0,.59]:
+            box('steel',u+dx,y-.17,6.65,.038,.08,2.02)
+            beam('steel',(u+dx,y-.13,7),(u+dx,y-.88,6.06),.045)
+        for h in [5.6,6.15,6.98,7.63]:
+            box('steel',u,y-.18,h,1.23,.09,.044)
+        box('cream',x+s*(w/2-.22),y+.09,10.23,.31,.39,.82)
+    for i in range(24):
+        u=x+(i-11.5)*w/24
+        beam('brick',(u,y+.22,9.65),(u,y+3.83,9.2),.31,n=8)
+    for h in [1.22,5.45,9.63]:
+        box('cream',x,y-.12,h,3.08 if h<9 else w,.31,.123)
+
 # EXPORT
 for entry in manifest:
     entry['from']=entry.pop('fromYear')
