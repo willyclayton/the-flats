@@ -8,7 +8,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { STADIUM } from './data/history.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { PENCIL, pencilOct } from './data/pencil.js';
-import { CROWD, seatsMaterial, stand, buildGrantField } from './stadium.js';
+import { CROWD, seatsMaterial, buildBowl, buildGrantField } from './stadium.js';
 import { Models } from './models.js';
 export { CROWD };
 import { obb } from './buildings.js';
@@ -121,57 +121,11 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         c.restore();
       }
     }, 2003, 99999, 1);
-    const halfL = 60, halfW = 24.4 + 5.5;          // touchline to the front row
-    // the four sides: holder angle, outward direction in the world, end or side
-    const cand = [
-      { a: 0, d: [F.ex, F.ez], end: true }, { a: Math.PI, d: [-F.ex, -F.ez], end: true },
-      { a: -Math.PI / 2, d: [-F.ez, F.ex], end: false }, { a: Math.PI / 2, d: [F.ez, -F.ex], end: false },
-    ];
-    const ends = cand.filter((c) => c.end).sort((p, q) => p.d[1] - q.d[1]);     // north first
-    const sides = cand.filter((c) => !c.end).sort((p, q) => p.d[0] - q.d[0]);   // west first
-    const spec = {
-      N: { ...ends[0], len: 64, out: halfL + 8 }, S: { ...ends[1], len: 64, out: halfL + 8 },
-      W: { ...sides[0], len: 118, out: halfW }, E: { ...sides[1], len: 118, out: halfW },
-    };
-    const lower = {};
-    // the stands before 2003 from their recorded rows; from the rebuilding of 2003, as the 2018
-    // lidar survey measured them (each side's front, depth and height: see STADIUM)
     // before 2003: every stand, the track, the press box and the lights from the photographs and
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
-    for (const s of STADIUM.stands) {
-      if (s.y >= (s.g ?? 99999) || s.y < 2002) continue;
-      const upper = s.side.length > 1, side = s.side[0];
-      const sp = spec[side];
-      const lw = lower[s.lower || side];
-      const o = s.out !== undefined ? { y0: s.y0 ?? 0, out0: s.out, riser: s.riser, tread: s.tread, mitre: s.mitre ?? 0 }
-        : upper && lw ? { y0: lw.top + 4.5, out0: sp.out + lw.depth * 0.55, riser: 0.55, tread: 0.82 } : { y0: 0, out0: sp.out };
-      // (the back wall down into the ground whatever its height behind: the ground falls 5 m north of the field)
-      o.foot = o.y0 + 9;
-      const st = stand(s.len ?? sp.len, s.rows, o);
-      if (!upper) { lower[s.key || side] = st; if (!lower[side]) lower[side] = st; }
-      const m = new THREE.Mesh(st.geo, seats);
-      m.rotation.y = Math.PI / 2;                 // the stand's outward axis to the holder's +x
-      if (s.shift) m.position.z = -s.shift;       // along the stand, toward the north end (+) or the south
-      const holder = new THREE.Group(); holder.rotation.y = sp.a; holder.add(m);
-      const pivot = new THREE.Group(); pivot.add(holder);
-      frame.add(pivot);
-      // its plan, for the blueprint and to keep walkers out from under it
-      holder.updateWorldMatrix(true, false);
-      const half = (s.len ?? sp.len) / 2, sh = s.shift || 0, w = o.mitre ? st.depth : 0;
-      const ring = [[o.out0, -half], [o.out0, half], [o.out0 + st.depth, half + w], [o.out0 + st.depth, -half - w]]
-        .map(([u, v]) => { const q = holder.localToWorld(new THREE.Vector3(u, 0, v - sh)); return [q.x, q.z]; });
-      stadiumOutlines.push({ ring, from: s.y, to: s.g ?? 99999, kind: upper ? 'deck' : 'stand', id: (s.key || s.side) + s.y });
-      add(pivot, s.y, s.g ?? 99999);
-      // a press box on top of the west upper deck
-      if (s.side === 'W2') {
-        const pb = new THREE.Mesh(new THREE.BoxGeometry(9, 8, s.y >= 2003 ? 96 : 72), new THREE.MeshStandardMaterial({ color: 0x8f949a, roughness: 0.35, metalness: 0.3 }));
-        pb.position.set(o.out0 + st.depth - 5, st.top + 4, s.shift ? -s.shift : 0);
-        const ph = new THREE.Group(); ph.rotation.y = sp.a; ph.add(pb);
-        const pg = new THREE.Group(); pg.add(ph); frame.add(pg); add(pg, s.y, s.g ?? 99999);
-      }
-    }
+    buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines);
   }
 
   const builtIn = timed.length;   // (all of the above is the stadium's: models.js stands in for it)

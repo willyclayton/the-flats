@@ -8,10 +8,14 @@ rebuilt or torn down, the buildings on its block, and Downtown and Midtown behin
 A static site with no build step: plain ES modules, with three.js r170 vendored. Run it with
 `python3 -m http.server` and open `http://localhost:8000/`. Links: `?year=1950`, `?view=downtown`.
 
-## Adding Blender models
+Open the [Blender stadium model](models/Bobby-Dodd.blend) and use the frame number as the year.
+It opens in 2023. See the [architecture notes](evidence/grant-field/architecture.md) for sources,
+uncertainties and instructions for rebuilding the model from the browser geometry.
 
-Put a `.glb` in `gatech/models/` and add a line to `models.json`. It replaces the built-in stands for
-the years you give. Scale, origin, export settings and measurements: **[gatech/models/README.md](gatech/models/README.md)**.
+## Replacing an era with a Blender model
+
+The stands are drawn by the app's own code, and `models/Bobby-Dodd.blend` is generated from it. To use a
+hand-made model for some years instead, put a `.glb` in `gatech/models/` and add a line to `models.json`. Scale, origin, export settings and measurements: **[gatech/models/README.md](gatech/models/README.md)**.
 
 ## Where things are
 

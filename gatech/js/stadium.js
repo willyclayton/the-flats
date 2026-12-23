@@ -8,10 +8,11 @@
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
+import { deckFrame, pressLevel, gateTower, missionCrown, arcade, ribbon, southBoard, eastElevation, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
 import { LOOK } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
-export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 },
+export const CROWD = { uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 },
   uFan: { value: new THREE.Vector3() } };   // (crowd.js: metres from the eye to the real bodies' end, the lighter figures', all figures'; beyond, the paint)
 
 // seat tones (aLook.x): 0 aluminium benches (today), 1 concrete tiers with plank benches,
@@ -23,14 +24,16 @@ export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 },
 export const SEAT = { aluminium: 0, concrete: 1, timber: 2, dark: 3 };
 export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbox: 5, bank: 6, gates: 7, stucco: 8 };
 
-export const seatsMaterial = ({ painted = true } = {}) => {
+export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};
     sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + LOOK + '\nuniform float uBreeze, uCrowd, uGT; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -206,7 +209,7 @@ export const seatsMaterial = ({ painted = true } = {}) => {
             float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
             bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
               && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
-            if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * 0.92) {
+            if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * uFill) {
               vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
               #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))
               vec3 shirt = PAINTED(fanTop(own4)), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4));
@@ -413,7 +416,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
       if (d < bd) { bd = d; zero = s[i] + Math.sqrt(l2) * t; }
     }
   }
-  const sf = s.map((v) => v - zero);
+  const sf = s.map((v) => v - zero + (spec.voms?.offset ?? 0));
   const at = (i, o) => [pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o];
   const seat = spec.seat ?? SEAT.concrete, back = spec.back ?? BACK.wall, bay = spec.bay ?? 6;
   const aisle = spec.aisle ?? 14, vom = spec.voms || null;
@@ -441,6 +444,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
     // stand is one span: read at its two ends only, its wall hung in the air wherever the ground
     // between them dipped, and people walked under it; found 9 December 2026)
     const gB = (() => {
+      if (deck) return [ySoffit,ySoffit];
       const p0 = at(i, pr.depth + 0.2), p1 = at(i + 1, pr.depth + 0.2), m = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 4));
       let lo = Infinity;
       for (let k = 0; k <= m; k++) lo = Math.min(lo, groundAt(p0[0] + (p1[0] - p0[0]) * k / m, p0[1] + (p1[1] - p0[1]) * k / m));
@@ -615,7 +619,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
     if (!(q.y < graded) || !q.line) return 0;
     return Math.max(...linePoints(q.line).map(([x, z]) => terrain.heightAt(x, z, 0, q.y))) - gy;
   };
-  const hold = (obj, p, grow = 0.85) => { const g = new THREE.Group(); g.add(obj); g.position.y = liftOf(p); frame.add(g); add(g, p.y, p.g ?? 99999, grow); return g; };
+  const hold = (obj, p, grow = 0.85) => { const g = new THREE.Group(); g.name = p.id; g.add(obj); g.position.y = liftOf(p); frame.add(g); add(g, p.y, p.g ?? 99999, grow); return g; };
   // (a piece of an earlier year costs a phone nothing until that year is shown: its geometry is
   // made when the year bar first reaches it (landmarks.js calls userData.wake on showing it).
   // All the stands of 1911-1967 together are 2 MB of vertices, and there will be many such pieces)
@@ -639,7 +643,16 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   };
   for (const p of data.pieces) {
     const c = p.centre ? rel(p.centre) : centre;
-    if (p.kind === 'stand') {
+    if (p.kind === 'original') {
+      const west = originalWest(p.rows,p.id === 'westRemnant');
+      west.rotation.y = -Math.PI/2;
+      west.position.set(130.4-ox,0,8-oz);
+      hold(west,p);
+    } else if (p.kind === 'speaker') {
+      const bank = southPA();
+      bank.position.set(177.75-ox,groundAt(177.75-ox,136.6-oz)+8.5,136.6-oz);
+      hold(bank,p);
+    } else if (p.kind === 'stand') {
       const pts = linePoints(p.line).map(rel);
       const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null };
       const up = liftOf(p), gAt = up ? (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy - up : groundAt;
@@ -674,20 +687,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         }
       }
       if (geos.length) hold(new THREE.Mesh(mergeBoxes(geos), concrete), p);
-      // an upper deck's columns: a row under the fascia and one half way back, in every bay
-      if (p.deck && p.columns !== false) {
-        const cols = [], bay = p.bay ?? 8;
-        const yF = (p.y0 ?? 0) + (p.front ?? 1.1) - (p.fascia ?? 1.5);
-        for (let sAt = S.sf[0] + bay / 2; sAt < S.sf[S.sf.length - 1]; sAt += bay) {
-          const q = along(S, sAt);
-          for (const [o, top] of [[1.2, yF + 0.6], [S.depth * 0.5, yF + (S.top - yF) * 0.42]]) {
-            const x = q.x + q.nx * o, z = q.z + q.nz * o, g0 = Math.min(0, groundAt(x, z)) - 0.5;
-            const b = new THREE.BoxGeometry(0.45, top - g0, 0.45);
-            b.translate(x, (top + g0) / 2, z);
-            cols.push(b);
-          }
-        }
-        if (cols.length) hold(new THREE.Mesh(mergeBoxes(cols), steel), p);
+      if (p.deck) {
+        const len = S.sf.at(-1) - S.sf[0], q = along(S,p.voms?.offset ?? 0);
+        const truss = deckFrame(p,len,S.depth,S.top);
+        truss.rotation.y = Math.atan2(q.nx,q.nz);
+        truss.position.set(q.x,0,q.z);
+        hold(truss,p);
       }
     } else if (p.kind === 'box') {
       // a press box (or any long box) on a stand: between two fractions of its length, at its rim
@@ -695,7 +700,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       if (!S) continue;
       const y0 = p.y0 ?? S.top, o0 = p.o0 ?? S.depth - p.w;
       const line = clipLine(S.pts, p.from ?? 0, p.to ?? 1);
-      asleep(() => sweepBox(line, rel(S.p.centre || data.centre), o0, o0 + p.w, y0, y0 + p.h, { look: p.look ?? BACK.pressbox, bay: p.bay ?? 3, floor: true }), seats, p);
+      const q = along(S,0);
+      const gallery = pressLevel(Math.hypot(line[1][0]-line[0][0],line[1][1]-line[0][1]),p.h,p.w,p.bay);
+      gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
+      gallery.rotation.y = Math.atan2(q.nx,q.nz);
+      hold(gallery,p);
     } else if (p.kind === 'roof') {
       // a cover over the back rows of a stand: a slab on posts (the timber cover of 1915)
       const S = stands[p.on];
@@ -718,6 +727,13 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const b = new THREE.BoxGeometry(0.22, y0 - yb, 0.22); b.translate(x, (y0 + yb) / 2, z); posts.push(b);
       }
       hold(new THREE.Mesh(mergeBoxes(posts), timber), p);
+      if (p.id === 'cover15') {
+        const q = along(S,0);
+        const gallery = pressLevel(3*p.posts,2.74,3,1.28);
+        gallery.position.set(q.x+q.nx*(S.depth-3),S.top,q.z+q.nz*(S.depth-3));
+        gallery.rotation.y = Math.atan2(q.nx,q.nz);
+        hold(gallery,p);
+      }
     } else if (p.kind === 'track') {
       const outer = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rOut), inner = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rIn);
       const m = new THREE.Mesh(ringBand(outer, inner, 0.33), cinder);
@@ -726,11 +742,15 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
         // (across the field; a corner's pole at the field's middle)
-        if (bank) { t.updateMatrixWorld(true); bank.lookAt(new THREE.Vector3(data.centre[0], gy + 1, p.style === 'pole' ? data.centre[1] : t.position.z + oz)); }
+        // The assembly is still unparented, so aim in field coordinates.
+        if (bank) {
+          t.updateMatrixWorld(true);
+          bank.lookAt(centre[0], 1, p.style === 'pole' ? centre[1] : t.position.z);
+        }
         hold(t, p);
       }
     } else if (p.kind === 'wall') {
@@ -739,7 +759,20 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // level: its foot on the ground as it lies there, its height above the highest of it)
       const gs = p.ground ? pts.map(([x, z]) => groundAt(x, z)) : [0];
       const y0 = p.ground ? Math.min(...gs) - 0.4 : p.y0 ?? -0.3, y1 = p.ground ? Math.max(...gs) + p.h : p.h;
-      asleep(() => sweepBox(pts, c, 0, p.w ?? 0.3, y0, y1, { look: p.look ?? BACK.wall, bay: p.bay ?? 4 }), seats, p);
+      if (p.id === 'front25') {
+        const gates = arcade(pts[1][0]-pts[0][0],y1-y0,p.w);
+        gates.position.set(pts[0][0],y0,pts[0][1]);
+        hold(gates,p);
+      } else if (p.id === 'towerW25' || p.id === 'towerE25') {
+        const w = pts[1][0]-pts[0][0], z = pts[0][1]+p.w;
+        const tower = gateTower(w);
+        tower.position.set(pts[0][0]+w/2,y1-9.7,z);
+        const crown = missionCrown(w);
+        crown.position.set(0,9.7,-0.3);
+        tower.add(crown);
+        hold(tower,p);
+        asleep(() => sweepBox(pts,c,0,p.w,y0,y1-1.8,{look:p.look,bay:p.bay,floor:true}),seats,p);
+      } else asleep(() => sweepBox(pts, c, 0, p.w ?? 0.3, y0, y1, { look: p.look ?? BACK.wall, bay: p.bay ?? 4 }), seats, p);
       if (p.plan !== false) {
         const N = offsets(orient(pts, c), c), o = orient(pts, c), w = p.w ?? 0.3;
         note(w > 1 ? [...o, ...o.map(([x, z], i) => [x + N[i][0] * w, z + N[i][1] * w]).reverse()] : [...pts, ...pts.slice().reverse().map(([x, z]) => [x + 0.01, z + 0.01])], p, w > 1 ? 'stand' : 'wall');
@@ -795,6 +828,28 @@ function mergeBoxes(geos) {
 }
 
 // a concrete floodlight pylon: a slender shaft with a bank of lamps on a cross-head
+function earlyBank(h,steel,lamps) {
+  const g = new THREE.Group(), bank = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.26,h,8),steel);
+  post.position.y = h/2;
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(2.8,1.85,0.32),steel);
+  bank.add(panel);
+  const lenses = [];
+  for (const x of [-0.9,0,0.9]) for (const y of [-0.45,0.45]) {
+    const lens = new THREE.CylinderGeometry(0.39,0.32,0.26,12);
+    lens.rotateX(Math.PI/2);
+    lens.translate(x,y,0.24);
+    lenses.push(lens);
+  }
+  const heads = new THREE.Mesh(mergeBoxes(lenses),lamps);
+  heads.name = 'Six floodlights';
+  bank.add(heads);
+  bank.position.y = h;
+  g.add(post,bank);
+  g.userData.bank = bank;
+  return g;
+}
+
 function pylon(h, mat, lampMat) {
   const g = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.9, h, 0.7), mat); shaft.position.y = h / 2;
@@ -819,6 +874,100 @@ function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
   const g = new THREE.Group();
   for (const dx of [-bw / 2 + 0.7, bw / 2 - 0.7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.18), mat); leg.position.set(dx, h / 2, 0); g.add(leg); }
   const bank = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.5), lampMat); bank.position.y = h + 0.6 + (bh - 2.4) / 2;
+  bank.add(lampFrame(bw,bh,h-0.6));
   g.add(bank); g.userData.bank = bank;
   return g;
+}
+
+// Local x runs along a row. At the north end positive x points west.
+// Keep the same field rotation as the paint, independent of OSM ring winding.
+export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
+  const yaw = Math.atan2(-F.ez,F.ex);
+  const fieldYaw = Math.sign(yaw)*Math.PI/2;
+  const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
+  // Surface below main's transparent field markings, shared with GLBs
+  // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
+  // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg); that of 1971-94 is illustrative.
+  for (const era of [{y:1971,g:1995,c:[180.5,24.7],synthetic:'#4a7a38'}, {y:2020, synthetic:'#43692f'}]) {
+    const turf = new THREE.Mesh(new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
+      new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
+    turf.name = 'Synthetic turf '+era.y;
+    turf.userData.field = true;
+    turf.position.y = 0.35;
+    if (era.c) {
+      turf.position.set(era.c[0]-F.cx,0.35,era.c[1]-F.cz).applyAxisAngle(new THREE.Vector3(0,1,0),-yaw);
+      turf.rotation.y = Math.PI/2-yaw;
+    }
+    frame.add(turf);
+    add(turf,era.y,era.g ?? 99999,0.01);
+    turf.castShadow = false;
+  }
+  const screen = southBoard();
+  const letters = boardLetters();
+  letters.position.z = 1.05;
+  screen.add(letters);
+  const gallery = southGallery();
+  gallery.position.set(0,0,79.7);
+  gallery.position.applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
+  gallery.rotation.y = Math.PI-fieldYaw;
+  frame.add(gallery);
+  add(gallery,1988);
+  screen.position.set(0,22,77.35);
+  screen.rotation.y = Math.PI;
+  screen.position.applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
+  screen.rotation.y -= fieldYaw;
+  frame.add(screen);
+  add(screen,2009);
+  for (const s of stands) {
+    if (s.y<2002 || s.y >= (s.g ?? 99999)) continue;
+    const side = s.side[0], upper = s.side.length>1;
+    const group = new THREE.Group();
+    group.name = s.side + ' ' + s.y;
+    group.rotation.y = angles[side]-fieldYaw;
+    frame.add(group);
+    const base = new THREE.Group();
+    base.position.set((side==='W' ? -1 : 1)*(s.shift||0),0,s.out);
+    group.add(base);
+    base.add(aisleSteps(s));
+    let st;
+    if (upper) {
+      const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel};
+      st = sweepStand([[-s.len/2,0],[s.len/2,0]],[0,-s.out],()=>0,spec);
+      base.add(new THREE.Mesh(st.geo,seats),deckFrame(spec,s.len,st.depth,st.top));
+      if (side === 'E') {
+        const east = eastElevation(s.len);
+        east.rotation.y = Math.PI;
+        east.position.z = st.depth-0.75;
+        base.add(east);
+      }
+      if (side !== 'N') {
+        const strip = ribbon(s.len-1);
+        strip.position.set(base.position.x,s.y0+0.35,s.out-0.14);
+        strip.rotation.y = group.rotation.y;
+        strip.position.applyAxisAngle(new THREE.Vector3(0,1,0),group.rotation.y);
+        frame.add(strip);
+        add(strip,2009);
+      }
+    } else {
+      st = stand(s.len,s.rows,{...s,foot:9});
+      base.add(new THREE.Mesh(st.geo,seats));
+      if (side==='W') {
+        for (const h of [0,2.55]) {
+          const press = pressLevel(111,2.5,4,2.4);
+          press.position.set(0,st.top+h,s.rows*s.tread);
+          base.add(press);
+        }
+      }
+    }
+    // Project the actual deck and mitred bowl corners through the same
+    // hierarchy as the seats. Blueprint and walk collision use world metres.
+    const half = s.len/2, rear = half + (s.mitre || 0)*st.depth;
+    const ring = [[-half,0],[half,0],[rear,st.depth],[-rear,st.depth]].map(([x,z]) => {
+      const v = base.localToWorld(new THREE.Vector3(x,0,z));
+      return [v.x,v.z];
+    });
+    stadiumOutlines.push({ ring, from:s.y, to:s.g ?? 99999,
+      kind:upper ? 'deck' : 'stand', id:(s.key || s.side) + s.y });
+    add(group,s.y,s.g??99999,s.y===2024 ? 0.01 : 0.85);
+  }
 }

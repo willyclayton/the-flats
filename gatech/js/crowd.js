@@ -4,10 +4,11 @@
 // By distance from the camera: real bodies (humans.js), the same bodies cut down to 500 triangles
 // (data/people/more.bin), a figure of 56, and beyond those the paint. What they wear goes by the
 // year, by rule: suits and hats before the war, white shirts and jackets after it, the school's
-// gold, white and navy since. How many came is not claimed: nine seats in ten are filled.
+// gold, white and navy since. Reported Grant Field crowds scale the default fill where available.
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
+import { occupancy } from './data/grantAttendance.js';
 import { CROWD } from './stadium.js';
 import { Pools, peopleData, loadHumans, FT } from './humans.js';
 
@@ -40,7 +41,7 @@ const fr = (x) => x - Math.floor(x), hash = (a, b) => fr(Math.sin(a * 12.9898 + 
 const CHUNK = 14, STAND = 3;                      // (the fourth figure stands and cheers)
 
 // a stand's seats: [x, y, z, heading, four numbers of its own, the figure]
-function seatsOf(mesh) {
+function seatsOf(mesh, fill) {
   const g = mesh.geometry, P = g.attributes.position.array, R = g.attributes.aRow.array, A = g.attributes.aAlong.array, N = g.attributes.aPlan.array, out = [], v = new THREE.Vector3(), f = new THREE.Vector3(), M = mesh.matrixWorld;
   const T = 0.7;                                   // (how far back on the step one sits)
   for (let q = 0; q + 6 <= R.length / 2; q += 6) {
@@ -57,7 +58,7 @@ function seatsOf(mesh) {
       if (al < lo || al >= hi) continue;
       if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.5 / every) continue;                                 // an aisle
       if (ve > 0.5 && row >= vr && row < vr + vn && Math.abs(fr(al / ve + 0.5) - 0.5) * ve < 1.75) continue;    // a tunnel's mouth
-      if (hash(row, k) > 0.92) continue;
+      if (hash(row, k) > fill) continue;
       const t = (al - al0) / (al1 - al0), at = (i) => { const p = P[a * 3 + i] + (P[b * 3 + i] - P[a * 3 + i]) * t, s = P[c * 3 + i] + (P[d * 3 + i] - P[c * 3 + i]) * t; return p + (s - p) * T; };
       v.set(at(0), at(1), at(2)).applyMatrix4(M);
       const n = hash(row + 71, k + 71);
@@ -144,7 +145,7 @@ export class Crowd {
     const g = s.mesh.geometry, cells = new Map(); s.chunks = [];
     if (!g.attributes.aRow?.array || !g.attributes.position.array) return;
     s.mesh.updateWorldMatrix(true, false);
-    for (const q of seatsOf(s.mesh)) { const k = Math.floor(q[0] / CHUNK) + ':' + Math.floor(q[2] / CHUNK); (cells.get(k) || cells.set(k, []).get(k)).push(q); }
+    for (const q of seatsOf(s.mesh,s.fill)) { const k = Math.floor(q[0] / CHUNK) + ':' + Math.floor(q[2] / CHUNK); (cells.get(k) || cells.set(k, []).get(k)).push(q); }
     for (const list of cells.values()) {
       list.sort((a, b) => a[8] - b[8]);
       const seat = new Float32Array(list.length * 4), own = new Uint8Array(list.length * 4), at = [0, 0, 0, 0, list.length], box = new THREE.Box3(), v = new THREE.Vector3();
@@ -163,6 +164,7 @@ export class Crowd {
     this.group.add(m); return m;
   }
   update(eye, year, on = true) {
+    CROWD.uFill.value = occupancy[Math.floor(year)] ?? 0.92;
     const F = CROWD.uFan.value, [R0, R1, R2] = this.reach;
     if (!on || !CROWD.uCrowd.value) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; return; }
     const box = this.box ??= new THREE.Box3();
@@ -175,6 +177,15 @@ export class Crowd {
       s.off = false;
       if (s.at.distanceToPoint(eye) > R2) { s.off = true; continue; }
       any = true;
+      const fill = s.mesh.material.userData.grantField ? CROWD.uFill.value : 0.92;
+      if (s.fill !== fill) {
+        for (const c of s.chunks || []) for (const m of [...(c.mid || []),c.far]) {
+          if (m) { this.group.remove(m); m.geometry.dispose(); }
+        }
+        s.fill = fill;
+        s.chunks = null;
+        this.key = '';
+      }
       if (!s.chunks) { if (waits) continue; this.make(s); waits = true; }   // (one stand a frame)
       live.push(s);
     }

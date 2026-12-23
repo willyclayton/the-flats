@@ -1,0 +1,627 @@
+season,date,schedule_entry,result_and_attendance,reported,source
+1915,November 6,Alabama,"W 21–7 5,000",5000,https://en.wikipedia.org/wiki/1915_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1915,November 13,Georgia,"T 0–0 9,000",9000,https://en.wikipedia.org/wiki/1915_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1915,November 25,Auburn,"W 7–0 10,000",10000,https://en.wikipedia.org/wiki/1915_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1917,October 6,Penn *,"W 41–0 10,000",10000,https://en.wikipedia.org/wiki/1917_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1917,November 29,Auburn,"W 68–7 20,000",20000,https://en.wikipedia.org/wiki/1917_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1918,October 26,Camp Gordon *,"W 28–0 12,000",12000,https://en.wikipedia.org/wiki/1918_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1919,October 11,Clemson,"W 28–0 5,000",5000,https://en.wikipedia.org/wiki/1919_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1920,October 2,Oglethorpe *,"W 55–0 6,000",6000,https://en.wikipedia.org/wiki/1920_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1920,October 30,Centre *,"W 24–0 15,000",15000,https://en.wikipedia.org/wiki/1920_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1920,November 25,2:00 p.m. Auburn,"W 34–0 20,000",20000,https://en.wikipedia.org/wiki/1920_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1921,October 1,Oglethorpe,"W 41–0 8,000",8000,https://en.wikipedia.org/wiki/1921_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1921,October 22,Rutgers *,"W 48–14 15,000",15000,https://en.wikipedia.org/wiki/1921_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1921,November 24,Auburn,"W 14–0 25,000",25000,https://en.wikipedia.org/wiki/1921_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1922,October 28,Notre Dame *,"L 3-13 18,000",18000,https://en.wikipedia.org/wiki/1922_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1922,November 30,Auburn,"W 14–6 26,000",26000,https://en.wikipedia.org/wiki/1922_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1923,October 13,Florida,"T 7–7 12,000",12000,https://en.wikipedia.org/wiki/1923_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1923,October 20,Georgetown *,"W 20–10 10,000",10000,https://en.wikipedia.org/wiki/1923_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1923,November 3,Alabama,"T 0–0 10,000",10000,https://en.wikipedia.org/wiki/1923_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1923,November 29,Auburn,"T 0–0 25,000",25000,https://en.wikipedia.org/wiki/1923_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1924,October 11,Florida,"T 7–7 20,000",20000,https://en.wikipedia.org/wiki/1924_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1924,October 18,Penn State *,"W 15–13 22,000",22000,https://en.wikipedia.org/wiki/1924_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1925,September 26,Oglethorpe *,"W 13–7 10,000",10000,https://en.wikipedia.org/wiki/1925_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1925,October 24,Alabama,"L 0–7 20,000",20000,https://en.wikipedia.org/wiki/1925_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1925,October 31,Notre Dame *,"L 0–13 10,000",10000,https://en.wikipedia.org/wiki/1925_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1925,November 14,Georgia,"W 3–0 35,000",35000,https://en.wikipedia.org/wiki/1925_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1925,November 26,Auburn,"T 7–7 17,000",17000,https://en.wikipedia.org/wiki/1925_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1926,September 25,Oglethorpe *,"L 6-7 10,000",10000,https://en.wikipedia.org/wiki/1926_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1926,October 16,Alabama,"L 0-21 20,000",20000,https://en.wikipedia.org/wiki/1926_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,October 1,VMI,"W 7–0 17,000",17000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,October 8,Tulane,"W 13–6 12,000",12000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,October 15,Alabama,"W 13–0 25,000",25000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,October 22,North Carolina,"W 13–0 13,000",13000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,November 24,2:00 p.m. Auburn,"W 18–0 15,000",15000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1927,December 3,2:00 p.m. No. 1 Georgia,"W 12–0 38,000",38000,https://en.wikipedia.org/wiki/1927_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,October 6,VMI,"W 13–0 18,000",18000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,October 20,Notre Dame *,"W 13–0 35,000",35000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,November 3,Oglethorpe *,"W 32–7 8,000",8000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,November 10,Vanderbilt,"W 19–7 30,000",30000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,November 17,Alabama,"W 33–13 26,000",26000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,November 29,Auburn,"W 51–0 20,000",20000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1928,December 8,2:00 p.m. Georgia,"W 20–6 40,000",40000,https://en.wikipedia.org/wiki/1928_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1929,October 5,Mississippi A&M,"W 27–13 12,000",12000,https://en.wikipedia.org/wiki/1929_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1929,October 12,North Carolina,"L 7–18 25,000",25000,https://en.wikipedia.org/wiki/1929_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1929,October 19,Florida,"W 19–6 7,000",7000,https://en.wikipedia.org/wiki/1929_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1929,November 2,Notre Dame *,"L 6–26 22,000",22000,https://en.wikipedia.org/wiki/1929_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1929,November 16,Alabama,"L 0–14 20,000",20000,https://en.wikipedia.org/wiki/1929_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1930,October 4,South Carolina,"W 45–0 25,000",25000,https://en.wikipedia.org/wiki/1930_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1930,November 8,Vanderbilt,"L 0–6 25,000",25000,https://en.wikipedia.org/wiki/1930_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1930,December 6,Georgia,"L 0–13 27,000",27000,https://en.wikipedia.org/wiki/1930_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1931,October 17,Auburn,"L 0–13 17,000",17000,https://en.wikipedia.org/wiki/1931_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1931,October 31,Vanderbilt,"L 7–49 10,000",10000,https://en.wikipedia.org/wiki/1931_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1931,November 21,Florida,"W 23–0 10,000",10000,https://en.wikipedia.org/wiki/1931_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1932,October 1,Clemson,"W 32–14 15,000",15000,https://en.wikipedia.org/wiki/1932_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1932,November 26,Georgia,"T 0–0 20,000",20000,https://en.wikipedia.org/wiki/1932_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1933,September 30,Clemson *,"W 39–2 12,000",12000,https://en.wikipedia.org/wiki/1933_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1933,November 18,Alabama,"L 9–12 18,000",18000,https://en.wikipedia.org/wiki/1933_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1933,November 25,Georgia,"L 6–7 35,000",35000,https://en.wikipedia.org/wiki/1933_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1933,December 2,Duke *,"W 6–0 16,000",16000,https://en.wikipedia.org/wiki/1933_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1934,October 6,Vanderbilt,"L 12–27 10,000",10000,https://en.wikipedia.org/wiki/1934_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1934,November 17,Alabama,"L 0–40 14,000",14000,https://en.wikipedia.org/wiki/1934_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1935,September 28,Presbyterian *,"W 33–0 6,000",6000,https://en.wikipedia.org/wiki/1935_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1935,October 19,Duke *,"W 6–0 12,000",12000,https://en.wikipedia.org/wiki/1935_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1935,November 9,Auburn,"L 7–33 20,000",20000,https://en.wikipedia.org/wiki/1935_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1935,November 30,Georgia,"W 19–7 32,000",32000,https://en.wikipedia.org/wiki/1935_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,October 3,Sewanee,"W 58–0 8,000",8000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,October 10,Kentucky,"W 34–0 30,000",30000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,October 31,Clemson *,"L 13–14 11,000",11000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,November 7,No. 20 Auburn,"L 12–13 18,000",18000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,November 14,No. 4 Alabama,"L 16–20 20,000",20000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,November 21,Florida,"W 38–14 10,000",10000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1936,December 26,California *,"W 13–7 15,000",15000,https://en.wikipedia.org/wiki/1936_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,September 24,Presbyterian *,"W 59–0 12,000",12000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,October 16,Duke *,"L 19–20 26,000",26000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,October 23,No. 20 Auburn,"L 0–21 19,000",19000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,October 30,No. 7 Vanderbilt,"W 14–0 20,000",20000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,November 6,Clemson *,"W 7–0 12,000",12000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1937,November 27,Georgia,"T 6–6 28,000",28000,https://en.wikipedia.org/wiki/1937_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,October 1,Mercer *,"W 19–0 8,000",8000,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,October 8,Notre Dame *,"L 6–14 26,533",26533,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,October 22,Auburn,"W 7–6 20,000",20000,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,November 5,Kentucky,"W 19–18 10,000",10000,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,November 12,No. 16 Alabama,"T 14–14 35,000",35000,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1938,November 19,Florida,"T 0–0 5,000",5000,https://en.wikipedia.org/wiki/1938_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,October 14,Howard (AL) *,"W 35–0 10,000",10000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,October 21,Vanderbilt,"W 14–6 19,000",19000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,October 28,Auburn,"W 7–6 18,000",18000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,November 4,No. 12 Duke *,"L 6–7 30,000",30000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,November 11,No. 18 Kentucky,"W 13–6 25,000",25000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1939,December 2,at Georgia,"W 13–0 30,000",30000,https://en.wikipedia.org/wiki/1939_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,October 5,Howard (AL) *,"W 27–0 15,000",15000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,October 19,Vanderbilt,"W 19–0 20,000",20000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,October 26,Auburn,"L 7–16 25,000",25000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,November 16,No. 14 Alabama,"L 13–14 25,000",25000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,November 23,Florida,"L 7–16 12,000",12000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1940,December 28,California *,"W 13–0 7,000",7000,https://en.wikipedia.org/wiki/1940_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,October 4,Chattanooga *,"W 20–0 10,000",10000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,October 11,Notre Dame *,"L 0–20 31,000",31000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,October 25,Auburn,"W 28–14 20,000",20000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,November 1,No. 4 Duke *,"L 0–14 28,000",28000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,November 8,Kentucky,"W 20–13 15,000",15000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1941,November 29,No. 20 Georgia,"L 0–21 31,000",31000,https://en.wikipedia.org/wiki/1941_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,September 26,Auburn,"W 15–0 12,000",12000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,October 10,Chattanooga *,"W 30–12 12,000",12000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,October 17,Davidson * No. 6,"W 33–0 10,000",10000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,November 7,Kentucky No. 3,"W 47–7 20,000",20000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,November 14,No. 5 Alabama No. 2,"W 7–0 34,000",34000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1942,November 21,Florida No. 2,"W 20–7 15,000",15000,https://en.wikipedia.org/wiki/1942_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,September 25,North Carolina *,"W 20–7 20,000",20000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,October 9,Georgia Pre-Flight *,"W 35–7 12,000",12000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,October 16,3:00 p.m. 300th Infantry *,"W 27–0 10,000",10000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,October 30,No. 8 Duke *,"L 7–14 30,000",30000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,November 6,No. 20 LSU,"W 42–7 20,000",20000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,November 20,Clemson * No. 15,"W 41–6 10,000",10000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1943,November 27,Georgia No. 14,"W 48–0 28,000",28000,https://en.wikipedia.org/wiki/1943_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,September 30,Clemson *,"W 51–0 15,000",15000,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,October 7,North Carolina *,"W 28–0 15,000",15000,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,October 14,Auburn No. 10,"W 27–0 20,000",20000,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,October 21,No. 9 Navy * No. 8,"W 17–15 35,000",35000,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,November 11,Tulane No. 13,"W 34–7 20,000",20000,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1944,November 25,No. 18 Notre Dame * No. 10,"L 0–21 28,662",28662,https://en.wikipedia.org/wiki/1944_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,October 6,Notre Dame *,"L 7–40 30,157",30157,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,October 13,Howard (AL) *,"W 43–0 15,000",15000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,October 27,Auburn,"W 20–7 30,000",30000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,November 3,No. 18 Duke *,"L 6–14 30,000",30000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,November 17,LSU,"L 7–9 28,000",28000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,November 24,Clemson *,"L 7–21 20,000",20000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1945,December 1,Georgia,"L 0–33 30,000",30000,https://en.wikipedia.org/wiki/1945_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,October 5,VMI *,"W 32–6 25,000",25000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,October 12,Ole Miss,"W 24–7 25,000",25000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,October 26,Auburn No. 15,"W 27–6 30,000",30000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,November 9,Navy * No. 8,"W 28–20 32,000",32000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,November 16,Tulane No. 7,"W 35–7 32,000",32000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1946,November 23,Furman * No. 6,"W 41–7 17,000",17000,https://en.wikipedia.org/wiki/1946_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,September 27,Tennessee,"W 27–0 40,000",40000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,October 11,VMI * No. 4,"W 20–0 25,000",25000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,October 18,Auburn No. 5,"W 27–7 37,000",37000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,October 25,The Citadel * No. 7,"W 38–0 20,000",20000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,November 1,No. 9 Duke * No. 6,"W 7–0 38,000",38000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,November 22,Furman * No. 10,"W 51–0 20,000",20000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1947,November 29,Georgia No. 9,"W 7–0 38,000",38000,https://en.wikipedia.org/wiki/1947_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,October 2,Tulane,"W 13–7 35,000",35000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,October 9,Washington and Lee * No. 6,"W 27–0 25,000",25000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,October 16,Auburn No. 7,"W 27–0 38,000",38000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,October 23,Florida No. 6,"W 42–7 28,000",28000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,November 6,Tennessee No. 6,"L 6–13 38,000",38000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,November 13,Alabama No. 11,"L 12–14 40,000",40000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1948,November 20,The Citadel * No. 20,"W 54–0 15,000",15000,https://en.wikipedia.org/wiki/1948_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,September 24,Vanderbilt,"W 12–7 39,000",39000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,October 8,Washington and Lee *,"W 36–0 22,000",22000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,October 15,Auburn,"W 35–21 32,000",32000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,October 29,Duke *,"L 14–27 38,000",38000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,November 19,South Carolina *,"W 13–3 20,000",20000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1949,November 26,Georgia,"W 7–6 40,000",40000,https://en.wikipedia.org/wiki/1949_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,September 30,South Carolina *,"L 0–7 25,000",25000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,October 7,Florida,"W 16–13 21,000",21000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,October 21,Auburn,"W 20–0 22,000",22000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,October 28,No. 4 Kentucky,"L 14–28 35,000",35000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,November 11,VMI *,"L 13–14 22,000",22000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,November 18,Alabama,"L 19–54 38,000",38000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1950,November 25,Davidson *,"W 46–14 20,000",20000,https://en.wikipedia.org/wiki/1950_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,September 22,SMU *,"W 21–7 33,000",33000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,October 13,LSU No. 8,"W 25–7 30,000",30000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,October 20,Auburn No. 5,"W 27–7 31,000",31000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,November 3,Duke * No. 5,"T 14–14 36,000",36000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,November 10,VMI * No. 8,"W 34–7 21,000",21000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,November 24,Davidson * No. 7,"W 34–7 18,000",18000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1951,December 1,Georgia No. 6,"W 48–6 40,000",40000,https://en.wikipedia.org/wiki/1951_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,September 20,The Citadel * No. 3,"W 54–6 22,000",22000,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,September 27,Florida No. 3,"W 17–14 30,939",30939,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,October 11,Tulane No. 5,"W 14–0 27,913",27913,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,October 18,Auburn No. 4,"W 33–0 34,689",34689,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,October 25,Vanderbilt No. 5,"W 30–0 35,373",35373,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,November 8,Army * No. 3,"W 45–6 40,000",40000,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,November 15,No. 12 Alabama No. 2,"NBC W 7–3 38,063",38063,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1952,November 22,Florida State * No. 2,"W 30–0 25,000",25000,https://en.wikipedia.org/wiki/1952_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,September 19,Davidson * No. 3,"W 53–0 22,000",22000,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,October 3,SMU * No. 9,"W 6–4 37,000",37000,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,October 17,No. 19 Auburn No. 6,"W 36–6 39,500",39500,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,November 7,Clemson * No. 6,"W 20–7 35,000",35000,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,November 21,No. 15 Duke * No. 12,"W 13–10 40,000",40000,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1953,November 28,Georgia No. 10,"W 28–12 41,000",41000,https://en.wikipedia.org/wiki/1953_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,September 18,Tulane No. 7,"W 28–0 28,000",28000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,September 25,Florida No. 5,"L 12–13 30,000",30000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,October 9,LSU,"W 30–20 28,000",28000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,October 16,Auburn No. 19,"W 14–7 40,000",40000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,October 23,Kentucky No. 15,"L 6–13 34,000",34000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,November 6,Tennessee,"W 28–7 40,000",40000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1954,November 13,Alabama,"WSB-TV W 20–0 40,000",40000,https://en.wikipedia.org/wiki/1954_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,September 17,No. 9 Miami (FL) * No. 10,"NBC W 14–6 39,500",39500,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,October 1,SMU * No. 3,"W 20–7 34,000",34000,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,October 15,No. 17 Auburn No. 5,"L 12–14 40,000",40000,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,October 22,Florida State * No. 13,"W 34–0 30,000",30000,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,October 29,No. 17 Duke * No. 12,"W 27–0 40,000",40000,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1955,November 26,Georgia No. 9,"W 21–3 40,000",40000,https://en.wikipedia.org/wiki/1955_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1956,October 13,LSU No. 3,"W 39–7 39,500",39500,https://en.wikipedia.org/wiki/1956_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1956,October 20,Auburn No. 3,"W 28–7 40,000",40000,https://en.wikipedia.org/wiki/1956_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1956,October 27,No. 15 Tulane No. 3,"W 40–0 40,000",40000,https://en.wikipedia.org/wiki/1956_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1956,November 10,No. 3 Tennessee No. 2,"L 0–6 40,000",40000,https://en.wikipedia.org/wiki/1956_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1956,November 17,Alabama No. 4,"W 27–0 38,500",38500,https://en.wikipedia.org/wiki/1956_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,September 21,No. 20 Kentucky No. 11,"W 13–0 40,000",40000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,September 28,No. 15 SMU * No. 3,"T 0–0 30,000",30000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,October 19,No. 9 Auburn,"L 0–3 40,000",40000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,November 2,No. 7 Duke *,"W 13–0 40,000",40000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,November 23,Florida,"T 0–0 40,000",40000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1957,November 30,Georgia,"L 0–7 40,000",40000,https://en.wikipedia.org/wiki/1957_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1958,October 4,Tulane,"W 14–0 38,000",38000,https://en.wikipedia.org/wiki/1958_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1958,October 11,Tennessee,"W 21–7 44,726",44726,https://en.wikipedia.org/wiki/1958_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1958,October 18,No. 2 Auburn,"T 7–7 44,726",44726,https://en.wikipedia.org/wiki/1958_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1958,November 8,No. 17 Clemson *,"W 13–0 44,726",44726,https://en.wikipedia.org/wiki/1958_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1958,November 15,Alabama No. 20,"L 8–17 44,726",44726,https://en.wikipedia.org/wiki/1958_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1959,September 26,No. 6 SMU * No. 16,"W 16–12 43,000",43000,https://en.wikipedia.org/wiki/1959_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1959,October 3,No. 6 Clemson * No. 7,"W 16–6 44,174",44174,https://en.wikipedia.org/wiki/1959_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1959,October 17,No. 11 Auburn No. 4,"L 6–7 44,174",44174,https://en.wikipedia.org/wiki/1959_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1959,October 31,Duke * No. 9,"L 7–10 44,174",44174,https://en.wikipedia.org/wiki/1959_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1959,November 28,No. 6 Georgia,"L 14–21 44,174",44174,https://en.wikipedia.org/wiki/1959_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1960,September 17,Kentucky,"W 23–13 40,594",40594,https://en.wikipedia.org/wiki/1960_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1960,October 8,LSU,"W 6–2 44,176",44176,https://en.wikipedia.org/wiki/1960_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1960,October 22,Tulane,"W 14–6 43,608",43608,https://en.wikipedia.org/wiki/1960_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1960,November 5,No. 8 Tennessee,"W 14–7 45,072",45072,https://en.wikipedia.org/wiki/1960_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1960,November 12,Alabama,"L 15–16 44,006",44006,https://en.wikipedia.org/wiki/1960_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1961,September 30,No. 7 Rice *,"W 24–0 43,501",43501,https://en.wikipedia.org/wiki/1961_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1961,October 14,Duke *,"W 21–0 44,015",44015,https://en.wikipedia.org/wiki/1961_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1961,October 21,Auburn No. 8,"W 7–6 45,376",45376,https://en.wikipedia.org/wiki/1961_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1961,November 4,Florida No. 7,"W 20–0 44,940",44940,https://en.wikipedia.org/wiki/1961_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1961,December 2,Georgia,"W 22–7 47,098",47098,https://en.wikipedia.org/wiki/1961_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,September 22,Clemson *,"W 26–9 51,140",51140,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,October 6,LSU No. 5,"NBC L 7–10 49,744",49744,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,October 13,Tennessee,"W 17–0 52,223",52223,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,October 27,Tulane,"W 42–12 46,370",46370,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,November 10,Florida State *,"T 14–14 43,802",43802,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1962,November 17,No. 1 Alabama,"W 7–6 52,971",52971,https://en.wikipedia.org/wiki/1962_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,September 14,Florida,"ABC W 9–0 43,000",43000,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,September 28,Clemson * No. 9,"W 27–0 33,916",33916,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,October 19,Auburn No. 8,"L 21–29 53,091",53091,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,November 2,Duke *,"W 30–6 52,266",52266,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,November 9,Florida State *,"W 15–7 49,804",49804,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1963,November 30,Georgia,"W 14–3 53,052",53052,https://en.wikipedia.org/wiki/1963_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,September 19,Vanderbilt,"W 14–2 44,288",44288,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,September 26,Miami (FL),"W 20–0 44,115",44115,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,October 3,Clemson,"W 14–7 46,571",46571,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,October 24,Tulane,"W 7–6 45,129",45129,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,November 7,Tennessee No. 7,"L 14–22 50,763",50763,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1964,November 14,No. 2 Alabama No. 10,"L 7–24 53,505",53505,https://en.wikipedia.org/wiki/1964_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,September 25,Texas A&M,"L 10–14 45,843",45843,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,October 2,Clemson,"W 38–6 46,736",46736,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,October 16,Auburn,"W 23–14 50,164",50164,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,October 23,Navy,"W 37–16 49,793",49793,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,October 30,Duke,"NBC W 35–23 46,981",46981,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,November 13,Virginia,"W 42–19 40,094",40094,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1965,November 27,Georgia,"L 7–17 52,013",52013,https://en.wikipedia.org/wiki/1965_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,September 17,Texas A&M,"W 38–3 36,215",36215,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,September 24,Vanderbilt,"W 42–0 42,260",42260,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,October 1,Clemson No. 9,"W 13–12 44,735",44735,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,October 8,No. 8 Tennessee No. 9,"ABC W 6–3 52,180",52180,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,October 22,Tulane No. 6,"W 35–17 44,355",44355,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,November 5,Virginia No. 5,"W 14–13 42,126",42126,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1966,November 12,Penn State No. 5,"W 21–0 50,172",50172,https://en.wikipedia.org/wiki/1966_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,September 30,TCU,"W 24–7 55,299",55299,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,October 7,Clemson,"W 10–0 59,588",59588,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,October 21,Auburn,"L 10–28 59,603",59603,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,November 4,Duke,"W 19–7 50,103",50103,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,November 18,No. 9 Notre Dame,"L 3–36 60,024",60024,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1967,November 25,Georgia,"ABC L 14–21 53,699",53699,https://en.wikipedia.org/wiki/1967_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,September 21,TCU,"W 17–7 43,273",43273,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,September 28,No. 15 Miami (FL),"L 7–10 44,774",44774,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,October 5,Clemson,"W 24–21 56,116",56116,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,October 12,No. 10 Tennessee,"L 7–24 60,011",60011,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,October 26,Tulane,"W 23–19 47,481",47481,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1968,November 9,Navy,"L 15–35 31,624",31624,https://en.wikipedia.org/wiki/1968_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,September 20,SMU,"W 24–21 46,624",46624,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,September 27,Baylor,"W 17–10 37,776",37776,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,October 4,Clemson,"L 10–21 50,224",50224,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,October 18,No. 15 Auburn,"L 14–17 59,464",59464,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,November 1,Duke,"W 20–7 41,113",41113,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,November 15,No. 9 Notre Dame,"ABC L 20–38 41,104",41104,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1969,November 29,Georgia,"W 6–0 60,106",60106,https://en.wikipedia.org/wiki/1969_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,September 12,No. 17 South Carolina,"W 23–20 51,206",51206,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,September 19,Florida State,"W 23–13 50,324",50324,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,September 26,2:00 p.m. Miami (FL) No. 19,"W 31–21 44,246",44246,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,October 3,Clemson No. 15,"W 28–7 50,113",50113,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,October 10,No. 20 Tennessee No. 13,"L 6–17 59,624",59624,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,October 24,Tulane,"W 20–6 32,129",32129,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1970,November 7,2:00 p.m. Navy,"W 30–8 50,105",50105,https://en.wikipedia.org/wiki/1970_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,September 18,No. 18 Michigan State,"W 10–0 50,646",50646,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,September 25,2:00 p.m. Army,"L 13–16 40,123",40123,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,October 2,Clemson,"W 24–14 50,239",50239,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,October 16,No. 5 Auburn,"L 14–31 60,204",60204,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,October 30,Duke,"W 21–0 49,886",49886,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,November 6,2:00 p.m. Navy,"W 34–21 44,821",44821,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1971,November 13,Florida State,"W 12–6 44,261",44261,https://en.wikipedia.org/wiki/1971_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,September 9,No. 15 Tennessee,"ABC L 3–34 52,112",52112,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,September 16,South Carolina,"W 34–6 48,224",48224,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,September 30,Rice,"T 36–36 41,179",41179,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,October 7,Clemson,"W 31–9 48,624",48624,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,October 28,Tulane,"W 21–7 48,096",48096,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,November 11,Boston College,"W 42–10 36,114",36114,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1972,November 18,2:00 p.m. Navy,"W 30–7 39,233",39233,https://en.wikipedia.org/wiki/1972_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,September 22,No. 1 USC,"L 6–23 58,228",58228,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,September 29,Clemson,"W 29–21 48,062",48062,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,October 6,2:00 p.m. Army,"W 14–10 50,111",50111,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,October 20,Auburn,"L 10–24 59,123",59123,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,November 3,Duke,"W 12–10 47,129",47129,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,November 10,VMI,"W 36–7 38,112",38112,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1973,December 1,Georgia,"L 3–10 60,316",60316,https://en.wikipedia.org/wiki/1973_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,September 14,South Carolina,"W 35–20 47,171",47171,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,September 21,No. 15 Pittsburgh,"L 17–27 37,361",37361,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,October 5,Virginia,"W 28–24 26,371",26371,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,October 12,North Carolina,"W 29–28 38,413",38413,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,October 26,No. 18 Tulane,"ABC W 27–7 48,623",48623,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1974,November 16,Navy,"W 22–0 41,132",41132,https://en.wikipedia.org/wiki/1974_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,September 20,Miami (FL),"W 38–23 32,334",32334,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,September 27,Clemson,"W 33–28 46,212",46212,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,October 4,Florida State,"W 30–0 35,261",35261,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,October 11,VMI,"W 38–10 40,194",40194,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,October 18,Auburn,"L 27–31 58,316",58316,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,November 1,Duke,"W 21–6 44,116",44116,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1975,November 15,Navy,"W 14–13 36,231",36231,https://en.wikipedia.org/wiki/1975_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,September 11,South Carolina,"ABC L 17–27 38,923",38923,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,September 18,No. 3 Pittsburgh,"L 14–42 43,424",43424,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,September 25,Clemson,"T 24–24 43,397",43397,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,October 2,Virginia,"W 35–14 38,119",38119,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,October 9,Tennessee,"L 7–42 55,631",55631,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,October 23,Tulane,"W 28–16 31,214",31214,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1976,November 6,No. 11 Notre Dame,"W 23–14 50,079",50079,https://en.wikipedia.org/wiki/1976_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1977,September 17,Miami (FL),"W 10–6 31,916",31916,https://en.wikipedia.org/wiki/1977_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1977,October 1,Air Force,"W 30–3 30,067",30067,https://en.wikipedia.org/wiki/1977_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1977,October 15,Auburn,"W 38–21 54,961",54961,https://en.wikipedia.org/wiki/1977_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1977,October 29,Duke,"L 24–25 47,131",47131,https://en.wikipedia.org/wiki/1977_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1977,November 26,Georgia,"W 16–7 60,104",60104,https://en.wikipedia.org/wiki/1977_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,September 16,California,"L 22–34 26,577",26577,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,September 23,Tulane,"W 27–17 25,805",25805,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,September 30,The Citadel,"W 28–0 21,802",21802,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,October 7,South Carolina,"W 6–3 36,128",36128,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,October 14,Miami (FL),"W 24–19 29,695",29695,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,October 28,Florida,"ABC W 17–13 44,866",44866,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1978,November 18,No. 10 Notre Dame No. 20,"L 21–38 54,526",54526,https://en.wikipedia.org/wiki/1978_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,September 8,No. 2 Alabama,"ABC L 6–30 57,621",57621,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,September 29,William & Mary,"W 33–7 28,511",28511,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,October 20,No. 14 Auburn,"L 14–38 54,236",54236,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,November 3,Duke,"W 24–14 23,445",23445,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,November 10,Air Force,"W 21–0 30,113",30113,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,November 17,Navy,"W 24–14 24,318",24318,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1979,November 24,Georgia,"ABC L 3–16 48,781",48781,https://en.wikipedia.org/wiki/1979_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,September 20,Florida,"L 12–45 35,165",35165,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,September 27,Memphis State,"W 17–8 28,062",28062,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,October 11,Tennessee,"L 10–23 50,127",50127,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,October 25,Tulane,"L 14–31 35,119",35119,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,November 8,No. 1 Notre Dame,"T 3–3 41,226",41226,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1980,November 15,Navy,"L 8–19 17,631",17631,https://en.wikipedia.org/wiki/1980_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,September 26,Memphis State,"L 15–28 32,463",32463,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,October 3,No. 6 North Carolina,"L 7–28 39,263",39263,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,October 17,Auburn,"L 7–31 50,263",50263,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,October 31,Duke,"L 24–38 30,232",30232,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,November 14,Navy,"L 14–20 20,129",20129,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1981,December 5,No. 2 Georgia,"ABC L 7–44 58,623",58623,https://en.wikipedia.org/wiki/1981_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1982,September 11,12:30 p.m. No. 4 Alabama,"L 7–45 57,126",57126,https://en.wikipedia.org/wiki/1982_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1982,September 18,The Citadel,"W 36–7 24,463",24463,https://en.wikipedia.org/wiki/1982_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1982,October 23,Tennessee,"ABC W 31–21 43,182",43182,https://en.wikipedia.org/wiki/1982_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1982,October 30,Duke,"L 21–38 36,562",36562,https://en.wikipedia.org/wiki/1982_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1982,November 6,Virginia,"W 38–32 22,103",22103,https://en.wikipedia.org/wiki/1982_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1983,September 17,Furman *,"L 14–17 24,311",24311,https://en.wikipedia.org/wiki/1983_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1983,October 1,No. 5 North Carolina,"L 21–38 28,395",28395,https://en.wikipedia.org/wiki/1983_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1983,October 15,No. 5 Auburn *,"L 13–31 55,112",55112,https://en.wikipedia.org/wiki/1983_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1983,November 12,Wake Forest,"W 49–33 26,330",26330,https://en.wikipedia.org/wiki/1983_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1983,November 26,No. 7 Georgia *,"L 24–27 59,113",59113,https://en.wikipedia.org/wiki/1983_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,September 15,No. 19 Alabama *,"TBS W 16–6 56,107",56107,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,September 22,The Citadel *,"W 48–3 31,684",31684,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,September 29,No. 13 Clemson * A No. 18,"ESPN W 28–21 57,704",57704,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,October 6,NC State No. 12,"Raycom L 22–27 32,627",32627,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,October 27,Tennessee *,"L 21–24 45,167",45167,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1984,November 3,Duke,"W 31–3 36,393",36393,https://en.wikipedia.org/wiki/1984_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,September 21,Virginia,"L 13–24 38,291",38291,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,October 5,North Carolina,"Raycom W 31–0 35,625",35625,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,October 12,Western Carolina *,"W 24–17 36,111",36111,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,October 19,No. 8 Auburn *,"CBS L 14–17 57,501",57501,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,November 9,Chattanooga *,"W 35–7 25,763",25763,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,November 16,Wake Forest,"Raycom W 41–10 28,575",28575,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1985,November 30,No. 20 Georgia *,"TBS W 20–16 59,602",59602,https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,September 13,Furman *,"T 17–17 33,352",33352,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,September 27,Clemson,"Raycom L 3–27 46,062",46062,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,October 11,No. 17 NC State,"Raycom W 59–21 24,110",24110,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,October 25,Tennessee *,"TBS W 14–13 28,432",28432,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,November 1,Duke,"W 34–6 37,102",37102,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1986,November 8,VMI *,"W 52–6 23,542",23542,https://en.wikipedia.org/wiki/1986_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,September 12,The Citadel *,"W 51–12 31,211",31211,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,September 19,North Carolina,"L 23–30 33,151",33151,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,October 10,Indiana State *,"W 38–0 30,039",30039,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,October 17,No. 5 Auburn *,"L 10–20 45,559",45559,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,November 7,Virginia,"Raycom L 14–23 38,111",38111,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,November 21,Wake Forest,"L 6–33 21,114",21114,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1987,November 28,No. 14 Georgia *,"ESPN L 16–30 45,103",45103,https://en.wikipedia.org/wiki/1987_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,September 10,Chattanooga *,"W 24–10 22,720",22720,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,September 24,No. 12 Clemson,"L 13–30 45,106",45106,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,October 1,NC State,"Raycom L 6–14 36,892",36892,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,October 15,No. 8 South Carolina *,"W 34–0 45,103",45103,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,October 29,Duke,"L 21–31 40,393",40393,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1988,November 5,VMI *,"W 34–7 26,923",26923,https://en.wikipedia.org/wiki/1988_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,September 16,Virginia,"Raycom L 10–17 38,062",38062,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,October 7,Maryland,"W 28–24 32,062",32062,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,October 21,North Carolina,"W 17–14 41,114",41114,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,November 4,Western Carolina *,"W 34–7 28,821",28821,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,November 18,Wake Forest,"Raycom W 43–14 26,114",26114,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,November 25,Boston College *,"W 13–12 28,221",28221,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1989,December 2,Georgia *,"W 33–22 46,064",46064,https://en.wikipedia.org/wiki/1989_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,September 8,12:00 pm NC State,"JPS W 21–13 40,021",40021,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,September 22,1:00 pm Chattanooga *,"W 44–9 32,911",32911,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,September 29,4:00 pm No. 25 South Carolina *,"ESPN W 27–6 46,011",46011,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,October 13,12:00 pm No. 15 Clemson No. 18,"JPS W 21–19 46,066",46066,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,October 27,12:00 pm Duke No. 16,"JPS W 48–31 44,061",44061,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1990,November 10,1:00 pm Virginia Tech * No. 7,"W 6–3 43,011",43011,https://en.wikipedia.org/wiki/1990_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1991,October 12,Maryland,"Raycom W 34–10 42,011",42011,https://en.wikipedia.org/wiki/1991_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1991,October 26,North Carolina,"Raycom W 35–14 45,542",45542,https://en.wikipedia.org/wiki/1991_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1991,November 9,Furman *,"W 19–17 40,039",40039,https://en.wikipedia.org/wiki/1991_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1991,November 16,Wake Forest,"Raycom W 27–3 38,124",38124,https://en.wikipedia.org/wiki/1991_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1991,November 30,No. 25 Georgia *,"Raycom L 15–18 46,053",46053,https://en.wikipedia.org/wiki/1991_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,September 12,Western Carolina * No. 24,"W 37–19 41,911",41911,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,September 26,No. 16 Clemson,"ESPN W 20–16 46,033",46033,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,October 3,No. 21 NC State No. 23,"Raycom W 16–13 40,761",40761,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,October 17,No. 6 Florida State No. 16,"ESPN L 24–29 46,226",46226,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,October 31,Duke,"Raycom W 20–17 44,129",44129,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1992,November 14,Wake Forest,"L 10–23 40,006",40006,https://en.wikipedia.org/wiki/1992_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,September 11,Furman *,"W 37–3 43,200",43200,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,September 16,No. 25 Virginia,"ESPN L 14–35 41,300",41300,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,October 9,Maryland,"W 38–0 36,218",36218,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,October 16,12:00 pm No. 14 North Carolina,"ABC L 3–41 39,216",39216,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,November 6,12:00 pm Baylor *,"W 37–27 42,175",42175,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1993,November 25,11:00 am Georgia *,"ABC L 10–43 46,018",46018,https://en.wikipedia.org/wiki/1993_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,September 1,5:00 pm No. 7 Arizona *,"ESPN L 14–19 45,112",45112,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,September 10,No. 17 ( I-AA ) Western Carolina *,"W 45–26 40,012",40012,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,September 24,Duke,"L 12–27 40,107",40107,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,October 15,1:00 pm Virginia,"L 7–24 38,365",38365,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,November 5,12:00 pm No. 8 Florida State,"JPS L 10–41 45,206",45206,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1994,November 19,1:00 pm Wake Forest,"L 13–20 35,706",35706,https://en.wikipedia.org/wiki/1994_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,September 2,Furman *,"W 51–7 38,511",38511,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,September 28,8:00 pm No. 17 Maryland,"ESPN W 31–3 44,137",44137,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,October 14,12:00 pm North Carolina,"JPS W 27–25 40,201",40201,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,October 28,12:00 pm Clemson,"JPS L 3–24 45,245",45245,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,November 11,1:00 pm NC State,"W 27–19 33,121",33121,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1995,November 23,11:00 am Georgia *,"ABC L 17–18 45,245",45245,https://en.wikipedia.org/wiki/1995_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,September 14,7:00 pm Wake Forest,"W 30–10 45,750",45750,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,September 26,8:00 pm Duke,"ESPN W 48–22 44,145",44145,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,October 5,3:30 pm No. 12 Virginia,"ABC W 13–7 44,900",44900,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,October 26,1:00 pm UCF *,"W 27–20 43,610",43610,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,November 2,7:00 pm No. 3 Florida State,"ESPN L 3–49 46,311",46311,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1996,November 23,1:00 pm Navy *,"L 26–36 44,415",44415,https://en.wikipedia.org/wiki/1996_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1997,September 27,7:30 pm No. 17 Clemson,"ESPN W 23–20 45,275",45275,https://en.wikipedia.org/wiki/1997_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1997,October 11,3:30 pm NC State No. 25,"ABC W 27–17 44,195",44195,https://en.wikipedia.org/wiki/1997_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1997,October 30,8:00 pm No. 5 North Carolina,"ESPN L 13–16 45,126",45126,https://en.wikipedia.org/wiki/1997_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1997,November 22,3:30 pm Maryland,"ABC W 37–18 35,267",35267,https://en.wikipedia.org/wiki/1997_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1997,November 29,1:00 pm No. 14 Georgia *,"ABC L 24–27 46,015",46015,https://en.wikipedia.org/wiki/1997_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,September 5,3:30 pm Boston College *,"ABC L 31–41 38,229",38229,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,September 12,7:00 pm New Mexico State *,"W 42–7 36,382",36382,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,October 3,12:00 pm Duke,"JPS W 41–13 35,724",35724,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,October 17,3:30 pm No. 7 Virginia No. 25,"ABC W 41–38 46,018",46018,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,October 24,7:00 pm No. 6 Florida State No. 20,"ESPN L 7–34 46,362",46362,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1998,November 21,1:00 pm Wake Forest No. 21,"W 63–35 40,110",40110,https://en.wikipedia.org/wiki/1998_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,September 18,7:00 pm UCF * No. 12,"W 41–10 45,355",45355,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,September 30,8:00 pm Maryland No. 9,"ESPN W 49–31 44,612",44612,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,October 9,3:30 pm North Carolina No. 7,"ABC W 31–24 OT 46,110",46110,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,October 30,3:30 pm NC State No. 7,"ABC W 27–17 46,012",46012,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,November 13,3:30 pm Clemson No. 13,"JPS W 45–42 46,085",46085,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+1999,November 27,1:00 pm No. 16 Georgia * No. 20,"ABC W 51–48 OT 46,450",46450,https://en.wikipedia.org/wiki/1999_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,September 2,7:00 pm UCF *,"W 21–17 40,993",40993,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,September 9,8:00 pm No. 2 Florida State,"ABC L 21–26 46,381",46381,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,September 16,3:30 pm Navy *,"HTS W 40–13 46,032",46032,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,October 14,12:00 pm Wake Forest,"JPS W 52–20 43,829",43829,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,October 21,12:00 pm Duke,"JPS W 45–10 36,908",36908,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2000,November 9,8:00 pm Virginia No. 24,"ESPN W 35–0 41,885",41885,https://en.wikipedia.org/wiki/2000_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,September 1,6:00 pm The Citadel * No. 11,"W 35–7 41,804",41804,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,September 29,3:30 pm Clemson No. 9,"ABC L 44–47 OT 41,924",41924,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,October 11,7:30 pm No. 22 Maryland No. 15,"ESPN L 17–20 OT 40,574",40574,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,October 20,3:30 pm NC State No. 23,"ABC W 27–17 41,942",41942,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,November 1,7:30 pm No. 22 North Carolina No. 23,"ESPN W 28–21 41,893",41893,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2001,November 24,7:45 pm No. 19 Georgia * No. 21,"ESPN L 17–31 41,974",41974,https://en.wikipedia.org/wiki/2001_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,August 31,6:00 pm Vanderbilt *,"W 45–3 43,719",43719,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,September 21,3:30 pm BYU *,"ABC W 28–19 43,719",43719,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,October 5,3:30 pm Wake Forest,"ABC L 21–24 43,719",43719,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,October 26,3:30 pm Virginia,"ABC W 23–15 42,727",42727,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,November 9,3:30 pm No. 17 Florida State,"ABC L 13–21 43,719",43719,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2002,November 16,1:00 pm Duke,"W 17–2 41,335",41335,https://en.wikipedia.org/wiki/2002_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,September 6,3:30 pm No. 17 Auburn *,"ABC W 17–3 55,000",55000,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,September 20,7:00 pm Clemson,"L 3–39 53,189",53189,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,October 4,12:00 pm NC State,"JPS W 29–21 50,113",50113,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,October 23,7:45 pm Maryland,"ESPN W 7–3 51,524",51524,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,November 15,12:00 pm North Carolina,"JPS W 41–24 52,346",52346,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2003,November 29,1:00 pm No. 5 Georgia *,"ABC L 17–34 55,000",55000,https://en.wikipedia.org/wiki/2003_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,September 4,1:00 pm Samford *,"W 28–7 43,100",43100,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,October 2,3:30 pm No. 4 Miami (FL),"ABC L 3–27 55,000",55000,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,October 16,12:00 pm Duke,"JPS W 24–7 46,856",46856,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,October 28,7:45 pm No. 22 Virginia Tech,"ESPN L 20–34 48,398",48398,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,November 13,1:00 pm Connecticut *,"W 30–10 43,577",43577,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2004,November 20,1:00 pm No. 18 Virginia,"ABC L 10–30 43,971",43971,https://en.wikipedia.org/wiki/2004_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,September 10,3:30 pm North Carolina No. 17,"ABC W 27–21 46,459",46459,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,September 17,6:45 pm Connecticut * No. 16,"ESPNU W 28–13 48,770",48770,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,October 6,7:30 pm NC State No. 24,"ESPN L 14–17 51,432",51432,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,October 29,3:30 pm Clemson,"ESPN W 10–9 55,000",55000,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,November 5,1:30 pm Wake Forest,"W 30–17 51,571",51571,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2005,November 26,8:00 pm No. 13 Georgia * No. 20,"ABC L 7–14 56,412",56412,https://en.wikipedia.org/wiki/2005_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,September 2,8:00 p.m. No. 2 Notre Dame *,"ABC L 10–14 56,680",56680,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,September 9,3:30 p.m. Samford *,"W 38–6 47,149",47149,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,September 16,1:30 p.m. Troy *,"W 35–20 45,637",45637,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,September 21,7:30 p.m. Virginia,"ESPN W 24–7 51,081",51081,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,October 7,3:30 p.m. Maryland No. 18,"ESPNU W 27–23 51,686",51686,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,October 28,3:30 p.m. Miami (FL) No. 21,"ABC W 30–23 55,320",55320,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2006,November 18,1:30 p.m. Duke No. 18,"W 49–21 46,768",46768,https://en.wikipedia.org/wiki/2006_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,September 8,1:30 pm Samford * No. 21,"ESPNU W 69–14 43,288",43288,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,September 15,8:00 pm No. 21 Boston College No. 15,"ESPN2 L 10–24 51,112",51112,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,September 29,3:30 pm No. 13 Clemson,"ABC W 13–3 54,635",54635,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,October 20,12:00 pm Army *,"LFS W 34–10 50,242",50242,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,November 1,7:30 pm No. 11 Virginia Tech,"ESPN L 3–27 52,202",52202,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,November 17,12:00 pm North Carolina,"LFS W 27–25 45,490",45490,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2007,November 24,3:30 pm No. 6 Georgia *,"ABC L 17–31 54,990",54990,https://en.wikipedia.org/wiki/2007_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2008,September 20,12:00 p.m. Mississippi State *,"Raycom W 38–7 48,402",48402,https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2008,October 4,12:00 p.m. Duke,"ESPNU W 27–0 46,104",46104,https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2008,October 11,3:30 p.m. Gardner–Webb *,"W 10–7 41,929",41929,https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2008,October 25,3:30 p.m. Virginia No. 21,"ESPNU L 17–24 47,416",47416,https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2008,November 1,3:30 p.m. No. 16 Florida State,"ABC W 31–28 53,528",53528,https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,September 5,1:00 pm No. 21 ( FCS ) Jacksonville State * No. 15,"ESPN360 W 37–17 46,131",46131,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,September 10,7:30 pm Clemson No. 15,"ESPN W 30–27 52,029",52029,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,September 26,12:00 pm No. 22 North Carolina,"Raycom W 24–7 50,114",50114,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,October 17,6:00 pm No. 4 Virginia Tech No. 19,"ESPN2 W 28–23 54,405",54405,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,November 7,3:30 pm Wake Forest No. 10,"ABC /ESPN2 W 30–27 OT 51,415",51415,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2009,November 28,8:00 pm Georgia * No. 7,"ABC/ESPN2 L 24–30 55,407",55407,https://en.wikipedia.org/wiki/2009_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,September 4,1:00 pm No. 11 ( FCS ) South Carolina State * No. 16,"ESPN3 W 41–10 51,668",51668,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,September 25,12:00 pm NC State,"ESPN L 28–45 48,825",48825,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,October 9,3:30 pm Virginia,"ESPNU W 33–21 48,016",48016,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,October 16,3:30 pm Middle Tennessee *,"ESPN3 W 42–14 40,652",40652,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,November 13,12:00 pm Miami (FL),"ACCN L 10–35 47,425",47425,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2010,November 20,1:30 pm Duke,"ESPN3 W 30–20 42,110",42110,https://en.wikipedia.org/wiki/2010_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,September 1,7:30 pm Western Carolina *,"ESPN3 W 63–21 42,132",42132,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,September 17,12:30 pm Kansas *,"FSN W 66–24 42,025",42025,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,September 24,12:00 pm North Carolina No. 24,"ESPN W 35–28 46,849",46849,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,October 8,12:00 pm Maryland No. 13,"ESPNU W 21–16 45,905",45905,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,October 29,8:00 pm No. 6 Clemson,"ABC W 31–17 55,646",55646,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,November 10,8:00 pm No. 10 Virginia Tech No. 20,"ESPN L 26–37 50,140",50140,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2011,November 26,12:00 pm No. 13 Georgia * No. 25,"ESPN L 17–31 54,925",54925,https://en.wikipedia.org/wiki/2011_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,September 8,7:00 pm Presbyterian *,"W 59–3 41,678",41678,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,September 15,3:30 pm Virginia,"W 56–20 44,225",44225,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,September 22,3:00 pm Miami (FL),"L 36–42 OT 50,390",50390,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,September 29,12:00 pm Middle Tennessee *,"L 28–49 39,270",39270,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,October 20,3:00 pm Boston College,"W 37–17 40,112",40112,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,October 27,3:00 pm BYU *,"L 17–41 50,103",50103,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2012,November 17,3:30 pm Duke,"W 42–24 41,904",41904,https://en.wikipedia.org/wiki/2012_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,August 31,12:00 pm Elon *,"ESPN3 W 70–0 45,759",45759,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,September 21,12:00 pm North Carolina,"ESPN W 28–20 49,445",49445,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,September 26,7:30 pm Virginia Tech,"ESPN L 10–17 50,214",50214,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,October 19,12:30 pm Syracuse,"ACCN W 56–0 45,704",45704,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,November 2,7:00 pm Pittsburgh,"ESPNU W 21–10 52,312",52312,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,November 23,1:30 pm Alabama A&M *,"ESPN3 W 66–7 45,194",45194,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2013,November 30,3:30 pm Georgia *,"ABC L 34–41 2OT 54,914",54914,https://en.wikipedia.org/wiki/2013_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,August 30,12:30 pm Wofford *,"ACCRSN W 38–19 45,403",45403,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,September 13,12:00 pm Georgia Southern *,"RSN W 42–38 53,173",53173,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,October 4,7:30 pm Miami (FL),"ESPN2 W 28–17 52,221",52221,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,October 11,12:30 pm Duke No. 22,"ACCN L 25–31 44,281",44281,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,November 1,3:30 pm Virginia,"ESPNU W 35–10 46,657",46657,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2014,November 15,12:00 pm No. 19 Clemson No. 22,"ESPN W 28–6 49,378",49378,https://en.wikipedia.org/wiki/2014_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,September 3,7:30 pm Alcorn State * No. 16,"ACCRSN W 69–6 49,196",49196,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,September 12,3:30 pm Tulane * No. 15,"ACCRSN W 65–10 50,435",50435,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,October 3,3:30 pm North Carolina,"ESPNU L 31–38 50,585",50585,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,October 17,12:30 pm Pittsburgh,"ACCN L 28–31 46,208",46208,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,October 24,7:00 pm No. 9 Florida State,"ESPN2 W 22–16 55,000",55000,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,November 12,7:30 pm Virginia Tech,"ESPN L 21–23 48,522",48522,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2015,November 28,12:00 pm Georgia *,"ESPN2 L 7–13 55,000",55000,https://en.wikipedia.org/wiki/2015_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,September 10,3:00 pm Mercer *,"ACCN+ W 35–10 49,992",49992,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,September 17,12:30 pm Vanderbilt *,"ACCN W 38–7 41,916",41916,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,September 22,7:30 pm No. 5 Clemson,"ESPN L 7–26 53,932",53932,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,October 1,12:00 pm No. 14 Miami (FL),"ESPN2 L 21–35 53,047",53047,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,October 15,12:30 pm Georgia Southern *,"ACCRSN W 35–24 47,609",47609,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,October 29,12:00 pm Duke,"ACCRSN W 38–35 43,886",43886,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2016,November 19,12:30 pm Virginia,"ACCN W 31–17 42,136",42136,https://en.wikipedia.org/wiki/2016_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,September 9,12:30 p.m. No. 5 ( FCS ) Jacksonville State *,"ACCRSN W 37–10 50,161",50161,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,September 23,12:20 p.m. Pittsburgh,"ACCN W 35–17 40,211",40211,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,September 30,12:00 p.m. North Carolina,"ESPN2 W 33–7 42,805",42805,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,October 21,7:30 p.m. Wake Forest,"ESPNU W 38–24 45,224",45224,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,November 11,12:20 p.m. No. 17 Virginia Tech,"ACCN W 28–22 47,909",47909,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2017,November 25,12:00 p.m. No. 7 Georgia *,"ABC L 7–38 55,000",55000,https://en.wikipedia.org/wiki/2017_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,September 1,12:30 p.m. Alcorn State *,"ACCRSN W 41–0 39,719",39719,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,September 22,3:30 p.m. No. 3 Clemson,"ABC L 21–49 50,595",50595,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,September 29,12:00 p.m. Bowling Green *,"ACCRSN W 63–17 40,740",40740,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,October 13,12:20 p.m. Duke,"ACCN L 14–28 41,709",41709,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,November 10,7:00 p.m. Miami (FL),"ESPN2 W 27–21 48,217",48217,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2018,November 17,3:30 p.m. Virginia,"ACCRSN W 30–27 OT 37,543",37543,https://en.wikipedia.org/wiki/2018_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,September 7,2:00 p.m. South Florida *,"ACCN W 14–10 46,599",46599,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,September 14,12:30 p.m. The Citadel *,"ACCRSN L 24–27 OT 42,871",42871,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,October 5,4:00 p.m. North Carolina,"ACCN L 22–38 45,044",45044,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,November 2,4:00 p.m. Pittsburgh,"ACCRSN L 10–20 41,219",41219,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,November 16,3:30 p.m. Virginia Tech,"ACCRSN L 0–45 43,263",43263,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2019,November 30,12:00 p.m. No. 4 Georgia *,"ABC L 7–52 55,000",55000,https://en.wikipedia.org/wiki/2019_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,September 19,3:30 p.m. No. 14 UCF *,"ABC L 21–49 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,October 9,7:00 p.m. Louisville,"ESPN W 46–27 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,October 17,12:00 p.m. No. 1 Clemson,"ABC L 7–73 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,October 31,3:30 p.m. No. 4 Notre Dame,"ABC L 13–31 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,November 28,7:00 p.m. Duke,"ACCRSN W 56–33 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2020,December 10,7:00 p.m. Pittsburgh,"ACCRSN L 20–34 11,000",11000,https://en.wikipedia.org/wiki/2020_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,September 4,7:30 p.m. Northern Illinois *,"ACCN L 21–22 33,651",33651,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,September 11,Noon No. 22 ( FCS ) Kennesaw State *,"ACCRSN W 45–17 35,195",35195,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,October 2,12:00 p.m. Pittsburgh,"ACCN L 21–52 36,383",36383,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,October 30,12:00 p.m. Virginia Tech,"ACCRSN L 17–26 35,543",35543,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,November 13,3:30 p.m. Boston College,"ACCRSN L 30–41 31,511",31511,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2021,November 27,12:00 p.m. No. 1 Georgia *,"ABC L 0–45 52,806",52806,https://en.wikipedia.org/wiki/2021_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2022,September 10,7:00 p.m. Western Carolina *,"ACCNX / ESPN+ W 35–17 36,486",36486,https://en.wikipedia.org/wiki/2022_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2022,September 17,3:30 p.m. No. 20 Ole Miss *,"ABC L 0–42 40,293",40293,https://en.wikipedia.org/wiki/2022_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2022,October 8,4:00 p.m. Duke,"ACCRSN W 23–20 OT 32,041",32041,https://en.wikipedia.org/wiki/2022_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2022,November 12,3:30 p.m. Miami (FL),"ACCRSN L 14–35 33,857",33857,https://en.wikipedia.org/wiki/2022_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,September 9,1:00 p.m. South Carolina State *,"ACCNX / ESPN+ W 48–13 31,452",31452,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,September 30,3:30 p.m. Bowling Green *,"ACCN L 27–38 30,097",30097,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,October 21,12:00 p.m. Boston College,"ACCN L 23–38 35,656",35656,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,October 28,8:00 p.m. No. 17 North Carolina,"ACCN W 46–42 35,945",35945,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,November 18,8:00 p.m. Syracuse,"ACCN W 31–22 33,332",33332,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2023,November 25,7:30 p.m. No. 1 Georgia *,"ABC L 23–31 51,447",51447,https://en.wikipedia.org/wiki/2023_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2024,August 31,8:00 p.m. Georgia State *,"ACCN W 35–12 40,113",40113,https://en.wikipedia.org/wiki/2024_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2024,September 14,3:30 p.m. VMI *,"ACCNX/ ESPN+ W 59–7 31,729",31729,https://en.wikipedia.org/wiki/2024_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2024,October 5,8:00 p.m. Duke,"ACCN W 24–14 37,287",37287,https://en.wikipedia.org/wiki/2024_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2024,November 9,12:00 p.m. No. 4 Miami (FL),"ESPN W 28–23 47,358",47358,https://en.wikipedia.org/wiki/2024_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,September 6,3:30 p.m. Gardner–Webb *,"ACCNX / ESPN+ W 59–12 37,775",37775,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,September 13,12:00 p.m. No. 12 Clemson,"ESPN W 24–21 48,059",48059,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,September 20,4:30 p.m. Temple * No. 18,"The CW W 45–24 45,123",45123,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,October 11,3:30 p.m. Virginia Tech No. 13,"ACCN W 35–20 50,878",50878,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,October 25,12:00 p.m. Syracuse No. 7,"ESPN W 41–16 51,913",51913,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2025,November 22,7:00 p.m. Pittsburgh No. 16,"ESPN L 28–42 52,413",52413,https://en.wikipedia.org/wiki/2025_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,September 12,7:00 p.m. No. 18 Tennessee *,"ESPN L 24–45 52,113",52113,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,September 19,12:00 p.m. No. 23 ( FCS ) Mercer *,"ACCN W 44–11 50,852",50852,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,October 10,3:30 p.m. Duke,"ESPN2 W 28–25 46,432",46432,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,October 24,3:30 p.m. Boston College,"ACCN L 27–49 47,239",47239,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,November 7,7:30 p.m. Louisville,"ACCN L 17–44 44,680",44680,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule
+2026,November 21,12:00 p.m. No. 11 Wake Forest,"ESPN L 29–50 45,296",45296,https://en.wikipedia.org/wiki/2026_Georgia_Tech_Yellow_Jackets_football_team#Schedule

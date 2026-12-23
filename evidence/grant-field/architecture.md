@@ -1,0 +1,31 @@
+# Grant Field and Bobby Dodd Stadium
+
+Open [the Blender scene](../../models/Bobby-Dodd.blend) in Blender 4.3. Each frame number is a calendar year. The file opens at **2023**, the last season before the northeast removal. Jump to 1911, 1915, 1925, 1947, 1967, 1986, 2002, 2003, 2009 or 2024 to compare. Select a camera in the Outliner and use Ctrl + Numpad 0. The North Avenue camera is intended for 1925–1985.
+
+[Season register and attendance methodology](game-day.md) · [Year-by-year changes](seasons.csv) · [Reported game crowds](attendance.csv)
+
+## Architecture and evidence
+
+The [chronology](chronology.md) transcribes the dated sources. The [stand records](../../gatech/js/data/stadium.js) hold the registered traces, row profiles and confidence labels. [The later bowl](../../gatech/js/data/history.js) uses the 2018 lidar grid in gatech/data/lidar.json. Its values are decimetres in the campus datum, with a field elevation of −18.74 m and a 1.5 m sample interval. Smoothing in tools/gen_lidar.py means the grid supports overall envelope comparisons, not individual steel sections.
+
+| Years | Evidence and interpretation |
+|---|---|
+| 1911–15 | The first mapped wooden stands follow the 1911 Sanborn sheet. Earlier student bleachers are mentioned but have no registered geometry here. 1913 represents grading and the pitch. The [Historic Structures Report](https://repository.gatech.edu/handle/1853/024648) records half of the permanent west stand in 1914 and completion in 1915. The existing full 1914 footprint is retained because the first half is unidentified. The 1915 timber cover has 21 bays. The glazed press enclosure under it is placed centrally, with a conjectural three-bay span. |
+| 1924–85 | The horseshoe geometry follows the registered 1949 aerial and contemporary row counts. [The 1925 entrance photograph](img/alum1925-north-ave-entrance.jpg) shows the eleven arches, stepped tower edges, paired upper windows with awnings and three narrow lower lights. The nearer tower supplies the pattern for both. The curved parapet silhouette is interpolated within the existing 11.5 m height. The arches have physical depth. The passage behind them is schematic. |
+| 1947–66 | [1952 aerial](img/bp1952-p6-aerial.jpg) and the report document a cantilevered press level and photographers on the roof. The gallery follows the existing 9.7 m depth and 3.1 m height estimates. Glazing divisions are illustrative. |
+| 1962–2002 | The 1962 east and 1967 west decks get sloped soffits and exposed rakers. The report specifies twelve west bays and seven vomitoria. The [1966 Alumnus](https://repository.gatech.edu/handle/1853/51139) explicitly places the replacement press section between decks. The steel sections, bracing, rail spacing and the seven equally spaced stair mouths are reconstructions. Mouths are recessed-looking surface details, without internal stairs. South seating disappears after 1985. Only the field-facing strip below the video board is included from 1988. |
+| 2002–23 | The lower north, east and south precede the new north upper deck by a season. [West view](../../gatech/img/yb/2025/cm_d6dc6bed54bd.jpg) shows two glazed bands beneath the upper seating. The old roof box has been removed. To fit these bands the simplified lower west profile uses 30 rows instead of 35 and the upper datum rises from 14 to 18 m. The new upper rise of 0.55 m retains the previous last tread within 5 cm. These are fitting choices, not audited seat counts. The [Techwood view](https://commons.wikimedia.org/wiki/File:Picture_of_East_stands_of_Bobby_Dodd_stadium.jpg) guides the brick piers, high windows and catwalk. The [2012 south view](../../gatech/img/yb/2012/cm_7e3f9363b298.jpg) guides the 2009 enlarged board and gallery. The display is static. No advertising or earlier scoreboard layouts are reproduced. |
+| 2024–26 | The chronology reports removal of sections 218, 219 and part of 217. [2024 steelwork](https://commons.wikimedia.org/wiki/File:Fanning_Center_construction,_Dec_2024_1.jpg) and [2025 construction](https://commons.wikimedia.org/wiki/File:Fanning_Center_construction,_Aug_2025_1.jpg) show the construction context. **Low confidence** in the exact cut. The model shortens the east end of the north upper stand by 32 m (two 14 m aisle intervals plus 4 m) and keeps its west edge fixed. This is a working approximation pending a registered post-renovation plan. Later frames carry it forward. No unverified future renovation is shown. |
+
+## Rebuild and check
+
+Use Node 24 and Blender 4.3 from the repo root. The intermediate JSON can live outside the checkout.
+
+```sh
+node tests/grant_model.mjs
+node tools/grant_model.mjs > ../grant.json
+blender -b -t 6 --python-exit-code 1 -P tools/grant_blender.py -- ../grant.json "$PWD/models/Bobby-Dodd.blend" "$PWD/../grant.png"
+python3 tools/stamp.py gatech
+```
+
+The web app uses the procedural Three.js geometry directly. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
