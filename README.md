@@ -1,4 +1,9 @@
-# Georgia Tech, year by year
+# Bobby Dodd history
+
+A spin-off of [gatech-history](https://github.com/willyclayton/gatech-history), to be cut down to just
+Georgia Tech's football stadium, year by year. For now it is still the full campus model described below.
+
+## Georgia Tech, year by year (the original)
 
 An explorable 3D model of Georgia Tech's campus in any year from 1885 to today, served as a static
 site on GitHub Pages. The site's root redirects to **[gatech/](gatech/)**.
