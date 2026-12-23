@@ -372,13 +372,13 @@ export function createUI(app, act) {
   $('help').addEventListener('click', (e) => { if (e.target.id === 'help') showHelp(false); });
   $('settingsBtn').addEventListener('click', () => ($('settings').classList.contains('hidden') ? openMore() : closeMore()));
 
-  // time of day: limit the slider to daylight (plus twilight) for the date
+  // time of day: from first light to eleven at night (night games)
   const timeSlider = $('timeSlider');
   const fmt = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${String(hh + (mm === 60 ? 1 : 0)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; };
   const timeSlider2 = $('timeSlider2');
   function setDayRange() {
     const { rise, set } = app.sky.dayInfo();
-    for (const t of [timeSlider, timeSlider2]) { t.min = (rise - 0.5).toFixed(2); t.max = (set + 0.5).toFixed(2); }
+    for (const t of [timeSlider, timeSlider2]) { t.min = (rise - 0.5).toFixed(2); t.max = Math.max(23, set + 0.5).toFixed(2); }
   }
   setDayRange();
   const keepTime = (h) => { try { sessionStorage.setItem(key('time'), String(h)); } catch (e) { /* ignore */ } };

@@ -14,6 +14,7 @@
 //   maxDistance        furthest orbit distance
 //   views              { default, portrait, ...: [[pos], [target]] }  (?view=, Home, tour)
 //   hour               default local time
+//   beforeSunset       or: this many hours before sunset on the sun's date
 //   places, groups     place list (see gatech/js/data/places.js) and its groups
 //   shortNames         { placeId: short map label }
 //   section            { target, plane } default cutaway
@@ -212,6 +213,7 @@ export class SpotApp {
     // (shafts of sunlight, on the better screens: strongest with the sun low)
     if (this.fine) { const S = this.sky.sunDir, up = THREE.MathUtils.smoothstep(S.y, 0.0, 0.08); (this.post.sun ??= new THREE.Vector4()).set(S.x, S.y, S.z, up * THREE.MathUtils.lerp(1.1, 0.25, THREE.MathUtils.smoothstep(S.y, 0.1, 0.6)) * (1 - this.sky.interior)); }
     this.post.night = 1 - THREE.MathUtils.smoothstep(this.sky.sunDir.y, -0.1, 0.12);
+    { const y = this.sky.sunDir.y, s = THREE.MathUtils.smoothstep; this.post.warm = s(y, -0.06, 0.03) * (1 - s(y, 0.10, 0.36)); }
     this.post.render(this.renderer, this.scene, camera, opt);
   }
 
@@ -347,7 +349,7 @@ export class SpotApp {
     // (the time of day set earlier in this visit comes back after a reload)
     let keptT = NaN;
     try { keptT = parseFloat(sessionStorage.getItem(`${cfg.id}-time`)); } catch (e) { /* ignore */ }
-    this.setTime(params.has('t') ? parseFloat(params.get('t')) : Number.isFinite(keptT) ? keptT : (cfg.hour ?? 15.5));
+    this.setTime(params.has('t') ? parseFloat(params.get('t')) : Number.isFinite(keptT) ? keptT : cfg.beforeSunset ? this.sky.dayInfo().set - cfg.beforeSunset : (cfg.hour ?? 15.5));
     if (params.get('era') === 'built') this.setEra('built');
     if (params.get('xray')) this.setXray(true);
     if (params.get('section')) {

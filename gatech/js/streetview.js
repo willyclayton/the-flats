@@ -296,6 +296,7 @@ class MiniMap {
     if (!bp?.recs) return;
     const c = this.cv, dpr = Math.min(2, devicePixelRatio || 1);
     const W = c.clientWidth, H = c.clientHeight;
+    if (W < 4 || H < 4) return;                      // (hidden: nothing to draw on)
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const g = c.getContext('2d');
     const f = app.walk.feet, yaw = app.walk.yaw, year = app.clock.year;

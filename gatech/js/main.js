@@ -23,6 +23,7 @@ import { Humans, loadHumans } from './humans.js';
 import { Crowd } from './crowd.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
+import { FloodGlow } from './floodglow.js';
 import { buildBuildings, buildSkirts, buildingDetail, quickRays, freeAfterUpload, BUILD, obb } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
@@ -49,7 +50,7 @@ const CONFIG = {
   bounds: { x0: -2100, x1: 1800, z0: -2300, z1: 2800 },
   fly: { margin: 500, yMax: 1800, style: 'block', lock: false },   // creative-mode flight; drag to look (the mouse is never captured)
   maxDistance: 4600,
-  hour: 15.2,
+  hour: 15.2, beforeSunset: 1.25,
   fogDensity: 0.00023,
   noFitViews: ['sideline'],
   // (the stadium's own views stand over the field, whose height is known once the ground is: build())
@@ -344,7 +345,7 @@ class TheFlats extends SpotApp {
     }
     // Grant Field under its floodlights: one light over the pitch, on only on a game day after
     // dark, in the years the stadium has lights (the first documented trial was in 1929)
-    this.floods = new THREE.PointLight(0xfff3dc, 0, 420, 1.6);
+    this.floods = new THREE.PointLight(0xfff6e6, 0, 205, 1.5)   /* (its reach ends about at the stands' backs: no shadow stops it there) */;
     this.scene.add(this.floods);
 
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
@@ -386,6 +387,7 @@ class TheFlats extends SpotApp {
     // how much of the sky each place sees (shared/engine/skyvis.js)
     if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.heightAt(x, z, false) });
     scene.add(buildStars());
+    this.floodGlow = new FloodGlow(this);
 
     // places
     const places = makePlaces(records, terrain, { field: terrain.field });
@@ -571,6 +573,8 @@ class TheFlats extends SpotApp {
   }
 
   onYear(year) {
+    // the city's glow in the night sky, by the year (by rule: its brightness is not recorded)
+    { const c = Math.round(THREE.MathUtils.smoothstep(year, 1895, 1995) * 20) / 20; if (this.sky && c !== this.sky.city) { this.sky.city = c; this.sky.apply(); } }
     // (the Connector's ground before and after: the shader shows one of the two; the other is
     // not sent to be drawn at all, 270 thousand triangles; a year's margin for the change itself)
     if (this.cutMeshes) { const cy = this.terrain.cut?.year ?? -1e9; if (this.cutMeshes.now) this.cutMeshes.now.visible = year >= cy - 1; if (this.cutMeshes.before) this.cutMeshes.before.visible = year < cy + 1; }
@@ -1211,7 +1215,8 @@ class TheFlats extends SpotApp {
       const strength = y >= 2020 ? 1 : y >= 1947 ? 0.82 : y >= 1929 && y < 1932 ? 0.38 : 0;
       const on = BUILD.uNight.value * CROWD.uCrowd.value * strength;
       if (on && !this.floods.userData.set) { const sp = this.places.find((q) => q.id === 'stadium'); if (sp) { this.placeWorldPos(sp, this.floods.position); this.floods.position.y += 70; this.floods.userData.set = true; } }
-      this.floods.intensity = 2600 * on;
+      this.floods.intensity = 11000 * on;
+      this.floodGlow?.update(on);
     }
   }
   // Refresh only the year-dependent parts of the scene. No animation ticks,

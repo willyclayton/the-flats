@@ -2,9 +2,10 @@
 // own block and what faces it, in full; Downtown's and Midtown's tall buildings, as scenery.
 // Metres: x east, z south of Tech Tower. tools/trim_flats.mjs cut the data files by the same rule.
 export const BLOCK = { x0: 50, z0: -140, x1: 310, z1: 235 };
-// a building beyond the block stays only if it is on the skyline: at least this tall (metres, walls
-// and roof), and Midtown's or the Connector's side (east) or Downtown's (south)
-export const SKY_MIN = 25;
+// a building beyond the block stays only as part of Downtown or Midtown: at least this tall (metres,
+// walls and roof: three storeys up; it was 25 until the evening of 23 December 2026, and the towers
+// stood on a lawn), and Midtown's or the Connector's side (east) or Downtown's (south)
+export const SKY_MIN = 9;
 export const onSkyline = (x, z) => x > 400 || z > 300;
 // the middle of today's field, and how far from it the ground is kept in full
 export const FIELD = { x: 180.5, z: 24.7 };

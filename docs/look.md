@@ -1,0 +1,58 @@
+# The look: light, sky and the city round the stadium
+
+What makes the picture, and where to change it. The stadium itself is in
+`evidence/grant-field/architecture.md`.
+
+| What | Where |
+| --- | --- |
+| The day's sky, low sun, dusk and night | `shared/engine/sky.js`: `TWILIGHT` |
+| How strong and how warm the sun is by its height | `shared/engine/sky.js`: `apply()` |
+| Clouds, and the rose light on them after sunset | `gatech/js/clouds.js` |
+| Haze, and the tone curve | `shared/engine/atmosphere.js` |
+| Contact shade, glow, exposure, sun shafts, colour grade | `shared/engine/post.js` |
+| How much sky each place sees; the wide shadows | `shared/engine/light.js`, `skyvis.js` |
+| Walls, glass, rooms and lit windows | `gatech/js/buildings.js`: the facade shader |
+| The light on the field at a night game | `gatech/js/main.js`: `this.floods` |
+| The flares at the lamps and the lit haze | `gatech/js/floodglow.js` |
+| Which buildings are Downtown and Midtown | `gatech/js/data/scope.js`: `SKY_MIN`, `onSkyline` |
+
+## Rules
+
+- Everything is linear light until the end of `post.js`. Colours in the sky and the lights are not
+  screen colours: judge them on the finished picture, not by their numbers.
+- The sky lights the scene. `twilight()` runs in the sky you see and in the one that makes the
+  environment map and the haze, so a change there moves all three.
+- The eye adapts (`post.js`), so doubling a light does not double what you see.
+- The city's glow at night and the number of stars go by the year, by rule. No record of either is used.
+
+## The evening of 23 December 2026
+
+- **Dusk.** The day's formula turned brown and then black as the sun set. It now goes gold, rose,
+  blue and night, by the sun's height and the direction looked in.
+- **Golden hour.** A stronger low sun, gold along the horizon, a warmer grade.
+- **Night games.** The floodlight is about four times as strong and ends at the stands' backs. Each
+  bank has a flare, found from whatever carries the lamps' material in that year, so new lamps get one
+  by themselves (`landmarks.js` must list the material in `litMats`).
+- **Windows.** Lit rooms differ in colour and strength; offices are whiter than homes. Far curtain
+  walls catch the sky pane by pane.
+- **The city.** Real footprints of 9 m and up fill the ground between the towers (1,756 buildings; it
+  was 387). The survey's roof detail is kept only from 25 m. On a phone the opening view draws as many
+  triangles as before (about 695 thousand).
+- **Opening time.** The page opens an hour and a quarter before sunset on the sun's date.
+
+## Checking a change
+
+Look at six times: midday, an hour before sunset, sunset, half an hour after it, a night game, and
+late night without one. Look toward the sun and away from it, and at 1930 as well as today. With
+`?still=1`, in the console or `tests/probe.js`:
+
+```js
+const { set } = app.sky.dayInfo(), s = document.getElementById('timeSlider');
+s.max = 24; s.value = set + 0.4; s.dispatchEvent(new Event('input', { bubbles: true }));
+```
+
+## Not done
+
+- No rain or wet streets, and no lens effects beyond the flares.
+- The floodlight is one light without shadows: a player or a railing casts none at night.
+- The land west and north of the block is trees and grass on purpose: the campus was cut.

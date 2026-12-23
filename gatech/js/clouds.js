@@ -118,10 +118,14 @@ export function buildClouds(renderer, sky, size = 1024) {
       // the light on them: the sun's, whitened by the cloud; the sky's; at night the city's glow
       const c = sky.sun.color, I = sky.sunIntensity ?? 0, h = sky.horizon, d = THREE.MathUtils.clamp((s.y + 0.08) / 0.3, 0, 1);
       U.uLit.value.setRGB(c.r * I * 0.36, c.g * I * 0.36, c.b * I * 0.36);
+      // (after sunset the sun still reaches them from below: rose, then nothing)
+      const af = THREE.MathUtils.smoothstep(-s.y, -0.05, 0.02) * (1 - THREE.MathUtils.smoothstep(-s.y, 0.05, 0.17));
+      U.uLit.value.r += 0.42 * af; U.uLit.value.g += 0.13 * af; U.uLit.value.b += 0.13 * af;
       if (h) {
         const g = (h.r + h.g + h.b) / 3;
-        U.uShade.value.setRGB(g * 0.62 * d + 0.012, g * 0.66 * d + 0.010, g * 0.74 * d + 0.010);
-        U.uHaze.value.copy(h);
+        U.uShade.value.setRGB(g * 0.62 * d + 0.010 + 0.025 * af, g * 0.66 * d + 0.011 + 0.03 * af, g * 0.74 * d + 0.018 + 0.075 * af);
+        // (the horizon's mean light is brighter than the sky behind most of them once the sun is down)
+        U.uHaze.value.copy(h).multiplyScalar(THREE.MathUtils.lerp(0.22, 1, THREE.MathUtils.smoothstep(s.y, -0.10, 0.05)));
       }
     },
   };

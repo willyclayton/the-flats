@@ -54,19 +54,49 @@ export function zoneOffset(timeZone, date) {
   } catch (e) { return null; }
 }
 
+// The low sun and the hour after it. The day's formula (Preetham) knows only a sun that is up: as it
+// sank the whole sky went brown and then black. Here, by the sun's height: gold along the horizon
+// under a low sun; after it has set, orange and rose where it went down, a deep blue overhead, the
+// earth's own shadow opposite; then night, with the city's glow low down (uCity: 0 none, 1 today's).
+// The colours are set by eye, in the scene's own light.
+const TWILIGHT = /* glsl */`
+  vec3 twilight( vec3 day, vec3 d, vec3 sun ) {
+    float e = sun.y, h = max( d.y, 0.0 );
+    vec2 a = normalize( d.xz + vec2( 1e-5 ) ), b = normalize( sun.xz + vec2( 1e-5 ) );
+    float az = 0.5 + 0.5 * dot( a, b );
+    float gold = smoothstep( 0.34, 0.05, e ) * smoothstep( -0.07, 0.03, e );
+    vec3 c = day * smoothstep( -0.045, 0.05, e );
+    c += vec3( 0.80, 0.34, 0.075 ) * gold * exp( -h * 5.5 ) * ( 0.10 + 0.90 * az * az * az );
+    c += vec3( 0.20, 0.075, 0.085 ) * gold * exp( -h * 2.6 ) * az;
+    float dusk = smoothstep( 0.05, -0.03, e ), late = smoothstep( -0.05, -0.27, e );
+    if ( dusk > 0.0 ) {
+      vec3 t = mix( vec3( 0.030, 0.070, 0.205 ), vec3( 0.135, 0.175, 0.330 ), exp( -h * 3.2 ) );
+      t += vec3( 0.42, 0.135, 0.150 ) * exp( -h * 5.0 ) * ( 0.12 + 0.88 * az );
+      t += vec3( 1.50, 0.50, 0.105 ) * exp( -h * 11.0 ) * az * az * az;
+      t *= mix( vec3( 1.0 ), vec3( 0.72, 0.78, 0.95 ), ( 1.0 - az ) * exp( -h * 9.0 ) );
+      vec3 n = vec3( 0.0045, 0.0095, 0.0290 ) + vec3( 0.050, 0.030, 0.022 ) * uCity * exp( -h * 8.0 );
+      // (the glow of the sunset sinks to the horizon and goes last)
+      c += dusk * mix( t, n + t * 0.10 * exp( -h * 6.0 ), late );
+    }
+    return c;
+  }
+`;
+
 // three's Sky, changed: its light kept within what the picture's buffer holds; as a light on things
 // (`env`) without the sun's disc and the glare close round it (the sun is a light of its own), with
 // ground below the horizon, and a little less blue than it looks, as a camera set for daylight sees it
 function makeSky(env) {
   const s = new Sky(), m = s.material;
   m.uniforms.uGround = { value: new THREE.Color(0, 0, 0) };
-  m.fragmentShader = 'uniform vec3 uGround;\n' + m.fragmentShader
+  m.uniforms.uCity = { value: 1 };
+  m.fragmentShader = 'uniform vec3 uGround; uniform float uCity;\n' + TWILIGHT + m.fragmentShader
     .replace('L0 += ( vSunE * 19000.0 * Fex ) * sundisk;', env ? '' : '$&')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', env ? `
+      retColor = twilight( retColor, direction, vSunDirection );
       retColor = min( retColor, vec3( 4.0 ) );
       retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
       retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
-      gl_FragColor = vec4( retColor, 1.0 );` : 'gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+      gl_FragColor = vec4( retColor, 1.0 );` : 'retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
   return s;
 }
 
@@ -174,6 +204,7 @@ export class SkySystem {
     for (const uu of [u, ue]) {
       uu.sunPosition.value.copy(this.sunDir);
       uu.turbidity.value = u.turbidity.value; uu.rayleigh.value = u.rayleigh.value;
+      uu.uCity.value = this.city ?? 1;
       uu.mieCoefficient.value = u.mieCoefficient.value; uu.mieDirectionalG.value = u.mieDirectionalG.value;
     }
     const altDeg = alt / RAD;
@@ -182,13 +213,13 @@ export class SkySystem {
     // sun colour: warm near the horizon (Mie + Rayleigh extinction)
     const c = new THREE.Color().setRGB(1.0, lerp(0.95, 0.55, low), lerp(0.88, 0.32, low));
     this.sun.color.copy(c);
-    this.sunIntensity = 4.2 * day * lerp(1, 0.6, low * low);
+    this.sunIntensity = 4.2 * day * lerp(1, 0.86, low * low);
     this.sun.intensity = this.sunIntensity * (1 - this.interior);
     // the sky dome itself comes from the environment map; the hemisphere light
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
     this.hemiIntensity = lerp(0.05, 0.75, day) * lerp(1, 0.75, low);
     this.hemi.intensity = this.hemiIntensity * (1 - this.interior * 0.97);
-    this.nightIntensity = (HDR ? 2 : 1) * lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
+    this.nightIntensity = (HDR ? 1.35 : 1) * lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
     this.night.intensity = this.nightIntensity * (1 - this.interior * 0.97);
     this.hemi.color.setRGB(0.10, 0.11, 0.13);
     if (HDR) this.hemi.groundColor.setRGB(0.40, 0.36, 0.27); else this.hemi.groundColor.setRGB(0.80, 0.62, 0.42);
@@ -234,7 +265,7 @@ export class SkySystem {
     if (!this.horizon) return;
     const inside = this.interior;
     this.fog.color.copy(this.horizon).multiplyScalar(1 - inside * 0.98);
-    this.scene.environmentIntensity = (lerp(this.envDay, 0.02, inside) * smoothstep(-6, 4, this.alt / RAD) + 0.03);
+    this.scene.environmentIntensity = (lerp(this.envDay, 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);
   }
 
   setInterior(v) {

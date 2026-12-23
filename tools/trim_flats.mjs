@@ -1,7 +1,9 @@
 // Cuts the whole-campus data files down to The Flats (gatech/js/data/scope.js): the stadium's
 // block in full, the skyline beyond it, and the main streets out to it. Run once, on 23 December
 // 2026, on the files of gatech-history c8cf21b; running it again changes nothing more.
-//   node tools/trim_flats.mjs
+// Run once more that evening with lower buildings on the skyline (scope.js SKY_MIN).
+//   for f in osm lidar roofs ...; do git show c8cf21b:gatech/data/$f.json > gatech/data/$f.json; done
+//   rm gatech/data/ghosts.json; node tools/trim_flats.mjs
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -49,7 +51,9 @@ write('osm.json', out);
 fs.writeFileSync(file('ghosts.json'), JSON.stringify(ghosts));
 
 const pick = (o, set = ids) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => set.has(k)));
-write('lidar.json', { ...more.lidar, b: pick(more.lidar.b) });
+// (the survey's roof levels only for the block and the towers: a low building far off is a plain one)
+const tall = new Set(kept.filter((r) => !r.sky || r.h + (r.rise || 0) >= 25).map((r) => r.partOf || r.id));
+write('lidar.json', { ...more.lidar, b: pick(more.lidar.b, tall) });
 write('roofs.json', { ...more.roofs, c: pick(more.roofs.c) });
 write('pitched.json', { ...more.pitched, b: pick(more.pitched.b) });
 write('atlsurvey.json', pick(more.survey)); write('wiki.json', pick(more.wiki));

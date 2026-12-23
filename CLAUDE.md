@@ -46,13 +46,14 @@ but much of it is about the campus and is no longer here.
 
 - Frame: x east, z south, metres from Tech Tower (180 m west of the field, itself not drawn). Midfield:
   179, 24.7 to 1946; 180.5, 24.7 to 2002; 177.1, 14.45 since.
-- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full, buildings of 25 m and more to the east
+- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full, buildings of 9 m and more to the east
   and south as skyline (`r.sky`: no cards, no names). `buildCatalog` filters by it.
 - The data files were cut to it once by `tools/trim_flats.mjs`. To widen the block, take the full
   files from gatech-history again, change `scope.js`, delete `data/ghosts.json` and run it.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
 - Before 2003 the stands come from `data/stadium.js`; from 2002 on from `STADIUM` in `history.js`.
 - The crowd (`crowd.js`) reads its seats off the built-in stands, so it is hidden in a model's years.
+- How the light, the sky and the city round it are made, and how to check a change: `docs/look.md`.
 - Light, sky and haze are one linear picture: draw through `app.draw()`, never `renderer.render`.
 - Many small things go through `cell()` (`cells.js`), never one unculled mesh.
 - Phones: every control tappable at 390 px; never cover the year bar or the toolbar. Back closes what

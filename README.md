@@ -29,7 +29,8 @@ hand-made model for some years instead, put a `.glb` in `gatech/models/` and add
 | `gatech/js/data/scope.js` | what is on the block, what counts as skyline |
 | `gatech/js/tour.js` | the tour |
 | `evidence/grant-field/` | the research: chronology, photographs, registered maps |
-| `docs/` | how the shapes and dates were worked out |
+| `docs/look.md` | the light, the sky, night games and the city, and where to change them |
+| `docs/` | also how the shapes and dates were worked out |
 | `tests/` | headless checks |
 
 Run `python3 tools/stamp.py gatech` before every commit that touches code, styles, data or models.

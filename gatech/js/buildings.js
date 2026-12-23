@@ -901,7 +901,16 @@ function buildingMaterial() {
             float pane = inside * (1.0 - max(fr, bar));
             float lit = litW * uNight * (st == 7 ? 0.25 : 1.0);
             gEmis += room * pane * (1.0 - fade) * mix(vec3(1.0, 0.91, 0.8), mix(vec3(1.0, 0.57, 0.29), vec3(0.82, 0.93, 1.0), home ? var * 0.38 : var), uNight);
-            gEmis += S2L(vec3(1.0, 0.76, 0.5)) * 0.9 * lit * cover * 0.55 * fade;
+            // (from afar: each room its own lamp, offices whiter than homes, some bright and some dim)
+            float hv = h21(cell * 1.7 + seed * 13.0), office = glassy ? step(0.38, fract(seed * 5.7)) : 0.0;
+            vec3 lampC = mix(mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.76, 0.48), hv), mix(vec3(1.0, 0.86, 0.66), vec3(0.78, 0.90, 1.0), hv), office);
+            gEmis += lampC * mix(0.16, 0.95, hv * hv) * lit * cover * 0.62 * fade;
+            // from afar a curtain wall's panes do not lie quite in one plane: the sky breaks up in it
+            if (curtain > 0.5) {
+              vec2 pc = floor(vec2(x / (bayW * 2.0), (y - yb) / (storey * 2.0)));
+              float seenP = 1.0 - smoothstep(0.35, 1.1, max(fwidth(x / (bayW * 2.0)), fwidth(y / (storey * 2.0))));
+              paneSlope += (vec2(h21(pc + seed * 3.0), h21(pc.yx + seed * 11.0)) - 0.5) * 0.05 * fade * seenP;
+            }
             // the entrance: a door in the middle bay of the main wall, on the ground floor
             if (kind > 0.2) {
               float mid = floor(nb * 0.5);
@@ -1048,7 +1057,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-15';
+  m.customProgramCacheKey = () => 'gt-buildings-16';
   return m;
 }
 

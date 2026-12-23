@@ -18,7 +18,7 @@ export class Post {
   // ao: contact shading (it needs the depth as a texture); mips: how many halvings the glow has
   constructor({ ao = true, samples = 4, mips = 6 } = {}) {
     this.ao = ao; this.samples = samples; this.nMips = mips;
-    this.glow = 0.045; this.night = 0;
+    this.glow = 0.045; this.night = 0; this.warm = 0;
     this.w = this.h = 0;
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
@@ -73,7 +73,7 @@ export class Post {
           s += log(0.004 + dot(texture2D(t, u).rgb, vec3(0.2126, 0.7152, 0.0722))) * g; w += g; }
         gl_FragColor = vec4(mix(texture2D(was, vec2(0.5)).r, s / w, k), 0.0, 0.0, 1.0); }`, { t: V(null), was: V(null), k: V(1) });
     this.mEnd = pass(/* glsl */`
-      varying vec2 uv0; uniform sampler2D t, aoT, glowT, eyeT; uniform float glow, aoK, night, aspect, eyeK; uniform sampler2D farT; uniform vec4 sunAt;
+      varying vec2 uv0; uniform sampler2D t, aoT, glowT, eyeT; uniform float glow, warm, aoK, night, aspect, eyeK; uniform sampler2D farT; uniform vec4 sunAt;
       ${IGN}
       void main() {
         vec3 c = min(texture2D(t, uv0).rgb, vec3(400.0));
@@ -94,12 +94,14 @@ export class Post {
         // a film's grade, lightly: the shade a little cooler, the lights a little warmer, the colours fuller
         l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float hi = l / (l + 0.35);
         c = max(mix(vec3(l), c, 1.08), 0.0) * mix(vec3(0.955, 0.995, 1.05), vec3(1.03, 1.0, 0.955), hi);
+        // (under a low sun a camera set for daylight sees everything warm)
+        c *= mix(vec3(1.0), mix(vec3(1.0, 0.985, 0.97), vec3(1.09, 1.0, 0.86), hi), warm);
         vec2 v = (uv0 - 0.5) * vec2(min(aspect, 1.4), 1.0); c *= 1.0 - 0.2 * smoothstep(0.12, 0.95, dot(v, v));
         c *= 1.0 + (ign(gl_FragCoord.xy) - 0.5) * 0.016;
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`, { t: V(null), aoT: V(null), glowT: V(null), eyeT: V(null), glow: V(0), aoK: V(1), night: V(0), aspect: V(1), eyeK: V(1), farT: V(null), sunAt: V(new THREE.Vector4()) }, { toneMapped: true });
+      }`, { t: V(null), aoT: V(null), glowT: V(null), eyeT: V(null), glow: V(0), warm: V(0), aoK: V(1), night: V(0), aspect: V(1), eyeK: V(1), farT: V(null), sunAt: V(new THREE.Vector4()) }, { toneMapped: true });
   }
 
   setSize(w, h) {
@@ -156,7 +158,7 @@ export class Post {
       const S = this.sun, a = u.sunAt.value; a.set(0, 0, 0, 0);
       if (S && S.w > 0) { const p = this._p ??= new THREE.Vector4(); p.set(S.x, S.y, S.z, 0).applyMatrix4(camera.matrixWorldInverse); const f = -p.z; if (f > 0.05) { p.applyMatrix4(camera.projectionMatrix); a.set(p.x / p.w * 0.5 + 0.5, p.y / p.w * 0.5 + 0.5, S.w * Math.min(1, f * 1.5), 0); } }
     }
-    u.glow.value = this.glow + 0.05 * this.night; u.night.value = this.night; u.aspect.value = this.w / this.h;
+    u.glow.value = this.glow + 0.05 * this.night; u.night.value = this.night; u.warm.value = this.warm; u.aspect.value = this.w / this.h;
     this.draw(r, this.mEnd, null);
     r.shadowMap.needsUpdate = need; r.autoClear = auto; I.render.calls = calls; I.render.triangles = tris;
   }
