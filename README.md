@@ -5,6 +5,10 @@
 A spin-off of [gatech-history](https://github.com/willyclayton/gatech-history), to be cut down to just
 Georgia Tech's football stadium, year by year. For now it is still the full campus model described below.
 
+Open the [Blender stadium model](models/Bobby-Dodd.blend) and use the frame number as the year.
+It opens in 2023. See the [architecture notes](evidence/grant-field/architecture.md) for sources,
+uncertainties and instructions for rebuilding the model from the browser geometry.
+
 ## Georgia Tech, year by year (the original)
 
 An explorable 3D model of Georgia Tech's campus in any year from 1885 to today, served as a static

@@ -934,13 +934,16 @@ export const STADIUM = {
     // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the
     // north upper deck and the rest for 2003: evidence/grant-field/chronology.md, 2001-2003. All
     // were 2003 here until 9 December 2026: in 2002 the east deck of 1962 hung over nothing)
-    { side: 'W', y: 2003, rows: 35, out: 32, tread: 0.88, riser: 0.4, len: 112, mitre: 1, key: 'W03' },
+    { side: 'W', y: 2003, rows: 30, out: 32, tread: 0.88, riser: 0.4, len: 112, mitre: 1, key: 'W03' },
     { side: 'E', y: 2002, rows: 19, out: 32, tread: 0.9, riser: 0.36, len: 112, mitre: 1, key: 'E03' },
     { side: 'N', y: 2002, rows: 31, out: 56, tread: 0.9, riser: 0.34, len: 64, mitre: 1, key: 'N03' },
     { side: 'S', y: 2002, rows: 18, out: 56, tread: 0.9, riser: 0.36, len: 64, mitre: 1, key: 'S03' },
-    { side: 'W2', y: 2003, rows: 27, out: 62, y0: 14, tread: 0.9, riser: 0.7, len: 140, shift: 5 },
-    { side: 'E2', y: 2003, rows: 24, out: 47, y0: 6.5, tread: 0.9, riser: 0.7, len: 130, shift: 3 },
-    { side: 'N2', y: 2003, rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 96, shift: 26 },
+    { side: 'W2', y: 2003, rows: 27, out: 62, y0: 18, tread: 0.9, riser: 0.55, len: 140, shift: 5, bay: 11.7, aisle: 20, voms: { row: 8, rows: 4, every: 20 } },
+    { side: 'E2', y: 2003, rows: 24, out: 47, y0: 6.5, tread: 0.9, riser: 0.7, len: 130, shift: 3, bay: 8.1, aisle: 16.2 },
+    { side: 'N2', y: 2003, g: 2024, rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 96, shift: 26, bay: 8 },
+    // NE removal for Fanning. Keep the west edge fixed. Width inferred from two
+    // sections plus part of a third, not a post-construction survey.
+    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 64, shift: 42, bay: 8 },
   ],
 };
 

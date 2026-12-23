@@ -76,7 +76,7 @@ export const GRANT_FIELD = {
     // gateways between two Mission-gabled towers (the alumni office in the east one). Plan from
     // the 1949 aerial (the towers 147..153 x 134..138 and 202.5..209 x 133..137); the heights
     // counted off the 1925 photograph of the entrance (a gate 3.7 m wide, the parapet about
-    // 8.5 m, the towers a third higher); eleven gateways. The gables' curved tops are not drawn.
+    // 8.5 m, the towers a third higher); eleven gateways. The curved gable profile follows al25.
     // It went with the south stand (the end of the front itself is not recorded)
     { id: 'front25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[153, 136.6], [202.5, 136.6]], ground: true,
       w: 0.6, h: 8.5, look: BACK.gates, bay: 4.5 },
@@ -123,7 +123,7 @@ export const GRANT_FIELD = {
       at: [[249.8, -20.0, 4.3, 23.3], [249.8, 23.0, 4.3, 23.3], [249.8, 57.0, 4.3, 23.3]] },
     // the west upper deck of 1967 (twelve bays), over Fowler Street: it still stands (lidar)
     { id: 'west67', kind: 'stand', deck: true, y: 1967, g: 2003, how: 'measured', src: ['lidar'], line: [[115.1, -60.5], [115.1, 79.5]],
-      rows: 27, tread: 0.9, riser: 0.7, y0: 14, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 11.7, aisle: 23.4, columns: false },
+      rows: 27, tread: 0.9, riser: 0.7, y0: 14, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 11.7, aisle: 20, voms: { row: 8, rows: 4, every: 20, walls: false } },
     { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 2003, how: 'placed', src: ['hsr'], o0: 24.6, w: 4, h: 2.6, bay: 2.4 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their

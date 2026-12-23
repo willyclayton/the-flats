@@ -152,7 +152,10 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
   sheet draws them. `not_today` for its streets that are gone under something of today.
   After any run: `git diff --stat gatech/data/sanborn.json` and the report's "Numbers" line
   (every old building must keep its number).
-- **Grant Field's stands**: dated pieces in `gatech/js/data/stadium.js`.
+- **Grant Field's stands** use dated pieces in `gatech/js/data/stadium.js` and the later bowl
+  in `gatech/js/data/history.js`. Run `node tests/grant_model.mjs` and
+  [regenerate the Blender file](../evidence/grant-field/architecture.md) after mesh changes.
+  Lamp assemblies are aimed before attachment, in coordinates relative to the pitch.
 - **A photograph for a card**: `gatech/data/photos.json` via the `gen_*` tools (never by hand).
 
 Every entry's `note`/`src` says the source in words a visitor can read ("traced from the aerial
