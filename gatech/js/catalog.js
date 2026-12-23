@@ -15,6 +15,7 @@ import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
+import { keepRecords } from './data/scope.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
@@ -440,7 +441,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const [cx, cz] = m ? [m.domePart.cx, m.domePart.cz] : L.at;
       ring = circleRing(cx, cz, L.round, 48);
       L.at = [cx, cz];
-    } else ring = rectRing(L.at[0], L.at[1], L.w, L.d, L.rot || 0);
+    } else if (L.at) ring = rectRing(L.at[0], L.at[1], L.w, L.d, L.rot || 0);
+    else continue;                      // (it stood on the outline of a building this map leaves out)
     const look = L.look;
     const storey = STOREY[look] || 3.8;
     const lv = L.lv ?? Math.max(1, Math.round((L.h || 8) / storey));
@@ -760,7 +762,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     }
   }
   for (const r of out) if (!r.arch && ARCHITECTS[r.id]) r.arch = ARCHITECTS[r.id];
-  return out;
+  return more.whole ? out : keepRecords(out);   // (the stadium's block and the skyline: data/scope.js)
 }
 
 // Heights and roof shapes measured by the USGS lidar survey (data/lidar.json, made by

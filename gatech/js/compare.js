@@ -1,5 +1,6 @@
 // One WebGL scene, two stills. Only changing a year needs another render.
 // Both renders use exactly the same camera, even if a later building occupies it.
+import { stadiumName, shortName, holds } from './data/site.js';
 import { YEAR0, YEAR1, MILESTONES } from './data/site.js';
 
 export function bindComparison(app) {
@@ -27,8 +28,7 @@ export function bindComparison(app) {
     canvas.height = Math.round(scale * source.height);
     app.renderYear(year, camera);
     canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-    const count = app.clock.count(year);
-    dialog.querySelectorAll('output')[index].textContent = count + ' campus building' + (count === 1 ? '' : 's');
+    dialog.querySelectorAll('output')[index].textContent = [shortName(stadiumName(year)), holds(year) && 'seats ' + holds(year)].filter(Boolean).join(', ');
   }
   function refresh(indices) {
     const original = app.clock.year;

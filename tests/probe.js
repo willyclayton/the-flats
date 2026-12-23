@@ -19,7 +19,7 @@ async function serve(page) {
   const page = await browser.newPage({ viewport: { width: +w, height: +h } });
   await serve(page);
   const logs = [];
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'log') logs.push(m.type() + ': ' + m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'log') logs.push(m.type() + ': ' + m.text() + ' ' + (m.location()?.url || '')); });
   page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
   await page.goto('http://localhost:8123/' + path, { waitUntil: 'load' });
   try { await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 200000 }); } catch (e) { logs.push('timeout'); }
