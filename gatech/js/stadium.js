@@ -886,8 +886,9 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   const fieldYaw = Math.sign(yaw)*Math.PI/2;
   const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
   // Surface below main's transparent field markings, shared with GLBs
-  // that leave painting the pitch to the native renderer.
-  for (const era of [{y:1971,g:1995,c:[180.5,24.7],synthetic:'#43815a'}, {y:2020, synthetic:'#33734a'}]) {
+  // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
+  // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg); that of 1971-94 is illustrative.
+  for (const era of [{y:1971,g:1995,c:[180.5,24.7],synthetic:'#4a7a38'}, {y:2020, synthetic:'#43692f'}]) {
     const turf = new THREE.Mesh(new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
       new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
     turf.name = 'Synthetic turf '+era.y;

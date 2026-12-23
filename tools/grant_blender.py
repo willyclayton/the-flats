@@ -79,7 +79,7 @@ def flat(name, rects, colors, start=1911, end=99999):
 
 flat('Grade', [rectangle(0,0,0,1800,1800)], [0x77796b])
 flat('Infield', [rectangle(0,0,0.28,63,112)], [0x426a3b],1913)
-for era in model['fields'] + [dict(c=[model['cx'],model['cz']], y=2003, g=2020), dict(c=[model["cx"],model["cz"]], y=2020, g=99999, synthetic="#33734a")]:
+for era in model['fields'] + [dict(c=[model['cx'],model['cz']], y=2003, g=2020), dict(c=[model["cx"],model["cz"]], y=2020, g=99999, synthetic="#43692f")]:
     x, y = era['c'][0]-model['cx'], model['cz']-era['c'][1]
     a, b = era['y'], era['g']
     synthetic = era.get('synthetic')

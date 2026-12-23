@@ -8,8 +8,10 @@ app shell in `shared/`; three.js r170 is vendored. The root `index.html` redirec
 but secondary. Downtown and Midtown as a simple skyline. Everything else stays cut: do not bring the
 campus, the yearbook, directions, rides or stories back.
 
-**Blender models** are coming from another agent: `gatech/models/README.md` is the hand-off, and
-`gatech/js/models.js` swaps them in by year.
+**The stadium's architecture** (`gatech/js/grantArchitecture.js`, `buildBowl` in `stadium.js`) came from Codex, with
+`models/Bobby-Dodd.blend` generated from it: `evidence/grant-field/architecture.md` says how to rebuild it and what is
+conjecture, `game-day.md` the crowds, turf and lights. Run `node tests/grant_model.mjs` after changing it. The app
+can also swap in a hand-made `.glb` by year (`gatech/js/models.js`, `gatech/models/README.md`); none is used.
 
 Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
 `gatech/js/data/stadium.js` (each piece and how far to trust its shape), `docs/playbook.md` (the

@@ -34,7 +34,7 @@ export const GRANT_FIELD = {
   fields: [
     { y: 1913, g: 1947, c: [179, 24.7], how: 'placed' },
     { y: 1947, g: 1971, c: [180.5, 24.7], hatch: [1947, 1958], how: 'measured', src: ['a49', 'bp52'] },
-    { y: 1971, g: 1995, c: [180.5, 24.7], synthetic: '#43815a', how: 'placed', src: ['GTAA 2020 turf'] },
+    { y: 1971, g: 1995, c: [180.5, 24.7], synthetic: '#4a7a38', how: 'placed', src: ['GTAA 2020 turf'] },
     { y: 1995, g: 2003, c: [180.5, 24.7], how: 'placed', src: ['GTAA 2020 turf'] },
   ],
   pieces: [
