@@ -1,4 +1,6 @@
-# Bobby Dodd history
+# The Flats
+
+**Bobby Dodd Stadium at Grant Field, year by year.**
 
 A spin-off of [gatech-history](https://github.com/willyclayton/gatech-history), to be cut down to just
 Georgia Tech's football stadium, year by year. For now it is still the full campus model described below.
