@@ -40,6 +40,12 @@ def material(key):
         tex.image=bake(key)
         m.node_tree.links.new(tex.outputs[0],bs.inputs['Base Color'])
         m.use_backface_culling=True
+        if key=='glass':
+            bs.inputs['Alpha'].default_value=.42
+            m.surface_render_method='BLENDED'
+        if key=='light':
+            bs.inputs['Emission Color'].default_value=(1,.92,.69,1)
+            bs.inputs['Emission Strength'].default_value=.65
         bs.inputs['Metallic'].default_value=.48 if key in ('silver','steel') else 0
         bs.inputs['Roughness'].default_value=.21 if key=='glass' else .48 if key in ('silver','gold') else .82
         mats[key]=m
@@ -136,6 +142,105 @@ for s in [-1,1]:
     for j in range(36):
         box('navy',s*31.91,(j-17.5)*3,.57,.15,2.98,1.16)
     rail((s*31.92,-54),(s*31.92,54),1.15,2.6,.69)
+
+# Mirrored stand-local layout. Columns are distance along row, depth and
+# height, all relative to field centre, before applying field bearing.
+def seating(side,angle,length,offset,rows,tread,rise,shift=0,lift=0,spacing=14,opening=None):
+    def item(m,x,d,z,w,b,h):
+        x+=shift
+        d+=offset
+        box(m,cos(angle)*x+sin(angle)*d,sin(angle)*x-cos(angle)*d,z,w,b,h,angle)
+    for r in range(rows):
+        depth=tread*(r+.68)
+        half=length/2+(depth if lift==0 else 0)
+        level=lift+.8+(r+1)*rise
+        spans=[(-half+.1,half-.1)]
+        def cut(center,radius):
+            prev=spans[:]
+            spans.clear()
+            for a,b in prev:
+                if a<center-radius: spans.append((a,min(b,center-radius)))
+                if b>center+radius: spans.append((max(a,center+radius),b))
+        for k in range(-10,11):
+            cut((k+(.0 if side=='E2' else .5))*spacing,.71)
+            if opening and opening[0]<=r<sum(opening):
+                cut((k+(.5 if side=='E2' else 0))*spacing,1.81)
+        for a,b in spans:
+            if b-a<.5: continue
+            mid=(a+b)/2
+            item('silver',mid,depth,level+.343,b-a,.295,.065)
+            item('steel',mid,depth,level+.187,b-a,.075,.25)
+            if side=='E' and abs(mid)<23:
+                for k in range(math.floor((b-a)/.58)):
+                    x=a+.29+k*.58
+                    item('navy',x,depth+.16,level+.575,.536,.084,.442)
+                    item('navy',x,depth-.02,level+.397,.535,.348,.06)
+    if opening:
+        for k in range(-4,5):
+            x=(k+(.5 if side=='E2' else 0))*spacing
+            if abs(x)+2>length/2: continue
+            z=lift+.8+opening[0]*rise
+            d=opening[0]*tread
+            for sign in (-1,1):
+                for i in range(5):
+                    item('steel',x+sign*1.62,d+.22+i*.54,z+2.95,.052,.052,.77)
+                item('silver',x+sign*1.62,d+1.4,z+3.32,.07,2.58,.07)
+
+def row_kit(name,year,end,focus,*args):
+    kit('seats-'+name,year,end,102,focus=focus,turn=.154)
+    seating(*args)
+row_kit('west',2003,99999,[-56,12,0],'W',-pi/2,112,32,30,.88,.4)
+row_kit('east',2003,99999,[47,8,0],'E',pi/2,112,32,19,.9,.36)
+row_kit('south',2003,99999,[0,6,67],'S',0,64,56,18,.9,.36)
+row_kit('north',2003,99999,[0,10,-70],'N',pi,64,56,31,.9,.34)
+row_kit('west-upper',2003,99999,[-71,25,0],'W2',-pi/2,140,62,27,.9,.55,-5,18,20,(8,4))
+row_kit('east-upper',2003,99999,[56,18,0],'E2',pi/2,130,47,30,.72,.56,3,6.5,16.25,(10,5))
+for start,end,length,shift in [(2003,2024,96,26),(2024,99999,64,42)]:
+    row_kit('north-'+str(start),start,end,[-shift,20,-98],'N2',pi,length,84,38,.95,.6,shift,10.5)
+
+kit('west-suites',2003,reach=134,focus=[-58,15,0],turn=.154)
+for h in [12.8,15.35]:
+    for j in range(23):
+        y=(j-11)*4.8
+        # Matte recess, ceiling lamps, table, chair backs, mullions.
+        box('dark',-58.19,y,h+1.34,.05,4.77,1.56)
+        box('light',-58.13,y,h+1.98,.06,2.35,.048)
+        box('wood',-58.05,y,h+.98,.17,4.52,.082)
+        for i in [-1.65,-.55,.55,1.65]:
+            box('steel',-58.1,y+i,h+1.16,.10,.55,.52)
+        box('glass',-57.95,y,h+1.35,.038,4.77,1.52)
+        for k in [-2.4,0,2.4]: box('silver',-57.89,y+k,h+1.35,.08,.061,1.62)
+
+kit('board-truss',2009,reach=165,focus=[0,19,78],turn=.154)
+for x in [-13,-6.5,0,6.5,13]:
+    for k in range(4):
+        a=14+k*4
+        beam('steel',(x, -78.15,a),(x,-79.65,a+4),.15,.15)
+        beam('steel',(x,-79.65,a),(x,-78.15,a+4),.15,.15)
+    box('steel',x,-79.65,22,.24,.24,16)
+for z in [15,21,29]:
+    box('steel',0,-79,z,28,1.82,.15)
+    rail((-14,-79.9),(14,-79.9),z)
+for s in [-1,1]:
+    for i in range(33):
+        y=-63+i*4+(5 if s<0 else 3)
+        x=s*(61.65 if s<0 else 46.65)
+        z=18.05 if s<0 else 6.55
+        box('bronze' if i%4==0 else 'navy',x,y,z,.08,3.96,.81)
+        box('white',x-s*.05,y,z,.025,.09,.66)
+
+kit('reflectors',2003,reach=156)
+for x,ys,z,h,rows in [(93,[-18,20,57.5],31.2,10.7,6),(249.8,[-20,23,57],23.3,5.6,4)]:
+    mid=Vector((x-177.1,0,z+h-.3))
+    normal=Vector((180.5-x,0,1-z-h)).normalized()
+    up=Vector((-normal.z,0,normal.x))
+    for y in ys:
+        mid.y=14.45-y
+        for i in range(12):
+            for j in range(rows):
+                pt=mid+Vector((0,i-5.5,0))+up*((j-(rows-1)/2)*(7/6 if rows==6 else 1.25))
+                beam('steel',pt+normal*.31,pt+normal*.64,.71,n=8)
+                beam('light',pt+normal*.64,pt+normal*.68,.584,n=8)
 
 # EXPORT
 for entry in manifest:

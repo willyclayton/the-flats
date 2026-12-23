@@ -40,5 +40,142 @@
     "to": 99999,
     "distance": 165,
     "from": 2003
+  },
+  {
+    "file": "seats-west.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      -56,
+      12,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-east.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      47,
+      8,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-south.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      0,
+      6,
+      67
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-north.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      0,
+      10,
+      -70
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-west-upper.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      -71,
+      25,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-east-upper.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      56,
+      18,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-north-2003.glb",
+    "mode": "add",
+    "to": 2024,
+    "distance": 102,
+    "focus": [
+      -26,
+      20,
+      -98
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-north-2024.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      -42,
+      20,
+      -98
+    ],
+    "turn": 0.154,
+    "from": 2024
+  },
+  {
+    "file": "west-suites.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 134,
+    "focus": [
+      -58,
+      15,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "board-truss.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 165,
+    "focus": [
+      0,
+      19,
+      78
+    ],
+    "turn": 0.154,
+    "from": 2009
+  },
+  {
+    "file": "reflectors.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 156,
+    "from": 2003
   }
 ]

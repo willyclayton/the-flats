@@ -39,10 +39,10 @@ async function serve(page) {
       const a=window.__app,c=a.camera,t=a.terrain,models=a.landmarks.models;
       const gy=t.heightAt(177.1,14.45);
       const modern=year>=2003,old=year<1947;
-      const street=modern?[254,21]:year>=1947?[91,78]:year>=1925?[201,153]:[151,89];
+      const street=modern?[250.3,23]:year>=1947?[91,78]:year>=1925?[201,153]:[151,89];
       const [pos,aim]={
        air:[[303,179,-165],[176,5,14]],
-       seat:modern?[[173,5.3,83],[137,10,-30]]:year===1911?[[137,3,55],[200,1,47]]:old?[[122,6.3,10],[212,4,40]]:[[130,6.7,13],[231,5,25]],
+       seat:modern?[[173,7.56,83],[137,10,-30]]:year===1911?[[137,3,55],[200,1,47]]:old?[[122,6.8,10],[212,4,40]]:[[130,7.4,13],[231,5,25]],
        street:[[street[0],t.heightAt(...street,0,year)-gy+1.7,street[1]],modern?[243,5,10]:year>=1947?[109,7,68]:year>=1925?[175,5,135]:[136,2,60]],
        field:[[177,1.7,14],[131,9,10]],
        north:[[135,2,-106],[147,11,-77]],

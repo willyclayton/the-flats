@@ -477,7 +477,26 @@ export function sweepStand(pts, centre, groundAt, spec) {
         }
         return [x, y, z, r0, r1, al, lk];
       };
-      quad(v(a, i), v(a, i + 1), v(b, i), v(b, i + 1));
+      // Split each affected row into quads so both the tread and the
+      // crowd generator stop at the cheeks of the stairwell.
+      const rowIndex = b.kind === 'tread' ? b.row-1 : b.kind === 'riser' ? b.row : -1;
+      if (deck && vom && rowIndex >= vom.row && rowIndex < vom.row+vom.rows) {
+        const lo=sf[i], hi=sf[i+1];
+        const sample=(q,u)=>{
+          const left=v(q,i), right=v(q,i+1), t=(u-lo)/(hi-lo);
+          for (const j of [0,2,5]) left[j]+=t*(right[j]-left[j]);
+          return left;
+        };
+        let start=lo;
+        const span=end=>{
+          if (end>start) quad(sample(a,start),sample(a,end),sample(b,start),sample(b,end));
+        };
+        for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) {
+          span(u-1.51);
+          start=u+1.51;
+        }
+        span(hi);
+      } else quad(v(a, i), v(a, i + 1), v(b, i), v(b, i + 1));
     }
     if (deck) {
       // the underside: from the foot of the fascia up to the back, facing down

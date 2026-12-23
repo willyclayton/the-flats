@@ -78,7 +78,13 @@ export function deckFrame(p,len,depth,top) {
     for (let x=-Math.floor((len/2-1.75-(v.offset||0))/v.every)*v.every-(v.offset||0); x<len/2-1.75; x+=v.every) {
       for (const side of [-1,1]) box(x+side*1.63,y+1.29,z+1.45,0.24,2.58,2.9,trim);
       box(x,y+2.52,z+2.76,3.5,0.26,0.5,trim);
-      box(x,y+1.22,z+0.03,3.04,2.44,0.16,shadow);
+      const depth = v.rows*p.tread;
+      box(x,y+1.22,z+depth-.09,3.04,2.57,0.16,shadow);
+      box(x,y-.1,z+depth/2,3.1,.2,depth,0x696968);
+      for (const sign of [-1,1]) {
+        box(x+sign*1.59,y+1.28,z+depth/2,.16,2.58,depth,0x87847c);
+        box(x+sign*1.42,y+.96,z+depth/2,.06,.06,depth,trim);
+      }
     }
   }
   return mesh();
