@@ -29,3 +29,11 @@ python3 tools/stamp.py gatech
 ```
 
 The web app uses the procedural Three.js geometry directly. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
+
+## Ground-level reconstruction
+
+### Field
+
+The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. The postwar H window originally began in 1947 in the detail draft and now starts with the aerial. Unresolved transitions are left blank.
+
+The 2005 and 2014 stadium views show lettering on green. The 2018 image shows outlined lettering, the 2020 view is too distant to fix the change, and cm_d6dc6bed54bd (2025) confirms the dark fill, gold lettering with light edges and broad white perimeter. Apply that treatment from the confirmed view. Letterforms, paint widths and the distribution of movable benches and pylons are visual approximations. Modern team-area props follow the rebuilt field and the front wall of the lower bowl. Their individual installation dates are unknown.

@@ -5,6 +5,29 @@
 // model stands in place of the drawn stands. Each is fetched the first time its years are near.
 import * as THREE from 'three';
 
+// Blender linked duplicates share mesh and material. Collapse them per kit
+// without touching arbitrary replacement scenes (skins, animations etc.).
+function instanceKit(scene) {
+  const sets = new Map();
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    const k = o.geometry.uuid + o.material.uuid;
+    if (!sets.has(k)) sets.set(k, []);
+    sets.get(k).push(o);
+  });
+  const group = new THREE.Group();
+  for (const set of sets.values()) {
+    const {geometry,material} = set[0];
+    const mesh = new THREE.InstancedMesh(geometry,material,set.length);
+    set.forEach((o,i) => mesh.setMatrixAt(i,o.matrixWorld));
+    mesh.name = set[0].name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
+}
+
 const NEAR = 6;      // years ahead of its own a model is fetched
 
 export class Models {
@@ -19,19 +42,32 @@ export class Models {
     this.list = (list || []).filter((m) => m.file && Number.isFinite(m.from)).map((m) => ({ ...m, to: m.to ?? 99999, obj: null, state: 'idle' }));
   }
   // the model standing in for the drawn stadium in a year (once it has arrived)
-  at(year) { return this.list.find((m) => m.obj && year >= m.from && year < m.to) || null; }
-  show(year) {
+  at(year) { return this.list.find((m) => m.mode !== 'add' && m.obj && year >= m.from && year < m.to) || null; }
+  show(year, eye = this.eye) {
+    this.eye = eye;
     const on = this.at(year);
     for (const m of this.list) {
-      if (m.obj) m.obj.visible = m === on;
-      if (m.state === 'idle' && year >= m.from - NEAR && year < m.to + NEAR) this.fetch(m);
+      if (m.mode === 'add') {
+        const [x,y,z] = m.origin || this.originIn(m.from);
+        const [dx,dy,dz] = m.focus || [0,0,0];
+        const near = eye && Math.hypot(eye.x-x-dx,eye.y-y-dy,eye.z-z-dz) <= (m.distance ?? 150);
+        const active = !on && year >= m.from && year < m.to && near;
+        if (m.obj) m.obj.visible = !!active;
+        if (active && m.state === 'idle') this.fetch(m);
+      } else {
+        if (m.obj) m.obj.visible = m === on;
+        if (m.state === 'idle' && year >= m.from - NEAR && year < m.to + NEAR) this.fetch(m);
+      }
     }
   }
   async fetch(m) {
     m.state = 'loading';
     try {
       const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-      const { scene } = await new GLTFLoader().loadAsync(this.base + m.file);
+      const path = this.base + m.file;
+      const hash = globalThis.__dataV?.[path];
+      let { scene } = await new GLTFLoader().loadAsync(hash ? path + "?v=" + hash : path);
+      if (m.mode === 'add') scene = instanceKit(scene);
       scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } if (o.isLight || o.isCamera) o.visible = false; });
       if (m.scale) scene.scale.setScalar(m.scale);
       if (m.turn) scene.rotation.y = -m.turn * Math.PI / 180;       // (degrees clockwise from above)

@@ -1198,6 +1198,7 @@ class TheFlats extends SpotApp {
     return out;
   }
   syncLighting() {
+    this.landmarks.models?.show(this.clock.year, this.camera.position);
     // (the crowd sits in the drawn stands: a Blender model of the year has none of its seats)
     if (this.crowd) this.crowd.group.visible = !this.landmarks.models?.at(this.clock.year);
     this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);

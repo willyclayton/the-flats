@@ -48,3 +48,9 @@ coordinates subtract midfield, then flip z: `X = x - cx`, `Y = -(z - cz)`.
 Natural spans for a model: 1915, 1925, 1947, 1958, 1962, 1967, 1986, 2003.
 
 The game-day crowd sits in the built-in stands only, so it is not shown in a model's years yet.
+
+## Additive kits
+
+Set `"mode": "add"` for concurrent details that never replace a stand or suppress spectators. The optional `distance` is metres from `focus` (east, up, south relative to the kit origin). Only active years within that radius request a file. Loaded meshes stay cached. Replacement models take precedence. The additive path expects static linked meshes without animation. It batches shared primitives into InstancedMesh groups.
+
+Run `blender -b -t 4 --python-exit-code 1 -P tools/stadium_detail.py` from the root to regenerate the kits, manifest and models/Grant-details.blend. Isolate one collection at a time in Blender, as the origins differ by era. Stamp after exporting.

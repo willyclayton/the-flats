@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "file": "goal-H.glb",
+    "mode": "add",
+    "to": 1945,
+    "distance": 340,
+    "from": 1925
+  },
+  {
+    "file": "goal-H-postwar.glb",
+    "mode": "add",
+    "to": 1961,
+    "distance": 340,
+    "from": 1952
+  },
+  {
+    "file": "goal-fork.glb",
+    "mode": "add",
+    "to": 1975,
+    "distance": 340,
+    "from": 1974
+  },
+  {
+    "file": "goal-single.glb",
+    "mode": "add",
+    "to": 2003,
+    "distance": 340,
+    "from": 1985
+  },
+  {
+    "file": "goal-modern.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 340,
+    "from": 2003
+  },
+  {
+    "file": "team-area.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 165,
+    "from": 2003
+  }
+]

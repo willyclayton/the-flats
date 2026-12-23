@@ -106,7 +106,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         }
       }, f.hatch[0], f.hatch[1], 1, f.c);
     }
-    fieldPaint((c, W, H) => {
+    const branding = dark => (c, W, H) => {
       const gold = '#c4a85a', navy = '#0b2a4a';
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
       c.font = `bold ${Math.round(H * 0.36)}px Georgia, "Times New Roman", serif`;
@@ -115,12 +115,25 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       const ez = W * (9.14 / 109.7);
       for (const [x, rot] of [[ez / 2, -Math.PI / 2], [W - ez / 2, Math.PI / 2]]) {
         c.save(); c.translate(x, H / 2); c.rotate(rot);
-        c.font = `bold ${Math.round(ez * 0.5)}px Georgia, "Times New Roman", serif`;
-        c.lineWidth = ez * 0.06; c.strokeStyle = navy; c.strokeText('GEORGIA TECH', 0, 0);
-        c.fillStyle = gold; c.fillText('GEORGIA TECH', 0, 0);
+        if (dark) {
+          c.fillStyle = '#112b48';
+          c.fillRect(-H/2+3,-ez/2+3,H-6,ez-6);
+        }
+        c.font = `900 ${Math.round(ez*0.73)}px Arial, sans-serif`;
+        c.scale(H*0.83/c.measureText('GEORGIA TECH').width,1);
+        c.lineWidth = ez*0.044;
+        c.strokeStyle = dark ? '#fffdf2' : navy;
+        c.strokeText('GEORGIA TECH',0,0);
+        c.fillStyle = gold; c.fillText('GEORGIA TECH',0,0);
         c.restore();
       }
-    }, 2003, 99999, 1);
+      if (dark) {
+        c.strokeStyle = '#faf9ed'; c.lineWidth = H*0.026;
+        c.strokeRect(0,0,W,H);
+      }
+    };
+    fieldPaint(branding(false),2003,2025,1);
+    fieldPaint(branding(true),2025,99999,1);
     // before 2003: every stand, the track, the press box and the lights from the photographs and
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
