@@ -50,3 +50,21 @@ for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,4,3],[2023,4,3],[2024
   }
 }
 console.log('Modern Blueprint footprints match stand geometry');
+
+// The isolated Blender export is centered at zero. In the browser the same
+// geometry must include the field translation and independently handle winding.
+const THREE = await import('three');
+const {buildBowl} = await import('../gatech/js/stadium.js');
+const {STADIUM} = await import('../gatech/js/data/history.js');
+for(const ez of [-1,1]) {
+  const frame = new THREE.Group(), plan = [];
+  frame.position.set(177,-18,14);
+  frame.rotation.y = Math.atan2(-ez,0);
+  buildBowl(STADIUM.stands,frame,()=>{},new THREE.MeshBasicMaterial(),{cx:177,cz:14,ex:0,ez},plan);
+  const first = id=>plan.find(p=>p.id===id).ring[0];
+  assert(Math.abs(first('W032003')[0]-145)<1e-6);
+  assert(Math.abs(first('E032002')[0]-209)<1e-6);
+  assert(Math.abs(first('N22024')[1]+70)<1e-6);
+  assert(Math.abs(first('S032002')[1]-70)<1e-6);
+}
+console.log('World translation and both field windings passed');

@@ -1105,7 +1105,7 @@ class TheFlats extends SpotApp {
     this.blueprint.setActive(on);
     if (on) this.markView(null);          // (the plan is not one of the views: no view's chip stays lit beside it)
     document.querySelector('#viewChips .bp-chip')?.classList.toggle('on', on);
-    if (on) this.ui.toast?.('Blueprint: drag to move, scroll or pinch to zoom, click a building');
+    if (on) this.ui?.toast?.('Blueprint: drag to move, scroll or pinch to zoom, click a building');
   }
   // What the page opens on: the whole stadium from the north-west, Downtown behind it.
   mainFrame() {

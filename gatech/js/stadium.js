@@ -885,6 +885,22 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   const yaw = Math.atan2(-F.ez,F.ex);
   const fieldYaw = Math.sign(yaw)*Math.PI/2;
   const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
+  // Surface below main's transparent field markings, shared with GLBs
+  // that leave painting the pitch to the native renderer.
+  for (const era of [{y:1971,g:1995,c:[180.5,24.7],synthetic:'#43815a'}, {y:2020, synthetic:'#33734a'}]) {
+    const turf = new THREE.Mesh(new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
+      new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
+    turf.name = 'Synthetic turf '+era.y;
+    turf.userData.field = true;
+    turf.position.y = 0.35;
+    if (era.c) {
+      turf.position.set(era.c[0]-F.cx,0.35,era.c[1]-F.cz).applyAxisAngle(new THREE.Vector3(0,1,0),-yaw);
+      turf.rotation.y = Math.PI/2-yaw;
+    }
+    frame.add(turf);
+    add(turf,era.y,era.g ?? 99999,0.01);
+    turf.castShadow = false;
+  }
   const screen = southBoard();
   const letters = boardLetters();
   letters.position.z = 1.05;

@@ -17,6 +17,7 @@ export const parts = [];
 const pending = [];
 function add(obj,y,g=99999) { pending.push([obj,y,g]); }
 function emit(obj,y,g) {
+  if (obj.userData.field) return; // Blender draws its own striped pitch.
   obj.userData.wake?.();
   obj.updateWorldMatrix(true,true);
   obj.traverse(m=>{
