@@ -49,3 +49,7 @@ The 2012 Techwood photograph shows pale open steel over masonry. The Beech Famil
 ### Horseshoe entrance
 
 The 1925 alumni photograph supplies the divided pivoting sash, blind arch heads, dark reveals, parapet steps and paired flag staffs. The 1955–56 views in observations-archives.md confirm six poles, tiled pent roofs and finials. Continuing this arrangement across the façade's lifespan is conjecture. The eleven spring points use the existing mapped 49.5 m frontage and estimated 3.7 m clear spans. Floor depth, grille bars, pole heights and tile sizes are estimated. The archival view does not establish an interior floor plan.
+
+### Postwar west and the decks
+
+The 1949 map sets the ramp cores and gallery plan. The 1950 west stand, 1952 aerial and 1954 night view in observations-repo.md constrain the gallery overhang, dark glass, roughly fifteen piers and three shafts with paired banks. The two turns of the ramp bands are illustrative. They wrap solid cores and do not model circulation. Ladder and reflector spacing, secondary members below the 1962 and 1967 decks and their connections are estimates on the existing lidar profiles. The model keeps the existing east lighting chronology where photographs disagree about shaft type.

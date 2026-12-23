@@ -363,6 +363,67 @@ for name,x,z,w in [('west',150,134,6),('east',205.75,133,6.5)]:
     for h in [1.22,5.45,9.63]:
         box('cream',x,y-.12,h,3.08 if h<9 else w,.31,.123)
 
+kit('postwar-gallery',1947,1966.9,143,focus=[-69,15,-15])
+for j in range(15):
+    y=-43.3+j*118/14
+    box('cement',-74.98,y,8.5,.79,.76,9.3)
+    beam('cement',(-75,y,10.5),(-70,y,12.8),.61,.59)
+for i in range(49):
+    y=-43.3+(i+.5)*118/49
+    box('dark',-65.31,y,14.51,.08,2.29,1.82)
+    box('glass',-65.19,y,14.51,.045,2.28,1.77)
+    box('cream',-65.09,y,14.98,.09,2.3,.067)
+    box('cream',-65.09,y,14.55,.09,.055,1.78)
+    box('steel',-65.31,y,15.88,2.14,.08,.14)
+box('cream',-69.47,15.7,16.21,11.37,118.38,.13)
+rail((-74.93,-43.3),(-74.93,74.7),16.28,3.5)
+for y in [-25.8,9.2,44.2]:
+    x=-73.5
+    for k in range(37):
+        box('steel',x-.46,y,16.6+.44*k,.14,.55,.061)
+    for sign in [-1,1]:
+        box('steel',x-.53,y+.28*sign,24.6,.08,.066,16)
+        box('steel',x+.42,y+sign*1.38,33.6,.42,2.51,1.65)
+        for j in range(4):
+            for h in [33.24,33.92]:
+                u=y+sign*(.46+.61*j)
+                beam('steel',(x+.53,u,h),(x+.88,u,h-.16),.55,n=10)
+                beam('light',(x+.88,u,h-.16),(x+.91,u,h-.17),.46,n=10)
+
+# Sloping spandrels around the mapped capsule cores.
+for name,x,y,r,half,start in [('north',-74,93.7,3.5,2.5,6),('south',-77.5,-64.3,5,4,9)]:
+    kit('postwar-'+name,1947,2003,112,focus=[x,10,-y])
+    ring=[]
+    for sign in [1,-1]:
+        for i in range(13):
+            a=i*pi/12
+            ring.append((x+sign*(r+.25)*cos(a),y+sign*(half+(r+.25)*sin(a))))
+    n=len(ring)
+    for j in range(n*2):
+        a,b=ring[j%n],ring[(j+1)%n]
+        z=lambda i:start+(12.7-start)*i/(2*n)
+        for h,m,w in [(0,'cement',.54),(.97,'steel',.071)]:
+            beam(m,(*a,z(j)+h),(*b,z(j+1)+h),w,w)
+        beam('steel',(*a,z(j)),(*a,z(j)+1),.06)
+        if j<n: beam('cement',(*a,3),(*a,12.72),.24,.26)
+
+for name,year,x,y,length,bays,d,low,high in [
+        ('east',1962,43.6,13.2,130,16,21.9,5.8,21.5),
+        ('west',1967,-65.4,15.2,140,12,-24.6,13.3,31.1)]:
+    kit('postwar-'+name,year,2003,135,focus=[x,17,-y])
+    for b in range(bays):
+        a=y-length/2+length*b/bays
+        end=a+length/bays
+        for j in range(1,9):
+            f=j/9
+            u=x+d*f
+            h=low+(high-low)*f-1.1
+            box('steel',u,(a+end)/2,h,.135,end-a,.31)
+            box('silver',u,(a+end)/2,h-.15,.33,end-a,.044)
+            if j in (3,8):
+                beam('steel',(u,a,h-3.7),(u,(a+end)/2,h),.16,.16)
+                beam('steel',(u,end,h-3.7),(u,(a+end)/2,h),.16,.16)
+
 # EXPORT
 for entry in manifest:
     entry['from']=entry.pop('fromYear')

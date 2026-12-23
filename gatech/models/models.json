@@ -343,5 +343,65 @@
       ]
     ],
     "from": 1925
+  },
+  {
+    "file": "postwar-gallery.glb",
+    "mode": "add",
+    "to": 1966.9,
+    "distance": 143,
+    "focus": [
+      -69,
+      15,
+      -15
+    ],
+    "from": 1947
+  },
+  {
+    "file": "postwar-north.glb",
+    "mode": "add",
+    "to": 2003,
+    "distance": 112,
+    "focus": [
+      -74,
+      10,
+      -93.7
+    ],
+    "from": 1947
+  },
+  {
+    "file": "postwar-south.glb",
+    "mode": "add",
+    "to": 2003,
+    "distance": 112,
+    "focus": [
+      -77.5,
+      10,
+      64.3
+    ],
+    "from": 1947
+  },
+  {
+    "file": "postwar-east.glb",
+    "mode": "add",
+    "to": 2003,
+    "distance": 135,
+    "focus": [
+      43.6,
+      17,
+      -13.2
+    ],
+    "from": 1962
+  },
+  {
+    "file": "postwar-west.glb",
+    "mode": "add",
+    "to": 2003,
+    "distance": 135,
+    "focus": [
+      -65.4,
+      17,
+      -15.2
+    ],
+    "from": 1967
   }
 ]
