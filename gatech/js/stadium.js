@@ -8,11 +8,11 @@
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, gateTower, missionCrown, arcade, ribbon, southBoard, eastElevation, aisleSteps, lampFrame, southGallery, boardLetters } from './grantArchitecture.js';
+import { deckFrame, pressLevel, gateTower, missionCrown, arcade, ribbon, southBoard, eastElevation, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
 import { LOOK } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
-export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 },
+export const CROWD = { uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 },
   uFan: { value: new THREE.Vector3() } };   // (crowd.js: metres from the eye to the real bodies' end, the lighter figures', all figures'; beyond, the paint)
 
 // seat tones (aLook.x): 0 aluminium benches (today), 1 concrete tiers with plank benches,
@@ -24,14 +24,16 @@ export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 },
 export const SEAT = { aluminium: 0, concrete: 1, timber: 2, dark: 3 };
 export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbox: 5, bank: 6, gates: 7, stucco: 8 };
 
-export const seatsMaterial = ({ painted = true } = {}) => {
+export const seatsMaterial = ({ painted = true, grantField = false } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};
     sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + LOOK + '\nuniform float uBreeze, uCrowd, uGT; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -207,7 +209,7 @@ export const seatsMaterial = ({ painted = true } = {}) => {
             float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
             bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
               && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
-            if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * 0.92) {
+            if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * uFill) {
               vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
               #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))
               vec3 shirt = PAINTED(fanTop(own4)), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4));
@@ -414,7 +416,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
       if (d < bd) { bd = d; zero = s[i] + Math.sqrt(l2) * t; }
     }
   }
-  const sf = s.map((v) => v - zero);
+  const sf = s.map((v) => v - zero + (spec.voms?.offset ?? 0));
   const at = (i, o) => [pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o];
   const seat = spec.seat ?? SEAT.concrete, back = spec.back ?? BACK.wall, bay = spec.bay ?? 6;
   const aisle = spec.aisle ?? 14, vom = spec.voms || null;
@@ -641,7 +643,16 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   };
   for (const p of data.pieces) {
     const c = p.centre ? rel(p.centre) : centre;
-    if (p.kind === 'stand') {
+    if (p.kind === 'original') {
+      const west = originalWest(p.rows,p.id === 'westRemnant');
+      west.rotation.y = -Math.PI/2;
+      west.position.set(130.4-ox,0,8-oz);
+      hold(west,p);
+    } else if (p.kind === 'speaker') {
+      const bank = southPA();
+      bank.position.set(177.75-ox,groundAt(177.75-ox,136.6-oz)+8.5,136.6-oz);
+      hold(bank,p);
+    } else if (p.kind === 'stand') {
       const pts = linePoints(p.line).map(rel);
       const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null };
       const up = liftOf(p), gAt = up ? (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy - up : groundAt;
@@ -677,7 +688,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       }
       if (geos.length) hold(new THREE.Mesh(mergeBoxes(geos), concrete), p);
       if (p.deck) {
-        const len = S.sf.at(-1) - S.sf[0], q = along(S,0);
+        const len = S.sf.at(-1) - S.sf[0], q = along(S,p.voms?.offset ?? 0);
         const truss = deckFrame(p,len,S.depth,S.top);
         truss.rotation.y = Math.atan2(q.nx,q.nz);
         truss.position.set(q.x,0,q.z);
@@ -731,7 +742,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
         // (across the field; a corner's pole at the field's middle)
@@ -817,6 +828,28 @@ function mergeBoxes(geos) {
 }
 
 // a concrete floodlight pylon: a slender shaft with a bank of lamps on a cross-head
+function earlyBank(h,steel,lamps) {
+  const g = new THREE.Group(), bank = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.26,h,8),steel);
+  post.position.y = h/2;
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(2.8,1.85,0.32),steel);
+  bank.add(panel);
+  const lenses = [];
+  for (const x of [-0.9,0,0.9]) for (const y of [-0.45,0.45]) {
+    const lens = new THREE.CylinderGeometry(0.39,0.32,0.26,12);
+    lens.rotateX(Math.PI/2);
+    lens.translate(x,y,0.24);
+    lenses.push(lens);
+  }
+  const heads = new THREE.Mesh(mergeBoxes(lenses),lamps);
+  heads.name = 'Six floodlights';
+  bank.add(heads);
+  bank.position.y = h;
+  g.add(post,bank);
+  g.userData.bank = bank;
+  return g;
+}
+
 function pylon(h, mat, lampMat) {
   const g = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.9, h, 0.7), mat); shaft.position.y = h / 2;

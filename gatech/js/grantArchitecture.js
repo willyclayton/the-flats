@@ -42,7 +42,7 @@ export function deckFrame(p,len,depth,top) {
     // Web and flanges follow the sloping underside of the slab.
     for (const [drop,w,h] of [[0.53,0.14,0.95],[0.1,0.46,0.1],[1,0.46,0.1]])
       box(x,start+rise/2-drop,depth/2,w,h,length,steel,angle);
-    for (const f of [0.37,0.91]) {
+    for (const f of (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91])) {
       const y = start+rise*f-0.65;
       box(x,(y-8)/2,depth*f,0.46,y+8,0.55,steel);
       box(x,y-0.7,depth*f,0.61,0.25,1.5,steel);
@@ -75,7 +75,7 @@ export function deckFrame(p,len,depth,top) {
   }
   if (p.voms) {
     const v = p.voms, z = v.row*p.tread, y = start+1.5+v.row*p.riser;
-    for (let x=-3*v.every; x<=3*v.every; x+=v.every) {
+    for (let x=-Math.floor((len/2-1.75-(v.offset||0))/v.every)*v.every-(v.offset||0); x<len/2-1.75; x+=v.every) {
       for (const side of [-1,1]) box(x+side*1.63,y+1.29,z+1.45,0.24,2.58,2.9,trim);
       box(x,y+2.52,z+2.76,3.5,0.26,0.5,trim);
       box(x,y+1.22,z+0.03,3.04,2.44,0.16,shadow);
@@ -205,7 +205,8 @@ export function aisleSteps(s) {
   for(let j=0; j<s.rows; j++) {
     const limit = s.len/2+(s.mitre||0)*j*d-0.7;
     const y = (s.y0||0)+1.1+h*(j+1), z = j*d;
-    for(let x=spacing/2; x<limit; x+=spacing) for(const side of [-1,1]) {
+    for(let x=s.voms?.offset ? 0 : spacing/2; x<limit; x+=spacing) for(const side of [-1,1]) {
+      if (x===0 && side<0) continue;
       const u=x*side;
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
       if(j%4===0 && j+3<s.rows) {
@@ -262,5 +263,38 @@ export function boardLetters() {
   box(-1.36,0,0,2.43,0.85,0.15,gold);
   box(3.65,2.9,0,6.3,0.95,0.15,gold);
   box(3.65,-0.5,0,1,5.9,0.15,gold);
+  return mesh();
+}
+
+// HSR 2020, remnants below the 1947 west stand. A separate solid, with
+// no seat attributes, so game day never populates the buried terraces.
+export function originalWest(rows, buried) {
+  const {box,mesh} = assembly(buried ? 'Surviving west terraces' : 'Original west stairs');
+  const brick = 0x924c39, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
+  for (let r=0;r<rows;r++) {
+    const h = 1.2+(r+1)*rise, z = (r+0.5)*tread;
+    if (buried) box(0,h/2,z,108,h,tread,stone);
+    for (const sign of [-1,1]) box(sign*54.12,h/2,z,0.24,h,tread,brick);
+    if (r+1<rows) for (const x of [-40.5,-13.5,13.5,40.5])
+      box(x,h+rise/4,z+tread/4,1.18,rise/2,tread/2,stone);
+  }
+  box(0,0.59,-0.12,108,1.18,0.24,brick);
+  if (!buried) for (const x of [-27,0,27]) for(let i=0;i<8;i++) {
+    const h = 1.55-i*rise/2;
+    box(x,h/2,-0.17-i*0.31,1.48,h,0.31,brick);
+    box(x,h,-0.17-i*0.31,1.5,0.055,0.32,stone);
+  }
+  return mesh();
+}
+
+export function southPA() {
+  const {box,mesh} = assembly('South loudspeaker bank');
+  box(0,0,0,10,0.15,0.52,steel);
+  for (const side of [-1,1]) box(side*5.8,0.46,0,1.6,1.05,1.4,trim);
+  for(let i=0;i<12;i++) {
+    const x=(i-5.5)*0.81;
+    for(let k=0;k<4;k++) box(x,0.45,0.24-k*0.17,0.2+k*0.15,0.2+k*0.15,0.18,steel);
+    box(x,0.45,-0.365,0.56,0.56,0.04,shadow);
+  }
   return mesh();
 }

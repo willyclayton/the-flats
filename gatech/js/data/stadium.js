@@ -33,7 +33,9 @@ export const GRANT_FIELD = {
   // moved east for the new west stand, by how much is not recorded)
   fields: [
     { y: 1913, g: 1947, c: [179, 24.7], how: 'placed' },
-    { y: 1947, g: 2003, c: [180.5, 24.7], hatch: [1947, 1958], how: 'measured', src: ['a49', 'bp52'] },
+    { y: 1947, g: 1971, c: [180.5, 24.7], hatch: [1947, 1958], how: 'measured', src: ['a49', 'bp52'] },
+    { y: 1971, g: 1995, c: [180.5, 24.7], synthetic: '#43815a', how: 'placed', src: ['GTAA 2020 turf'] },
+    { y: 1995, g: 2003, c: [180.5, 24.7], how: 'placed', src: ['GTAA 2020 turf'] },
   ],
   pieces: [
     // ------------------------------------------------ the athletic field on the map of 1911
@@ -49,6 +51,19 @@ export const GRANT_FIELD = {
     { id: 'east11', kind: 'stand', y: 1911, g: 1913, how: 'measured', src: ['sb11'], line: [[248, 40], [248, 82]], centre: [200, 60],
       rows: 6, tread: 0.8, riser: 0.4, y0: 0.3, front: 0.7, parapet: 0, seat: SEAT.timber, back: BACK.boards, bay: 2.4, aisle: 14 },
 
+    // Documented temporary configurations only, without assuming continuous use.
+    ...[1925,1950].map(y => ({ id: 'temporaryNorth'+y, kind: 'stand', y, g:y+1, how:'placed',
+      src:['hsr','Alumnus 1950'], line:[[149,-62],[211,-62]], rows:y===1950?20:10,
+      seat:SEAT.timber, back:BACK.boards, tread:0.72, riser:0.36, aisle:12.4, parapet:0 })),
+    { id:'woodLink25', kind:'stand', y:1925, g:1947, how:'placed', src:['hsr'],
+      line:[[130.4,62],[139.5,71]], rows:15, seat:SEAT.timber, back:BACK.boards, parapet:0 },
+    { id: 'westStairs', kind: 'original', y: 1914, g: 1947, rows: 23, how: 'placed', src: ['hsr'] },
+    { id: 'westRemnant', kind: 'original', y: 1947, rows: 18, how: 'placed', src: ['hsr'] },
+    // Show the documented season only. The removal date is unknown.
+    // 48 lamps documented. Eight groups of six are a layout hypothesis.
+    { id:'earlyLights29', kind:'lights', style:'early', y:1929, g:1932, how:'placed',
+      src:['Technique 1929','Alumnus 1931'], at:[112,248].flatMap(x=>[-36,-6,24,54].map(z=>[x,z,19])) },
+    { id: 'southPA29', kind: 'speaker', y: 1929, g: 1930, how: 'counted', src: ['alum51024_p11_106_168'] },
     // ------------------------------------------------ the first concrete stand, 1913-1947 (west)
     // 22-24 rows of 30 in by 14 in, the first row 44-48 in above the field, about 5,500 seats (hsr);
     // its front stood 30 ft behind the front of the stand of 1947, which was built over it. Half
@@ -65,9 +80,10 @@ export const GRANT_FIELD = {
     // ------------------------------------------------ the horseshoe: east 1924, south 1925
     // east: fourteen rows, a cross-aisle, the vomitories' mouths behind it, seventeen rows more;
     // on Techwood Drive an arcade of round arches (about 4.2 m apart: 28 along the stand, bp52)
-    { id: 'east24', kind: 'stand', y: 1924, g: 2002, how: 'measured', src: ['a49', 'bp52', 'bp61'], line: [[XE, 71], [XE, -49.5]],
-      rows: 31, tread: 0.76, riser: 0.33, y0: 0.3, front: 1.2, walks: [{ after: 14, w: 1.6 }], seat: SEAT.dark, back: BACK.arcade, endBack: BACK.wall, bay: 4.2,
-      aisle: 9.8, mark: [XE, 8], voms: { row: 14, rows: 5, every: 19.6 } },
+    ...[ [1924,1986,SEAT.dark], [1986,2002,SEAT.aluminium] ].map(([y,g,seat]) => ({
+      id: y === 1924 ? 'east24' : 'east86', kind: 'stand', y, g, how: 'measured', src: ['a49', 'bp52', 'bp61'], line: [[XE, 71], [XE, -49.5]],
+      rows: 31, tread: 0.76, riser: 0.33, y0: 0.3, front: 1.2, walks: [{ after: 14, w: 1.6 }], seat, back: BACK.arcade, endBack: BACK.wall, bay: 4.2,
+      aisle: 9.8, mark: [XE, 8], voms: { row: 14, rows: 5, every: 19.6 } })),
     // south: rows concentric with the track's curve, cut off by the outer wall (a flatter arc), so
     // the stand is 28 m deep at its ends and 18 m at the middle; the arcade runs on round it
     { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [{ arc: [180.5, 71, 41, 90, 270] }],
@@ -110,7 +126,7 @@ export const GRANT_FIELD = {
       rows: 28, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6, aisle: 15 },
     // the steel upper deck over the east stand, 1962: it still stands, so its size is the lidar's
     { id: 'east62', kind: 'stand', deck: true, y: 1962, g: 2003, how: 'measured', src: ['lidar', 'bp74'], line: [[224.1, 76.5], [224.1, -53.5]],
-      rows: 24, tread: 0.9, riser: 0.7, y0: 6.5, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 8.1, aisle: 16.2, columns: true },
+      rows: 30, tread: 0.72, riser: 0.56, y0: 6.5, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 8.125, aisle: 16.25, voms: { row: 10, rows: 5, every: 16.25, offset: 8.125, walls: false } },
     // its lamp racks along the deck's rear top (bp74: "along the rear top of both upper decks";
     // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57, from
     // the rim (y 5.4) to y 13.9; the county's photographs from 2006 their shadows on Techwood Drive

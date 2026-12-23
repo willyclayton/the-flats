@@ -34,7 +34,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const yaw = Math.atan2(-F.ez, F.ex);            // the field's long axis
     const frame = new THREE.Group(); frame.position.set(F.cx, gy, F.cz); frame.rotation.y = yaw;
     group.add(frame);
-    const seats = seatsMaterial(); painted.push(seats);
+    const seats = seatsMaterial({ grantField: true }); painted.push(seats);
     // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // the field's paint, sharp at any distance: lines and numbers from 1913 (with the mower's
@@ -66,9 +66,13 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       add(paint, from, to, 0.3);
       paint.castShadow = false;
     };
-    const gridiron = ({ numbers = true } = {}) => (c, W, H, m) => {
+    const gridiron = ({ numbers = true, synthetic = null } = {}) => (c, W, H, m) => {
       const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m, yd = 0.9144;
-      // the mower's stripes, five yards wide
+      // Only grass gets mower stripes. Distinguish the two synthetic surfaces.
+      if (synthetic) {
+        c.fillStyle = synthetic;
+        c.fillRect(0,0,W,H);
+      } else
       for (let k = -10; k < 12; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,30,0,0.06)'; c.fillRect(X((k * 5 - 0) * yd), 0, 5 * yd * m, H); }
       c.fillStyle = 'rgba(250,250,245,0.95)';
       const lw = 0.13 * m;
@@ -92,12 +96,13 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         for (const [v, rot] of [[-hw + 8.2, Math.PI], [hw - 8.2, 0]]) { c.save(); c.translate(X(u), Y(v)); c.rotate(rot); c.fillText(n, 0, 0); c.restore(); }
       }
     };
-    fieldPaint(gridiron(), 2003, 99999, 0);
+    fieldPaint(gridiron(), 2003, 2020, 0);
+    fieldPaint(gridiron({synthetic:'#33734a'}), 2020, 99999, 0);
     // the fields before 2003, where the photographs of their years show them (data/stadium.js):
     // yard lines and hash marks, no numbers; the end zones hatched in diamonds where a picture
     // shows it (The Blue Print 1952)
     for (const f of GRANT_FIELD.fields) {
-      fieldPaint(gridiron({ numbers: false }), f.y, f.g, 0, f.c);
+      fieldPaint(gridiron({ numbers: false, synthetic: f.synthetic }), f.y, f.g, 0, f.c);
       if (f.hatch) fieldPaint((c, W, H, m) => {
         c.strokeStyle = 'rgba(250,250,245,0.9)'; c.lineWidth = 0.14 * m;
         const ez = 9.144 * m, x0 = W / 2 - 54.86 * m, y0 = H / 2 - 24.38 * m, hh = 48.76 * m, d = hh / 8;

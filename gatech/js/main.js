@@ -357,7 +357,7 @@ class GaTech extends SpotApp {
     scene.add(lm.group);
     this.landmarks = lm;
     // Grant Field under its floodlights: one light over the pitch, on only on a game day after
-    // dark, in the years the stadium has lights (the pylons of 1947 are the first, stadium.js)
+    // dark, in the years the stadium has lights (the first documented trial was in 1929)
     this.floods = new THREE.PointLight(0xfff3dc, 0, 420, 1.6);
     this.scene.add(this.floods);
 
@@ -1382,7 +1382,9 @@ class GaTech extends SpotApp {
     // the crowns lit at night
     for (const m of this.landmarks.litMats || []) m.emissiveIntensity = 0.9 * BUILD.uNight.value;
     if (this.floods) {
-      const on = BUILD.uNight.value * CROWD.uCrowd.value * (this.clock.year >= 1947 ? 1 : 0);
+      const y = this.clock.year;
+      const strength = y >= 2020 ? 1 : y >= 1947 ? 0.82 : y >= 1929 && y < 1932 ? 0.38 : 0;
+      const on = BUILD.uNight.value * CROWD.uCrowd.value * strength;
       if (on && !this.floods.userData.set) { const sp = this.places.find((q) => q.id === 'stadium'); if (sp) { this.placeWorldPos(sp, this.floods.position); this.floods.position.y += 70; this.floods.userData.set = true; } }
       this.floods.intensity = 2600 * on;
     }

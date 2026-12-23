@@ -79,15 +79,17 @@ def flat(name, rects, colors, start=1911, end=99999):
 
 flat('Grade', [rectangle(0,0,0,1800,1800)], [0x77796b])
 flat('Infield', [rectangle(0,0,0.28,63,112)], [0x426a3b],1913)
-for era in model['fields'] + [dict(c=[model['cx'],model['cz']], y=2003, g=99999)]:
+for era in model['fields'] + [dict(c=[model['cx'],model['cz']], y=2003, g=2020), dict(c=[model["cx"],model["cz"]], y=2020, g=99999, synthetic="#33734a")]:
     x, y = era['c'][0]-model['cx'], model['cz']-era['c'][1]
     a, b = era['y'], era['g']
-    flat('Turf', [rectangle(x,y+i*4.572+2.286,0.34,48.77,4.572) for i in range(-12,12)],
-         [0x41753f,0x497e43]*12,a,b)
+    synthetic = era.get('synthetic')
+    tones = [int(synthetic[1:],16)]*24 if synthetic else [0x41753f,0x497e43]*12
+    flat('Synthetic turf' if synthetic else 'Grass', [rectangle(x,y+i*4.572+2.286,0.34,48.77,4.572) for i in range(-12,12)],
+         tones,a,b)
     lines = [rectangle(x,y+i*4.572,0.36,48.77,0.13) for i in range(-10,11)]
     for sign in [-1,1]:
         lines += [rectangle(x+sign*24.38,y,0.36,0.2,109.73),rectangle(x,y+sign*54.86,0.36,48.77,0.2)]
-        if a==2003:
+        if a>=2003:
             lines += [rectangle(x+sign*j,y+i*0.9144,0.36,0.62,0.11)
                       for j in [6.1,23.65] for i in range(-49,50) if i%5]
     flat('Gridiron',lines,[0xfaf8f0]*len(lines),a,b)
@@ -110,11 +112,12 @@ for sign in [-1,1]:
     for i in range(-4,5):
         label(str(50-10*abs(i)),sign*15.5,i*9.144,2.3,sign*math.pi/2)
 for year, name in [(1911,'Sanborn'),(1913,'Grading'),(1915,'Timber canopy'),(1925,'Horseshoe'),
-                   (1947,'West stand'),(1958,'North'),(1962,'East deck'),(1967,'Alumni Addition'),
-                   (1986,'South removed'),(2002,'Lower bowl'),(2003,'North deck'),(2009,'Video board'),(2024,'NE cut · approximate')]:
+                   (1947,'West stand'),(1929,'Public address'),(1958,'North'),(1962,'East deck'),(1967,'Alumni Addition'),
+                   (1971,'Artificial turf'),(1986,'East aluminium'),(1992,'Bill Moore'),(1995,'Grass'),(2020,'Legion NXT'),(2002,'Lower bowl'),(2003,'North deck'),(2009,'Video board'),(2024,'NE cut · approximate')]:
     scene.timeline_markers.new(name,frame=year)
 for name, loc, at, lens in [
         ('Aerial',(130,235,193),(0,4,8),36),
+        ('Under west stand',(-42,-38,3),(-57,-12,5),24),
         ('West sideline',(26,0,2),(-56,0,15),22),
         ('North end',(0,52,2),(0,-29,9),22),
         ('South end',(0,-52,2),(0,29,9),22),
@@ -127,6 +130,14 @@ for name, loc, at, lens in [
     data.lens = lens
     if name=='Aerial':
         scene.camera = cam
+# Inspection lighting for the buried fabric, not a claim about historic fixtures.
+for i, y in enumerate([-34,-20,-6,8,22,36,50]):
+    light = bpy.data.lights.new('Inspection light','POINT')
+    light.energy, light.shadow_soft_size = 650, 0.5
+    light.color = (1,0.84,0.66)
+    obj = bpy.data.objects.new('Under west '+str(i),light)
+    obj.location = (-48,y,5.1)
+    place(obj,'Inspection lighting',1947,99999)
 scene.world = bpy.data.worlds.new('Daylight')
 scene.world.color = (0.5,0.62,0.8)
 sun = bpy.data.lights.new('Afternoon','SUN')

@@ -86,6 +86,27 @@ function emit(obj,y,g) {
 }
 buildGrantField({data,terrain:{heightAt:()=>0},frame:world,origin:[F.cx,0,F.cz],add,seats});
 buildBowl(STADIUM.stands,frame,add,seats,F);
+// The campus already supplies this building in the browser. Include its
+// footprint in the isolated Blender export, without a second web mesh.
+const center = osm.buildings.find(b=>b.id==='w42706711');
+const ring = center.polys[0][0].map(([x,z])=>new THREE.Vector2(x/osm.scale-F.cx,F.cz-z/osm.scale));
+const block = new THREE.Group();
+block.name = 'Bill Moore Student Success Center';
+const shell = new THREE.ExtrudeGeometry(new THREE.Shape(ring),{depth:16,bevelEnabled:false});
+shell.rotateX(-Math.PI/2);
+const brick = new THREE.Mesh(shell,new THREE.MeshStandardMaterial({color:0x904b39}));
+block.add(brick);
+const roof = new THREE.ExtrudeGeometry(new THREE.Shape(ring),{depth:0.34,bevelEnabled:false});
+roof.rotateX(-Math.PI/2);
+const coping = new THREE.Mesh(roof,new THREE.MeshStandardMaterial({color:0xbeb8ae}));
+coping.position.y=16;
+block.add(coping);
+for (const y of [3,8,13]) {
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.18,2.4,63),new THREE.MeshStandardMaterial({color:0x34434c}));
+  band.position.set(67.45-F.cx,y,20.9-F.cz);
+  block.add(band);
+}
+add(block,1992);
 for (const args of pending) emit(...args);
 for(const [name,axis,sign] of [['W2',0,-1],['E2',0,1],['N2',1,1],['S',1,-1]]) {
   const deck = parts.find(p=>p.name.startsWith(name+' ') && !p.part);
