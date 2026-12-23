@@ -41,3 +41,7 @@ The 2005 and 2014 stadium views show lettering on green. The 2018 image shows ou
 ### Seats and interior
 
 Upper stairwell cuts span the recorded opening counts with estimated 3.02 m clear mouths, rails and a dark return. They are shallow recesses, not walkable interiors. Benches use the crowd generator's aisle spacing. The [Athletics premium seating guide](https://ramblinwreck.com/fbpremium) describes chairbacks between the 25s. The extent across lower east rows and introduction with the modern bowl are approximations. The 2025 west photograph and 2012 south display supply the division into bays, fascia and display frame. Desks, dark chair backs behind glazing, trim dimensions and rear scoreboard bracing are illustrative. Lamp head layouts follow the 1974 counts in observations-repo.md, projected onto the surviving banks. The modern east and west banks are not photometric surveys.
+
+### Street
+
+The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.

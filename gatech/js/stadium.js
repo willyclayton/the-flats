@@ -93,6 +93,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             } else {
               c = vec3(0.4, 0.39, 0.36);
             }
+          } else if (back < -0.5) {
+            c = vec3(0.085,0.098,0.107);
           } else if (back > 6.5) {
             // white stucco (the North Avenue front of 1925): a coping, and (gates) a run of
             // round-arched gateways: 3.7 m wide, the crown at 5.5 m, the gate dark to the springing
@@ -969,6 +971,11 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
       }
     } else {
       st = stand(s.len,s.rows,{...s,foot:9});
+      if (side==='N') {
+        const {aLook,position} = st.geo.attributes;
+        for (let i=0;i<aLook.count;i++)
+          if (position.getZ(i)>st.depth-.01) aLook.setY(i,-1);
+      }
       base.add(new THREE.Mesh(st.geo,seats));
       if (side==='W') {
         for (const h of [0,2.55]) {

@@ -35,7 +35,7 @@ async function serve(page) {
     return [[177,14],[252,20],[252,60],[145,-88],[145,-103],[115,-99],[178,140],[96,69],[107,-68]].map(([x,z])=>[x,z,t.heightAt(x,z)-t.heightAt(177,14)]);
    }));
    for(const year of ys.split(',').map(Number)) for(const view of vs.split(',')){
-    const result=await page.evaluate(async({year,view})=>{
+    const result=await page.evaluate(async({year,view,vsFirst})=>{
       const a=window.__app,c=a.camera,t=a.terrain,models=a.landmarks.models;
       const gy=t.heightAt(177.1,14.45);
       const modern=year>=2003,old=year<1947;
@@ -56,12 +56,12 @@ async function serve(page) {
       a.syncYear(year); a.landmarks.update(year);
       while(models.list.some(m=>m.state==='loading')) await new Promise(r=>setTimeout(r,60));
       if(models.list.some(m=>m.state==='failed')) throw Error('model failed');
-      a.renderer.shadowMap.needsUpdate=true;
+      a.renderer.shadowMap.needsUpdate=view===vsFirst || view==='air';
       a.draw(c);
       let n=0;
       a.landmarks.group.traverseVisible(o=>{if(o.isMesh) n+=(o.geometry.index||o.geometry.attributes.position).count/3*(o.isInstancedMesh?o.count:1);});
       return [a.renderer.domElement.toDataURL('image/jpeg',.93),n,models.list.filter(m=>m.obj?.visible).map(m=>m.file)];
-    },{year,view});
+    },{year,view,vsFirst:vs.split(',')[0]});
     const name=year+'-'+view+'-'+width;
     fs.writeFileSync(pathm.join(dir,name+'.jpg'),Buffer.from(result[0].split(',')[1],'base64'));
     console.log(name,result[1],result[2].join(' '));

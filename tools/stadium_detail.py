@@ -242,10 +242,89 @@ for x,ys,z,h,rows in [(93,[-18,20,57.5],31.2,10.7,6),(249.8,[-20,23,57],23.3,5.6
                 beam('steel',pt+normal*.31,pt+normal*.64,.71,n=8)
                 beam('light',pt+normal*.64,pt+normal*.68,.584,n=8)
 
+# Street bays. The curved voussoirs share one mesh per finish.
+def arch(x,y,z,r,w,d,m,angle=0,segments=18):
+    def point(u,h):
+        return x+cos(angle)*u,y+sin(angle)*u,z+h
+    for i in range(segments):
+        a,b=pi*i/segments,pi*(i+1)/segments
+        beam(m,point(r*cos(a),r*sin(a)),point(r*cos(b),r*sin(b)),w,d)
+
+kit('street-east',2003,reach=104,focus=[69,8,0],turn=.154)
+for j in range(16):
+    y=3+(j-7.5)*8.125
+    for sign in [-1,1]:
+        t=y+sign*3.46
+        box('brick',68.86,t,6.2,.82,1.12,16.9)
+        for h in [4.25,13.6,14.55]:
+            box('cream',68.94,t,h,.83,1.24,.21)
+        beam('cream',(69.92,y,15),(69.92,y+sign*4,22),.18,.19)
+        box('steel',68.6,y+sign*1.21,6.67,.16,.09,6)
+    for h in [5.6,8.65,9.7]:
+        box('steel',68.61,y,h,.18,5,.12)
+    box('brick',68.62,y,2.03,.35,5.63,4.42)
+    box('cream',68.75,y,13.4,.6,6,.33)
+    box('cream',68.75,y,14.65,.62,6,.27)
+kit('street-beech',2012,reach=74,focus=[69,7,46],turn=.154)
+for y in [-50,-46,-42]:
+    box('cream',69.52,y,8.23,.46,4,7.2)
+    box('dark',69.78,y,6.51,.12,3.47,3.7)
+    for i in range(-8,9):
+        h=math.sqrt(1.71**2-(i*.2)**2)
+        box('glass',69.8,y+i*.2,8.35+h/2,.15,.21,h)
+    arch(69.91,y,8.35,1.75,.15,.17,'cream',pi/2)
+    for i in [-1.7,-.57,.57,1.7]:
+        box('cream',69.94,y+i,8.96,.13,.054,1.25 if abs(i)<1 else .21)
+        box('steel',69.91,y+i,6.55,.19,.108,3.63)
+    box('cream',69.91,y,8.35,.32,3.7,.13)
+    box('cream',70,y,11.75,2.7,4,.21)
+    box('light',70.61,y,11.59,.31,.38,.12)
+
+kit('street-anclien',2013,reach=80,focus=[32,6,80],turn=.154)
+for i in range(7):
+    x=22+i*4
+    box('brick',x,-80,5.1,.82,.82,6.2)
+    box('cream',x,-80,8.25,.95,.95,.16)
+    if i==6: break
+    for k in range(18):
+        box('steel',x+.47+.18*k,-80,6.31,.043,.065,3.43)
+    for h in [4.82,5.24,7.45,7.9]:
+        box('steel',x+2,-80,h,3.2,.11,.075)
+
+kit('street-north',2003,reach=110,focus=[0,10,-86],turn=.154)
+for i in range(15):
+    x=(i-7)*8
+    box('dark',x,85.98,4.54,8,.14,13.3)
+    for h in [5.84,10.75]:
+        box('cement',x,86.44,h,8,1.25,.85)
+        box('silver',x,87.1,h+.35,8,.09,.115)
+    box('cement',x-3.64,86.38,4.71,.67,1.2,13)
+    for h in [1.12,6.2]:
+        for k in range(9):
+            box('steel',x,86.22,h+.42*k,7.2,.26,.11)
+        for t in [-2,0,2]:
+            box('steel',x+t,86.37,h+1.8,.097,.18,4)
+for year,end,bays in [(2003,2024,12),(2024,99999,8)]:
+    kit('street-soffit-'+str(year),year,end,110,focus=[-38,10,-100],turn=.154)
+    for b in range(bays):
+        x=-70+8*b
+        for j in range(12):
+            y=84.6+j*3
+            z=9.45+(y-84)*21.7/36.4
+            box('steel',x,y,z,7.85,.17,.55)
+            box('silver',x,y,z-.27,7.85,.33,.058)
+            if j%4==2:
+                box('light',x,y,z-.39,2,.27,.12)
+        for y,h in [(97.47,16),(117.12,27)]:
+            beam('steel',(x-4,y,h-4),(x,y,h),.23,.18)
+            beam('steel',(x+4,y,h-4),(x,y,h),.23,.18)
+            box('steel',x,y,h,8,.45,.58)
+
 # EXPORT
 for entry in manifest:
     entry['from']=entry.pop('fromYear')
     name=Path(entry['file']).stem
+    if os.getenv('ONLY') and not name.startswith(os.environ['ONLY']): continue
     bpy.ops.object.select_all(action='DESELECT')
     for obj in bpy.data.collections[name].objects:
         obj.select_set(True)

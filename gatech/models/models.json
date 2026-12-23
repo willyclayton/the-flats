@@ -177,5 +177,83 @@
     "to": 99999,
     "distance": 156,
     "from": 2003
+  },
+  {
+    "file": "street-east.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 104,
+    "focus": [
+      69,
+      8,
+      0
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "street-beech.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 74,
+    "focus": [
+      69,
+      7,
+      46
+    ],
+    "turn": 0.154,
+    "from": 2012
+  },
+  {
+    "file": "street-anclien.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 80,
+    "focus": [
+      32,
+      6,
+      80
+    ],
+    "turn": 0.154,
+    "from": 2013
+  },
+  {
+    "file": "street-north.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 110,
+    "focus": [
+      0,
+      10,
+      -86
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "street-soffit-2003.glb",
+    "mode": "add",
+    "to": 2024,
+    "distance": 110,
+    "focus": [
+      -38,
+      10,
+      -100
+    ],
+    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "street-soffit-2024.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 110,
+    "focus": [
+      -38,
+      10,
+      -100
+    ],
+    "turn": 0.154,
+    "from": 2024
   }
 ]

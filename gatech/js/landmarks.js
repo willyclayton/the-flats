@@ -138,6 +138,17 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
+    // Paving only inside the north apron. Follow the grade under the rakers.
+    const apron = new THREE.PlaneGeometry(96, 35, 64, 24).rotateX(-Math.PI/2);
+    const v = apron.attributes.position;
+    for (let i=0;i<v.count;i++) {
+      const x = 151 + v.getX(i), z = -89 + v.getZ(i);
+      v.setXYZ(i,x-F.cx,terrain.heightAt(x,z)-gy+.095,z-F.cz);
+    }
+    apron.computeVertexNormals();
+    const pavement = new THREE.Mesh(apron,concrete);
+    world.add(pavement);
+    add(pavement,2003,99999,.01).castShadow = false;
     buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines);
   }
 
