@@ -1,0 +1,50 @@
+# Blender models of the stadium
+
+Drop a `.glb` here, add a line to `models.json`, and that model replaces the built-in stands for those years.
+
+```json
+[
+  { "file": "1925.glb", "from": 1925, "to": 1947 },
+  { "file": "2003.glb", "from": 2003, "field": true }
+]
+```
+
+- `from`: first year shown. `to`: first year **not** shown. Leave `to` out for "until today".
+- `field`: `true` if the model has its own field. Otherwise the app keeps its painted one.
+- Optional fixes: `scale`, `turn` (degrees clockwise from above), `move` (`[east, up, south]` in metres).
+
+## In Blender
+
+- Units: **metres**, real size.
+- Origin: **midfield, on the playing surface** (Z = 0) of that year's field.
+- Axes: **+Y north, +X east, +Z up**. North Avenue is south (-Y), Techwood Drive is east (+X).
+- Apply all transforms before exporting.
+- Export: glTF Binary (`.glb`), "+Y Up" on, **compression (Draco) off**.
+- Materials: Principled BSDF. Bake anything procedural to image textures.
+- No ground, trees, neighbouring buildings, cameras or lights. The app has those.
+- The ground falls away from the field, so carry outer walls and columns about 10 m below Z = 0.
+- Budget for phones: about 500k triangles and 20 MB a file. Use real geometry for what is seen up close, textures for the rest.
+
+## Measurements
+
+From the pictures and surveys already read, in metres:
+
+| What | Where |
+| --- | --- |
+| Every stand before 2003: front row, rows, tread, riser, years, source | `gatech/js/data/stadium.js` |
+| The stands since 2003, as the 2018 lidar measured them | `STADIUM` in `gatech/js/data/history.js` |
+| Dates, seats, materials, and where sources disagree | `evidence/grant-field/chronology.md` |
+| Registered photographs and maps | `evidence/grant-field/rectified/`, `evidence/grant-field/img/` |
+
+Those files use the map's frame: x east, z **south**, measured from Tech Tower. To get Blender
+coordinates subtract midfield, then flip z: `X = x - cx`, `Y = -(z - cz)`.
+
+| Years | Midfield (cx, cz) |
+| --- | --- |
+| to 1946 | 179, 24.7 (placed from texts, not measured) |
+| 1947 to 2002 | 180.5, 24.7 |
+| 2003 on | 177.1, 14.45 |
+
+Natural spans for a model: 1915, 1925, 1947, 1958, 1962, 1967, 1986, 2003.
+
+The game-day crowd sits in the built-in stands only, so it is not shown in a model's years yet.

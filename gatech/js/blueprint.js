@@ -1,4 +1,4 @@
-// Blueprint mode: the campus and the city round it as a plan, on the same clock.
+// Blueprint mode: the stadium and its block as a plan, on the same clock.
 //
 // A 2D canvas over the 3D view: every footprint standing in the year on the
 // dock (outlines from OpenStreetMap, the lost buildings in their recorded
@@ -28,10 +28,10 @@ export class Blueprint {
     const cv = document.createElement('canvas');
     cv.id = 'blueprint';
     cv.className = 'blueprint hidden';
-    cv.setAttribute('aria-label', 'Plan of the campus in the year shown');
+    cv.setAttribute('aria-label', 'Plan of the stadium and its block in the year shown');
     document.body.appendChild(cv);
     this.cv = cv; this.ctx = cv.getContext('2d');
-    this.view = { cx: -150, cz: -330, s: 0.55 };           // centre (m) and pixels per metre
+    this.view = { cx: 180, cz: 40, s: 1.6 };           // centre (m) and pixels per metre
     this.prepare();
     this.bind();
     addEventListener('resize', () => { if (this.active) this.draw(); });
@@ -107,12 +107,8 @@ export class Blueprint {
     this.cv.classList.toggle('hidden', !on);
     document.body.classList.toggle('blueprint-on', on);
     if (on) {
-      // start over the part of the map the camera was looking at
-      // (if that is on the campus: from a view toward the skyline the camera looks at the city,
-      // and the plan then opened on blocks without one of Georgia Tech's buildings)
-      const t = this.app.controls?.target;
-      const near = t && Number.isFinite(t.x) && this.app.records.some((r) => r.campus && !r.partOf && Math.hypot(r.cx - t.x, r.cz - t.z) < 250);
-      if (near) { this.view.cx = t.x; this.view.cz = t.z; } else { this.view.cx = -150; this.view.cz = -330; }
+      // over the stadium
+      Object.assign(this.view, { cx: 180, cz: 40, s: Math.min(innerWidth / 420, innerHeight / 480) });
       this.draw();
     }
   }
@@ -171,9 +167,9 @@ export class Blueprint {
     const live = [];
     for (const it of this.recs) {
       const r = it.r;
-      if (!standing(r, year) || !inView(it.bb) || (this.app.cityHidden && !r.campus)) continue;
+      if (!standing(r, year) || !inView(it.bb) || (this.app.cityHidden && r.sky)) continue;
       live.push(it);
-      ctx.fillStyle = r.campus ? (this.app.gtOn && !r.sanborn ? 'rgba(217, 189, 92, 0.55)' : C.fillCampus) : C.fill;
+      ctx.fillStyle = r.campus ? (C.fillCampus) : C.fill;
       ctx.fill(it.path, 'evenodd');
       const fresh = !r.undated && year - r.built < 1 && year >= r.built;
       // a building that stood in this year is drawn as standing, whether or not it stands today
@@ -236,7 +232,7 @@ export class Blueprint {
     ctx.font = `700 ${narrow ? 26 : 32}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.fillText(String(Math.floor(year)), bx + 10, by + (narrow ? 32 : 38));
     ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'; ctx.fillStyle = C.textDim;
-    ctx.fillText('GEORGIA TECH · PLAN', bx + 10, by + bh - 22);
+    ctx.fillText('THE FLATS · PLAN', bx + 10, by + bh - 22);
     ctx.fillText(`${n.toLocaleString()} BUILDINGS IN VIEW`, bx + 10, by + bh - 9);
     // scale bar: a round length about 120 px long
     const target = 120 / v.s, steps = [10, 20, 50, 100, 200, 250, 500, 1000, 2000];
@@ -300,7 +296,7 @@ export class Blueprint {
     const list = this.grid.get(Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell)) || [];
     // isPointInPath applies the current transform to the path: test in world units, untransformed
     const ctx = this.ctx; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const hits = list.filter((it) => standing(it.r, year) && (!this.app.cityHidden || it.r.campus) && ctx.isPointInPath(it.path, x, z, 'evenodd'));
+    const hits = list.filter((it) => standing(it.r, year) && !it.r.sky && ctx.isPointInPath(it.path, x, z, 'evenodd'));
     ctx.restore();
     if (!hits.length) { this.app.ui?.hideInfo?.(); this.app.state.selected = null; this.draw(); return; }
     hits.sort((a, b) => a.r.area - b.r.area);

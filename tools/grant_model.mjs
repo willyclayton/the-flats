@@ -85,7 +85,8 @@ function emit(obj,y,g) {
   });
 }
 buildGrantField({data,terrain:{heightAt:()=>0},frame:world,origin:[F.cx,0,F.cz],add,seats});
-buildBowl(STADIUM.stands,frame,add,seats,F);
+export const outlines = [];
+buildBowl(STADIUM.stands,frame,add,seats,F,outlines);
 // The campus already supplies this building in the browser. Include its
 // footprint in the isolated Blender export, without a second web mesh.
 const center = osm.buildings.find(b=>b.id==='w42706711');

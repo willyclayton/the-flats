@@ -24,7 +24,7 @@ export const CROWD = { uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { 
 export const SEAT = { aluminium: 0, concrete: 1, timber: 2, dark: 3 };
 export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbox: 5, bank: 6, gates: 7, stucco: 8 };
 
-export const seatsMaterial = ({ painted = true, grantField = false } = {}) => {
+export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
   m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
@@ -881,7 +881,7 @@ function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
 
 // Local x runs along a row. At the north end positive x points west.
 // Keep the same field rotation as the paint, independent of OSM ring winding.
-export function buildBowl(stands,frame,add,seats,F) {
+export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   const yaw = Math.atan2(-F.ez,F.ex);
   const fieldYaw = Math.sign(yaw)*Math.PI/2;
   const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
@@ -902,7 +902,7 @@ export function buildBowl(stands,frame,add,seats,F) {
   frame.add(screen);
   add(screen,2009);
   for (const s of stands) {
-    if (s.y<2002) continue;
+    if (s.y<2002 || s.y >= (s.g ?? 99999)) continue;
     const side = s.side[0], upper = s.side.length>1;
     const group = new THREE.Group();
     group.name = s.side + ' ' + s.y;
@@ -912,9 +912,10 @@ export function buildBowl(stands,frame,add,seats,F) {
     base.position.set((side==='W' ? -1 : 1)*(s.shift||0),0,s.out);
     group.add(base);
     base.add(aisleSteps(s));
+    let st;
     if (upper) {
       const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel};
-      const st = sweepStand([[-s.len/2,0],[s.len/2,0]],[0,-s.out],()=>0,spec);
+      st = sweepStand([[-s.len/2,0],[s.len/2,0]],[0,-s.out],()=>0,spec);
       base.add(new THREE.Mesh(st.geo,seats),deckFrame(spec,s.len,st.depth,st.top));
       if (side === 'E') {
         const east = eastElevation(s.len);
@@ -931,7 +932,7 @@ export function buildBowl(stands,frame,add,seats,F) {
         add(strip,2009);
       }
     } else {
-      const st = stand(s.len,s.rows,{...s,foot:9});
+      st = stand(s.len,s.rows,{...s,foot:9});
       base.add(new THREE.Mesh(st.geo,seats));
       if (side==='W') {
         for (const h of [0,2.55]) {
@@ -941,6 +942,15 @@ export function buildBowl(stands,frame,add,seats,F) {
         }
       }
     }
+    // Project the actual deck and mitred bowl corners through the same
+    // hierarchy as the seats. Blueprint and walk collision use world metres.
+    const half = s.len/2, rear = half + (s.mitre || 0)*st.depth;
+    const ring = [[-half,0],[half,0],[rear,st.depth],[-rear,st.depth]].map(([x,z]) => {
+      const v = base.localToWorld(new THREE.Vector3(x,0,z));
+      return [v.x,v.z];
+    });
+    stadiumOutlines.push({ ring, from:s.y, to:s.g ?? 99999,
+      kind:upper ? 'deck' : 'stand', id:(s.key || s.side) + s.y });
     add(group,s.y,s.g??99999,s.y===2024 ? 0.01 : 0.85);
   }
 }

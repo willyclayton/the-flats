@@ -1,5 +1,5 @@
 // node tests/grant_model.mjs
-import {parts} from '../tools/grant_model.mjs';
+import {parts,outlines} from '../tools/grant_model.mjs';
 import assert from 'node:assert/strict';
 for(const p of parts) {
   assert(p.xyz.flat().every(Number.isFinite),p.name);
@@ -35,3 +35,18 @@ for(const [id,year] of [['westRemnant',1947],['east86',1986],['Bill Moore Studen
 assert.equal(season(1929).filter(p=>p.part==='Six floodlights').length,8);
 assert(!season(1986).some(p=>p.name==='east24'));
 assert(!season(1952).some(p=>p.name.startsWith('temporaryNorth')));
+
+for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,4,3],[2023,4,3],[2024,4,3],[2026,4,3]]) {
+  const visible = outlines.filter(p=>p.from<=y && y<p.to);
+  assert.equal(visible.filter(p=>p.kind==='stand').length,lower);
+  assert.equal(visible.filter(p=>p.kind==='deck').length,upper);
+  for(const p of visible) {
+    assert.equal(p.ring.length,4);
+    assert(p.ring.flat().every(Number.isFinite));
+    const side = p.id[1]==='0' ? p.id[0] : p.id.slice(0,2);
+    const seat = season(y).find(m=>!m.part && m.name===side+' '+p.from);
+    for(const [x,z] of p.ring)
+      assert(seat.xyz.some(v=>Math.hypot(v[0]-x,v[1]+z)<0.001),p.id);
+  }
+}
+console.log('Modern Blueprint footprints match stand geometry');

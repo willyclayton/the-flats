@@ -1,8 +1,7 @@
-// The year clock and its dock: a year from the charter (1885) to today that
-// drives everything on the map. Play, pause, three speeds, a slider with
-// the milestones on it, a year you can type, one year back or on, the
-// school's name and what was built or torn down that year.
-import { YEAR0, YEAR1, MILESTONES, schoolName } from './data/site.js';
+// The year clock and its dock: a year from 1905 to today that drives everything on the map. Play,
+// pause, three speeds, a slider with the milestones on it, a year you can type, one year back or
+// on, and the stadium's name and size that year.
+import { YEAR0, YEAR1, MILESTONES, stadiumName, shortName, holds } from './data/site.js';
 import { BUILD } from './buildings.js';
 import { typing } from '../../shared/engine/util.js';
 
@@ -24,23 +23,11 @@ export class YearClock {
       if (!seen.has(key)) { seen.add(key); this.ev(r.built).built.push(r.name); }
       if (r.gone < 9999 && !r.swap) this.ev(r.gone).gone.push(r.name);      // (swap: it became part of a larger building)
     }
-    this.ev(1936).built.push('Techwood Homes'); this.ev(1996).gone.push('Techwood Homes');
-    this.ev(1941).built.push('Clark Howell Homes');
-    this.waves = waves(records);
     this.onNote = null;   // (text) => show a passing note
     this.onStory = null;  // (milestone) => a click on a milestone's dot: tell its story
-    this.undatedCount = records.filter((r) => r.undated && !r.partOf && !r.hidden).length;
-    this.undatedLate = (Y) => records.filter((r) => r.undated && !r.partOf && !r.hidden && r.built > Y).length;
     this.bindUI();
   }
   ev(y) { if (!this.events.has(y)) this.events.set(y, { built: [], gone: [] }); return this.events.get(y); }
-
-  // campus buildings standing in a year
-  count(y = this.year) {
-    let n = 0;
-    for (const r of this.records) if (r.campus && !r.partOf && !r.techwood && y >= r.built && y < r.gone) n++;
-    return n;
-  }
 
   // quiet: the site moved the clock itself (a class year, a place): no note on the sources' waves
   set(year, { stop = true, quiet = false } = {}) {
@@ -144,7 +131,7 @@ export class YearClock {
     marks.appendChild(tip);
     // decade ticks
     const ticks = $('ybTicks');
-    for (let y = 1890; y <= 2020; y += 10) {
+    for (let y = 1910; y <= 2020; y += 10) {
       const t = document.createElement('span');
       t.className = 'yb-tick' + (y % 50 === 0 ? ' major' : '');
       t.style.left = `${((y - YEAR0) / (YEAR1 - YEAR0)) * 100}%`;
@@ -167,18 +154,6 @@ export class YearClock {
     });
   }
 
-  // Crossing a year in which one source brings in a great many buildings at once (the
-  // county's first aerial photograph, a year of OpenStreetMap tracing, a neighbourhood drawn
-  // as a whole) says so, so the jump is not read as a building boom (or, going back, a
-  // clearance). The biggest batch crossed wins.
-  noteWave(from, to) {
-    if (!this.onNote || from === to) return;
-    const fwd = to > from, lo = Math.min(from, to), hi = Math.max(from, to);
-    let best = null;
-    for (const w of this.waves) if (w.y > lo && w.y <= hi && (!best || w.n > best.n)) best = w;
-    if (best) this.onNote(waveText(best, fwd));
-  }
-
   render() {
     if (!$('ybSlider')) return;
     const y = this.year;
@@ -187,14 +162,11 @@ export class YearClock {
     $('ybPlay').setAttribute('aria-label', this.playing || this.anim ? 'Pause' : 'Play');
     const Y = Math.floor(y + 1e-6);
     if (Y === this._last) return;
-    if (this._last !== undefined && !this._quiet) this.noteWave(this._last, Y);
     this._last = Y;
     $('ybYear').textContent = Y;
-    $('ybName').textContent = '';      // (the school's name is in the year's title, below; the bar keeps to the count)
-    $('ybYear').title = `${schoolName(Y)}: type a year`;
-    const n = this.count(Y);
-    $('ybCount').innerHTML = `${n} <span class="yb-campus">campus </span>building${n === 1 ? '' : 's'}`;   // (a phone leaves the word out: style.css)
-    $('ybCount').title = `Every campus building on the map in ${Y}, the unnamed ones and those dated only by a map or a photograph included; the city’s are not counted`;
+    $('ybYear').title = 'Type a year';
+    $('ybCount').textContent = shortName(stadiumName(Y)); $('ybCount').title = stadiumName(Y);
+    $('ybName').textContent = holds(Y) ? `Seats ${holds(Y)}` : '';
     const ev = this.events.get(Y);
     const parts = [];
     if (ev?.built.length) parts.push('New: ' + ev.built.slice(0, 3).join(', ') + (ev.built.length > 3 ? ` +${ev.built.length - 3}` : ''));
@@ -207,59 +179,4 @@ export class YearClock {
     $('ybNews').classList.toggle('yb-note', !cur && !parts.length && !!note);   // (the long note: phones leave it out)
     document.querySelectorAll('.yb-mark').forEach((b, i) => { b.classList.toggle('past', MILESTONES[i].y <= Y); b.classList.toggle('now', MILESTONES[i].y === Y); });
   }
-}
-
-// ------------------------------------------------------------ waves --
-// Batches of at least WAVE_MIN buildings that appear in one year only because that is when one
-// source first records them (the undated ones), and neighbourhoods drawn as a whole.
-const WAVE_MIN = 100;
-const AERIAL = 'Fulton County aerial photographs', OSMFIRST = 'first mapped in OpenStreetMap', TOPO = 'USGS topographic maps';
-function waves(records) {
-  const m = new Map();
-  for (const r of records) {
-    if (r.partOf || r.hidden) continue;
-    const key = r.schematic ? 'schematic' : r.nbhd ? 'nbhd:' + r.nbhd : r.undated ? 'src:' + (r.src || '') : r.tax ? 'tax' : null;
-    if (!key) continue;
-    const y = Math.floor(r.built), k = y + '|' + key;
-    if (!m.has(k)) m.set(k, { y, key, src: r.src || '', n: 0 });
-    m.get(k).n++;
-  }
-  const out = [...m.values()].filter((w) => w.n >= WAVE_MIN);
-  const firstAerial = Math.min(...[...m.values()].filter((w) => w.src === AERIAL && w.key.startsWith('src:')).map((w) => w.y));
-  for (const w of out) w.firstAerial = w.y === firstAerial;
-  return out.sort((a, b) => a.y - b.y);
-}
-function waveText(w, fwd) {
-  const n = w.n.toLocaleString('en-US'), Y = w.y;
-  if (w.key === 'schematic') return fwd
-    ? `${Y}: the West Hemphill neighbourhood appears as a whole (${n} houses, drawn schematically: its street plan and the houses’ dates are not recorded)`
-    : `Before ${Y}: the schematic West Hemphill neighbourhood (${n} houses) leaves the map`;
-  if (w.key === 'nbhd:homepark') return fwd
-    ? `${Y}: ${n} houses of Home Park appear together. The neighbourhood was built up from 1901; these have no recorded date of their own`
-    : `Before ${Y}: ${n} houses of Home Park leave the map. The neighbourhood was built up from 1901, but these have no recorded date of their own`;
-  if (w.key === 'tax') return fwd
-    ? `${Y}: ${n} buildings appear at once. The county’s tax records give them all this year; for old houses so round a year is often an estimate`
-    : `Before ${Y}: ${n} buildings leave the map. The county’s tax records give them all this year; for old houses so round a year is often an estimate`;
-  if (w.src === AERIAL && w.firstAerial) return fwd
-    ? `${Y}: ${n} buildings appear at once. Not a building boom: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`
-    : `Before ${Y}: ${n} buildings disappear. Not a clearance: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`;
-  if (w.src === AERIAL) return fwd
-    ? `${Y}: ${n} buildings first seen on the county’s aerial photograph of ${Y}`
-    : `Before ${Y}: ${n} buildings first seen on the county’s aerial photograph of ${Y} leave the map`;
-  if (w.src === OSMFIRST) return fwd
-    ? `${Y}: ${n} buildings appear at once. Not a building boom: they were first traced in OpenStreetMap in ${Y}, the earliest record found, and many are older`
-    : `Before ${Y}: ${n} buildings disappear. Not a clearance: their earliest record is OpenStreetMap, traced in ${Y}, and many are older`;
-  if (w.src === TOPO) return fwd
-    ? `${Y}: ${n} buildings first seen on the USGS map of ${Y}`
-    : `Before ${Y}: ${n} buildings first seen on the USGS map of ${Y} leave the map`;
-  const sb = /^Sanborn fire-insurance map of (\d{4})/.exec(w.src);
-  if (sb) return fwd
-    ? `${Y}: ${n} buildings first recorded on the Sanborn fire-insurance map of ${sb[1]} appear; when each was built is not recorded`
-    : `Before ${Y}: ${n} buildings first recorded on the Sanborn fire-insurance map of ${sb[1]} leave the map`;
-  if (!w.src) return fwd
-    ? `${Y}: ${n} buildings appear that are on today’s map only, with no dated record`
-    : `${n} buildings on today’s map only, with no dated record, leave it`;
-  return fwd
-    ? `${Y}: ${n} buildings appear at once, dated only by their first record (${w.src})`
-    : `Before ${Y}: ${n} buildings dated only by their first record (${w.src}) leave the map`;
 }

@@ -67,12 +67,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   s1 = await state();
   ok('two fingers up tilt the view', s1.pol - s0.pol > 0.2, `${(s0.pol * 57.3).toFixed(0)} -> ${(s1.pol * 57.3).toFixed(0)} deg from straight down`);
 
-  // 6 a tap on Tech Tower opens its card
-  await page.evaluate(async () => { const a = window.__app; await a.flyTo(a.camera.position.clone().set(120, 90, 170), a.camera.position.clone().set(8, 10, 18)); a.controls.update(); a.step(); });
+  // 6 a tap on Lyman Hall opens its card
+  await page.evaluate(async () => { const a = window.__app; await a.flyTo(a.camera.position.clone().set(20, 70, 40), a.camera.position.clone().set(58, 0, -38)); a.controls.update(); a.step(); });
   // (the frame on the screen before the finger comes down: a software GPU takes seconds to draw
   // one, and a lift that reaches the page seconds after the touch is a long press, not a tap)
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  const tt = await page.evaluate(() => { const a = window.__app, r = a.records.find((q) => q.num === '35'); const v = a.camera.position.clone().set(r.cx, r.base + 9, r.cz).project(a.camera); const b = a.renderer.domElement.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; });
+  const tt = await page.evaluate(() => { const a = window.__app, r = a.records.find((q) => q.num === '29A'); const v = a.camera.position.clone().set(r.cx, r.base + 9, r.cz).project(a.camera); const b = a.renderer.domElement.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; });
   await touch('touchStart', [tt]); await page.waitForTimeout(60); await touch('touchEnd', []);
   await page.waitForTimeout(500);
   const card = await page.evaluate(() => !document.getElementById('info').classList.contains('hidden') && document.getElementById('infoTitle').textContent);
