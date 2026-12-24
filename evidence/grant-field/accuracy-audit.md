@@ -308,3 +308,19 @@ boards "painted dark".
   again (`img/bp1933-high-view.jpg`: towers and the hut on the west roof confirmed).
 - The county photographs of 2005-2017 and 2019-2021, and any picture of the bowl after the 2024 cut.
 - The buildings round the field (gymnasium, armory, Wardlaw, Edge, Moore): outside this audit.
+
+## Joints, supports and ground (24 December 2026)
+
+After the rebuild, every year was looked at from low outside angles and each part's lowest point was
+compared with the ground under it. What was changed:
+
+- North stand of 1958: ten rows on the ground, then the steel stand on its own columns (front and back)
+  with the track passing beneath (Alumnus 1958; still over it in 1980). Its frame is centred on the stand.
+- Track of 1915-46: outer edge at the feet of the stands. The sprint chute runs on from the west straight.
+- Timber link of 1925: straight, on the west stand's line (placed).
+- Paved ground at the north-west and south-west corners from 2003 (survey of 2018) and round the field
+  in 2000 (county photograph). 1986-99 is not recorded and is left grass.
+- Under the east deck from 2002: a plain block between the lower stand's back and the Techwood front
+  (placed; what is inside is not recorded).
+- Suites of 1992 and the press level of 1967: on the walk behind the west stand's top row, the upper
+  level set back, as the survey steps there (14, 16, 18 m). The east press hut of 1947 on its stand.

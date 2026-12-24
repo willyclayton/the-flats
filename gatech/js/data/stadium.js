@@ -36,8 +36,8 @@ const TRACK49 = { inner: [{ arc: [181.4, -31, 33.9, 270, 450], rz: 25 }, { arc: 
   outer: [{ arc: [180.45, -31, 39.85, 270, 450], rz: 32.5 }, { arc: [180.45, 88, 39.85, 90, 270], rz: 23.5 }] };
 const shiftX = (ring, dx) => ring.map((q) => ({ ...q, arc: [q.arc[0] + dx, ...q.arc.slice(1)] }));
 
-// the steel north stand's frame: columns at the front of its raised part only, clear of the track beneath
-const NFRAME = { cols: [0.03], rear: false, rail: false };
+// the steel north stand's frame: columns at the front and the back of its raised part, clear of the track beneath
+const NFRAME = { cols: [0.03, 0.97], rear: false, rail: false };
 export const GRANT_FIELD = {
   centre: [180.5, 24.7],
   // the football field, era by era (its paint: fieldPaint.js). Moved north and west with the new
@@ -167,7 +167,7 @@ export const GRANT_FIELD = {
     { id: 'board58', kind: 'board', style: 'wings', y: 1958, g: 1982, how: 'counted', src: ['alum1958-crowd-a'], at: [177, 134.4], w: 10, h: 4.5, on: 'south25', up: 3.6 },
     { id: 'board82', kind: 'board', style: 'panels', y: 1982, g: 1985.95, how: 'counted', src: ['cm_35aebadba191'], at: [178.6, 134.4], w: 15.9, h: 5.6, on: 'south25', up: 3.4 },
     // the press box on the east stand's rim (1932, 1936, 1938, 1945; last noted 1951)
-    { id: 'pressE32', kind: 'hut', y: 1932, g: 1952, how: 'measured', src: ['bp1933', '1945 aerial'], at: [248, 37.35], w: 3, len: 11.5, h: 2.6, up: 1, on: 'east24' },
+    { id: 'pressE32', kind: 'hut', y: 1932, g: 1952, how: 'measured', src: ['bp1933', '1945 aerial'], at: [244.5, 37.35], w: 3, len: 11.5, h: 2.6, up: 1, on: 'east24' },
     { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
     // steel floodlight towers behind the east stand: three (their shadows on bp52, all three on the aerial
     // of 1957, two on bp61; taken down for the deck). Their height is not measured
@@ -215,11 +215,11 @@ export const GRANT_FIELD = {
     { id: 'west67', kind: 'stand', deck: true, y: 1967, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
       rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, aisle: 19.36, voms: { row: 8, rows: 4, every: 19.36, walls: false } },
     // the press level of 1967 "between the present lower West Stands and the new double-deck" (Alumnus
-    // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): behind
-    // the stand's top, under the deck's front, where the survey cannot see (it has the seats' slope up to
-    // x 111 and the deck's edge from 107). Their depth is not recorded
-    ...[0, 2.55].flatMap((up) => [[1992, 2000, 'west47'], [2000, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, up, h: 2.5, bay: 2.4 }))),
-    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, h: 2.6, bay: 2.4 },
+    // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): on the
+    // walk behind the stand's top row, the upper level set back: the survey steps up there from 14 m at
+    // x 111 to 16 and 18 m before the deck's edge at 107. Their depth is not recorded
+    ...[0, 2.55].flatMap((up) => [[1992, 2000, 'west47'], [2000, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr', 'lidar'], o0: up ? 31.3 : 29.7, w: 4, up, h: 2.5, bay: 2.4 }))),
+    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 29.7, w: 4, h: 2.6, bay: 2.4 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
     // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967

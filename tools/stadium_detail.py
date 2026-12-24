@@ -303,12 +303,11 @@ for start,end,east in [(2003,2024,218),(2024,99999,186)]:
             # (the wing's back corner is cut off: the same line as the stand's rim)
             clip=lambda q:21*(q.x+177.1-95)+17.5*(14.45-q.y+85)>12)
 
-# (behind the top of the west stand, under the deck's front: x 106.5, floors at 13.5 and 16.05 m)
+# (on the walk behind the west stand's top row, the upper level set back: floors at 13.5 and 16.05 m)
 kit('west-suites',2003,reach=134,focus=[-70,15,0])
-for h in [13.2,15.75]:
+for h,u in [(13.2,-66.15),(15.75,-67.75)]:
     for j in range(23):
         y=(j-11)*4.8-.3
-        u=-70.55
         # Matte recess, ceiling lamps, table, chair backs, mullions.
         box('dark',u-.24,y,h+1.34,.05,4.77,1.56)
         box('light',u-.18,y,h+1.98,.06,2.35,.048)
