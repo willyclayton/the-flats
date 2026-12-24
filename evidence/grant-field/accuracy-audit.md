@@ -93,8 +93,9 @@ Ranked by how wrong the picture is for a visitor.
 14. **No scoreboard before 2009.** Photographs: on a frame over the north bleachers (1925), at field
     level in the curve (about 1935), on the gymnasium's wall (1944, 1948), on top of the south curve
     (1958 to 1985), at the top of the north stand (1962, about 1973), on the Wardlaw Center's roof
-    (1995). None is drawn, by choice (`architecture.md`). Likewise no goalposts in 1913-24, 1945-51,
-    1961-73, 1975-84.
+    (1995). None is drawn, by choice (`architecture.md`). Likewise no goalposts in 1913-24. (From
+    1925 on, since 24 December 2026, each form is carried forward to the next picture: the H to 1973,
+    the fork to 1984. The card says the years between are assumed.)
 
 ## 2. Year by year
 
@@ -236,7 +237,7 @@ The decks and the first west stand come out right, so the method holds; the conc
 | `poles05`, `racks03` | 2005 on, 2003 on | first photograph that shows them: right |
 | video board, ribbon boards | 2009 on | Wikipedia only |
 | `N2 2024` | 2024 on | year right, shape unsourced |
-| goalposts (kits) | H 1925-44 and 1952-60, fork 1974, single 1985-2002, modern 2003 on | each is a window a picture proves; the gaps between are blank |
+| goalposts (kits) | H 1925-44 and 1952-60, fork 1974, single 1985-2002, modern 2003 on | each starts at a picture that proves it; since 24 December 2026 it is carried to the next picture (H to 1973, fork to 1984), which is an assumption the card states; 1913-24 blank |
 
 `STADIUM.stands` still lists six stands from before 2002 (W 1913, N 1958-1995 and so on). Nothing
 draws them; their years are stale.
