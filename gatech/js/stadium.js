@@ -406,9 +406,20 @@ function rayToLine(p, n, line) {
 //              sloping soffit; only its back comes down to the ground) }
 // Returns { geo, top, depth, outline } (outline: the stand's footprint, for the plan).
 export function sweepStand(pts, centre, groundAt, spec) {
+  const first = pts[0];
   pts = orient(pts, centre);
   const N = offsets(pts, centre);
   const n = pts.length;
+  // skew: [first end, last end] (as the line is given): the end is cut on a slant, each metre of depth
+  // carrying it that many metres further along the line
+  if (spec.skew) {
+    const sk = pts[0] === first || (pts[0][0] === first[0] && pts[0][1] === first[1]) ? spec.skew : [spec.skew[1], spec.skew[0]];
+    for (const [i, j, t] of [[0, 1, sk[0]], [n - 1, n - 2, sk[1]]]) {
+      if (!t) continue;
+      const dx = pts[i][0] - pts[j][0], dz = pts[i][1] - pts[j][1], l = Math.hypot(dx, dz) || 1;
+      N[i] = [N[i][0] + t * dx / l, N[i][1] + t * dz / l];
+    }
+  }
   const tread = spec.tread ?? 0.76;
   const full = profile(spec);
   // rows at each point of the line: all of them, or as many as fit inside the rim
@@ -1043,11 +1054,12 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
     let st, ring;
     if (upper) {
       // (the north upper deck: its front edge is a bent line, given in the map's frame)
-      const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel};
+      const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel,rim:s.rim?.map(([x,z]) => [F.cx-x,F.cz-z])};
       st = sweepStand(s.line.map(([x,z]) => [F.cx-x,F.cz-z]),[0,0],()=>0,spec);
       base.add(new THREE.Mesh(st.geo,seats));
       for (let i=0;i<st.pts.length-1;i++) {
         const [a,b] = [st.pts[i],st.pts[i+1]], len = Math.hypot(b[0]-a[0],b[1]-a[1]);
+        if (len < 5) continue;
         const run = new THREE.Group();
         run.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);
         run.rotation.y = Math.atan2(-(b[1]-a[1]),b[0]-a[0]);

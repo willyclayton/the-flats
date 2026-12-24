@@ -947,15 +947,16 @@ export const STADIUM = {
     { side: 'N', y: 2002, rows: 30, out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.42 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03' },
     { side: 'S', y: 2002, rows: 16, out: 59.35, shift: -1.5, tread: 0.9, riser: 0.31, front: 0.2, len: 69.6, mitre: [0, 1], key: 'S03' },
     // The free-standing north upper deck. Its front edge on the survey: straight along z -75.9, then at
-    // x 136 a wing turned 30 degrees to the south-west as far as (112.2, -62.2); the first row 18.5 m
+    // x 136 a wing turned 27 degrees to the south-west as far as (116.9, -66.4), its end cut at 45 degrees out to
+    // x 99 and the back corner cut off from there to (106, -100) (the survey's edges); the first row 18.5 m
     // above the field, 0.54 m a metre up to 34.5 m. Its east end (x 218) is off the county's photographs
     // of 2018 and 2022: the survey's grid is cut at x 200 there. Rows are not measured: 38 as before
     { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
-      line: [[218, -75.9], [136, -75.9], [112.2, -62.2]] },
+      line: [[218, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
     // NE removal for Fanning. Keep the west end fixed. Width inferred from two
     // sections plus part of a third, not a post-construction survey.
     { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
-      line: [[186, -75.9], [136, -75.9], [112.2, -62.2]] },
+      line: [[186, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
   ],
 };
 

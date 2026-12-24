@@ -21,13 +21,13 @@ now gives a median within 0.5 m for all seven regions (before: 2.4 to 3 m, and 2
 
 | Stand | Years | Front line | Section |
 |---|---|---|---|
-| West, lower | 1947 on (aluminium benches 2003) | x 140.6, z -50 to 79.5 | 25 rows at 0.32 m, a walk, 12 rows at 0.40 m; top 13.9 m at x 111 |
+| West, lower | 1947 on (benches bright by the photograph of 2000) | x 140.6, z -50 to 79.5 (1949 aerial; 77.5 on the survey, used from 2000) | 25 rows at 0.32 m, a walk, 12 rows at 0.40 m; top 13.9 m at x 111 |
 | West, upper | 1967 on | x 107.3, z -51 to 84.5 | 26 rows, first 23.9 m, 0.60 a metre, top 34 m |
 | East, lower (1925) | 1925-2001 | x 220.3, z -48 to 79.5 | 37 rows (Bush-Brown plan of 1933 for the depth) |
 | East, upper | 1962 on | x 230.9, z -48.5 to 78.5 | 30 rows, first 12.1 m, 0.655 a metre, top 24.9 m |
 | East, lower | 2002 on | x 210.4 | 19 rows, 0.32 a metre |
 | North, lower | 2002 on | z -45.4 | 17 rows at 0.31, 13 at 0.47 a metre |
-| North, upper | 2003 on | z -75.9 from x 218 (186 from 2024) to 136, then a wing turned 30 degrees to (112.2, -62.2) | 38 rows, first 18.5 m, 0.537 a metre, top 34.5 m |
+| North, upper | 2003 on | z -75.9 from x 218 (186 from 2024) to 136, then a wing turned 27 degrees to (116.9, -66.4), its end cut at 45 degrees, the back corner cut off | 38 rows, first 18.5 m, 0.537 a metre, top 34.5 m |
 | South | 2002 on | z 73.8 | 16 rows, 0.34 a metre |
 | Horseshoe | 1925-85 | flatter end than a half circle (1949 trace) | 33 rows |
 | Track | 1925-70 | the 1949 trace's two ends, each its own ellipse | |

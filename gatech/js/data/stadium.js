@@ -130,9 +130,11 @@ export const GRANT_FIELD = {
     // x 120, the mouths 116-120 at z -37, -13.5, 11.5 and 35, the gallery 106-115.6. Heights from the
     // survey of 2018: the first row 1 m above the field, 0.41 m a metre to the cross-aisle (x 120),
     // 0.52 above it, seen up to x 111 at 13.9 m, where the deck of 1967 covers it. The same stand to
-    // 2002 and since (it was not rebuilt): aluminium benches from 2003
-    ...[[1947, 2003, SEAT.concrete], [2003, undefined, SEAT.aluminium]].map(([y, g, seat]) => ({
-      id: y === 1947 ? 'west47' : 'west03', kind: 'stand', y, g, how: 'measured', src: ['a49', 'lidar', 'bp52', 'hsr'], line: [[XW, -50], [XW, 79.5]],
+    // this day (it was not rebuilt). Its benches are as bright as the decks' in the county's photograph of
+    // 2000 (tan in a photograph of 1985; the change is not recorded), and the survey has its south end at
+    // z 77.5, two metres short of the aerial of 1949
+    ...[[1947, 2000, SEAT.concrete, 79.5], [2000, undefined, SEAT.aluminium, 77.5]].map(([y, g, seat, south]) => ({
+      id: y === 1947 ? 'west47' : 'west03', kind: 'stand', y, g, how: 'measured', src: ['a49', 'lidar', 'fulton', 'bp52', 'hsr'], line: [[XW, -50], [XW, south]],
       rows: 37, tread: 0.76, riser: 0.32, steeper: { from: 25, riser: 0.4 }, y0: 0.1, front: 0.6, walks: [{ after: 25, w: 1.3 }], topWalk: 5.5, seat, back: BACK.wall, bay: 4.8,
       aisle: 11.75, mark: [XW, 11], voms: { row: 25, rows: 8, every: 23.5 } })),
     { id: 'press47', kind: 'box', open: true, on: 'west47', y: 1947, g: 1966.9, how: 'measured', src: ['a49', 'bp52', 'alum1958-crowd-b'], o0: 25, w: 9.6, y0: 16, h: 4.2, bay: 5 },
@@ -193,7 +195,7 @@ export const GRANT_FIELD = {
     // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): behind
     // the stand's top, under the deck's front, where the survey cannot see (it has the seats' slope up to
     // x 111 and the deck's edge from 107). Their depth is not recorded
-    ...[0, 2.55].flatMap((up) => [[1992, 2003, 'west47'], [2003, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, up, h: 2.5, bay: 2.4 }))),
+    ...[0, 2.55].flatMap((up) => [[1992, 2000, 'west47'], [2000, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, up, h: 2.5, bay: 2.4 }))),
     { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, h: 2.6, bay: 2.4 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their

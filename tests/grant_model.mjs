@@ -9,8 +9,8 @@ for(const p of parts) {
 function season(y) {
   return parts.filter(p=>p.y<=y && y<p.g);
 }
-for (const [name,start,end] of [['grand11',1908,1913],['cover15',1915,1925],['track71',1971,1986],['board82',1982,1986],['suites92a',1992,2003],['front25',1925,1986],
-  ['press47',1947,1967],['west47',1947,2003],['west03',2003,99999],['west67',1967,99999],['east62',1962,99999],['N2 2003',2003,2024],['South video board',2009,99999]]) {
+for (const [name,start,end] of [['grand11',1908,1913],['cover15',1915,1925],['track71',1971,1986],['board82',1982,1986],['suites92a',1992,2000],['front25',1925,1986],
+  ['press47',1947,1967],['west47',1947,2000],['west03',2000,99999],['west67',1967,99999],['east62',1962,99999],['N2 2003',2003,2024],['South video board',2009,99999]]) {
   for(let year=1911;year<=2026;year++)
     assert.equal(season(year).some(p=>p.name===name),year>=start && year<end,name+' '+year);
 }

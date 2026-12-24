@@ -175,8 +175,8 @@ for s in [-1,1]:
 
 # The sideline walls: red brick under a pale coping (photographs of 2006, 2008, 2012 and 2019).
 # In front of the stands' first rows as the county's photograph of 2018 has them: east x 210.4 (the lower
-# stand of 2002), west x 140.6 (the stand of 1947, z -50 to 79.5).
-for name,year,x,mid,length,turn in [('wall-east',2002,33.21,.25,119,.154),('wall-west',2003,-36.41,-.3,129,0)]:
+# stand of 2002), west x 140.6 (the stand of 1947, z -50 to 77.5).
+for name,year,x,mid,length,turn in [('wall-east',2002,33.21,.25,119,.154),('wall-west',2003,-36.41,.7,127,0)]:
     kit(name,year,reach=165,**({'turn':turn} if turn else {}))
     s=1 if x>0 else -1
     n=round(length/2)
@@ -197,7 +197,7 @@ def rows_of(rows,tread,riser,y0,front,walks={},steeper=None):
         o+=tread
     return out
 
-def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),chairs=None,frames=False):
+def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),chairs=None,frames=False,clip=None):
     P=[Vector(p) for p in line]
     seg=[]
     for a,b in zip(P,P[1:]):
@@ -248,6 +248,8 @@ def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),ch
             cut(zero+(k+.5)*aisle,.71)
             if vom and vom[0]<=r<vom[0]+vom[1]: cut(zero+k*vom[2],1.81)
         for a,b in spans:
+            while clip and b-a>.5 and not clip(at(b,d)): b-=.3
+            while clip and b-a>.5 and not clip(at(a,d)): a+=.3
             if b-a<.5: continue
             run('silver',a,b,d,z+.343,.295,.065)
             run('steel',a,b,d,z+.187,.075,.25)
@@ -282,7 +284,7 @@ def row_kit(name,year,end,focus,turn,*args,**kw):
 # The west stand of 1947 (aluminium benches from 2003) and the two old decks: in the map's own axes, as
 # their pieces in data/stadium.js. Kit coordinates: east and north of today's midfield (177.1, 14.45).
 K=lambda x,z:(x-177.1,14.45-z)
-row_kit('west',2003,99999,[-56,8,0],0,[K(140.6,-50),K(140.6,79.5)],(0,0),.76,
+row_kit('west',2003,99999,[-56,8,0],0,[K(140.6,-50),K(140.6,77.5)],(0,0),.76,
         rows_of(37,.76,.32,.1,.6,{25:1.3},(25,.4)),11.75,K(140.6,11),vom=(25,8,23.5))
 row_kit('west-upper',2003,99999,[-78,28,0],0,[K(107.3,-51),K(107.3,84.5)],(0,0),.62,
         rows_of(26,.62,.37,22.4,1.1),19.36,vom=(8,4,19.36),frames=True)
@@ -296,8 +298,10 @@ row_kit('south',2002,99999,[0,3,-67],.154,[(-36.3,-59.35),(33.3,-59.35)],(0,0),.
 row_kit('north',2002,99999,[0,6,73],.154,[(33.3,59.85),(-36.3,59.85)],(0,0),.9,
         rows_of(30,.9,.28,0,.9,steeper=(17,.42)),mit=(1,1))
 for start,end,east in [(2003,2024,218),(2024,99999,186)]:
-    row_kit('north-'+str(start),start,end,[-10,25,106],.154,[K(east,-75.9),K(136,-75.9),K(112.2,-62.2)],(0,0),.82,
-            rows_of(38,.82,.44,16.56,1.1))
+    row_kit('north-'+str(start),start,end,[-10,25,106],.154,[K(east,-75.9),K(136,-75.9),K(119.6,-67.75),K(116.9,-66.4)],(0,0),.82,
+            rows_of(38,.82,.44,16.56,1.1),mit=(0,.33),
+            # (the wing's back corner is cut off: the same line as the stand's rim)
+            clip=lambda q:21*(q.x+177.1-95)+17.5*(14.45-q.y+85)>12)
 
 # (behind the top of the west stand, under the deck's front: x 106.5, floors at 13.5 and 16.05 m)
 kit('west-suites',2003,reach=134,focus=[-70,15,0])
