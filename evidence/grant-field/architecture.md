@@ -1,6 +1,6 @@
 # Grant Field and Bobby Dodd Stadium
 
-Open [the Blender scene](../../models/Bobby-Dodd.blend) in Blender 4.3. Each frame number is a calendar year. The file opens at **2023**, the last season before the northeast removal. Jump to 1911, 1915, 1925, 1947, 1967, 1986, 2002, 2003, 2009 or 2024 to compare. Select a camera in the Outliner and use Ctrl + Numpad 0. The North Avenue camera is intended for 1925–1985.
+Open [the Blender scene](../../models/Bobby-Dodd.blend) in Blender 4.3. Each frame number is a calendar year. The file opens at **2026**. Use 2023 for the last season before the northeast removal. Jump to 1911, 1915, 1925, 1947, 1967, 1986, 2002, 2003, 2009 or 2024 to compare. Select a camera in the Outliner and use Ctrl + Numpad 0. The North Avenue camera is intended for 1925–1985.
 
 [Season register and attendance methodology](game-day.md) · [Year-by-year changes](seasons.csv) · [Reported game crowds](attendance.csv)
 
@@ -22,19 +22,21 @@ The [chronology](chronology.md) transcribes the dated sources. The [stand record
 Use Node 24 and Blender 4.3 from the repo root. The intermediate JSON can live outside the checkout.
 
 ```sh
+blender -b -t 4 --python-exit-code 1 -P tools/stadium_detail.py
 node tests/grant_model.mjs
 node tools/grant_model.mjs > ../grant.json
 blender -b -t 6 --python-exit-code 1 -P tools/grant_blender.py -- ../grant.json "$PWD/models/Bobby-Dodd.blend" "$PWD/../grant.png"
 python3 tools/stamp.py gatech
+CHROMIUM=/usr/bin/chromium MODES=1 node tests/grant_views.js ../stadium-views
 ```
 
-The web app uses the procedural Three.js geometry directly. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
+The web app combines procedural Three.js geometry with 33 additive Blender kits. The standalone scene embeds those collections with visibility keys. The editable [kit source](../../models/Grant-details.blend) has overlapping local origins. Isolate one collection at a time. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
 
 ## Ground-level reconstruction
 
 ### Field
 
-The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. The postwar H window originally began in 1947 in the detail draft and now starts with the aerial. Unresolved transitions are left blank.
+The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. Unresolved transitions are left blank.
 
 The 2005 and 2014 stadium views show lettering on green. The 2018 image shows outlined lettering, the 2020 view is too distant to fix the change, and cm_d6dc6bed54bd (2025) confirms the dark fill, gold lettering with light edges and broad white perimeter. Apply that treatment from the confirmed view. Letterforms, paint widths and the distribution of movable benches and pylons are visual approximations. Modern team-area props follow the rebuilt field and the front wall of the lower bowl. Their individual installation dates are unknown.
 
@@ -53,3 +55,12 @@ The 1925 alumni photograph supplies the divided pivoting sash, blind arch heads,
 ### Postwar west and the decks
 
 The 1949 map sets the ramp cores and gallery plan. The 1950 west stand, 1952 aerial and 1954 night view in observations-repo.md constrain the gallery overhang, dark glass, roughly fifteen piers and three shafts with paired banks. The two turns of the ramp bands are illustrative. They wrap solid cores and do not model circulation. Ladder and reflector spacing, secondary members below the 1962 and 1967 decks and their connections are estimates on the existing lidar profiles. The model keeps the existing east lighting chronology where photographs disagree about shaft type.
+
+
+### Finishes and visual checks
+
+The tile colors, mortar dimensions, aluminum streaks, concrete seams, ties and weather stains are artistic estimates. The Blender script bakes deterministic color textures into the GLBs. The browser projects them at a common physical scale after instance transforms and shades the older procedural surfaces separately. The Blender preview uses simpler UVs and flat grade. The turf in the regenerated scene follows the synthetic field colors in the app.
+
+Comparisons used the 2025 south seating view looking northwest (cm_d6dc6bed54bd), the 2012 Techwood elevation, and the [1925 front](img/alum1925-north-ave-entrance.jpg). Moving the modern eye toward the southeast seats exposed more of the west deck. The first pass showed a thin perimeter and streaked brick. The second extends the white paint outside the playing rectangle, adds running bond and darkens the backs of the stair openings. These are approximate sight lines. Camera lens and station are unknown. No advertising graphics or photographic crowds are baked into the textures.
+
+The geometry test sums the native architecture, a pitch and apron allowance, and every simultaneous GLB instance, including kits normally outside the distance limit. The download test counts the GLBs and manifest. Both exclude the existing environment and separate game-day spectator renderer. The browser checks use medium quality, a 960 × 600 desktop viewport and a 390 × 760 touch viewport. They do not measure frame rate on physical devices.

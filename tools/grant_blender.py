@@ -3,6 +3,7 @@ import bpy
 import json
 import math
 import sys
+from pathlib import Path
 from mathutils import Vector
 
 src, dst, *preview = sys.argv[sys.argv.index('--') + 1:]
@@ -64,7 +65,33 @@ def mesh(name, verts, faces, tones, group, y=1911, g=99999):
     return obj
 
 
+# Embed the original linked meshes once. Collection instances give each kit a
+# single set of visibility keys and preserve instancing when scrubbing years.
+root = Path(__file__).resolve().parent.parent
+kits = json.loads((root/'gatech/models/models.json').read_text())
+kits = [k for k in kits if k.get('mode')=='add']
+with bpy.data.libraries.load(str(root/'models/Grant-details.blend')) as (_, loaded):
+    loaded.collections = [Path(k['file']).stem for k in kits]
+for k, collection in zip(kits, loaded.collections):
+    year = k['from']
+    center = next((e['c'] for e in model['fields'] if year < e['g']), [model['cx'],model['cz']])
+    item = bpy.data.objects.new(collection.name, None)
+    item.instance_type = 'COLLECTION'
+    item.instance_collection = collection
+    item.empty_display_size = .2
+    # Flat grade in the standalone scene, matching tools/grant_model.mjs.
+    item.location = (center[0]-model['cx'], model['cz']-center[1],
+                     -.4 if 'sill' in k else 0 if 'coping' in k else .3)
+    item.rotation_euler.z = -math.radians(k.get('turn',0))
+    place(item, 'Details / '+str(year), year, k['to'])
+
+
 for p in model['parts']:
+    if p['part']=='Bench planks' and p['y']>=2002:
+        # The linked kits carry the modern seats. Retain the 2002 transition.
+        if p['y']>=2003:
+            continue
+        p['g']=2003
     mesh(p['part'] or p['name'], p['xyz'], p['faces'], p['tones'], str(p['y'])+' / '+p['name'], p['y'], p['g'])
 
 
@@ -106,6 +133,10 @@ def label(body, x, y, size, rot):
     place(obj,'Pitch',2003,99999)
 
 
+flat('Navy end zones',[rectangle(0,s*50.29,.35,48.77,9.14) for s in (-1,1)],
+     [0x112b48]*2,2025)
+flat('White perimeter',[rectangle(s*25.04,0,.35,1.34,112.52) for s in (-1,1)]+
+     [rectangle(0,s*55.54,.35,48.76,1.36) for s in (-1,1)], [0xfaf9ed]*4,2025)
 label('GT',0,0,10,math.pi/2)
 for sign in [-1,1]:
     label('GEORGIA TECH',0,50.3*sign,4.2,0 if sign>0 else math.pi)
@@ -151,7 +182,7 @@ scene.cycles.use_denoising = False
 scene.render.resolution_x, scene.render.resolution_y = 1280, 920
 scene.render.resolution_percentage = 100
 scene.render.film_transparent = False
-scene.frame_set(2023)
+scene.frame_set(2026)
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         area.spaces.active.region_3d.view_perspective = 'CAMERA'

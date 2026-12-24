@@ -1,8 +1,10 @@
+import { tileKit } from './grantFinish.js';
 // Models of the stadium made in Blender, one to a span of years (gatech/models/README.md).
 // models/models.json lists them: [{ "file": "1925.glb", "from": 1925, "to": 1947, "field": false }].
 // `from` is the first year shown, `to` the first year not shown (left out: to today). `field`: true
 // when the model has its own field; else the app's painted one is kept under it. In those years the
-// model stands in place of the drawn stands. Each is fetched the first time its years are near.
+// model stands in place of the drawn stands. Additive kits use the native seats and field.
+// Distance-gated kits load on first approach and stay available when scrubbing.
 import * as THREE from 'three';
 
 // Blender linked duplicates share mesh and material. Collapse them per kit
@@ -19,6 +21,7 @@ function instanceKit(scene) {
   const group = new THREE.Group();
   for (const set of sets.values()) {
     const {geometry,material} = set[0];
+    tileKit(material);
     const mesh = new THREE.InstancedMesh(geometry,material,set.length);
     set.forEach((o,i) => mesh.setMatrixAt(i,o.matrixWorld));
     mesh.name = set[0].name;
@@ -54,12 +57,16 @@ export class Models {
         const near = eye && Math.hypot(eye.x-x-dx,eye.y-y-dy,eye.z-z-dz) <= (m.distance ?? 150);
         const active = !on && year >= m.from && year < m.to && near;
         if (m.obj) m.obj.visible = !!active;
-        if (active && m.state === 'idle') this.fetch(m);
+        if (active && m.state === 'idle') m.pending = this.fetch(m);
       } else {
         if (m.obj) m.obj.visible = m === on;
         if (m.state === 'idle' && year >= m.from - NEAR && year < m.to + NEAR) this.fetch(m);
       }
     }
+  }
+  loadingFor(year) {
+    return this.list.filter(m => m.state === 'loading' && m.pending &&
+      year >= m.from && year < m.to).map(m => m.pending);
   }
   async fetch(m) {
     m.state = 'loading';

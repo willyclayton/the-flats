@@ -27,6 +27,14 @@ export function bindComparison(app) {
     canvas.width = Math.round(scale * source.width);
     canvas.height = Math.round(scale * source.height);
     app.renderYear(year, camera);
+    // Compare stores a still. Repaint after a cold year loads its detail,
+    // provided the user is still comparing this camera and year.
+    const waiting = app.landmarks.models?.loadingFor(year);
+    const shot = camera;
+    if (waiting?.length) Promise.all(waiting).then(() => {
+      if (dialog.open && camera === shot && Number(inputs[index].value) === year)
+        refresh([index]);
+    });
     canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
     dialog.querySelectorAll('output')[index].textContent = [shortName(stadiumName(year)), holds(year) && 'seats ' + holds(year)].filter(Boolean).join(', ');
   }

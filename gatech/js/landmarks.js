@@ -1,3 +1,4 @@
+import { finish } from './grantFinish.js';
 // What the footprints alone cannot draw, each on the clock:
 //   - the stadium: the field and the stands as they were added round it, from the wooden stands on
 //     the map of 1911 to the north upper deck of 2003;
@@ -146,7 +147,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       v.setXYZ(i,x-F.cx,terrain.heightAt(x,z)-gy+.095,z-F.cz);
     }
     apron.computeVertexNormals();
-    const pavement = new THREE.Mesh(apron,concrete);
+    const pavement = new THREE.Mesh(apron,finish(concrete,true));
     world.add(pavement);
     add(pavement,2003,99999,.01).castShadow = false;
     buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines);

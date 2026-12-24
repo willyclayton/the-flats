@@ -68,3 +68,55 @@ for(const ez of [-1,1]) {
   assert(Math.abs(first('S032002')[1]-70)<1e-6);
 }
 console.log('World translation and both field windings passed');
+
+// Count linked duplicates at their full rendered cost, even the kits too
+// far apart to see together. No requests or WebGL required.
+const {readFileSync} = await import('node:fs');
+const asset = file=>readFileSync(new URL('../gatech/models/'+file,import.meta.url));
+const manifest = asset('models.json');
+const kits = JSON.parse(manifest);
+let bytes=manifest.length, peak=0;
+for (const k of kits) {
+  const buf=asset(k.file);
+  bytes+=buf.length;
+  assert.equal(k.mode,'add');
+  assert(k.from<k.to && k.distance>0);
+  assert.equal(buf.toString('ascii',0,4),'glTF');
+  assert.equal(buf.readUInt32LE(8),buf.length);
+  const doc=JSON.parse(buf.toString('utf8',20,20+buf.readUInt32LE(12)));
+  assert(!doc.extensionsUsed?.includes('KHR_draco_mesh_compression'));
+  assert(doc.images.every(img=>img.bufferView!==undefined));
+  assert(doc.materials.every(mat=>mat.pbrMetallicRoughness.baseColorTexture));
+  k.tris=0;
+  for (const node of doc.nodes) if(node.mesh!==undefined)
+    for(const p of doc.meshes[node.mesh].primitives)
+      k.tris+=doc.accessors[p.indices??p.attributes.POSITION].count/3;
+  assert(k.tris>0);
+}
+const {Models}=await import('../gatech/js/models.js');
+const loader=new Models(new THREE.Group(),()=>[0,0,0]);
+await loader.load([...kits,{file:'replacement.glb',from:2025}]);
+loader.fetch=m=>{m.obj=new THREE.Group();m.state='ready';};
+const replacement=loader.list.pop();
+for(let y=1911;y<=2026;y++){
+  const expected=kits.filter(k=>y>=k.from&&y<k.to);
+  // Include the north apron, paint and a margin for the pitch.
+  const triangles=season(y).filter(p=>p.part!=='Bench planks').reduce((n,p)=>n+p.faces.length,3200)
+    +expected.reduce((n,k)=>n+k.tris,0);
+  peak=Math.max(peak,triangles);
+  assert(triangles<300000,y);
+  loader.show(y,new THREE.Vector3());
+  loader.show(y);
+  assert.equal(loader.at(y),null);
+  for(const m of loader.list.filter(k=>k.obj?.visible))
+    assert(y>=m.from&&y<m.to,m.file);
+  loader.show(y,new THREE.Vector3(0,500,0));
+  assert(!loader.list.some(m=>m.obj?.visible));
+}
+loader.list.push(replacement);
+loader.show(2026,new THREE.Vector3());
+loader.show(2026);
+assert.equal(loader.at(2026),replacement);
+assert.deepEqual(loader.list.filter(m=>m.obj?.visible),[replacement]);
+assert(bytes<15000000);
+console.log(kits.length,'kits,',bytes,'bytes, conservative peak',peak,'triangles');

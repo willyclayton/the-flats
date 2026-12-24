@@ -1,9 +1,11 @@
+import { finish } from './grantFinish.js';
 // Detail in stand coordinates (+z away from play). One draw per assembly.
 // Sources and limits of the reconstruction in evidence/grant-field/architecture.md.
 import * as THREE from 'three';
 
 const steel = 0x586067, trim = 0xd6d3c9, glass = 0x263947, shadow = 0x26282b;
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
+finish(material);
 function assembly(name) {
   const pos = [], colors = [], indices = [];
   const cube = new THREE.BoxGeometry(), v = new THREE.Vector3(), color = new THREE.Color();
@@ -123,6 +125,7 @@ export function gateTower(w) {
 }
 
 const stucco = new THREE.MeshStandardMaterial({color:0xe5dfcf,roughness:0.93});
+finish(stucco);
 export function missionCrown(w) {
   const a = w/2, sh = new THREE.Shape();
   sh.moveTo(-a,0);

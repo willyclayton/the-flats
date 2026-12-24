@@ -47,7 +47,7 @@ coordinates subtract midfield, then flip z: `X = x - cx`, `Y = -(z - cz)`.
 
 Natural spans for a model: 1915, 1925, 1947, 1958, 1962, 1967, 1986, 2003.
 
-The game-day crowd sits in the built-in stands only, so it is not shown in a model's years yet.
+Only replacement scenes hide the built-in stands and their game-day crowd.
 
 ## Additive kits
 

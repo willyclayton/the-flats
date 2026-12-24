@@ -35,6 +35,14 @@
     "from": 2003
   },
   {
+    "file": "border.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 345,
+    "turn": 0.154,
+    "from": 2025
+  },
+  {
     "file": "team-area.glb",
     "mode": "add",
     "to": 99999,

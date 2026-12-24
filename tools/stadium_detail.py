@@ -16,20 +16,39 @@ palette = dict(gold='ffbf14',white='f5f2e6',navy='10294a',orange='ff5814',silver
                steel='525b60',dark='1b2530',cement='b3aba0',brick='974f3c',glass='315163',
                cream='e6dfce',wood='78503b',black='17181b',bronze='b39b60',light='fff5da')
 
+# Metric tiles. UV projection for linked blocks happens after scaling in models.js.
 def bake(key):
     rng=random.Random(31)
-    im=bpy.data.images.new(key,64,64,alpha=False)
+    size=256 if key=='brick' else 128 if key in ('cement','cream') else 64
+    im=bpy.data.images.new(key,size,size,alpha=False)
     rgb=[c/255 for c in bytes.fromhex(palette[key])]
     pixels=[]
-    for j in range(64):
-        grain=rng.uniform(.93,1)
-        for i in range(64):
-            v=grain*rng.uniform(.89,1)
-            pixels.extend((*[v*c for c in rgb],1))
+    tones=[rng.uniform(.79,1.13) for _ in range(192)]
+    for j in range(size):
+        grain=rng.uniform(.92,1)
+        for i in range(size):
+            u,v=i/size,j/size
+            c=rgb
+            drip=(.5+.5*sin(tau*(7*u+.08*sin(3*tau*u))))**8
+            shade=1-.12*drip*(.5+.5*cos(tau*v))
+            if key=='brick':
+                row=int(v*16)
+                col=(u*6+.5*(row%2))%6
+                shade*=tones[row*6+int(col)]
+                if j%16<2 or col%1<.05: c=[.66,.596,.52]
+                elif j%16==2 or col%1<.08: shade*=.68
+            elif key in ('cream','cement'):
+                shade*=grain*(.7 if j%16==0 or i==0 else 1)
+                if (i%64-32)**2+(j%64-32)**2<5: shade*=.54
+            else:
+                shade*=grain
+                if key in ('steel','silver','navy') and rng.random()<.012:
+                    c=[.74,.71,.68]
+            shade*=rng.uniform(.88,1.05)
+            pixels.extend((*[min(1,shade*t) for t in c],1))
     im.pixels[:]=pixels
     im.pack()
     return im
-
 
 def material(key):
     if key not in mats:
@@ -126,6 +145,10 @@ goals('goal-H-postwar',1952,1961,'H')
 goals('goal-fork',1974,1975,'fork')
 goals('goal-single',1985,2003,'single')
 goals('goal-modern',2003,99999,'single')
+kit('border',2025,reach=345,turn=.154)
+for s in [-1,1]:
+    box('white',s*25.04,0,.075,1.34,112.52,.044)
+    box('white',0,s*55.54,.075,48.76,1.36,.044)
 kit('team-area',2003,reach=165)
 for s in [-1,1]:
     for y in [-54.86,-45.72,45.72,54.86]:
@@ -181,6 +204,7 @@ def seating(side,angle,length,offset,rows,tread,rise,shift=0,lift=0,spacing=14,o
             if abs(x)+2>length/2: continue
             z=lift+.8+opening[0]*rise
             d=opening[0]*tread
+            item('dark',x,d+1.86,z+2.44,3.08,1.88,.135)
             for sign in (-1,1):
                 for i in range(5):
                     item('steel',x+sign*1.62,d+.22+i*.54,z+2.95,.052,.052,.77)
@@ -230,7 +254,7 @@ for s in [-1,1]:
         box('white',x-s*.05,y,z,.025,.09,.66)
 
 kit('reflectors',2003,reach=156)
-for x,ys,z,h,rows in [(93,[-18,20,57.5],31.2,10.7,6),(249.8,[-20,23,57],23.3,5.6,4)]:
+for x,ys,z,h,rows in [(93,[-18,20,57.5],31.2,12.2,6),(249.8,[-20,23,57],23.3,6.2,4)]:
     mid=Vector((x-177.1,0,z+h-.3))
     normal=Vector((180.5-x,0,1-z-h)).normalized()
     up=Vector((-normal.z,0,normal.x))
