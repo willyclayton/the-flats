@@ -20,6 +20,8 @@ chairs; video board and ribbon sizes; Edge and Fanning centers; first wooden sta
 
 ## Open
 
+First: the stands' positions and heights against the 2018 survey, 2 to 19 m off in places ([accuracy audit](../accuracy-audit.md), findings 2-5, 9, 10).
+
 | What | Why |
 |---|---|
 | Ground level from 1905 (the app grades it in 1913) | the extent and height of the first cut are not recorded |

@@ -13,7 +13,8 @@ campus, the yearbook, directions, rides or stories back.
 conjecture, `game-day.md` the crowds, turf and lights. Run `node tests/grant_model.mjs` after changing it. The app
 can also swap in a hand-made `.glb` by year (`gatech/js/models.js`, `gatech/models/README.md`); none is used.
 
-Every year was audited on 23 December 2026: `evidence/grant-field/audit/README.md` lists what was changed and what is still open.
+Every year was audited twice on 23-24 December 2026: `evidence/grant-field/audit/README.md` (what was changed, what is open)
+and `evidence/grant-field/accuracy-audit.md` (the stands measured against lidar and aerials; its first note says what is fixed).
 The field's paint by year is `gatech/js/fieldPaint.js`.
 
 Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
