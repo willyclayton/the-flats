@@ -105,6 +105,66 @@ export function pressLevel(len,h,d,bay) {
   return mesh();
 }
 
+// The press level of 1947-66: open to the field behind a concrete balcony, with cream partitions, a
+// long desk, tapered beams and a thin roof (photographs of 1950, 1954, 1958 and 1964).
+export function openGallery(len,h,d,bay) {
+  const {box,mesh} = assembly('Open press gallery');
+  const stone = 0xb9b4a8, cream = 0xd8d0bd;
+  box(0,0.13,d/2,len,0.26,d,stone);
+  box(0,0.62,0.09,len,1.1,0.18,stone);
+  box(0,h/2,d-0.1,len,h,0.2,cream);
+  box(0,h,d/2-0.3,len+0.5,0.2,d+1.2,trim);
+  box(0,1.05,0.75,len-0.4,0.07,0.55,0x78503b);
+  const n = Math.max(1,Math.round(len/bay));
+  for (let j=0;j<=n;j++) {
+    const x = (len-0.24)*(j/n-0.5);
+    box(x,h/2,d*0.6,0.14,h,d*0.72,cream);
+    box(x,h/2,0.3,0.16,h,0.2,steel);
+    box(x,-0.45,d*0.55,0.42,1,d*0.8,stone,-0.12);
+    if (j<n) box(x+len/n/2,h-0.22,1.6,1.5,0.09,0.3,0xfff5da);
+  }
+  for (const y of [0.5,0.98]) box(0,h+0.1+y,-0.6,len,0.055,0.055,trim);
+  for (let j=0;j<=n*2;j++) box((len-0.1)*(j/(n*2)-0.5),h+0.6,-0.6,0.055,1,0.055,trim);
+  return mesh();
+}
+
+// A wooden press hut with an open front, a white board below it and a dark flat roof.
+export function pressHut(len,h,d) {
+  const {box,mesh} = assembly('Press hut');
+  const wood = 0x8b7a62;
+  box(0,0.55,d/2-0.06,len,1.1,0.12,0xe4dfd2);
+  box(0,h/2,-d/2+0.06,len,h,0.12,wood);
+  for (const s of [-1,1]) box(s*(len/2-0.06),h/2,0,0.12,h,d,wood);
+  box(0,0.06,0,len,0.12,d,wood);
+  for (let j=1;j<Math.round(len/2.3);j++) box(len*(j/Math.round(len/2.3)-0.5),h/2,d/2-0.08,0.12,h,0.12,wood);
+  box(0,h+0.08,0,len+0.7,0.18,d+0.7,0x3b3835);
+  return mesh();
+}
+
+// Scoreboards: a front toward +z, the foot at y 0, on posts `leg` long. No lettering or advertising.
+export function scoreboard(style,w,h,leg = 1) {
+  const {box,mesh} = assembly('Scoreboard');
+  for (let x=-Math.floor(w/9.2)*2.3-2.3;x<=w/2;x+=4.6) for (const z of [-0.35,-1.1]) box(x,h*0.3-leg/2,z,0.18,h*0.6+leg,0.18,steel);
+  const lamp = 0xffe9a8;
+  if (style==='wings') {
+    box(0,h/2+0.35,0,w*0.42,h*0.93,0.5,0x24382f);
+    for (const s of [-1,1]) { box(s*w*0.355,h*0.45,0,w*0.29,h*0.5,0.44,0x24382f); for (const k of [-1,1]) box(s*w*0.355+k*0.4,h*0.42,0.24,0.5,0.85,0.05,lamp); }
+    box(0,h*0.86,0.27,w*0.38,h*0.2,0.06,trim);
+    for (const x of [-1.05,-0.4,0.4,1.05]) box(x,h*0.55,0.27,0.42,0.8,0.05,lamp);
+    box(0,h*0.12,0,w*0.62,h*0.16,0.4,0x1d2c26);
+  } else if (style==='panels') {
+    box(0,h/2,-0.1,w,h,0.5,0x16181a);
+    box(-w/2+1.25,h/2,0.18,2.4,h-0.2,0.1,0xe8e5dc);
+    box(w/2-1.5,h/2,0.18,2.9,h-0.2,0.1,0xa8322c);
+    for (const y of [0.3,0.62]) for (const x of [-3.6,-2.9,-0.5,0.2,2.6,3.3]) box(x-0.2,h*y,0.18,0.46,0.8,0.05,lamp);
+    for (const [x,y,a,b] of [[0,0.9,4,1.7],[0,2.6,2.6,1.5],[0,4.2,1.7,1.5]]) box(x,h+y,-0.1,a,b,1.2,0x8b8e8f);
+  } else {
+    box(0,h/2,0,w+0.5,h+0.5,0.8,0x1a2029);
+    box(0,h/2,0.42,w,h,0.06,0x2c4660);
+  }
+  return mesh();
+}
+
 // Paired arched lights, three lower windows and the lobed Mission parapet in al25.
 export function gateTower(w) {
   const {box,mesh} = assembly('North Avenue tower');
@@ -188,7 +248,7 @@ export function eastElevation(len) {
 export function southBoard() {
   const {box,mesh} = assembly('South video board');
   box(0,0,0,28,17,1.5,0x101e32);
-  box(0,0,0.81,19,11.8,0.22,0x1c334a);
+  box(0,0,0.81,18.29,12.19,0.22,0x1c334a);      // (60 by 40 ft)
   for (const sign of [-1,1]) {
     box(sign*23,1.2,0,18,5,0.75,steel);
     for(let j=0;j<3;j++) box(sign*(17+j*6),1.2,0.4,5.84,4.6,0.1,[trim,0xb3a369,glass][j]);
@@ -298,10 +358,10 @@ export function originalWest(rows, buried) {
 
 export function southPA() {
   const {box,mesh} = assembly('South loudspeaker bank');
-  box(0,0,0,10,0.15,0.52,steel);
-  for (const side of [-1,1]) box(side*5.8,0.46,0,1.6,1.05,1.4,trim);
-  for(let i=0;i<12;i++) {
-    const x=(i-5.5)*0.81;
+  box(0,0,0,11.4,0.15,0.52,steel);
+  for (const side of [-1,1]) box(side*6.6,0.46,0,1.6,1.05,1.4,trim);
+  for(let i=0;i<14;i++) {
+    const x=(i-6.5)*0.81;
     for(let k=0;k<4;k++) box(x,0.45,0.24-k*0.17,0.2+k*0.15,0.2+k*0.15,0.18,steel);
     box(x,0.45,-0.365,0.56,0.56,0.04,shadow);
   }

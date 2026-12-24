@@ -9,7 +9,7 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, gateTower, missionCrown, arcade, ribbon, southBoard, eastElevation, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
+import { deckFrame, pressLevel, openGallery, pressHut, scoreboard, gateTower, missionCrown, arcade, ribbon, southBoard, eastElevation, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
 import { LOOK } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
@@ -50,6 +50,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               c = mix(vec3(0.6, 0.61, 0.62), vec3(0.4, 0.4, 0.39), smoothstep(0.7 - fwr, 0.7 + fwr, r));
               c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.9, r) * 0.3;
               c = mix(c, vec3(0.54, 0.55, 0.555), smoothstep(0.25, 0.6, fwr));
+              // the club chairs between the 25-yard lines of the lower east stand, gold
+              if (vPlan.z < -0.5 && abs(vAlong) < vPlan.w) c = mix(c, vec3(0.54, 0.36, 0.105), 0.85 * mix(step(0.35, r), 0.8, smoothstep(0.25, 0.6, fwr)));
             } else if (seat < 1.5) {
               // concrete tiers, a plank bench along the back of each: weathered wood on pale concrete
               float plank = smoothstep(0.52 - fwr, 0.52 + fwr, r) * (1.0 - smoothstep(0.86 - fwr, 0.86 + fwr, r));
@@ -163,17 +165,15 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             // an arcade of round arches on the street: piers, the arches' dark, a cornice
             float bw = max(vLook.z, 2.0), H = max(vLook.w, 1.0);
             float u = (fract(vAlong / bw) - 0.5) * bw;                    // metres from the bay's middle
-            float hw = bw * 0.34;
-            float spring = min(H * 0.5, 3.4);
+            float hw = bw * 0.39, spring = 2.6;       // (one storey: The Blue Print 1927; the foot is about 1.3 m under the street)
             float inArch = step(abs(u), hw) * step(vRow.x, spring) + step(length(vec2(u, vRow.x - spring)), hw) * step(spring, vRow.x);
             inArch = clamp(inArch, 0.0, 1.0) * step(0.15, vRow.x);
             float far = smoothstep(0.2, 0.6, fwidth(vAlong / bw));
-            c = vec3(0.64, 0.62, 0.57) * (0.95 + 0.05 * step(0.5, fract(vRow.x / 1.1)));
-            c *= 1.0 + 0.1 * step(H - 0.5, vRow.x);                       // the cornice
-            // a second tier of openings where the wall is tall enough
-            float up = vRow.x - (spring + hw + 1.1);
-            float tier2 = step(0.0, up) * step(up, min(2.6, H - (spring + hw + 1.1) - 0.9)) * step(abs(u), hw * 0.8);
-            c = mix(c, vec3(0.1, 0.1, 0.11), max(inArch, tier2) * (1.0 - far));
+            c = vec3(0.74, 0.72, 0.66) * (0.97 + 0.03 * step(0.5, fract(vRow.x / 1.1)));
+            c *= 1.0 + 0.08 * step(abs(vRow.x - 5.9), 0.14) + 0.08 * step(H - 0.4, vRow.x);   // the coping
+            float picket = step(0.8, fract(vAlong / 0.16)) * (1.0 - smoothstep(0.1, 0.4, fwidth(vAlong / 0.16)));
+            c = mix(c, mix(vec3(0.1, 0.1, 0.11), vec3(0.2, 0.2, 0.2), picket), inArch * (1.0 - far));
+            far *= step(vRow.x, 4.5);
             c = mix(c, vec3(0.4, 0.39, 0.36), far * 0.6);
           } else {
             // the stand's back and ends: concrete frame of piers, floor bands and openings
@@ -665,6 +665,9 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
   const cinder = new THREE.MeshStandardMaterial({ color: 0x4a4541, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const surfaced = cinder.clone(); surfaced.color.set(0x40322a);
+  const lanes = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const mesh = new THREE.MeshStandardMaterial({ color: 0x9aa19c, roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false });
   const lit = [lamps];
   // the point and the outward direction at a distance along a stand's front row (from its mark)
   const along = (S, sAt) => {
@@ -732,10 +735,10 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // a press box (or any long box) on a stand: between two fractions of its length, at its rim
       const S = stands[p.on];
       if (!S) continue;
-      const y0 = p.y0 ?? S.top, o0 = p.o0 ?? S.depth - p.w;
+      const y0 = p.y0 ?? S.top + (p.up ?? 0), o0 = p.o0 ?? S.depth - p.w;
       const line = clipLine(S.pts, p.from ?? 0, p.to ?? 1);
-      const q = along(S,0);
-      const gallery = pressLevel(Math.hypot(line[1][0]-line[0][0],line[1][1]-line[0][1]),p.h,p.w,p.bay);
+      const q = { ...along(S,0), x: (line[0][0]+line[1][0])/2, z: (line[0][1]+line[1][1])/2 };
+      const gallery = (p.open ? openGallery : pressLevel)(Math.hypot(line[1][0]-line[0][0],line[1][1]-line[0][1]),p.h,p.w,p.bay);
       gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
       gallery.rotation.y = Math.atan2(q.nx,q.nz);
       hold(gallery,p);
@@ -761,16 +764,37 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const b = new THREE.BoxGeometry(0.22, y0 - yb, 0.22); b.translate(x, (y0 + yb) / 2, z); posts.push(b);
       }
       hold(new THREE.Mesh(mergeBoxes(posts), timber), p);
-      if (p.id === 'cover15') {
-        const q = along(S,0);
-        const gallery = pressLevel(3*p.posts,2.74,3,1.28);
-        gallery.position.set(q.x+q.nx*(S.depth-3),S.top,q.z+q.nz*(S.depth-3));
-        gallery.rotation.y = Math.atan2(q.nx,q.nz);
-        hold(gallery,p);
+    } else if (p.kind === 'hut' || p.kind === 'board') {
+      // a press hut or a scoreboard at a point on a stand's rim, facing the field
+      const S = stands[p.on], [x, z] = rel(p.at);
+      const o = p.kind === 'hut' ? pressHut(p.len, p.h, p.w) : scoreboard(p.style, p.w, p.h, p.up);
+      o.position.set(x, S.top + p.up, z);
+      o.rotation.y = p.kind === 'hut' ? (x < centre[0] ? Math.PI / 2 : -Math.PI / 2) : p.north ? 0 : Math.PI;
+      hold(o, p);
+    } else if (p.kind === 'flagpole') {
+      const g = new THREE.CylinderGeometry(0.06, 0.16, p.h, 8); g.translate(p.at[0] - ox, p.h / 2, p.at[1] - oz);
+      hold(new THREE.Mesh(g, steel), p);
+    } else if (p.kind === 'fence') {
+      // round the inside of the track, as far as the north stand
+      const line = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.r, 5).filter(([, z]) => z + oz > -38.5);
+      const k = line.reduce((b, q, i) => (i && Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) > b[1] && q[1] < line[i - 1][1] ? [i, 0] : b), [0, 0])[0];
+      const run = [...line.slice(k), ...line.slice(0, k)], geos = [], wire = [];
+      for (let i = 1; i < run.length; i++) {
+        const [ax, az] = run[i - 1], [bx, bz] = run[i], L = Math.hypot(bx - ax, bz - az), a = Math.atan2(bx - ax, bz - az);
+        if (Math.abs(az - bz) < 1 && L > 20) continue;                 // (the gap at the north stand)
+        const bar = (h, t, list) => { const b = new THREE.BoxGeometry(t, h[1], L); b.rotateY(a); b.translate((ax + bx) / 2, h[0], (az + bz) / 2); list.push(b); };
+        bar([p.h, 0.06], 0.06, geos); bar([(p.board ? 0.35 : p.h / 2) + 0.3, p.board ? 0.5 : p.h], p.board ? 0.05 : 0.01, wire);
+        for (let j = 0, n = Math.max(1, Math.round(L / 3)); j < n; j++) { const b = new THREE.BoxGeometry(0.07, p.h, 0.07); b.translate(ax + (bx - ax) * j / n, p.h / 2 + 0.15, az + (bz - az) * j / n); geos.push(b); }
       }
+      hold(new THREE.Mesh(mergeBoxes(geos), steel), p);
+      hold(new THREE.Mesh(mergeBoxes(wire), p.board ? timber : mesh), p);
     } else if (p.kind === 'track') {
       const outer = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rOut), inner = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rIn);
-      const m = new THREE.Mesh(ringBand(outer, inner, 0.33), cinder);
+      const m = new THREE.Mesh(ringBand(outer, inner, 0.33), p.lanes ? surfaced : cinder);
+      for (let i = 0; p.lanes && i <= p.lanes; i++) {
+        const r = p.rIn + 0.15 + (p.rOut - p.rIn - 0.35) * i / p.lanes, ring = (q) => oval(p.c[0] - ox, p.c[1] - oz, p.half, q);
+        const l = new THREE.Mesh(ringBand(ring(r + 0.05), ring(r), 0.34), lanes); l.receiveShadow = true; m.add(l);
+      }
       m.receiveShadow = true;
       const g = hold(m, p, 0.3); g.traverse((o) => { o.castShadow = false; });
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
@@ -864,19 +888,23 @@ function mergeBoxes(geos) {
 // a concrete floodlight pylon: a slender shaft with a bank of lamps on a cross-head
 function earlyBank(h,steel,lamps) {
   const g = new THREE.Group(), bank = new THREE.Group();
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.26,h,8),steel);
-  post.position.y = h/2;
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(2.8,1.85,0.32),steel);
+  // (a square lattice mast: four legs, rings and one diagonal a side to each)
+  const bars = [], n = Math.round(h/2.4), wd = 0.9;
+  const bar = (a,b,t) => { const d = new THREE.Vector3().subVectors(b,a), q = new THREE.BoxGeometry(t,d.length(),t); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())); q.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2); bars.push(q); };
+  const P = (k,y) => new THREE.Vector3([-1,1,1,-1][k%4]*wd/2,y,[-1,-1,1,1][k%4]*wd/2);
+  for (let k=0;k<4;k++) { bar(P(k,0),P(k,h),0.1); for (let i=0;i<n;i++) { bar(P(k,i*h/n),P(k+1,(i+1)*h/n),0.05); bar(P(k,(i+1)*h/n),P(k+1,(i+1)*h/n),0.05); } }
+  const post = new THREE.Mesh(mergeBoxes(bars),steel);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.7,1.85,0.32),steel);
   bank.add(panel);
   const lenses = [];
-  for (const x of [-0.9,0,0.9]) for (const y of [-0.45,0.45]) {
+  for (const x of [-1.35,-0.45,0.45,1.35]) for (const y of [-0.45,0.45]) {
     const lens = new THREE.CylinderGeometry(0.39,0.32,0.26,12);
     lens.rotateX(Math.PI/2);
     lens.translate(x,y,0.24);
     lenses.push(lens);
   }
   const heads = new THREE.Mesh(mergeBoxes(lenses),lamps);
-  heads.name = 'Six floodlights';
+  heads.name = 'Eight floodlights';
   bank.add(heads);
   bank.position.y = h;
   g.add(post,bank);
@@ -886,9 +914,18 @@ function earlyBank(h,steel,lamps) {
 
 function pylon(h, mat, lampMat) {
   const g = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.9, h, 0.7), mat); shaft.position.y = h / 2;
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.5, 0.6), lampMat); bank.position.y = h + 0.5;
-  g.add(shaft, bank); g.userData.bank = bank;
+  // (a round platform with three tiers of lamps, as on the photographs of 1950, 1954 and 1958)
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, h, 14).scale(1.5, 1, 1), mat); shaft.position.y = h / 2;
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.22, 24), mat); plate.position.y = h;
+  const bank = new THREE.Group(); bank.position.y = h + 1.5;
+  const lens = [], cage = [];
+  for (let t = 0; t < 3; t++) {
+    const r = 1.95 - t * 0.12, y = h + 0.65 + t * 0.95;
+    const ring = new THREE.TorusGeometry(r - 0.12, 0.05, 5, 24); ring.rotateX(Math.PI / 2); ring.translate(0, y, 0); cage.push(ring);
+    for (let k = 0; k < 9; k++) { const a = (k - 4) * 0.36, l = new THREE.CylinderGeometry(0.33, 0.24, 0.34, 10); l.rotateZ(-Math.PI / 2 - 0.25); l.translate(r, 0, 0); l.rotateY(a); l.translate(0, y, 0); lens.push(l); }
+  }
+  const heads = new THREE.Mesh(mergeBoxes(lens), lampMat), frame = new THREE.Mesh(mergeBoxes(cage), mat); heads.name = 'Three tiers of floodlights';
+  g.add(shaft, plate, bank, heads, frame); g.userData.bank = bank;
   return g;
 }
 
@@ -921,9 +958,13 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
   // Surface below main's transparent field markings, shared with GLBs
   // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
-  // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg); that of 1971-94 is illustrative.
-  for (const era of [{y:1971,g:1995,c:[180.5,24.7],synthetic:'#4a7a38'}, {y:2020, synthetic:'#43692f'}]) {
-    const turf = new THREE.Mesh(new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
+  // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
+  // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
+  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#6f8f5c',all:true},
+    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#6f8f5c'}, {y:2020,g:2025,synthetic:'#3c5c2b'}, {y:2025,synthetic:'#43692f'}]) {
+    // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
+    const infield = () => { const ring = oval(0,0,47,32.4,6).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
+    const turf = new THREE.Mesh(era.all ? infield() : new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
       new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
     turf.name = 'Synthetic turf '+era.y;
     turf.userData.field = true;
@@ -952,6 +993,12 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   screen.rotation.y -= fieldYaw;
   frame.add(screen);
   add(screen,2009);
+  // the board before it, on the same roof edge: seen by 1995 and in 2005-08, 32 by 24 ft
+  const old = scoreboard('video',9.75,7.32,1);
+  old.position.set(0,20.4,77.35).applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
+  old.rotation.y = Math.PI-fieldYaw;
+  frame.add(old);
+  add(old,1995,2009);
   for (const s of stands) {
     if (s.y<2002 || s.y >= (s.g ?? 99999)) continue;
     const side = s.side[0], upper = s.side.length>1;
@@ -975,12 +1022,16 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
         base.add(east);
       }
       if (side !== 'N') {
-        const strip = ribbon(s.len-1);
-        strip.position.set(base.position.x,s.y0+0.35,s.out-0.14);
-        strip.rotation.y = group.rotation.y;
-        strip.position.applyAxisAngle(new THREE.Vector3(0,1,0),group.rotation.y);
-        frame.add(strip);
-        add(strip,2009);
+        // (as installed in 2009: 150 ft on the west, two of 24 ft on the east. Their places along the
+        // decks are not measured: the west one is drawn in two halves clear of the press box)
+        for (const [at,len] of side==='W' ? [[-36,22.9],[36,22.9]] : [[-32,7.3],[32,7.3]]) {
+          const strip = ribbon(len);
+          strip.position.set(base.position.x+at,s.y0+0.35,s.out-0.14);
+          strip.rotation.y = group.rotation.y;
+          strip.position.applyAxisAngle(new THREE.Vector3(0,1,0),group.rotation.y);
+          frame.add(strip);
+          add(strip,2009);
+        }
       }
     } else {
       st = stand(s.len,s.rows,{...s,foot:9});
@@ -989,6 +1040,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
         for (let i=0;i<aLook.count;i++)
           if (position.getZ(i)>st.depth-.01) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
       }
+      if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,22.9); }
       base.add(new THREE.Mesh(st.geo,seats));
       if (side==='W') {
         for (const h of [0,2.55]) {

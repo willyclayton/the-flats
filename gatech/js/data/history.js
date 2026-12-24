@@ -387,11 +387,16 @@ export const TRACED = [
   // it is inside the stadium's polygon: traced on the county's photographs of 2000 and 2022,
   // which are not registered by control points (good to about 2 m). Its west block has been
   // under the north stand's upper deck since 2003)
-  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, lv: 3, look: 'concrete', roof: 'flat',
+  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, g: 2024, gt: 'demolished from 22 April 2024 for the Fanning Center', lv: 3, look: 'concrete', roof: 'flat',
     ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
     parts: [{ ring: [[200.3, -130.3], [222.5, -130.3], [222.5, -66.7], [200.3, -66.7]], g: 2002.9, gt: 'not gone: under the north stand’s upper deck since 2003' }],
     src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
     note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
+  // (its outline and height are not published: it is said to stand on the Edge-Rice building's ground)
+  { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, lv: 4, look: 'glass', roof: 'flat',
+    ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
+    src: 'Georgia Tech Athletics (topped out 7 March 2025, opened 14 May 2026, four storeys)',
+    note: 'Opened on 14 May 2026 on the ground of the Edge Center, which came down from April 2024. No plan of it was found: it is placed on the older building’s outline, at four storeys.' },
   // (the north wall at z -99.7, not -106: the dark band north of it, to the walk, is its shadow
   // on the ground; two readings of the photograph agree, 4 December 2026, guidebook 4.14.5, and
   // the edge moves as far as the nearer of the two (4.14.4). Elsewhere the readings do not both

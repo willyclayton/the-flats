@@ -13,6 +13,9 @@ campus, the yearbook, directions, rides or stories back.
 conjecture, `game-day.md` the crowds, turf and lights. Run `node tests/grant_model.mjs` after changing it. The app
 can also swap in a hand-made `.glb` by year (`gatech/js/models.js`, `gatech/models/README.md`); none is used.
 
+Every year was audited on 23 December 2026: `evidence/grant-field/audit/README.md` lists what was changed and what is still open.
+The field's paint by year is `gatech/js/fieldPaint.js`.
+
 Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
 `gatech/js/data/stadium.js` (each piece and how far to trust its shape), `docs/playbook.md` (the
 method). `docs/campus-guidebook.md` is the original's long how-to: code comments cite its sections,
@@ -45,7 +48,7 @@ but much of it is about the campus and is no longer here.
 ## Working on it
 
 - Frame: x east, z south, metres from Tech Tower (180 m west of the field, itself not drawn). Midfield:
-  179, 24.7 to 1946; 180.5, 24.7 to 2002; 177.1, 14.45 since.
+  179, 24.7 to 1946; 180.5, 24.7 to 2001; 177.1, 14.45 from 2002.
 - `gatech/js/data/scope.js` says what is kept: `BLOCK` in full, buildings of 9 m and more to the east
   and south as skyline (`r.sky`: no cards, no names). `buildCatalog` filters by it.
 - The data files were cut to it once by `tools/trim_flats.mjs`. To widen the block, take the full

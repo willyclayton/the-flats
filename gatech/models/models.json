@@ -1,38 +1,66 @@
 [
   {
+    "file": "goal-timber.glb",
+    "mode": "add",
+    "to": 1925,
+    "distance": 340,
+    "from": 1913
+  },
+  {
     "file": "goal-H.glb",
     "mode": "add",
-    "to": 1952,
+    "to": 1927,
     "distance": 340,
     "from": 1925
   },
   {
-    "file": "goal-H-postwar.glb",
+    "file": "goal-H-1927.glb",
     "mode": "add",
-    "to": 1974,
+    "to": 1947,
     "distance": 340,
-    "from": 1952
+    "from": 1927
   },
   {
-    "file": "goal-fork.glb",
+    "file": "goal-H-1947.glb",
     "mode": "add",
-    "to": 1985,
+    "to": 1959,
     "distance": 340,
-    "from": 1974
+    "from": 1947
+  },
+  {
+    "file": "goal-H-1959.glb",
+    "mode": "add",
+    "to": 1971,
+    "distance": 340,
+    "from": 1959
+  },
+  {
+    "file": "goal-stem-1971.glb",
+    "mode": "add",
+    "to": 1991,
+    "distance": 340,
+    "from": 1971
   },
   {
     "file": "goal-single.glb",
     "mode": "add",
-    "to": 2003,
+    "to": 2002,
     "distance": 340,
-    "from": 1985
+    "from": 1991
   },
   {
     "file": "goal-modern.glb",
     "mode": "add",
+    "to": 2020,
+    "distance": 340,
+    "from": 2002
+  },
+  {
+    "file": "goal-tall.glb",
+    "mode": "add",
     "to": 99999,
     "distance": 340,
-    "from": 2003
+    "from": 2020
   },
   {
     "file": "border.glb",
@@ -47,6 +75,22 @@
     "mode": "add",
     "to": 99999,
     "distance": 165,
+    "from": 2002
+  },
+  {
+    "file": "wall-east.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 165,
+    "turn": 0.154,
+    "from": 2002
+  },
+  {
+    "file": "wall-west.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 165,
+    "turn": 0.154,
     "from": 2003
   },
   {
@@ -73,7 +117,7 @@
       0
     ],
     "turn": 0.154,
-    "from": 2003
+    "from": 2002
   },
   {
     "file": "seats-south.glb",
@@ -86,7 +130,7 @@
       67
     ],
     "turn": 0.154,
-    "from": 2003
+    "from": 2002
   },
   {
     "file": "seats-north.glb",
@@ -99,7 +143,7 @@
       -70
     ],
     "turn": 0.154,
-    "from": 2003
+    "from": 2002
   },
   {
     "file": "seats-west-upper.glb",
@@ -367,7 +411,7 @@
   {
     "file": "postwar-north.glb",
     "mode": "add",
-    "to": 2003,
+    "to": 99999,
     "distance": 112,
     "focus": [
       -74,
@@ -379,7 +423,7 @@
   {
     "file": "postwar-south.glb",
     "mode": "add",
-    "to": 2003,
+    "to": 99999,
     "distance": 112,
     "focus": [
       -77.5,

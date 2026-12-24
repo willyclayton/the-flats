@@ -12,7 +12,7 @@ out = root/'gatech/models'
 scene = bpy.context.scene
 scene.unit_settings.system = 'METRIC'
 manifest, meshes, mats = [], {}, {}
-palette = dict(gold='ffbf14',white='f5f2e6',navy='10294a',orange='ff5814',silver='bfc5c6',
+palette = dict(chair='c2a15a',gold='ffbf14',white='f5f2e6',navy='10294a',orange='ff5814',silver='bfc5c6',
                steel='525b60',dark='1b2530',cement='b3aba0',brick='974f3c',glass='315163',
                cream='e6dfce',wood='78503b',black='17181b',bronze='b39b60',light='fff5da')
 
@@ -121,36 +121,46 @@ def rail(a,b,z,length=2.2,h=1,mat='silver'):
         r=Vector((0,0,h*t))
         beam(mat,a+r,b+r,.055)
 
-def goals(name,start,end,kind):
+# goals(name, first year, first year without, form, half width, distance of the bar from midfield, top)
+# Goal line to 1926 and end line since, 18 ft 6 in wide to 1958 and from 1991, 23 ft 4 in between: the
+# college rules. Forms from photographs: braced timber 1915-16, H 1925, 1929, 1958, single stem 1971 and 1985.
+# Each is carried on to the next one seen; the stadium's card says so.
+def goals(name,start,end,kind,w,y0,top=9.15):
     kit(name,start,end,340)
     for s in (-1,1):
-        y=s*(45.72 if kind=='H' else 54.86)
-        w=2.82 if kind=='single' else 3.56
+        y=s*y0
+        if kind=='timber':
+            box('white',0,y,3.05,2*w+1.1,.14,.16)
+            for side in [-w,w]:
+                box('white',side,y,3.05,.14,.14,6.1)
+                k=1 if side>0 else -1
+                beam('white',(side,y,1.95),(side-k*1.1,y,3.05),.09,.09)
+            continue
         color='white' if kind=='H' else 'gold'
         beam(color,(-w,y,3.05),(w,y,3.05),.115,n=12)
         for side in [-w,w]:
-            beam(color,(side,y,0 if kind=='H' else 3.05),(side,y,6.3 if kind=='H' else 9.15),.095,n=10)
+            beam(color,(side,y,0 if kind=='H' else 3.05),(side,y,6.3 if kind=='H' else top),.095,n=10)
         if kind=='H': continue
         foot=y+s*1.0
         beam(color,(0,foot,0),(0,foot,2.22),.19,n=12)
         beam('navy',(0,foot,0),(0,foot,1.88),.39,n=12)
-        if kind=='fork':
-            for x in [-1.3,1.3]: beam(color,(0,foot,2),(x,y,3.05),.14)
-        else:
-            pts=[(0,foot-s*(1-cos(i*pi/12)),2.07+.98*sin(i*pi/12)) for i in range(7)]
-            for a,b in zip(pts,pts[1:]): beam(color,a,b,.176,n=10)
+        pts=[(0,foot-s*(1-cos(i*pi/12)),2.07+.98*sin(i*pi/12)) for i in range(7)]
+        for a,b in zip(pts,pts[1:]): beam(color,a,b,.176,n=10)
 
-# Each form is carried on to the next one a picture shows; the stadium's card says so.
-goals('goal-H',1925,1952,'H')
-goals('goal-H-postwar',1952,1974,'H')
-goals('goal-fork',1974,1985,'fork')
-goals('goal-single',1985,2003,'single')
-goals('goal-modern',2003,99999,'single')
+goals('goal-timber',1913,1925,'timber',2.82,45.72)
+goals('goal-H',1925,1927,'H',2.82,45.72)
+goals('goal-H-1927',1927,1947,'H',2.82,54.86)
+goals('goal-H-1947',1947,1959,'H',2.82,54.86)
+goals('goal-H-1959',1959,1971,'H',3.556,54.86)
+goals('goal-stem-1971',1971,1991,'single',3.556,54.86)
+goals('goal-single',1991,2002,'single',2.82,54.86)
+goals('goal-modern',2002,2020,'single',2.82,54.86)
+goals('goal-tall',2020,99999,'single',2.82,54.86,12.2)
 kit('border',2025,reach=345,turn=.154)
 for s in [-1,1]:
     box('white',s*25.04,0,.075,1.34,112.52,.044)
     box('white',0,s*55.54,.075,48.76,1.36,.044)
-kit('team-area',2003,reach=165)
+kit('team-area',2002,reach=165)
 for s in [-1,1]:
     for y in [-54.86,-45.72,45.72,54.86]:
         box('orange',s*24.48,y,.23,.105,.105,.46)
@@ -162,10 +172,14 @@ for s in [-1,1]:
             box('silver',x,y+j,.07,.62,.095,.085)
     for i in range(-10,11):
         box('white',s*26.35,i*2.05,.065,.09,1.12,.015)
-    # Fit protective padding to the straight lower-bowl fronts.
-    for j in range(36):
-        box('navy',s*31.91,(j-17.5)*3,.57,.15,2.98,1.16)
-    rail((s*31.92,-54),(s*31.92,54),1.15,2.6,.69)
+
+# The sideline walls: red brick under a pale coping (photographs of 2006, 2008, 2012 and 2019).
+for name,year,s in [('wall-east',2002,1),('wall-west',2003,-1)]:
+    kit(name,year,reach=165,turn=.154)
+    for j in range(56):
+        box('brick',s*31.91,(j-27.5)*2,.5,.15,2,1.12)
+    box('cream',s*31.93,0,1.1,.26,112,.12)
+    rail((s*31.98,-54),(s*31.98,54),1.15,2.6,.69)
 
 # Mirrored stand-local layout. Columns are distance along row, depth and
 # height, all relative to field centre, before applying field bearing.
@@ -197,8 +211,8 @@ def seating(side,angle,length,offset,rows,tread,rise,shift=0,lift=0,spacing=14,o
             if side=='E' and abs(mid)<23:
                 for k in range(math.floor((b-a)/.58)):
                     x=a+.29+k*.58
-                    item('navy',x,depth+.16,level+.575,.536,.084,.442)
-                    item('navy',x,depth-.02,level+.397,.535,.348,.06)
+                    item('chair',x,depth+.16,level+.575,.536,.084,.442)
+                    item('chair',x,depth-.02,level+.397,.535,.348,.06)
     if opening:
         for k in range(-4,5):
             x=(k+(.5 if side=='E2' else 0))*spacing
@@ -215,9 +229,9 @@ def row_kit(name,year,end,focus,*args):
     kit('seats-'+name,year,end,102,focus=focus,turn=.154)
     seating(*args)
 row_kit('west',2003,99999,[-56,12,0],'W',-pi/2,112,32,30,.88,.4)
-row_kit('east',2003,99999,[47,8,0],'E',pi/2,112,32,19,.9,.36)
-row_kit('south',2003,99999,[0,6,67],'S',0,64,56,18,.9,.36)
-row_kit('north',2003,99999,[0,10,-70],'N',pi,64,56,31,.9,.34)
+row_kit('east',2002,99999,[47,8,0],'E',pi/2,112,32,19,.9,.36)
+row_kit('south',2002,99999,[0,6,67],'S',0,64,56,18,.9,.36)
+row_kit('north',2002,99999,[0,10,-70],'N',pi,64,56,31,.9,.34)
 row_kit('west-upper',2003,99999,[-71,25,0],'W2',-pi/2,140,62,27,.9,.55,-5,18,20,(8,4))
 row_kit('east-upper',2003,99999,[56,18,0],'E2',pi/2,130,47,30,.72,.56,3,6.5,16.25,(10,5))
 for start,end,length,shift in [(2003,2024,96,26),(2024,99999,64,42)]:
@@ -363,13 +377,13 @@ for i in range(11):
     box('steel',x,-110.92,3.28,3.7,.06,.07)
 kit('avenue-parapet',1925,1985.95,139,focus=[0,8,112],coping=front)
 box('cream',-1.25,-112.18,8.5,49.6,.91,.22)
-for mid in [-17,-1.25,14.5]:
+for mid in [-10.25,7.75]:
     box('cream',mid,-112.23,8.26,3.6,.92,1.39)
     box('cream',mid,-112.23,8.98,3.05,.98,.31)
-    for x in [mid-2.32,mid+2.32]:
-        beam('steel',(x,-112.72,5.89),(x,-112.72,13.4),.088)
-        for z in [6.1,8.11,13.42]:
-            beam('bronze',(x,-112.72,z),(x,-112.72,z+.15),.14)
+for x in [-21.5,-17,-3.5,1,14.5,19]:
+    beam('steel',(x,-112.72,5.89),(x,-112.72,13.4),.088)
+    for z in [6.1,8.11,13.42]:
+        beam('bronze',(x,-112.72,z),(x,-112.72,z+.15),.14)
 for name,x,z,w in [('west',150,134,6),('east',205.75,133,6.5)]:
     kit('avenue-'+name,1925,1985.95,114,focus=[x-179,7,z-24.7],coping=[[x-w/2,z],[x+w/2,z]])
     x,y=x-179,24.7-z-4
@@ -391,33 +405,15 @@ for name,x,z,w in [('west',150,134,6),('east',205.75,133,6.5)]:
 kit('postwar-gallery',1947,1966.9,143,focus=[-69,15,-15])
 for j in range(15):
     y=-43.3+j*118/14
-    box('cement',-74.98,y,8.5,.79,.76,9.3)
-    beam('cement',(-75,y,10.5),(-70,y,12.8),.61,.59)
-for i in range(49):
-    y=-43.3+(i+.5)*118/49
-    box('dark',-65.31,y,14.51,.08,2.29,1.82)
-    box('glass',-65.19,y,14.51,.045,2.28,1.77)
-    box('cream',-65.09,y,14.98,.09,2.3,.067)
-    box('cream',-65.09,y,14.55,.09,.055,1.78)
-    box('steel',-65.31,y,15.88,2.14,.08,.14)
-box('cream',-69.47,15.7,16.21,11.37,118.38,.13)
-rail((-74.93,-43.3),(-74.93,74.7),16.28,3.5)
+    box('cement',-74.98,y,9.9,.79,.76,12.2)
+    beam('cement',(-75,y,13),(-68,y,15.7),.61,.59)
+# (the open gallery itself, its roof and the round lamp platforms are drawn in stadium.js)
 for y in [-25.8,9.2,44.2]:
-    x=-73.5
-    for k in range(37):
-        box('steel',x-.46,y,16.6+.44*k,.14,.55,.061)
-    for sign in [-1,1]:
-        box('steel',x-.53,y+.28*sign,24.6,.08,.066,16)
-        box('steel',x+.42,y+sign*1.38,33.6,.42,2.51,1.65)
-        for j in range(4):
-            for h in [33.24,33.92]:
-                u=y+sign*(.46+.61*j)
-                beam('steel',(x+.53,u,h),(x+.88,u,h-.16),.55,n=10)
-                beam('light',(x+.88,u,h-.16),(x+.91,u,h-.17),.46,n=10)
-
+    for k in range(29):
+        box('steel',-74.25,y,20.6+.46*k,.14,.55,.061)
 # Sloping spandrels around the mapped capsule cores.
 for name,x,y,r,half,start in [('north',-74,93.7,3.5,2.5,6),('south',-77.5,-64.3,5,4,9)]:
-    kit('postwar-'+name,1947,2003,112,focus=[x,10,-y])
+    kit('postwar-'+name,1947,99999,112,focus=[x,10,-y])
     ring=[]
     for sign in [1,-1]:
         for i in range(13):
@@ -434,7 +430,7 @@ for name,x,y,r,half,start in [('north',-74,93.7,3.5,2.5,6),('south',-77.5,-64.3,
 
 for name,year,x,y,length,bays,d,low,high in [
         ('east',1962,43.6,13.2,130,16,21.9,5.8,21.5),
-        ('west',1967,-65.4,15.2,140,12,-24.6,13.3,31.1)]:
+        ('west',1967,-65.4,15.2,140,12,-24.6,17.3,31.05)]:
     kit('postwar-'+name,year,2003,135,focus=[x,17,-y])
     for b in range(bays):
         a=y-length/2+length*b/bays

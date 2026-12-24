@@ -11,6 +11,7 @@ import { GRANT_FIELD } from './data/stadium.js';
 import { PENCIL, pencilOct } from './data/pencil.js';
 import { CROWD, seatsMaterial, buildBowl, buildGrantField } from './stadium.js';
 import { Models } from './models.js';
+import { fieldPaint } from './fieldPaint.js';
 export { CROWD };
 import { obb } from './buildings.js';
 
@@ -58,106 +59,12 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // (a model's own origin is the middle of the field in its first year: it has moved twice)
-    models = new Models(group, (y) => { const c = y >= 2003 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c; return [c[0], gy + 0.3, c[1]]; }, (x,z) => terrain.heightAt(x,z));
-    // the field's paint, sharp at any distance: lines and numbers from 1913 (with the mower's
-    // stripes), and from the rebuilding of 2003 GT at midfield and GEORGIA TECH in the end zones
-    // (gold edged in navy)
-    const fieldPaint = (draw, from, to, order, at = null) => {
-      const W = 2048, H = Math.round(2048 * 48.8 / 109.7);
-      const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 - order, polygonOffsetUnits: -4 - order });
-      const draft = () => {
-        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-        draw(cv.getContext('2d'), W, H, W / 109.7);
-        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-        mat.map = tex; mat.needsUpdate = true;
-        return cv;
-      };
-      const paint = new THREE.Mesh(new THREE.PlaneGeometry(109.7, 48.8).rotateX(-Math.PI / 2), mat);
-      paint.position.y = 0.37 + order * 0.01; paint.renderOrder = 2 + order; paint.receiveShadow = true;
-      // (at: the middle of a field of an earlier era, its long axis north-south. Its paint is
-      // drawn the first time its years are shown and the canvas let go once the picture is on the
-      // graphics card: three more of these canvases cost a phone 13 MB of its memory)
-      if (at) {
-        paint.rotation.y = Math.PI / 2; paint.position.set(at[0] - F.cx, 0.37 + order * 0.01, at[1] - F.cz); world.add(paint);
-        mat.opacity = 0;                             // (drawn, so that the renderer asks for it)
-        paint.onBeforeRender = () => {
-          paint.onBeforeRender = () => {};
-          const cv = draft(); mat.opacity = 1; mat.map.onUpdate = () => { mat.map.onUpdate = null; cv.width = cv.height = 1; };
-        };
-      } else { draft(); frame.add(paint); }
-      add(paint, from, to, 0.3); paint.userData.field = true;
-      paint.castShadow = false;
-    };
-    const gridiron = ({ numbers = true } = {}) => (c, W, H, m) => {
-      const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m, yd = 0.9144;
-      // the mower's stripes, five yards wide
-      for (let k = -10; k < 12; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,30,0,0.06)'; c.fillRect(X((k * 5 - 0) * yd), 0, 5 * yd * m, H); }
-      c.fillStyle = 'rgba(250,250,245,0.95)';
-      const lw = 0.13 * m;
-      const line = (u0, v0, u1, v1, w = lw) => { if (u0 === u1) c.fillRect(X(u0) - w / 2, Y(v0), w, Y(v1) - Y(v0)); else c.fillRect(X(u0), Y(v0) - w / 2, X(u1) - X(u0), w); };
-      const hw = 24.38, hl = 54.86;
-      line(-hl, -hw, hl, -hw, 0.2 * m); line(-hl, hw, hl, hw, 0.2 * m);           // sidelines
-      line(-hl, -hw, -hl, hw, 0.2 * m); line(hl, -hw, hl, hw, 0.2 * m);           // end lines
-      for (let k = -10; k <= 10; k++) line(k * 5 * yd, -hw, k * 5 * yd, hw);         // goal and yard lines
-      // hash marks every yard: by the sidelines and 60 ft in from them
-      for (let k = -49; k <= 49; k++) {
-        if (k % 5 === 0) continue;
-        const u = k * yd;
-        for (const v of [-hw + 0.3, hw - 0.9 - 0.3, -hw + 18.29 - 0.3, hw - 18.29 - 0.3]) line(u, v, u, v + 0.6);
-      }
-      // the numbers, every ten yards, upright to each sideline
-      if (!numbers) return;
-      c.font = `bold ${Math.round(1.83 * m)}px Georgia, "Times New Roman", serif`;
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      for (let k = 1; k <= 9; k++) {
-        const n = String(k <= 5 ? k * 10 : (10 - k) * 10), u = (k * 10 - 50) * yd;
-        for (const [v, rot] of [[-hw + 8.2, Math.PI], [hw - 8.2, 0]]) { c.save(); c.translate(X(u), Y(v)); c.rotate(rot); c.fillText(n, 0, 0); c.restore(); }
-      }
-    };
-    fieldPaint(gridiron(), 2003, 99999, 0);
-    // the fields before 2003, where the photographs of their years show them (data/stadium.js):
-    // yard lines and hash marks, no numbers; the end zones hatched in diamonds where a picture
-    // shows it (The Blue Print 1952)
-    for (const f of GRANT_FIELD.fields) {
-      fieldPaint(gridiron({ numbers: false }), f.y, f.g, 0, f.c);
-      if (f.hatch) fieldPaint((c, W, H, m) => {
-        c.strokeStyle = 'rgba(250,250,245,0.9)'; c.lineWidth = 0.14 * m;
-        const ez = 9.144 * m, x0 = W / 2 - 54.86 * m, y0 = H / 2 - 24.38 * m, hh = 48.76 * m, d = hh / 8;
-        for (const xs of [x0, W / 2 + 54.86 * m - ez]) {
-          c.save(); c.beginPath(); c.rect(xs, y0, ez, hh); c.clip();
-          for (let k = -2; k < 10; k++) { c.beginPath(); c.moveTo(xs, y0 + k * d); c.lineTo(xs + ez, y0 + k * d + ez); c.moveTo(xs, y0 + k * d + ez); c.lineTo(xs + ez, y0 + k * d); c.stroke(); }
-          c.restore();
-        }
-      }, f.hatch[0], f.hatch[1], 1, f.c);
-    }
-    const branding = dark => (c, W, H) => {
-      const gold = '#c4a85a', navy = '#0b2a4a';
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-      c.font = `bold ${Math.round(H * 0.36)}px Georgia, "Times New Roman", serif`;
-      c.lineWidth = H * 0.035; c.strokeStyle = navy; c.strokeText('GT', W / 2, H / 2);
-      c.fillStyle = gold; c.fillText('GT', W / 2, H / 2);
-      const ez = W * (9.14 / 109.7);
-      for (const [x, rot] of [[ez / 2, -Math.PI / 2], [W - ez / 2, Math.PI / 2]]) {
-        c.save(); c.translate(x, H / 2); c.rotate(rot);
-        if (dark) {
-          c.fillStyle = '#112b48';
-          c.fillRect(-H/2+3,-ez/2+3,H-6,ez-6);
-        }
-        c.font = `900 ${Math.round(ez*0.73)}px Arial, sans-serif`;
-        c.scale(H*0.83/c.measureText('GEORGIA TECH').width,1);
-        c.lineWidth = ez*0.044;
-        c.strokeStyle = dark ? '#fffdf2' : navy;
-        c.strokeText('GEORGIA TECH',0,0);
-        c.fillStyle = gold; c.fillText('GEORGIA TECH',0,0);
-        c.restore();
-      }
-      if (dark) {
-        c.strokeStyle = '#faf9ed'; c.lineWidth = H*0.026;
-        c.strokeRect(0,0,W,H);
-      }
-    };
-    fieldPaint(branding(false),2003,2025,1);
-    fieldPaint(branding(true),2025,99999,1);
+    const fieldAt = (y) => (y >= 2002 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c);
+    models = new Models(group, (y) => { const c = fieldAt(y); return [c[0], gy + 0.3, c[1]]; }, (x,z) => terrain.heightAt(x,z));
+    // the field's paint, sharp at any distance, in the look of the year (fieldPaint.js)
+    const tilt = Math.asin(Math.max(-1, Math.min(1, F.ex * (F.ez > 0 ? -1 : 1))));
+    const paint = fieldPaint((y) => { const c = fieldAt(y); return [c[0] - F.cx, 0.38, c[1] - F.cz]; }, -tilt);
+    world.add(paint); add(paint, 1913, 99999, 0.3).castShadow = false;
     // before 2003: every stand, the track, the press box and the lights from the photographs and
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
@@ -301,6 +208,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       const k = THREE.MathUtils.clamp((year - (t.from - t.grow)) / t.grow, 0, 1) * (year < t.to ? 1 : 0);
       t.obj.visible = k > 0.001;
       if (t.obj.visible && t.obj.userData.wake) { t.obj.userData.wake(); t.obj.userData.wake = null; }   // (stadium.js)
+      if (t.obj.visible) t.obj.userData.year?.(year);
       t.obj.scale.y = Math.max(0.001, k) * t.sy;
     });
     models?.show(year);

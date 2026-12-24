@@ -8,6 +8,8 @@ Open [the Blender scene](../../models/Bobby-Dodd.blend) in Blender 4.3. Each fra
 
 The [chronology](chronology.md) transcribes the dated sources. The [stand records](../../gatech/js/data/stadium.js) hold the registered traces, row profiles and confidence labels. [The later bowl](../../gatech/js/data/history.js) uses the 2018 lidar grid in gatech/data/lidar.json. Its values are decimetres in the campus datum, with a field elevation of −18.74 m and a 1.5 m sample interval. Smoothing in tools/gen_lidar.py means the grid supports overall envelope comparisons, not individual steel sections.
 
+> The audits of 23 December 2026 ([audit/](audit/README.md)) supersede this table where they differ.
+
 | Years | Evidence and interpretation |
 |---|---|
 | 1911–15 | The first mapped wooden stands follow the 1911 Sanborn sheet. Earlier student bleachers are mentioned but have no registered geometry here. 1913 represents grading and the pitch. The [Historic Structures Report](https://repository.gatech.edu/handle/1853/024648) records half of the permanent west stand in 1914 and completion in 1915. The existing full 1914 footprint is retained because the first half is unidentified. The 1915 timber cover has 21 bays. The glazed press enclosure under it is placed centrally, with a conjectural three-bay span. |
@@ -19,7 +21,7 @@ The [chronology](chronology.md) transcribes the dated sources. The [stand record
 
 ## Rebuild and check
 
-Use Node 24 and Blender 4.3 from the repo root. The intermediate JSON can live outside the checkout.
+Use Node 24 and Blender 5.3 from the repo root (the kits were last built with the `bpy` 5.3.1 Python module). `models/Bobby-Dodd.blend` has not been rebuilt since the audit of 23 December 2026: it still shows the stadium as it was before. The intermediate JSON can live outside the checkout.
 
 ```sh
 blender -b -t 4 --python-exit-code 1 -P tools/stadium_detail.py
@@ -30,13 +32,15 @@ python3 tools/stamp.py gatech
 CHROMIUM=/usr/bin/chromium MODES=1 node tests/grant_views.js ../stadium-views
 ```
 
-The web app combines procedural Three.js geometry with 33 additive Blender kits. The standalone scene embeds those collections with visibility keys. The editable [kit source](../../models/Grant-details.blend) has overlapping local origins. Isolate one collection at a time. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
+The web app combines procedural Three.js geometry with 39 additive Blender kits. The standalone scene embeds those collections with visibility keys. The editable [kit source](../../models/Grant-details.blend) has overlapping local origins. Isolate one collection at a time. The Blender export reads those meshes, rotates coordinates to east/north/up in metres around midfield, and adds physical bench boards based on the aisles and entrance masks. Edit the JS sources first for changes that must survive regeneration. Blender edits do not flow back to the web viewer. Its ground plane, field paint and materials are standalone approximations. The browser supplies terrain, game-day crowds, sky, night lighting and surrounding buildings. The reconstruction shows exterior architecture and seating, with no claim of survey accuracy, traversable interiors or photorealism.
 
 ## Ground-level reconstruction
 
 ### Field
 
-The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. Between those windows the last recorded form is carried on until the next one (1945-51, 1961-73, 1975-84), by the owner's decision of 23 December 2026; the stadium's card says so.
+Goalposts (`goals()` in tools/stadium_detail.py) combine two things. Position and width follow the college rules: goal line to 1926 and end line since 1927; 18 ft 6 in wide to 1958, 23 ft 4 in from 1959 to 1990, 18 ft 6 in since 1991. Forms come from photographs: braced timber (1915-16), H (1925, 1929, 1958), one padded stem (1971, venue not captioned, and 11 October 1985). Between sightings the last form is carried on, by the owner's decision of 23 December 2026; the stadium's card says so. An older note read a fork on the 1974 aerial: a bent stem looks the same from above, so no fork is drawn.
+
+The paint of every year is one canvas, `gatech/js/fieldPaint.js`; its table `FIELD` lists the looks, and [the field audit](audit/g-field-all-years.md) the evidence. GT and ACC are plain letters, not the official marks.
 
 The 2005 and 2014 stadium views show lettering on green. The 2018 image shows outlined lettering, the 2020 view is too distant to fix the change, and cm_d6dc6bed54bd (2025) confirms the dark fill, gold lettering with light edges and broad white perimeter. Apply that treatment from the confirmed view. Letterforms, paint widths and the distribution of movable benches and pylons are visual approximations. Modern team-area props follow the rebuilt field and the front wall of the lower bowl. Their individual installation dates are unknown.
 

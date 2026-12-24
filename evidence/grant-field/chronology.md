@@ -254,3 +254,14 @@ the plan in `.../plan/plan2023.txt`.
   not seen) say: AstroTurf 1971, resurfaced 1979, All-Pro Turf 1988, grass from 1995; the field moved
   about 30 feet north and 15 feet west in 2002.
 
+## Corrections of 23 December 2026
+
+From the audits in [audit/](audit/README.md), which name the sources. Where a row above differs, this list holds.
+
+- New scoreboards: before the 1982 season, not 1983.
+- Surface: AstroTurf 1971, relaid 1979, All-Pro Turf 1988, natural grass 1995, Legion NXT 2020, FieldTurf Vertex CORE 2025.
+- The field moved north and west with the new grass before the 2002 season, not 2003.
+- The west stand's timber roof was gone by 14 November 1925. The running track was there by 1916 and still there on 11 October 1985.
+- East floodlight towers of the 1950s: three, of lattice steel.
+- The picture `alum1964-east-deck` shows the west stand's press gallery, not the east deck.
+- Suites and new press level: the 1992 season. Edge Center demolished from 22 April 2024; Fanning Center opened 14 May 2026.
