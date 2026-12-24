@@ -80,5 +80,14 @@ for (const [name, a, b, c, d] of R) {
 const row = z => { const j = Math.round((z - z0) / step); const o = []; for (let i = 0; i < nx; i++) o.push([X(i), +lid[j * nx + i].toFixed(1), +mod[j * nx + i].toFixed(1)]); return o; };
 const col = x => { const i = Math.round((x - x0) / step); const o = []; for (let j = 0; j < nz; j++) o.push([Z(j), +lid[j * nx + i].toFixed(1), +mod[j * nx + i].toFixed(1)]); return o; };
 out.sections = { 'z=10': row(10), 'z=-25': row(-25), 'z=45': row(45), 'x=177': col(177), 'x=150': col(150) };
+// MAP=x0,x1,z0,z1: print model minus survey over that box, a cell a number (metres; '.' where either has nothing)
+if (process.env.MAP) {
+  const [a, b, c, d] = process.env.MAP.split(',').map(Number);
+  let h = '       '; for (let i = 0; i < nx; i++) if (X(i) >= a && X(i) <= b) h += String(Math.round(X(i))).padStart(4).slice(-4);
+  console.log(h);
+  for (let j = 0; j < nz; j++) { if (Z(j) < c || Z(j) > d) continue; let r = Z(j).toFixed(1).padStart(6) + ' ';
+    for (let i = 0; i < nx; i++) { if (X(i) < a || X(i) > b) continue; const l = lid[j * nx + i], m = mod[j * nx + i]; r += Number.isNaN(l) || (m < 0.6 && l < 2) ? '   .' : String(Math.round(m - l)).padStart(4); }
+    console.log(r); }
+}
 if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(out));
 console.log(out.regions.map(r => JSON.stringify(r)).join('\n'));

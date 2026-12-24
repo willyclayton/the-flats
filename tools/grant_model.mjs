@@ -110,8 +110,8 @@ for (const y of [3,8,13]) {
 }
 add(block,1992);
 for (const args of pending) emit(...args);
-for(const [name,axis,sign] of [['W2',0,-1],['E2',0,1],['N2',1,1],['S',1,-1]]) {
-  const deck = parts.find(p=>p.name.startsWith(name+' ') && !p.part);
+for(const [name,axis,sign] of [['west67',0,-1],['east62',0,1],['N2 ',1,1],['S ',1,-1]]) {
+  const deck = parts.find(p=>p.name.startsWith(name) && !p.part);
   assert(deck.xyz.every(v=>sign*v[axis]>40),name);
 }
 if (import.meta.main) process.stdout.write(JSON.stringify({parts,cx:F.cx,cz:F.cz,fields:data.fields}));

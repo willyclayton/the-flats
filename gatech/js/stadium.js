@@ -266,32 +266,35 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
 // (foot: how far below y0 the back wall goes down. 2 m was every stand's, so an upper deck's back
 // stopped 2 m under its front row, in the air, and a lower stand's wherever the ground behind was
 // more than 2 m under the field: one saw under them; found 9 December 2026)
-export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0, back = 2.0, mitre = 0, foot = 2 } = {}) {
+// (front: the front wall's height above y0, the first row one riser above it; steeper: { from, riser }, the
+// rows from that one up rise more; mitre: one number, or [left end, right end] seen from the field)
+export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0, back = 2.0, mitre = 0, foot = 2, front = 1.1, steeper = null } = {}) {
+  const mit = Array.isArray(mitre) ? mitre : [mitre, mitre];
   const pos = [], row = [], idx = [], along = [];
   const P = [];
   // profile points from the front, stepped
   let o = out0, y = y0;
   P.push([o, y0 - 2, 0]);
-  P.push([o, y + 1.1, 0]);
-  for (let i = 0; i < rows; i++) { P.push([o, y + 1.1 + riser, 0]); y += riser; P.push([o + tread, y + 1.1, i + 1]); o += tread; }
-  P.push([o + back, y + 1.1, -1]);
+  P.push([o, y + front, 0]);
+  for (let i = 0; i < rows; i++) { const r = steeper && i >= steeper.from ? steeper.riser : riser; P.push([o, y + front + r, 0]); y += r; P.push([o + tread, y + front, i + 1]); o += tread; }
+  P.push([o + back, y + front, -1]);
   P.push([o + back, y0 - foot, -1]);
   // extrude: top surface (steps) and the back wall
-  const L = (oo) => len / 2 + mitre * Math.max(0, oo - out0);
+  const L = (oo, sg) => len / 2 + mit[sg < 0 ? 0 : 1] * Math.max(0, oo - out0);
   for (let i = 0; i < P.length - 1; i++) {
     const [o1, y1, r1] = P[i], [o2, y2, r2] = P[i + 1];
     void r1;
     const base = pos.length / 3;
     const isTread = Math.abs(y1 - y2) < 1e-3 && r2 > 0;
     const isRiser = !isTread && Math.abs(o1 - o2) < 1e-3 && i > 0 && i < P.length - 2;
-    for (const [oo, yy] of [[o1, y1], [o2, y2]]) for (const sg of [-1, 1]) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(isTread ? (r2 - 1) + (oo - o1) / tread : isRiser ? (i - 1) / 2 + (yy - Math.min(y1, y2)) / Math.abs(y2 - y1) : 0, isTread ? 1 : isRiser ? 0.3 : 0); }
+    for (const [oo, yy] of [[o1, y1], [o2, y2]]) for (const sg of [-1, 1]) { pos.push(sg * L(oo, sg), yy, oo); along.push(sg * L(oo, sg)); row.push(isTread ? (r2 - 1) + (oo - o1) / tread : isRiser ? (i - 1) / 2 + (yy - Math.min(y1, y2)) / Math.abs(y2 - y1) : 0, isTread ? 1 : isRiser ? 0.3 : 0); }
     idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
   }
   // the two ends (planar, slanted when mitred)
   const tris = THREE.ShapeUtils.triangulateShape(P.map(([oo, yy]) => new THREE.Vector2(oo, yy)), []);
   for (const sg of [-1, 1]) {
     const base = pos.length / 3;
-    for (const [oo, yy] of P) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(0, 0); }
+    for (const [oo, yy] of P) { pos.push(sg * L(oo, sg), yy, oo); along.push(sg * L(oo, sg)); row.push(0, 0); }
     for (const [a, b, c] of tris) idx.push(base + a, base + (sg < 0 ? b : c), base + (sg < 0 ? c : b));
   }
   let g = new THREE.BufferGeometry();
@@ -305,7 +308,7 @@ export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0,
   g.setIndex(idx);
   g = g.toNonIndexed();
   g.computeVertexNormals();
-  return { geo: g, top: y + 1.1, depth: o + back - out0 };
+  return { geo: g, top: y + front, depth: o + back - out0 };
 }
 
 // ---------------------------------------------------------------- lines --
@@ -610,6 +613,13 @@ export function oval(cx, cz, halfStraight, r, step = 6) {
   return pts;
 }
 
+// a running track given by its inner and outer edges (closed lines of the same make): the line a share
+// `t` of the way from the inner edge (0) to the outer (1)
+export function trackRing(p, t, step = 6) {
+  const a = linePoints(p.inner, step), b = linePoints(p.outer, step);
+  return a.map((q, i) => [q[0] + (b[i][0] - q[0]) * t, q[1] + (b[i][1] - q[1]) * t]);
+}
+
 // a floodlight tower: a steel lattice mast (drawn as four legs and rings) with a bank of lamps
 export function lightTower(h, { bankW = 4.5, bankH = 2.6, mat, lampMat }) {
   const g = new THREE.Group();
@@ -683,7 +693,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
     if (p.kind === 'original') {
       const west = originalWest(p.rows,p.id === 'westRemnant');
       west.rotation.y = -Math.PI/2;
-      west.position.set(130.4-ox,0,8-oz);
+      west.position.set(data.pieces.find((o) => o.id === 'west13').line[0][0]-ox,0,8-oz);
       hold(west,p);
     } else if (p.kind === 'speaker') {
       const bank = southPA();
@@ -776,7 +786,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(new THREE.Mesh(g, steel), p);
     } else if (p.kind === 'fence') {
       // round the inside of the track, as far as the north stand
-      const line = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.r, 5).filter(([, z]) => z + oz > -38.5);
+      const line = trackRing(p, -0.12, 5).map(rel).filter(([, z]) => z + oz > -38.5);
       const k = line.reduce((b, q, i) => (i && Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) > b[1] && q[1] < line[i - 1][1] ? [i, 0] : b), [0, 0])[0];
       const run = [...line.slice(k), ...line.slice(0, k)], geos = [], wire = [];
       for (let i = 1; i < run.length; i++) {
@@ -789,11 +799,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(new THREE.Mesh(mergeBoxes(geos), steel), p);
       hold(new THREE.Mesh(mergeBoxes(wire), p.board ? timber : mesh), p);
     } else if (p.kind === 'track') {
-      const outer = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rOut), inner = oval(p.c[0] - ox, p.c[1] - oz, p.half, p.rIn);
+      const outer = trackRing(p, 1).map(rel), inner = trackRing(p, 0).map(rel);
       const m = new THREE.Mesh(ringBand(outer, inner, 0.33), p.lanes ? surfaced : cinder);
       for (let i = 0; p.lanes && i <= p.lanes; i++) {
-        const r = p.rIn + 0.15 + (p.rOut - p.rIn - 0.35) * i / p.lanes, ring = (q) => oval(p.c[0] - ox, p.c[1] - oz, p.half, q);
-        const l = new THREE.Mesh(ringBand(ring(r + 0.05), ring(r), 0.34), lanes); l.receiveShadow = true; m.add(l);
+        const t = 0.025 + 0.94 * i / p.lanes;
+        const l = new THREE.Mesh(ringBand(trackRing(p, t + 0.008).map(rel), trackRing(p, t).map(rel), 0.34), lanes); l.receiveShadow = true; m.add(l);
       }
       m.receiveShadow = true;
       const g = hold(m, p, 0.3); g.traverse((o) => { o.castShadow = false; });
@@ -952,7 +962,7 @@ function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
 
 // Local x runs along a row. At the north end positive x points west.
 // Keep the same field rotation as the paint, independent of OSM ring winding.
-export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
+export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = null) {
   const yaw = Math.atan2(-F.ez,F.ex);
   const fieldYaw = Math.sign(yaw)*Math.PI/2;
   const angles = {N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2};
@@ -963,7 +973,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#6f8f5c',all:true},
     {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#6f8f5c'}, {y:2020,g:2025,synthetic:'#3c5c2b'}, {y:2025,synthetic:'#43692f'}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
-    const infield = () => { const ring = oval(0,0,47,32.4,6).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
+    const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
     const turf = new THREE.Mesh(era.all ? infield() : new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
       new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
     turf.name = 'Synthetic turf '+era.y;
@@ -999,6 +1009,28 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
   old.rotation.y = Math.PI-fieldYaw;
   frame.add(old);
   add(old,1995,2009);
+  // The ribbon boards on the two old decks' fronts (as installed in 2009: 150 ft on the west, two of 24 ft
+  // on the east. Their places along the decks are not measured: the west one is drawn in two halves clear
+  // of the press box), and the brick front on Techwood Drive under the east deck's rear. The decks
+  // themselves are pieces of data/stadium.js: they were not rebuilt in 2003
+  for (const [side,mid,y,out,runs] of [['W',2.3,23.28,69.66,[[-36,22.9],[36,22.9]]], ['E',-0.55,10.5,53.06,[[-32,7.3],[32,7.3]]]]) {
+    const turn = angles[side]-fieldYaw;
+    for (const [at,len] of runs) {
+      const strip = ribbon(len);
+      strip.position.set(mid+at,y,out).applyAxisAngle(new THREE.Vector3(0,1,0),turn);
+      strip.rotation.y = turn;
+      frame.add(strip);
+      add(strip,2009);
+    }
+  }
+  const techwood = new THREE.Group(), east = eastElevation(127);
+  techwood.name = 'Techwood Drive front';
+  techwood.rotation.y = angles.E-fieldYaw;
+  east.rotation.y = Math.PI;
+  east.position.set(-0.55,0,70.9);
+  techwood.add(east);
+  frame.add(techwood);
+  add(techwood,2003);
   for (const s of stands) {
     if (s.y<2002 || s.y >= (s.g ?? 99999)) continue;
     const side = s.side[0], upper = s.side.length>1;
@@ -1007,33 +1039,25 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
     group.rotation.y = angles[side]-fieldYaw;
     frame.add(group);
     const base = new THREE.Group();
-    base.position.set((side==='W' ? -1 : 1)*(s.shift||0),0,s.out);
     group.add(base);
-    base.add(aisleSteps(s));
-    let st;
+    let st, ring;
     if (upper) {
+      // (the north upper deck: its front edge is a bent line, given in the map's frame)
       const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel};
-      st = sweepStand([[-s.len/2,0],[s.len/2,0]],[0,-s.out],()=>0,spec);
-      base.add(new THREE.Mesh(st.geo,seats),deckFrame(spec,s.len,st.depth,st.top));
-      if (side === 'E') {
-        const east = eastElevation(s.len);
-        east.rotation.y = Math.PI;
-        east.position.z = st.depth-0.75;
-        base.add(east);
+      st = sweepStand(s.line.map(([x,z]) => [F.cx-x,F.cz-z]),[0,0],()=>0,spec);
+      base.add(new THREE.Mesh(st.geo,seats));
+      for (let i=0;i<st.pts.length-1;i++) {
+        const [a,b] = [st.pts[i],st.pts[i+1]], len = Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const run = new THREE.Group();
+        run.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);
+        run.rotation.y = Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
+        run.add(deckFrame(spec,len,st.depth,st.top),aisleSteps({...s,len}));
+        base.add(run);
       }
-      if (side !== 'N') {
-        // (as installed in 2009: 150 ft on the west, two of 24 ft on the east. Their places along the
-        // decks are not measured: the west one is drawn in two halves clear of the press box)
-        for (const [at,len] of side==='W' ? [[-36,22.9],[36,22.9]] : [[-32,7.3],[32,7.3]]) {
-          const strip = ribbon(len);
-          strip.position.set(base.position.x+at,s.y0+0.35,s.out-0.14);
-          strip.rotation.y = group.rotation.y;
-          strip.position.applyAxisAngle(new THREE.Vector3(0,1,0),group.rotation.y);
-          frame.add(strip);
-          add(strip,2009);
-        }
-      }
+      ring = st.outline;
     } else {
+      base.position.set(s.shift||0,0,s.out);
+      base.add(aisleSteps(s));
       st = stand(s.len,s.rows,{...s,foot:9});
       if (side==='N') {
         const {aLook,aRow,position} = st.geo.attributes;
@@ -1042,18 +1066,12 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,22.9); }
       base.add(new THREE.Mesh(st.geo,seats));
-      if (side==='W') {
-        for (const h of [0,2.55]) {
-          const press = pressLevel(111,2.5,4,2.4);
-          press.position.set(0,st.top+h,s.rows*s.tread);
-          base.add(press);
-        }
-      }
+      const half = s.len/2, mit = Array.isArray(s.mitre) ? s.mitre : [s.mitre||0,s.mitre||0];
+      ring = [[-half,0],[half,0],[half+mit[1]*st.depth,st.depth],[-half-mit[0]*st.depth,st.depth]];
     }
     // Project the actual deck and mitred bowl corners through the same
     // hierarchy as the seats. Blueprint and walk collision use world metres.
-    const half = s.len/2, rear = half + (s.mitre || 0)*st.depth;
-    const ring = [[-half,0],[half,0],[rear,st.depth],[-rear,st.depth]].map(([x,z]) => {
+    ring = ring.map(([x,z]) => {
       const v = base.localToWorld(new THREE.Vector3(x,0,z));
       return [v.x,v.z];
     });

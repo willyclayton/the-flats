@@ -90,7 +90,6 @@
     "mode": "add",
     "to": 99999,
     "distance": 165,
-    "turn": 0.154,
     "from": 2003
   },
   {
@@ -100,10 +99,33 @@
     "distance": 102,
     "focus": [
       -56,
-      12,
+      8,
       0
     ],
-    "turn": 0.154,
+    "from": 2003
+  },
+  {
+    "file": "seats-west-upper.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      -78,
+      28,
+      0
+    ],
+    "from": 2003
+  },
+  {
+    "file": "seats-east-upper.glb",
+    "mode": "add",
+    "to": 99999,
+    "distance": 102,
+    "focus": [
+      63,
+      18,
+      0
+    ],
     "from": 2003
   },
   {
@@ -112,8 +134,8 @@
     "to": 99999,
     "distance": 102,
     "focus": [
-      47,
-      8,
+      42,
+      3,
       0
     ],
     "turn": 0.154,
@@ -126,8 +148,8 @@
     "distance": 102,
     "focus": [
       0,
-      6,
-      67
+      3,
+      -67
     ],
     "turn": 0.154,
     "from": 2002
@@ -139,37 +161,11 @@
     "distance": 102,
     "focus": [
       0,
-      10,
-      -70
+      6,
+      73
     ],
     "turn": 0.154,
     "from": 2002
-  },
-  {
-    "file": "seats-west-upper.glb",
-    "mode": "add",
-    "to": 99999,
-    "distance": 102,
-    "focus": [
-      -71,
-      25,
-      0
-    ],
-    "turn": 0.154,
-    "from": 2003
-  },
-  {
-    "file": "seats-east-upper.glb",
-    "mode": "add",
-    "to": 99999,
-    "distance": 102,
-    "focus": [
-      56,
-      18,
-      0
-    ],
-    "turn": 0.154,
-    "from": 2003
   },
   {
     "file": "seats-north-2003.glb",
@@ -177,9 +173,9 @@
     "to": 2024,
     "distance": 102,
     "focus": [
-      -26,
-      20,
-      -98
+      -10,
+      25,
+      106
     ],
     "turn": 0.154,
     "from": 2003
@@ -190,9 +186,9 @@
     "to": 99999,
     "distance": 102,
     "focus": [
-      -42,
-      20,
-      -98
+      -10,
+      25,
+      106
     ],
     "turn": 0.154,
     "from": 2024
@@ -203,11 +199,10 @@
     "to": 99999,
     "distance": 134,
     "focus": [
-      -58,
+      -70,
       15,
       0
     ],
-    "turn": 0.154,
     "from": 2003
   },
   {
@@ -277,7 +272,7 @@
     "focus": [
       0,
       10,
-      -86
+      -89
     ],
     "turn": 0.154,
     "from": 2003
@@ -288,9 +283,9 @@
     "to": 2024,
     "distance": 110,
     "focus": [
-      -38,
-      10,
-      -100
+      -20,
+      12,
+      -106
     ],
     "turn": 0.154,
     "from": 2003
@@ -301,9 +296,9 @@
     "to": 99999,
     "distance": 110,
     "focus": [
-      -38,
-      10,
-      -100
+      -20,
+      12,
+      -106
     ],
     "turn": 0.154,
     "from": 2024
@@ -435,24 +430,24 @@
   {
     "file": "postwar-east.glb",
     "mode": "add",
-    "to": 2003,
+    "to": 99999,
     "distance": 135,
     "focus": [
-      43.6,
+      50.4,
       17,
-      -13.2
+      -9.7
     ],
     "from": 1962
   },
   {
     "file": "postwar-west.glb",
     "mode": "add",
-    "to": 2003,
+    "to": 99999,
     "distance": 135,
     "focus": [
-      -65.4,
+      -73.2,
       17,
-      -15.2
+      -7.95
     ],
     "from": 1967
   }

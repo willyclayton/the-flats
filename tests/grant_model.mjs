@@ -10,17 +10,18 @@ function season(y) {
   return parts.filter(p=>p.y<=y && y<p.g);
 }
 for (const [name,start,end] of [['grand11',1908,1913],['cover15',1915,1925],['track71',1971,1986],['board82',1982,1986],['suites92a',1992,2003],['front25',1925,1986],
-  ['press47',1947,1967],['west67',1967,2003],['W2 2003',2003,99999],['South video board',2009,99999]]) {
+  ['press47',1947,1967],['west47',1947,2003],['west03',2003,99999],['west67',1967,99999],['east62',1962,99999],['N2 2003',2003,2024],['South video board',2009,99999]]) {
   for(let year=1911;year<=2026;year++)
     assert.equal(season(year).some(p=>p.name===name),year>=start && year<end,name+' '+year);
 }
 for (const year of [2003,2023,2024,2026]) {
-  const bowl = season(year).filter(p=>!p.part && /^[WEN]2 /.test(p.name));
+  const bowl = season(year).filter(p=>!p.part && /^(west67|east62|N2 )/.test(p.name));
   assert.equal(bowl.length,3);
   for(const p of bowl) assert(p.xyz.every(v=>v[2]>5),p.name+' skirt');
+  // the north deck: its wing's far corner at the west, the end the county's photographs show at the east
   const xs = bowl.find(p=>p.name.startsWith('N2')).xyz.map(v=>v[0]);
-  assert(Math.abs(Math.min(...xs)+74)<0.6);
-  assert(Math.abs(Math.max(...xs)-(year<2024 ? 22 : -10))<0.6);
+  assert(Math.abs(Math.min(...xs)+81.6)<0.6,'N2 west '+Math.min(...xs));
+  assert(Math.abs(Math.max(...xs)-(year<2024 ? 41 : 9))<0.6,'N2 east '+Math.max(...xs));
   assert.equal(season(year).filter(p=>p.part==='Press gallery').length,2);
 }
 console.log('Grant Field mesh, season and upper-deck checks passed');
@@ -36,12 +37,12 @@ assert.equal(season(1929).filter(p=>p.part==='Eight floodlights').length,8);
 assert(!season(1986).some(p=>p.name==='east24'));
 assert(!season(1952).some(p=>p.name.startsWith('temporaryNorth')));
 
-for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,4,3],[2023,4,3],[2024,4,3],[2026,4,3]]) {
+for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,3,1],[2023,3,1],[2024,3,1],[2026,3,1]]) {
   const visible = outlines.filter(p=>p.from<=y && y<p.to);
   assert.equal(visible.filter(p=>p.kind==='stand').length,lower);
   assert.equal(visible.filter(p=>p.kind==='deck').length,upper);
   for(const p of visible) {
-    assert.equal(p.ring.length,4);
+    assert(p.ring.length>=4);
     assert(p.ring.flat().every(Number.isFinite));
     const side = p.id[1]==='0' ? p.id[0] : p.id.slice(0,2);
     const seat = season(y).find(m=>!m.part && m.name===side+' '+p.from);
@@ -62,10 +63,10 @@ for(const ez of [-1,1]) {
   frame.rotation.y = Math.atan2(-ez,0);
   buildBowl(STADIUM.stands,frame,()=>{},new THREE.MeshBasicMaterial(),{cx:177,cz:14,ex:0,ez},plan);
   const first = id=>plan.find(p=>p.id===id).ring[0];
-  assert(Math.abs(first('W032003')[0]-145)<1e-6);
-  assert(Math.abs(first('E032002')[0]-209)<1e-6);
-  assert(Math.abs(first('N22024')[1]+70)<1e-6);
-  assert(Math.abs(first('S032002')[1]-70)<1e-6);
+  assert(Math.abs(first('E032002')[0]-210.3)<1e-6);
+  assert(Math.abs(first('N032002')[1]+45.85)<1e-6);
+  assert(Math.abs(first('N22024')[1]+75.9)<1e-6);
+  assert(Math.abs(first('S032002')[1]-73.35)<1e-6);
 }
 console.log('World translation and both field windings passed');
 

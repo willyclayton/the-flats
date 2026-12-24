@@ -269,13 +269,16 @@ export function ribbon(len) {
 // tall risers and short lengths of rail leave a way through between sections.
 export function aisleSteps(s) {
   const {box,mesh} = assembly('Aisle steps and rails');
-  const spacing = s.aisle || 14, h = s.riser, d = s.tread;
-  const angle = -Math.atan2(h,d);
+  const spacing = s.aisle || 14, d = s.tread;
+  const mit = Array.isArray(s.mitre) ? s.mitre : [s.mitre||0,s.mitre||0];
+  let y = (s.y0||0)+(s.front ?? 1.1);
   for(let j=0; j<s.rows; j++) {
-    const limit = s.len/2+(s.mitre||0)*j*d-0.7;
-    const y = (s.y0||0)+1.1+h*(j+1), z = j*d;
-    for(let x=s.voms?.offset ? 0 : spacing/2; x<limit; x+=spacing) for(const side of [-1,1]) {
+    const h = s.steeper && j>=s.steeper.from ? s.steeper.riser : s.riser, angle = -Math.atan2(h,d);
+    y += h;
+    const z = j*d;
+    for(let x=s.voms?.offset ? 0 : spacing/2; x<s.len/2+Math.max(...mit)*j*d-0.7; x+=spacing) for(const side of [-1,1]) {
       if (x===0 && side<0) continue;
+      if (x>=s.len/2+mit[side<0 ? 0 : 1]*j*d-0.7) continue;
       const u=x*side;
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
       if(j%4===0 && j+3<s.rows) {

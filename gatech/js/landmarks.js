@@ -69,18 +69,18 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
-    // the paving north of the field: under the stand's rakers, and the plaza beyond it in its mapped
+    // the paving north of the field: under the upper deck's rakers (its footprint: STADIUM N2), and the plaza beyond it in its mapped
     // outline (the ground's own paint is too coarse for its edges). Laid over the grade in small pieces.
     const plaza = (osm?.areas || []).filter((a) => a.c === 'plaza').map((a) => a.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale]))
       .find((r) => r.some(([x, z]) => Math.hypot(x - 183, z + 138) < 4));
-    const slabs = [[[103, -106.5], [133, -106.5], [133, -114.5], [200.8, -114.5], [200.8, -112], [199, -106.5], [199, -71.5], [103, -71.5]]];
+    const slabs = [[[96.5, -92.5], [126, -111.5], [133, -111.5], [133, -114.5], [200.8, -114.5], [200.8, -111.5], [218, -111.5], [218, -73], [136, -73], [113, -60]]];
     if (plaza) slabs.push(plaza);
     const pavement = new THREE.Mesh(drape(slabs, (x, z) => [x - F.cx, terrain.heightAt(x, z) - gy + 0.13, z - F.cz]), finish(concrete.clone(), true));
     Object.assign(pavement.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     pavement.receiveShadow = true;
     world.add(pavement);
     add(pavement, 2003, 99999, 0.01).castShadow = false;
-    buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines);
+    buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines, GRANT_FIELD.pieces.find((p) => p.id === 'track71'));
   }
 
   const builtIn = timed.length;   // (all of the above is the stadium's: models.js stands in for it)

@@ -174,81 +174,145 @@ for s in [-1,1]:
         box('white',s*26.35,i*2.05,.065,.09,1.12,.015)
 
 # The sideline walls: red brick under a pale coping (photographs of 2006, 2008, 2012 and 2019).
-for name,year,s in [('wall-east',2002,1),('wall-west',2003,-1)]:
-    kit(name,year,reach=165,turn=.154)
-    for j in range(56):
-        box('brick',s*31.91,(j-27.5)*2,.5,.15,2,1.12)
-    box('cream',s*31.93,0,1.1,.26,112,.12)
-    rail((s*31.98,-54),(s*31.98,54),1.15,2.6,.69)
+# In front of the stands' first rows as the county's photograph of 2018 has them: east x 210.4 (the lower
+# stand of 2002), west x 140.6 (the stand of 1947, z -50 to 79.5).
+for name,year,x,mid,length,turn in [('wall-east',2002,33.21,.25,119,.154),('wall-west',2003,-36.41,-.3,129,0)]:
+    kit(name,year,reach=165,**({'turn':turn} if turn else {}))
+    s=1 if x>0 else -1
+    n=round(length/2)
+    for j in range(n):
+        box('brick',x,mid+(j-(n-1)/2)*length/n,.5,.15,length/n,1.12)
+    box('cream',x+s*.02,mid,1.1,.26,length,.12)
+    rail((x+s*.07,mid-length/2+2),(x+s*.07,mid+length/2-2),1.15,2.6,.69)
 
-# Mirrored stand-local layout. Columns are distance along row, depth and
-# height, all relative to field centre, before applying field bearing.
-def seating(side,angle,length,offset,rows,tread,rise,shift=0,lift=0,spacing=14,opening=None):
-    def item(m,x,d,z,w,b,h):
-        x+=shift
-        d+=offset
-        box(m,cos(angle)*x+sin(angle)*d,sin(angle)*x-cos(angle)*d,z,w,b,h,angle)
+# Benches on the rows of a stand, along its front line (kit coordinates: east, north), as stadium.js
+# sweeps it: the rows' depths and heights from the same numbers (data/stadium.js, STADIUM in
+# data/history.js), the aisles and stair mouths where its shader paints them.
+def rows_of(rows,tread,riser,y0,front,walks={},steeper=None):
+    out,o,y=[],0,y0+front
     for r in range(rows):
-        depth=tread*(r+.68)
-        half=length/2+(depth if lift==0 else 0)
-        level=lift+.8+(r+1)*rise
-        spans=[(-half+.1,half-.1)]
-        def cut(center,radius):
+        o+=walks.get(r,0)
+        y+=steeper[1] if steeper and r>=steeper[0] else riser
+        out.append((o,y-.3))            # (a kit's origin is 0.3 m above the model's field level)
+        o+=tread
+    return out
+
+def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),chairs=None,frames=False):
+    P=[Vector(p) for p in line]
+    seg=[]
+    for a,b in zip(P,P[1:]):
+        d=(b-a).normalized()
+        seg.append(Vector((-d.y,d.x)))
+    if seg[0].dot((P[0]+P[-1])/2-Vector(inner))<0: seg=[-n for n in seg]
+    N=[]
+    for i in range(len(P)):
+        a,b=seg[max(0,i-1)],seg[min(len(seg)-1,i)]
+        n=(a+b).normalized()
+        N.append(n/max(.2,n.dot(a)))
+    S=[0]
+    for a,b in zip(P,P[1:]): S.append(S[-1]+(b-a).length)
+    total=S[-1]
+    zero=total/2
+    if mark:
+        best=1e9
+        for i,(a,b) in enumerate(zip(P,P[1:])):
+            t=max(0,min(1,(Vector(mark)-a).dot(b-a)/(b-a).length_squared))
+            gap=(a.lerp(b,t)-Vector(mark)).length
+            if gap<best: best,zero=gap,S[i]+(b-a).length*t
+    zero-=off
+    def at(u,d):
+        i=max(0,min(len(P)-2,max(k for k in range(len(P)-1) if S[k]<=u or k==0)))
+        if u<0 or u>total:                      # (a mitred end runs on straight)
+            e=(P[i+1]-P[i]).normalized()
+            return (P[0]+e*u if u<0 else P[-1]+e*(u-total))+seg[i]*d
+        t=(u-S[i])/(S[i+1]-S[i])
+        return (P[i]+N[i]*d).lerp(P[i+1]+N[i+1]*d,t)
+    def run(m,a,b,d,z,w,h,side=0):
+        for i in range(len(P)-1):
+            lo=max(a,S[i] if i else -1e9)
+            hi=min(b,S[i+1] if i<len(P)-2 else 1e9)
+            if hi-lo<.05: continue
+            u,v=at(lo+1e-4,d),at(hi-1e-4,d)
+            c=(u+v)/2
+            box(m,c.x,c.y,z,(v-u).length,w,h,math.atan2(v.y-u.y,v.x-u.x))
+    for r,(o,z) in enumerate(prof):
+        d=o+.68*tread
+        spans=[(-mit[0]*d+.1,total+mit[1]*d-.1)]
+        def cut(c,radius):
             prev=spans[:]
             spans.clear()
             for a,b in prev:
-                if a<center-radius: spans.append((a,min(b,center-radius)))
-                if b>center+radius: spans.append((max(a,center+radius),b))
-        for k in range(-10,11):
-            cut((k+(.0 if side=='E2' else .5))*spacing,.71)
-            if opening and opening[0]<=r<sum(opening):
-                cut((k+(.5 if side=='E2' else 0))*spacing,1.81)
+                if a<c-radius: spans.append((a,min(b,c-radius)))
+                if b>c+radius: spans.append((max(a,c+radius),b))
+        for k in range(-30,31):
+            cut(zero+(k+.5)*aisle,.71)
+            if vom and vom[0]<=r<vom[0]+vom[1]: cut(zero+k*vom[2],1.81)
         for a,b in spans:
             if b-a<.5: continue
-            mid=(a+b)/2
-            item('silver',mid,depth,level+.343,b-a,.295,.065)
-            item('steel',mid,depth,level+.187,b-a,.075,.25)
-            if side=='E' and abs(mid)<23:
+            run('silver',a,b,d,z+.343,.295,.065)
+            run('steel',a,b,d,z+.187,.075,.25)
+            if chairs and abs((a+b)/2-chairs[0])<chairs[1]:
+                e=(at(b,d)-at(a,d)).normalized()
+                angle=math.atan2(e.y,e.x)
                 for k in range(math.floor((b-a)/.58)):
-                    x=a+.29+k*.58
-                    item('chair',x,depth+.16,level+.575,.536,.084,.442)
-                    item('chair',x,depth-.02,level+.397,.535,.348,.06)
-    if opening:
-        for k in range(-4,5):
-            x=(k+(.5 if side=='E2' else 0))*spacing
-            if abs(x)+2>length/2: continue
-            z=lift+.8+opening[0]*rise
-            d=opening[0]*tread
-            item('dark',x,d+1.86,z+2.44,3.08,1.88,.135)
+                    q=at(a+.29+k*.58,d+.16)
+                    box('chair',q.x,q.y,z+.575,.536,.084,.442,angle)
+                    q=at(a+.29+k*.58,d-.02)
+                    box('chair',q.x,q.y,z+.397,.535,.348,.06,angle)
+    if vom and frames:
+        o,z=prof[vom[0]]
+        z-=prof[vom[0]][1]-prof[vom[0]-1][1]
+        for k in range(-30,31):
+            u=zero+k*vom[2]
+            if u<2 or u>total-2: continue
+            e=(at(u+.5,o)-at(u-.5,o)).normalized()
+            angle=math.atan2(e.y,e.x)
+            q=at(u,o+1.86)
+            box('dark',q.x,q.y,z+2.44,3.08,1.88,.135,angle)
             for sign in (-1,1):
                 for i in range(5):
-                    item('steel',x+sign*1.62,d+.22+i*.54,z+2.95,.052,.052,.77)
-                item('silver',x+sign*1.62,d+1.4,z+3.32,.07,2.58,.07)
+                    q=at(u+sign*1.62,o+.22+i*.54)
+                    box('steel',q.x,q.y,z+2.95,.052,.052,.77,angle)
+                q=at(u+sign*1.62,o+1.4)
+                box('silver',q.x,q.y,z+3.32,.07,2.58,.07,angle)
 
-def row_kit(name,year,end,focus,*args):
-    kit('seats-'+name,year,end,102,focus=focus,turn=.154)
-    seating(*args)
-row_kit('west',2003,99999,[-56,12,0],'W',-pi/2,112,32,30,.88,.4)
-row_kit('east',2002,99999,[47,8,0],'E',pi/2,112,32,19,.9,.36)
-row_kit('south',2002,99999,[0,6,67],'S',0,64,56,18,.9,.36)
-row_kit('north',2002,99999,[0,10,-70],'N',pi,64,56,31,.9,.34)
-row_kit('west-upper',2003,99999,[-71,25,0],'W2',-pi/2,140,62,27,.9,.55,-5,18,20,(8,4))
-row_kit('east-upper',2003,99999,[56,18,0],'E2',pi/2,130,47,30,.72,.56,3,6.5,16.25,(10,5))
-for start,end,length,shift in [(2003,2024,96,26),(2024,99999,64,42)]:
-    row_kit('north-'+str(start),start,end,[-shift,20,-98],'N2',pi,length,84,38,.95,.6,shift,10.5)
+def row_kit(name,year,end,focus,turn,*args,**kw):
+    kit('seats-'+name,year,end,102,focus=focus,**({'turn':turn} if turn else {}))
+    benches(*args,**kw)
+# The west stand of 1947 (aluminium benches from 2003) and the two old decks: in the map's own axes, as
+# their pieces in data/stadium.js. Kit coordinates: east and north of today's midfield (177.1, 14.45).
+K=lambda x,z:(x-177.1,14.45-z)
+row_kit('west',2003,99999,[-56,8,0],0,[K(140.6,-50),K(140.6,79.5)],(0,0),.76,
+        rows_of(37,.76,.32,.1,.6,{25:1.3},(25,.4)),11.75,K(140.6,11),vom=(25,8,23.5))
+row_kit('west-upper',2003,99999,[-78,28,0],0,[K(107.3,-51),K(107.3,84.5)],(0,0),.62,
+        rows_of(26,.62,.37,22.4,1.1),19.36,vom=(8,4,19.36),frames=True)
+row_kit('east-upper',2003,99999,[63,18,0],0,[K(230.9,78.5),K(230.9,-48.5)],(0,0),.67,
+        rows_of(30,.67,.44,10.15,1.1),15.875,off=7.9375,vom=(10,5,15.875),frames=True)
+# The stands of 2002-03, in the pitch's axes (STADIUM in data/history.js).
+row_kit('east',2002,99999,[42,3,0],.154,[(33.3,-59.35),(33.3,59.85)],(0,0),.9,
+        rows_of(19,.9,.29,0,.1),mit=(1,1),chairs=(59.35,23))
+row_kit('south',2002,99999,[0,3,-67],.154,[(-36.3,-59.35),(33.3,-59.35)],(0,0),.9,
+        rows_of(16,.9,.31,0,.2),mit=(0,1))
+row_kit('north',2002,99999,[0,6,73],.154,[(33.3,59.85),(-36.3,59.85)],(0,0),.9,
+        rows_of(30,.9,.28,0,.9,steeper=(17,.42)),mit=(1,1))
+for start,end,east in [(2003,2024,218),(2024,99999,186)]:
+    row_kit('north-'+str(start),start,end,[-10,25,106],.154,[K(east,-75.9),K(136,-75.9),K(112.2,-62.2)],(0,0),.82,
+            rows_of(38,.82,.44,16.56,1.1))
 
-kit('west-suites',2003,reach=134,focus=[-58,15,0],turn=.154)
-for h in [12.8,15.35]:
+# (behind the top of the west stand, under the deck's front: x 106.5, floors at 13.5 and 16.05 m)
+kit('west-suites',2003,reach=134,focus=[-70,15,0])
+for h in [13.2,15.75]:
     for j in range(23):
-        y=(j-11)*4.8
+        y=(j-11)*4.8-.3
+        u=-70.55
         # Matte recess, ceiling lamps, table, chair backs, mullions.
-        box('dark',-58.19,y,h+1.34,.05,4.77,1.56)
-        box('light',-58.13,y,h+1.98,.06,2.35,.048)
-        box('wood',-58.05,y,h+.98,.17,4.52,.082)
+        box('dark',u-.24,y,h+1.34,.05,4.77,1.56)
+        box('light',u-.18,y,h+1.98,.06,2.35,.048)
+        box('wood',u-.1,y,h+.98,.17,4.52,.082)
         for i in [-1.65,-.55,.55,1.65]:
-            box('steel',-58.1,y+i,h+1.16,.10,.55,.52)
-        box('glass',-57.95,y,h+1.35,.038,4.77,1.52)
-        for k in [-2.4,0,2.4]: box('silver',-57.89,y+k,h+1.35,.08,.061,1.62)
+            box('steel',u-.15,y+i,h+1.16,.10,.55,.52)
+        box('glass',u,y,h+1.35,.038,4.77,1.52)
+        for k in [-2.4,0,2.4]: box('silver',u+.06,y+k,h+1.35,.08,.061,1.62)
 
 kit('board-truss',2009,reach=165,focus=[0,19,78],turn=.154)
 for x in [-13,-6.5,0,6.5,13]:
@@ -262,14 +326,14 @@ for z in [15,21,29]:
     rail((-14,-79.9),(14,-79.9),z)
 for s in [-1,1]:
     for i in range(33):
-        y=-63+i*4+(5 if s<0 else 3)
-        x=s*(61.65 if s<0 else 46.65)
-        z=18.05 if s<0 else 6.55
+        y=-64+i*4+(-2.3 if s<0 else -.55)
+        x=s*(69.45 if s<0 else 53.45)
+        z=22.15 if s<0 else 9.9
         box('bronze' if i%4==0 else 'navy',x,y,z,.08,3.96,.81)
         box('white',x-s*.05,y,z,.025,.09,.66)
 
 kit('reflectors',2003,reach=156)
-for x,ys,z,h,rows in [(93,[-18,20,57.5],31.2,12.2,6),(249.8,[-20,23,57],23.3,6.2,4)]:
+for x,ys,z,h,rows in [(93,[-18,20,57.5],32.6,10.8,6),(250.4,[-20,23,57],24.4,6.2,4)]:
     mid=Vector((x-177.1,0,z+h-.3))
     normal=Vector((180.5-x,0,1-z-h)).normalized()
     up=Vector((-normal.z,0,normal.x))
@@ -291,33 +355,33 @@ def arch(x,y,z,r,w,d,m,angle=0,segments=18):
 
 kit('street-east',2003,reach=104,focus=[69,8,0],turn=.154)
 for j in range(16):
-    y=3+(j-7.5)*8.125
+    y=-.55+(j-7.5)*7.9375
     for sign in [-1,1]:
-        t=y+sign*3.46
-        box('brick',68.86,t,6.2,.82,1.12,16.9)
+        t=y+sign*3.38
+        box('brick',71.6,t,6.2,.82,1.12,16.9)
         for h in [4.25,13.6,14.55]:
-            box('cream',68.94,t,h,.83,1.24,.21)
-        beam('cream',(69.92,y,15),(69.92,y+sign*4,22),.18,.19)
-        box('steel',68.6,y+sign*1.21,6.67,.16,.09,6)
+            box('cream',71.68,t,h,.83,1.24,.21)
+        beam('cream',(72.66,y,15),(72.66,y+sign*4,22),.18,.19)
+        box('steel',71.34,y+sign*1.21,6.67,.16,.09,6)
     for h in [5.6,8.65,9.7]:
-        box('steel',68.61,y,h,.18,5,.12)
-    box('brick',68.62,y,2.03,.35,5.63,4.42)
-    box('cream',68.75,y,13.4,.6,6,.33)
-    box('cream',68.75,y,14.65,.62,6,.27)
+        box('steel',71.35,y,h,.18,5,.12)
+    box('brick',71.36,y,2.03,.35,5.63,4.42)
+    box('cream',71.49,y,13.4,.6,6,.33)
+    box('cream',71.49,y,14.65,.62,6,.27)
 kit('street-beech',2012,reach=74,focus=[69,7,46],turn=.154)
 for y in [-50,-46,-42]:
-    box('cream',69.52,y,8.23,.46,4,7.2)
-    box('dark',69.78,y,6.51,.12,3.47,3.7)
+    box('cream',72.26,y,8.23,.46,4,7.2)
+    box('dark',72.52,y,6.51,.12,3.47,3.7)
     for i in range(-8,9):
         h=math.sqrt(1.71**2-(i*.2)**2)
-        box('glass',69.8,y+i*.2,8.35+h/2,.15,.21,h)
-    arch(69.91,y,8.35,1.75,.15,.17,'cream',pi/2)
+        box('glass',72.54,y+i*.2,8.35+h/2,.15,.21,h)
+    arch(72.65,y,8.35,1.75,.15,.17,'cream',pi/2)
     for i in [-1.7,-.57,.57,1.7]:
-        box('cream',69.94,y+i,8.96,.13,.054,1.25 if abs(i)<1 else .21)
-        box('steel',69.91,y+i,6.55,.19,.108,3.63)
-    box('cream',69.91,y,8.35,.32,3.7,.13)
-    box('cream',70,y,11.75,2.7,4,.21)
-    box('light',70.61,y,11.59,.31,.38,.12)
+        box('cream',72.68,y+i,8.96,.13,.054,1.25 if abs(i)<1 else .21)
+        box('steel',72.65,y+i,6.55,.19,.108,3.63)
+    box('cream',72.65,y,8.35,.32,3.7,.13)
+    box('cream',72.74,y,11.75,2.7,4,.21)
+    box('light',73.35,y,11.59,.31,.38,.12)
 
 kit('street-anclien',2013,reach=80,focus=[32,6,80],turn=.154)
 for i in range(7):
@@ -330,34 +394,36 @@ for i in range(7):
     for h in [4.82,5.24,7.45,7.9]:
         box('steel',x+2,-80,h,3.2,.11,.075)
 
-kit('street-north',2003,reach=110,focus=[0,10,-86],turn=.154)
+kit('street-north',2003,reach=110,focus=[0,10,-89],turn=.154)
 for i in range(15):
-    x=(i-7)*8
-    box('dark',x,85.98,4.54,8,.14,13.3)
+    x=(i-7)*8-1.5
+    box('dark',x,88.85,4.54,8,.14,13.3)
     for h in [5.84,10.75]:
-        box('cement',x,86.44,h,8,1.25,.85)
-        box('silver',x,87.1,h+.35,8,.09,.115)
-    box('cement',x-3.64,86.38,4.71,.67,1.2,13)
+        box('cement',x,89.31,h,8,1.25,.85)
+        box('silver',x,89.97,h+.35,8,.09,.115)
+    box('cement',x-3.64,89.25,4.71,.67,1.2,13)
     for h in [1.12,6.2]:
         for k in range(9):
-            box('steel',x,86.22,h+.42*k,7.2,.26,.11)
+            box('steel',x,89.09,h+.42*k,7.2,.26,.11)
         for t in [-2,0,2]:
-            box('steel',x+t,86.37,h+1.8,.097,.18,4)
-for year,end,bays in [(2003,2024,12),(2024,99999,8)]:
-    kit('street-soffit-'+str(year),year,end,110,focus=[-38,10,-100],turn=.154)
+            box('steel',x+t,89.24,h+1.8,.097,.18,4)
+# Under the north upper deck's straight run (x 136 to 218, to 186 from 2024): its front edge at 90.35 m
+# north of midfield, the underside from 15.9 m there to 31.5 m at the back, 34 m behind.
+for year,end,bays in [(2003,2024,10),(2024,99999,6)]:
+    kit('street-soffit-'+str(year),year,end,110,focus=[-20,12,-106],turn=.154)
     for b in range(bays):
-        x=-70+8*b
+        x=-37+8.2*b
         for j in range(12):
-            y=84.6+j*3
-            z=9.45+(y-84)*21.7/36.4
-            box('steel',x,y,z,7.85,.17,.55)
-            box('silver',x,y,z-.27,7.85,.33,.058)
+            y=91+j*3
+            z=15.6+(y-90.35)*15.6/34
+            box('steel',x,y,z,8.05,.17,.55)
+            box('silver',x,y,z-.27,8.05,.33,.058)
             if j%4==2:
                 box('light',x,y,z-.39,2,.27,.12)
-        for y,h in [(97.47,16),(117.12,27)]:
+        for y,h in [(102.9,21),(121.3,29.4)]:
             beam('steel',(x-4,y,h-4),(x,y,h),.23,.18)
             beam('steel',(x+4,y,h-4),(x,y,h),.23,.18)
-            box('steel',x,y,h,8,.45,.58)
+            box('steel',x,y,h,8.2,.45,.58)
 
 # North Avenue. The spring and parapet refer to different terrain datums.
 front=[[153,136.6],[202.5,136.6]]
@@ -404,7 +470,7 @@ for name,x,z,w in [('west',150,134,6),('east',205.75,133,6.5)]:
 
 kit('postwar-gallery',1947,1966.9,143,focus=[-69,15,-15])
 for j in range(15):
-    y=-43.3+j*118/14
+    y=-54.8+j*129.5/14
     box('cement',-74.98,y,9.9,.79,.76,12.2)
     beam('cement',(-75,y,13),(-68,y,15.7),.61,.59)
 # (the open gallery itself, its roof and the round lamp platforms are drawn in stadium.js)
@@ -429,9 +495,9 @@ for name,x,y,r,half,start in [('north',-74,93.7,3.5,2.5,6),('south',-77.5,-64.3,
         if j<n: beam('cement',(*a,3),(*a,12.72),.24,.26)
 
 for name,year,x,y,length,bays,d,low,high in [
-        ('east',1962,43.6,13.2,130,16,21.9,5.8,21.5),
-        ('west',1967,-65.4,15.2,140,12,-24.6,17.3,31.05)]:
-    kit('postwar-'+name,year,2003,135,focus=[x,17,-y])
+        ('east',1962,50.4,9.7,127,16,20.4,9.75,21.85),
+        ('west',1967,-73.2,7.95,135.5,12,-19.4,22,30.5)]:
+    kit('postwar-'+name,year,99999,135,focus=[x,17,-y])
     for b in range(bays):
         a=y-length/2+length*b/bays
         end=a+length/bays

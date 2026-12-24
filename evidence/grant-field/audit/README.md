@@ -20,7 +20,7 @@ chairs; video board and ribbon sizes; Edge and Fanning centers; first wooden sta
 
 ## Open
 
-First: the stands' positions and heights against the 2018 survey, 2 to 19 m off in places ([accuracy audit](../accuracy-audit.md), findings 2-5, 9, 10).
+The stands' positions and heights were rebuilt from the 2018 survey and the 1949 aerial on 24 December 2026 ([accuracy audit](../accuracy-audit.md), "The stands as rebuilt").
 
 | What | Why |
 |---|---|

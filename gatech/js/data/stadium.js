@@ -10,11 +10,15 @@
 //           (img/alum1925-north-ave-entrance)
 //   sb11    the Sanborn fire-insurance map of 1911, sheet 48 (rectified/1911-sanborn)
 //   hsr     the Historic Structures Report of 2020 (rows, treads, risers, the stands' parts)
-//   lidar   the 2018 lidar survey (data/lidar.json `stadium`): the decks that still stand
+//   lidar   the 2018 lidar survey (data/lidar.json `stadium`): the three stands that still stand (the west
+//           stand of 1947 and both decks): front edge, rake, top and length read off its cross-sections
+//           (evidence/grant-field/accuracy-audit.md, 9)
+//   fulton  Fulton County's aerial photographs of 2000, 2018 and 2022 (not redistributed)
 // `how` says how far to trust the shape: 'measured' (traced on a registered picture, within about
 // 2 m), 'counted' (its parts counted on a photograph, set on a measured line), 'placed' (the
 // sources say it stood and roughly where; its size here is not from a picture: to be replaced).
-// The stands since 2003 are still STADIUM in history.js (measured by the 2018 lidar survey).
+// The stands built in 2002-03 are STADIUM in history.js (measured by the 2018 lidar survey). The west
+// stand of 1947 and the decks of 1962 and 1967 were not rebuilt then: they are here, for all their years.
 //
 // A stand: `line` is its front row (points, or { arc: [cx, cz, r, bearing0, bearing1] } with
 // bearings in degrees clockwise from north), then rows, tread and riser (metres), y0 (the front
@@ -23,8 +27,14 @@
 // vomitories (after which row, how many rows deep, how far apart).
 import { SEAT, BACK } from '../stadium.js';
 
-// the front rows of the three stands of the horseshoe, on the aerial of 1949
-const XW = 139.5, XE = 220.6;
+// the front rows of the three stands of the horseshoe, on the aerial of 1949 (the west one between the
+// aerial's 140.5 and the survey's 140.8)
+const XW = 140.6, XE = 220.3;
+// the quarter-mile track on the aerial of 1949: straights from z -31 to 84, the ends half ellipses (the
+// south one flatter than a half circle); its outer edge is the front of the stands
+const TRACK49 = { inner: [{ arc: [181.4, -31, 33.9, 270, 450], rz: 25 }, { arc: [181.4, 84, 33.9, 90, 270], rz: 22 }],
+  outer: [{ arc: [180.45, -31, 39.85, 270, 450], rz: 32.5 }, { arc: [180.45, 88, 39.85, 90, 270], rz: 23.5 }] };
+const shiftX = (ring, dx) => ring.map((q) => ({ ...q, arc: [q.arc[0] + dx, ...q.arc.slice(1)] }));
 
 export const GRANT_FIELD = {
   centre: [180.5, 24.7],
@@ -57,7 +67,7 @@ export const GRANT_FIELD = {
       src:['hsr','Alumnus 1950'], line:[[149,-62],[211,-62]], rows:y===1950?20:y===1925?10:12,
       seat:SEAT.timber, back:BACK.boards, tread:0.72, riser:0.36, aisle:12.4, parapet:0 })),
     { id:'woodLink25', kind:'stand', y:1925, g:1947, how:'placed', src:['hsr'],
-      line:[[130.4,62],[139.5,71]], rows:15, seat:SEAT.timber, back:BACK.boards, parapet:0 },
+      line:[[XW-9.1,62],[XW,79.5]], rows:15, seat:SEAT.timber, back:BACK.boards, parapet:0 },
     { id: 'westStairs', kind: 'original', y: 1914, g: 1947, rows: 23, how: 'placed', src: ['hsr'] },
     { id: 'westRemnant', kind: 'original', y: 1947, rows: 18, how: 'placed', src: ['hsr'] },
     // Eight 80 ft towers, four a side (caption of 1929); lattice masts with two rows of four lamps on
@@ -82,16 +92,21 @@ export const GRANT_FIELD = {
       rows: 14, tread: 0.76, riser: 0.36, y0: 0.3, front: 0.8, parapet: 0, seat: SEAT.timber, back: BACK.boards, bay: 2.4, aisle: 13 },
 
     // ------------------------------------------------ the horseshoe: east 1924, south 1925
-    // east: fourteen rows, a cross-aisle, the vomitories' mouths behind it, seventeen rows more;
-    // on Techwood Drive an arcade of round arches (about 4.8 m apart, bp52: 22 open and three blind)
+    // east: seventeen rows, a cross-aisle, the vomitories' mouths behind it, twenty rows more (37 counted
+    // on the photograph of 1932, bp1933: 16-17 and 20-21). The aerial of 1949 gives the depth (26.2 m),
+    // the walk (x 232.4) and the length (z -48 to 79.5), so the tread is 26 in; the rise is not recorded.
+    // On Techwood Drive an arcade of round arches (about 4.8 m apart, bp52: 22 open and three blind)
     ...[ [1924,1986,SEAT.dark], [1986,2002,SEAT.aluminium] ].map(([y,g,seat]) => ({
-      id: y === 1924 ? 'east24' : 'east86', kind: 'stand', y, g, how: 'measured', src: ['a49', 'bp52', 'bp61'], line: [[XE, 71], [XE, -49.5]],
-      rows: 31, tread: 0.76, riser: 0.33, y0: 0.3, front: 1.2, walks: [{ after: 14, w: 1.6 }], seat, back: BACK.arcade, endBack: BACK.wall, bay: 4.82,
-      aisle: 9.8, mark: [XE, 8], voms: { row: 14, rows: 5, every: 19.6 } })),
-    // south: rows concentric with the track's curve, cut off by the outer wall (a flatter arc), so
-    // the stand is 28 m deep at its ends and 18 m at the middle; the arcade runs on round it
-    { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [{ arc: [180.5, 71, 41, 90, 270] }],
-      rim: [{ arc: [178, 63, 67, 80, 280] }], rows: 34, tread: 0.76, riser: 0.33, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], parapet: 2.8, seat: SEAT.dark, back: BACK.arcade, bay: 4.2,
+      id: y === 1924 ? 'east24' : 'east86', kind: 'stand', y, g, how: 'measured', src: ['a49', 'bp1933', 'bp52', 'bp61'], line: [[XE, 79.5], [XE, -48]],
+      rows: 37, tread: 0.66, riser: 0.29, y0: 0.3, front: 1.2, walks: [{ after: 17, w: 1.6 }], seat, back: BACK.arcade, endBack: BACK.wall, bay: 4.82,
+      aisle: 9.75, mark: [XE, 8], voms: { row: 17, rows: 6, every: 19.5 } })),
+    // south: the front row is a half ellipse (13 points traced on the aerial of 1949 fit one to 1.5 m, a
+    // half circle only to 2.5: the end was flatter than a semicircle) that runs on straight to the side
+    // stands at z 79.5; the rows follow it and are cut off by the outer wall (a circle, 15 points to
+    // 1.5 m) and by a wall along x 120 at the west, so the stand is 27 m deep at its ends and 20 m at
+    // the middle. 21 rows, the cross-aisle, 12 more (counted in 1929); the tread as the east stand's
+    { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [[XE, 79.5], { arc: [179.5, 88, 39.8, 90, 270], rz: 23.5 }, [XW, 79.5]], centre: [180, 60],
+      rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.29, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], parapet: 2.8, seat: SEAT.dark, back: BACK.arcade, bay: 4.2,
       aisle: 12.2, mark: [186.6, 111.5], voms: { row: 21, rows: 5, every: 12.2, h: 2 } },
     // the North Avenue front of the horseshoe (1925): a straight stuccoed wall of round-arched
     // gateways between two Mission-gabled towers (the alumni office in the east one). Plan from
@@ -104,30 +119,37 @@ export const GRANT_FIELD = {
     { id: 'towerW25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[147, 134], [153, 134]], ground: true, w: 4, h: 11.5, look: BACK.stucco, bay: 6 },
     { id: 'towerE25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[202.5, 133], [209, 133]], ground: true, w: 4, h: 11.5, look: BACK.stucco, bay: 6.5 },
     // the cinder track (on the drawing of the grounds published in 1915, in use in 1916), until the field was moved in 1946-47
-    { id: 'track25', kind: 'track', y: 1915, g: 1947, how: 'placed', c: [179, 24.7], half: 47, rIn: 32.5, rOut: 38.5 },
+    // (its place is not measured: the oval of 1949, 1.5 m to the west with the field)
+    { id: 'track25', kind: 'track', y: 1915, g: 1947, how: 'placed', inner: shiftX(TRACK49.inner, -1.5), outer: shiftX(TRACK49.outer, -1.5) },
 
     // ------------------------------------------------ the west stand of 1947 (it still stands)
-    // 25 rows, the cross-aisle, 6 steeper rows with the five vomitories, and along the top a
-    // press level on cantilevered beams with a flat roof (the photographers' deck); ten sections;
-    // a tight round ramp at each end; three light masts on the roof (bp52)
-    { id: 'west47', kind: 'stand', y: 1947, g: 2003, how: 'measured', src: ['a49', 'bp52', 'hsr'], line: [[XW, -50], [XW, 68]],
-      rows: 31, tread: 0.76, riser: 0.36, steeper: { from: 25, riser: 0.46 }, y0: 0.3, front: 1.2, walks: [{ after: 25, w: 1.3 }], seat: SEAT.concrete, back: BACK.wall, bay: 4.8,
-      aisle: 11.8, mark: [XW, 9], voms: { row: 25, rows: 4, every: 23.6 } },
-    { id: 'press47', kind: 'box', open: true, on: 'west47', y: 1947, g: 1966.9, how: 'measured', src: ['a49', 'bp52', 'alum1958-crowd-b'], o0: 24.6, w: 9.7, up: 2.8, h: 4.2, bay: 5 },
+    // 25 rows, the cross-aisle, 12 steeper rows with the five vomitories (hsr: the lower two thirds at a
+    // lower slope than the upper third), a walk along the top and over it a press level on cantilevered
+    // beams with a flat roof (the photographers' deck); ten sections; a tight round ramp at each end;
+    // three light masts on the roof (bp52). Plan from the aerial of 1949: z -50 to 79.5, the seats to
+    // x 120, the mouths 116-120 at z -37, -13.5, 11.5 and 35, the gallery 106-115.6. Heights from the
+    // survey of 2018: the first row 1 m above the field, 0.41 m a metre to the cross-aisle (x 120),
+    // 0.52 above it, seen up to x 111 at 13.9 m, where the deck of 1967 covers it. The same stand to
+    // 2002 and since (it was not rebuilt): aluminium benches from 2003
+    ...[[1947, 2003, SEAT.concrete], [2003, undefined, SEAT.aluminium]].map(([y, g, seat]) => ({
+      id: y === 1947 ? 'west47' : 'west03', kind: 'stand', y, g, how: 'measured', src: ['a49', 'lidar', 'bp52', 'hsr'], line: [[XW, -50], [XW, 79.5]],
+      rows: 37, tread: 0.76, riser: 0.32, steeper: { from: 25, riser: 0.4 }, y0: 0.1, front: 0.6, walks: [{ after: 25, w: 1.3 }], topWalk: 5.5, seat, back: BACK.wall, bay: 4.8,
+      aisle: 11.75, mark: [XW, 11], voms: { row: 25, rows: 8, every: 23.5 } })),
+    { id: 'press47', kind: 'box', open: true, on: 'west47', y: 1947, g: 1966.9, how: 'measured', src: ['a49', 'bp52', 'alum1958-crowd-b'], o0: 25, w: 9.6, y0: 16, h: 4.2, bay: 5 },
     // a second deck on its roof, over the middle of the stand: not there in the winter of 1951-52,
     // there in the season of 1956 (its length off the photograph of 1958)
-    { id: 'pressdeck56', kind: 'box', open: true, on: 'west47', y: 1956, g: 1966.9, how: 'placed', src: ['alum1958-crowd-b'], from: 0.42, to: 0.67, o0: 27.4, w: 5, up: 7.2, h: 2.8, bay: 3.5 },
+    { id: 'pressdeck56', kind: 'box', open: true, on: 'west47', y: 1956, g: 1966.9, how: 'placed', src: ['alum1958-crowd-b'], from: 0.42, to: 0.67, o0: 27.8, w: 5, y0: 20.2, h: 2.8, bay: 3.5 },
     { id: 'rampN47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49'], at: [106.5, -69], w: 7, len: 12, top: 13 },
     { id: 'rampS47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49'], at: [103, 89], w: 10, len: 18, top: 13 },
     // the sprint straight: the track's west side carried on north to Third Street (a49)
     { id: 'chute47', kind: 'strip', y: 1947, g: 1958, how: 'measured', src: ['a49'], ring: [[142, -131], [150, -131], [150, -31], [142, -31]] },
-    { id: 'masts47', kind: 'lights', style: 'pylon', y: 1947, g: 1966.9, how: 'counted', src: ['bp52'], at: [[107, 50.5, 14.2, 20.3], [107, 15.5, 14.2, 20.3], [107, -19.5, 14.2, 20.3]] },
+    { id: 'masts47', kind: 'lights', style: 'pylon', y: 1947, g: 1966.9, how: 'counted', src: ['bp52'], at: [[108, 50.5, 14.2, 20.2], [108, 15.5, 14.2, 20.2], [108, -19.5, 14.2, 20.2]] },
     // the quarter-mile track with concrete kerbs, laid 1946-47; from 1971 with a dark surface and white
     // lanes, as on the colour photograph of 11 October 1985, the last sight of it (yb/1985)
-    { id: 'track71', kind: 'track', lanes: 6, y: 1971, g: 1985.95, how: 'measured', src: ['a49', 'cm_35aebadba191'], c: [180.5, 24.7], half: 47, rIn: 33.2, rOut: 40.3 },
+    { id: 'track71', kind: 'track', lanes: 6, y: 1971, g: 1985.95, how: 'measured', src: ['a49', 'cm_35aebadba191'], ...TRACK49 },
     // the fence between the field and the track: a low rail in the pictures of 1956 to 1964, wire in 1969-85
-    { id: 'fence56', kind: 'fence', y: 1956, g: 1969, how: 'counted', src: ['alum1958-crowd-a'], c: [180.5, 24.7], half: 47, r: 32.6, h: 1, board: true },
-    { id: 'fence69', kind: 'fence', y: 1969, g: 1985.95, how: 'counted', src: ['cm_35aebadba191'], c: [180.5, 24.7], half: 47, r: 32.6, h: 1.2 },
+    { id: 'fence56', kind: 'fence', y: 1956, g: 1969, how: 'counted', src: ['alum1958-crowd-a'], ...TRACK49, h: 1, board: true },
+    { id: 'fence69', kind: 'fence', y: 1969, g: 1985.95, how: 'counted', src: ['cm_35aebadba191'], ...TRACK49, h: 1.2 },
     // the tall flagpole inside the south-east curve (1958, 1964, 1985): its place is by eye
     { id: 'flag58', kind: 'flagpole', y: 1958, g: 1985.95, how: 'placed', src: ['alum1958-crowd-a', 'cm_35aebadba191'], at: [205, 91], h: 24 },
     // the scoreboards of the south stand: a dark board with a raised centre by autumn 1958, seen to about
@@ -136,44 +158,48 @@ export const GRANT_FIELD = {
     { id: 'board58', kind: 'board', style: 'wings', y: 1958, g: 1982, how: 'counted', src: ['alum1958-crowd-a'], at: [177, 134.4], w: 10, h: 4.5, on: 'south25', up: 3.6 },
     { id: 'board82', kind: 'board', style: 'panels', y: 1982, g: 1985.95, how: 'counted', src: ['cm_35aebadba191'], at: [178.6, 134.4], w: 15.9, h: 5.6, on: 'south25', up: 3.4 },
     // the press box on the east stand's rim (1932, 1936, 1938, 1945; last noted 1951)
-    { id: 'pressE32', kind: 'hut', y: 1932, g: 1952, how: 'measured', src: ['bp1933', '1945 aerial'], at: [248.2, 37.35], w: 3, len: 11.5, h: 2.6, up: 1, on: 'east24' },
-    { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], c: [180.5, 24.7], half: 47, rIn: 33.2, rOut: 40.3 },
+    { id: 'pressE32', kind: 'hut', y: 1932, g: 1952, how: 'measured', src: ['bp1933', '1945 aerial'], at: [248, 37.35], w: 3, len: 11.5, h: 2.6, up: 1, on: 'east24' },
+    { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
     // steel floodlight towers behind the east stand: three (their shadows on bp52, all three on the aerial
     // of 1957, two on bp61; taken down for the deck). Their height is not measured
     { id: 'towers50', kind: 'lights', y: 1950, g: 1962, how: 'measured', src: ['bp52', 'bp61', 'bp1957'], at: [[248.5, -15, 34], [248.5, 23, 34], [248.5, 57, 34]] },
 
     // ------------------------------------------------ 1958-1967: the north stand and the decks
     // the permanent north stand of 1958, over the track's north curve (bp74: a straight stand up
-    // to the gymnasium's wall; its rows are not counted)
-    { id: 'north58', kind: 'stand', y: 1958, g: 2001, how: 'placed', src: ['bp74'], line: [[150, -40], [211, -40]], centre: [180.5, 24.7],
-      rows: 28, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 15 },
+    // to the gymnasium's wall). Its plan off the county's photograph of 2000: x 150 to 215, z -39 to
+    // -64.5. Its rows are not counted: as many 30 in treads as that depth holds; the rise is not recorded
+    { id: 'north58', kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[150, -39], [215, -39]], centre: [180.5, 24.7],
+      rows: 33, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 15 },
     // one like the first behind the north stand (October 1962, 1965, about 1973)
-    { id: 'boardN62', kind: 'board', style: 'wings', y: 1962, g: 1982, how: 'placed', src: ['gsu-ajc-11832', 'bp74'], at: [180.5, -65.5], w: 10, h: 4.5, on: 'north58', up: 1.6, north: true },
-    // the steel upper deck over the east stand, 1962: it still stands, so its size is the lidar's
-    { id: 'east62', kind: 'stand', deck: true, y: 1962, g: 2003, how: 'measured', src: ['lidar', 'bp74'], line: [[224.1, 76.5], [224.1, -53.5]],
-      rows: 30, tread: 0.72, riser: 0.56, y0: 6.5, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 8.125, aisle: 16.25, voms: { row: 10, rows: 5, every: 16.25, offset: 8.125, walls: false } },
+    { id: 'boardN62', kind: 'board', style: 'wings', y: 1962, g: 1982, how: 'placed', src: ['gsu-ajc-11832', 'bp74'], at: [182.5, -64.3], w: 10, h: 4.5, on: 'north58', up: 1.6, north: true },
+    // the steel upper deck over the east stand, 1962: it still stands, so its size is the survey's of
+    // 2018: the front edge at x 230.9, the first row 12.1 m above the field, 0.655 m a metre up to
+    // 24.9 m at x 251, from z -48.5 to 78.5. Thirty rows and eight sections (hsr)
+    { id: 'east62', kind: 'stand', deck: true, y: 1962, how: 'measured', src: ['lidar', 'hsr', 'bp74'], line: [[230.9, 78.5], [230.9, -48.5]],
+      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 7.9375, aisle: 15.875, voms: { row: 10, rows: 5, every: 15.875, offset: 7.9375, walls: false } },
     // its lamp racks along the deck's rear top (bp74: "along the rear top of both upper decks";
-    // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57, from
-    // the rim (y 5.4) to y 13.9; the county's photographs from 2006 their shadows on Techwood Drive
-    // (2000-2005 too coarse there). Set on the rear rim of the deck as drawn (it lies 3 m short of
-    // the survey's before 2003, 1.5 m from 2003: STADIUM E2), the lamps' top as measured. That
-    // these are the racks of 1962 is not shown: placed from 1962 by bp74 (guidebook 4.23.1)
-    { id: 'racks62', kind: 'lights', style: 'rack', y: 1963, g: 2003, how: 'measured', src: ['bp74', 'lidar', 'fulton'], bank: [12, 5],
-      at: [[246.0, -20.0, 4.3, 23.3], [246.0, 23.0, 4.3, 23.3], [246.0, 57.0, 4.3, 23.3]] },
-    { id: 'racks03', kind: 'lights', style: 'rack', y: 2003, how: 'measured', src: ['lidar', 'fulton'], bank: [12, 5],
-      at: [[249.8, -20.0, 4.3, 23.3], [249.8, 23.0, 4.3, 23.3], [249.8, 57.0, 4.3, 23.3]] },
-    // the west upper deck of 1967 (twelve bays), over Fowler Street: it still stands (lidar), so its
-    // rake here is the one measured in 2018
-    { id: 'west67', kind: 'stand', deck: true, y: 1967, g: 2003, how: 'measured', src: ['lidar'], line: [[115.1, -60.5], [115.1, 79.5]],
-      rows: 27, tread: 0.9, riser: 0.55, y0: 18, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 11.7, aisle: 20, voms: { row: 8, rows: 4, every: 20, walls: false } },
-    // (the 32 suites and the new press level were ready for the 1992 season: audit/e)
-    ...[0, 2.55].map((up) => ({ id: 'suites92' + (up ? 'b' : 'a'), kind: 'box', on: 'west47', y: 1992, g: 2003, how: 'placed', src: ['hsr'], o0: 24.6, w: 4, up, h: 2.5, bay: 2.4 })),
-    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 24.6, w: 4, h: 2.6, bay: 2.4 },
+    // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57; the
+    // county's photographs from 2006 their shadows on Techwood Drive (2000-2005 too coarse there).
+    // That these are the racks of 1962 is not shown: placed from 1963 by bp74 (guidebook 4.23.1)
+    { id: 'racks62', kind: 'lights', style: 'rack', y: 1963, how: 'measured', src: ['bp74', 'lidar', 'fulton'], bank: [12, 5],
+      at: [[250.4, -20.0, 4.3, 24.4], [250.4, 23.0, 4.3, 24.4], [250.4, 57.0, 4.3, 24.4]] },
+    // the west upper deck of 1967 (twelve bays, seven vomitories: hsr), over Fowler Street: it still
+    // stands, so its size is the survey's of 2018: the front edge at x 107.3, the first row 23.9 m above
+    // the field, 0.6 m a metre up to 34 m at x 91, a walk behind to x 86, from z -51 to 84.5. Its rows
+    // are not recorded: 26 fit the 7,339 seats it added and that depth, at a 24 in tread
+    { id: 'west67', kind: 'stand', deck: true, y: 1967, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
+      rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, aisle: 19.36, voms: { row: 8, rows: 4, every: 19.36, walls: false } },
+    // the press level of 1967 "between the present lower West Stands and the new double-deck" (Alumnus
+    // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): behind
+    // the stand's top, under the deck's front, where the survey cannot see (it has the seats' slope up to
+    // x 111 and the deck's edge from 107). Their depth is not recorded
+    ...[0, 2.55].flatMap((up) => [[1992, 2003, 'west47'], [2003, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, up, h: 2.5, bay: 2.4 }))),
+    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 34.1, w: 4, h: 2.6, bay: 2.4 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
     // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967
     { id: 'gantries67', kind: 'lights', style: 'rack', y: 1967, how: 'measured', src: ['hsr', 'lidar', 'fulton'], bank: [12, 7],
-      at: [[93.0, -18.0, 9.3, 31.2], [93.0, 20.0, 9.3, 31.2], [93.0, 57.5, 9.3, 31.2]] },
+      at: [[93.0, -18.0, 7.9, 32.6], [93.0, 20.0, 7.9, 32.6], [93.0, 57.5, 7.9, 32.6]] },
 
     // ------------------------------------------------ 2003 on: the corners of today's bowl
     // four steel poles with a cluster of lamp heads, one at each corner: first seen on the county's

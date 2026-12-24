@@ -933,22 +933,29 @@ export const STADIUM = {
     { side: 'N', y: 1958, g: 1995, rows: 24 },
     { side: 'E2', y: 1962, g: 2003, rows: 20 },
     { side: 'W2', y: 1967, g: 2003, rows: 20 },
-    // from 2003, as measured by the 2018 lidar survey (data/lidar.json `stadium`): the front row's
-    // distance from the middle of the field (out), the rake (tread, riser), the deck's foot (y0),
-    // and the length; the lower bowl's corners close at 45 degrees (mitre)
-    // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the
-    // north upper deck and the rest for 2003: evidence/grant-field/chronology.md, 2001-2003. All
-    // were 2003 here until 9 December 2026: in 2002 the east deck of 1962 hung over nothing)
-    { side: 'W', y: 2003, rows: 30, out: 32, tread: 0.88, riser: 0.4, len: 112, mitre: 1, key: 'W03' },
-    { side: 'E', y: 2002, rows: 19, out: 32, tread: 0.9, riser: 0.36, len: 112, mitre: 1, key: 'E03' },
-    { side: 'N', y: 2002, rows: 31, out: 56, tread: 0.9, riser: 0.34, len: 64, mitre: 1, key: 'N03' },
-    { side: 'S', y: 2002, rows: 18, out: 56, tread: 0.9, riser: 0.36, len: 64, mitre: 1, key: 'S03' },
-    { side: 'W2', y: 2003, rows: 27, out: 62, y0: 18, tread: 0.9, riser: 0.55, len: 140, shift: 5, bay: 11.7, aisle: 20, voms: { row: 8, rows: 4, every: 20 } },
-    { side: 'E2', y: 2003, rows: 30, out: 47, y0: 6.5, tread: 0.72, riser: 0.56, len: 130, shift: 3, bay: 8.125, aisle: 16.25, voms: { row: 10, rows: 5, every: 16.25, offset: 8.125 } },
-    { side: 'N2', y: 2003, g: 2024, rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 96, shift: 26, bay: 8 },
-    // NE removal for Fanning. Keep the west edge fixed. Width inferred from two
+    // The stands built in 2002-03, as the 2018 lidar survey measured them (data/lidar.json `stadium`:
+    // cross-sections read on 24 December 2026, evidence/grant-field/accuracy-audit.md, 9) and the county's
+    // photograph of 2018 shows their front walls: east x 210.4, north z -45.4, south z 73.8. `out`: the
+    // front wall's distance from the middle of the field; `shift`: along the stand; `front`: the wall's
+    // top above the field, the first row one riser above it; the corners close at 45 degrees (mitre),
+    // except the south-west, where the south seats end against the west stand of 1947.
+    // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the north
+    // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
+    // decks of 1962 and 1967 were not rebuilt: they are in data/stadium.js for all their years)
+    // Rakes measured: east 0.32, south 0.34, north 0.31 for 15 m and 0.47 above. Treads are not measured.
+    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03' },
+    { side: 'N', y: 2002, rows: 30, out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.42 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03' },
+    { side: 'S', y: 2002, rows: 16, out: 59.35, shift: -1.5, tread: 0.9, riser: 0.31, front: 0.2, len: 69.6, mitre: [0, 1], key: 'S03' },
+    // The free-standing north upper deck. Its front edge on the survey: straight along z -75.9, then at
+    // x 136 a wing turned 30 degrees to the south-west as far as (112.2, -62.2); the first row 18.5 m
+    // above the field, 0.54 m a metre up to 34.5 m. Its east end (x 218) is off the county's photographs
+    // of 2018 and 2022: the survey's grid is cut at x 200 there. Rows are not measured: 38 as before
+    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
+      line: [[218, -75.9], [136, -75.9], [112.2, -62.2]] },
+    // NE removal for Fanning. Keep the west end fixed. Width inferred from two
     // sections plus part of a third, not a post-construction survey.
-    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 64, shift: 42, bay: 8 },
+    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
+      line: [[186, -75.9], [136, -75.9], [112.2, -62.2]] },
   ],
 };
 

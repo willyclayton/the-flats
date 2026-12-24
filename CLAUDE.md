@@ -55,7 +55,8 @@ but much of it is about the campus and is no longer here.
 - The data files were cut to it once by `tools/trim_flats.mjs`. To widen the block, take the full
   files from gatech-history again, change `scope.js`, delete `data/ghosts.json` and run it.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
-- Before 2003 the stands come from `data/stadium.js`; from 2002 on from `STADIUM` in `history.js`.
+- The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
+  built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.
 - The crowd (`crowd.js`) reads its seats off the built-in stands, so it is hidden in a model's years.
 - How the light, the sky and the city round it are made, and how to check a change: `docs/look.md`.
 - Light, sky and haze are one linear picture: draw through `app.draw()`, never `renderer.render`.
