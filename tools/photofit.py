@@ -18,6 +18,9 @@ it (to see what differs). This is the tool for that; numpy and Pillow only.
   photofit.py locate <fit.json> U V [--y H]
         a pixel -> frame metres on the horizontal plane at height H (default: the mean ground of
         the control points)
+  photofit.py locate <fit.json> U V [U V ...] --x X | --z Z [--above H0]
+        a pixel -> frame metres on a wall: the vertical plane at that x or z (a stand's front, a
+        gable), its height printed above H0 (the field's level, say)
   photofit.py compare <fit.json> <image> <model.png> <out.png>
         photograph | model render (tests/photo_match.js render) | the two blended, with a grid
   photofit.py overlay <fit.json> <image> <rings.json> <out.png> [--crop U0 V0 U1 V1] [--scale 2] [--names]
@@ -177,10 +180,10 @@ def camera_of(fit):
     return p
 
 
-def ray_to_plane(p, uv, y):
+def ray_to_plane(p, uv, y, axis=1):
     C, R, f, cx, cy, asp = p[0:3], rodrigues(p[3:6]), p[6], p[7], p[8], p[9]
     d = np.stack([(uv[:, 0] - cx) / f, (uv[:, 1] - cy) / (f * asp), np.ones(len(uv))], 1) @ R     # camera -> world
-    t = (y - C[1]) / d[:, 1]
+    t = (y - C[axis]) / d[:, axis]
     return C + d * t[:, None]
 
 
@@ -295,7 +298,14 @@ def cmd_locate(a):
     fit = json.load(open(a[0]))
     if y is None:
         y = float(np.mean([q.get('ground', q['y']) for q in fit['points']]))
+    # (--x X or --z Z: on a wall instead, the vertical plane at that x or z; --above H0 prints heights above H0)
+    wx, wz, above = opt(a, '--x', 1, None), opt(a, '--z', 1, None), float(opt(a, '--above', 1, 0) or 0)
     uv = np.array([float(t) for t in a[1:]]).reshape(-1, 2)
+    if wx is not None or wz is not None:
+        P = ray_to_plane(camera_of(fit), uv, float(wx if wx is not None else wz), 0 if wx is not None else 2)
+        for q, r in zip(uv, P):
+            print(f'{q[0]:.0f} {q[1]:.0f} -> x {r[0]:.1f}  z {r[2]:.1f}  height {r[1] - above:.1f}')
+        return
     P = ray_to_plane(camera_of(fit), uv, float(y))
     for q, r in zip(uv, P):
         print(f'{q[0]:.0f} {q[1]:.0f} -> x {r[0]:.1f}  z {r[2]:.1f}  (plane y {float(y):.1f})')

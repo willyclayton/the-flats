@@ -389,3 +389,23 @@ tower in the north-west corner after 2003; the Edge Center's stepped blocks; the
 (1995-2002); a second small building north of the west stand in 1968; the armory's wider lean-to; North Avenue's
 gates as doorways under blind arches; fences of 1910-20 and 1927; the south rim wall at 4.5-5 m; the flagpole at
 x 199, z 97. No photograph shows lights on the north deck, and the model draws none.
+
+## Camera matching (24 December 2026)
+
+`tools/photofit.py` solves a photograph's camera from points whose place in the frame is known; `locate --x` or
+`--z` (new) then measures any pixel on a wall's plane. First use on the stadium: the AJC's print of 26 August 1989
+of the west stand from the south end zone (`fits/gsu-ajc-9736.json`, twelve points on the stand and the deck, median
+miss 7 px; the camera comes out in the south end zone 3 m above the field).
+
+- **West deck's mouths are 2 m further north** than the aerials put them (which lean at that height): the fit misses
+  by 22 px with the south mouth at z 73.5 and by 7 px at 71.5. The front view of 25 July 1967 agrees: the south
+  mouth is 0.69 of a spacing (13.1 m) from the deck's south end. Now z 71.5 to -42.5, 19 m apart.
+- **The press box of 1967-91** hangs at the deck's front edge from z 1 to 45 (its middle at the 1989 midfield, z 23),
+  21.7 to 25 m above the field; a floor's white edge runs the whole length at 17.5 to 18.7 m; the wall behind the
+  lower stand's top row is only z 8 to 34.5. Drawn so; before, one low box ran the whole length and the rest was
+  open sky.
+- Found on the way: since the aisles were measured (the commit before), every press box and suite level on a stand
+  was drawn only as long as the stand's first aisle bay. Fixed.
+
+Next to match: the north stand's scoreboard (AJC 14085, 1962-66), the gymnasium's scoreboard and the armory (the
+commencement prints of 1950-55), the west rim gallery (1939-43), the Wardlaw front (1990, 1995).

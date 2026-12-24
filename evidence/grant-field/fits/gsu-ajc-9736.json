@@ -1,0 +1,282 @@
+{
+ "image": "gsu-ajc-9736 (not kept: Atlanta Journal-Constitution Photographic Archive, Georgia State University Library)",
+ "size": [
+  2612,
+  1917
+ ],
+ "year": 1989,
+ "model_year": 1989,
+ "source": "AJC photograph of 26 August 1989, west stand from the south end zone (photo-survey id gsu-ajc-9736)",
+ "points": [
+  {
+   "px": [
+    1050,
+    299
+   ],
+   "xz": [
+    102.96,
+    71.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z 71.5: foot of the hood, middle",
+   "err_px": 5.5,
+   "err_m": 1.1,
+   "miss_px": [
+    -0.9,
+    -5.4
+   ]
+  },
+  {
+   "px": [
+    1406,
+    318
+   ],
+   "xz": [
+    102.96,
+    52.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z 52.5: foot of the hood, middle",
+   "err_px": 4.3,
+   "err_m": 0.7,
+   "miss_px": [
+    -3.4,
+    -2.7
+   ]
+  },
+  {
+   "px": [
+    1728,
+    327
+   ],
+   "xz": [
+    102.96,
+    33.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z 33.5: foot of the hood, middle",
+   "err_px": 11.0,
+   "err_m": 2.0,
+   "miss_px": [
+    -7.7,
+    7.8
+   ]
+  },
+  {
+   "px": [
+    2012,
+    349
+   ],
+   "xz": [
+    102.96,
+    14.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z 14.5: foot of the hood, middle",
+   "err_px": 5.7,
+   "err_m": 1.0,
+   "miss_px": [
+    -4.6,
+    3.4
+   ]
+  },
+  {
+   "px": [
+    2270,
+    371
+   ],
+   "xz": [
+    102.96,
+    -4.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z -4.5: foot of the hood, middle",
+   "err_px": 3.2,
+   "err_m": 1.0,
+   "miss_px": [
+    -1.9,
+    -2.6
+   ]
+  },
+  {
+   "px": [
+    2503,
+    392
+   ],
+   "xz": [
+    102.96,
+    -23.5
+   ],
+   "y": 8.26,
+   "on": 26.1,
+   "what": "west deck, stair mouth at z -23.5: foot of the hood, middle",
+   "err_px": 9.4,
+   "err_m": 3.7,
+   "miss_px": [
+    2.8,
+    -9.0
+   ]
+  },
+  {
+   "px": [
+    1470,
+    614
+   ],
+   "xz": [
+    121.6,
+    55.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 55.8: its floor on the cross-aisle",
+   "err_px": 6.7,
+   "err_m": 4.0,
+   "miss_px": [
+    2.1,
+    6.3
+   ]
+  },
+  {
+   "px": [
+    1930,
+    622
+   ],
+   "xz": [
+    121.6,
+    32.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 32.4: its floor on the cross-aisle",
+   "err_px": 5.8,
+   "err_m": 3.2,
+   "miss_px": [
+    -4.1,
+    4.2
+   ]
+  },
+  {
+   "px": [
+    2310,
+    628
+   ],
+   "xz": [
+    121.6,
+    9
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 9: its floor on the cross-aisle",
+   "err_px": 8.6,
+   "err_m": 3.4,
+   "miss_px": [
+    7.9,
+    3.2
+   ]
+  },
+  {
+   "px": [
+    783,
+    345
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 4.56,
+   "on": 22.4,
+   "what": "west deck, south end of the front edge, foot of the fascia",
+   "err_px": 9.6,
+   "err_m": 1.9,
+   "miss_px": [
+    4.8,
+    -8.4
+   ]
+  },
+  {
+   "px": [
+    783,
+    318
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, south end of the front edge, top of the fascia",
+   "err_px": 6.8,
+   "err_m": 1.2,
+   "miss_px": [
+    3.9,
+    -5.7
+   ]
+  },
+  {
+   "px": [
+    778,
+    160
+   ],
+   "xz": [
+    88.2,
+    84.5
+   ],
+   "y": 16.26,
+   "on": 34.1,
+   "what": "west deck, south end of the rear rim, top",
+   "weight": 0.5,
+   "err_px": 33.5,
+   "err_m": 6.2,
+   "miss_px": [
+    -4.2,
+    33.3
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   200.27,
+   -14.7,
+   86.76
+  ],
+  "R": [
+   [
+    0.282729,
+    -0.007293,
+    -0.959172
+   ],
+   [
+    0.106306,
+    -0.993573,
+    0.03889
+   ],
+   [
+    -0.953291,
+    -0.112961,
+    -0.280137
+   ]
+  ],
+  "fx": 1860.39,
+  "fy": 1860.39,
+  "cx": 1306.0,
+  "cy": 958.5,
+  "fov_v_deg": 54.52,
+  "looking_az_deg": 286.4,
+  "looking_down_deg": 6.5,
+  "residual_px": {
+   "median": 6.75,
+   "max": 33.55
+  },
+  "residual_m": {
+   "median": 1.96,
+   "max": 6.19
+  },
+  "points_used": 12,
+  "free_centre": false
+ }
+}

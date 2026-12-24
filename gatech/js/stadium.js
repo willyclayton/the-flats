@@ -789,8 +789,10 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       if (!S) continue;
       const y0 = p.y0 ?? S.top + (p.up ?? 0), o0 = p.o0 ?? S.depth - p.w;
       const line = clipLine(S.pts, p.from ?? 0, p.to ?? 1);
-      const q = { ...along(S,0), x: (line[0][0]+line[1][0])/2, z: (line[0][1]+line[1][1])/2 };
-      const gallery = (p.open ? openGallery : pressLevel)(Math.hypot(line[1][0]-line[0][0],line[1][1]-line[0][1]),p.h,p.w,p.bay);
+      // (the line's two ends: a stand's line has a point at every measured aisle and mouth)
+      const L0 = line[0], L1 = line[line.length-1];
+      const q = { ...along(S,0), x: (L0[0]+L1[0])/2, z: (L0[1]+L1[1])/2 };
+      const gallery = (p.open ? openGallery : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
       gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
       gallery.rotation.y = Math.atan2(q.nx,q.nz);
       hold(gallery,p);
@@ -999,9 +1001,10 @@ function mouthParts(S, p, walls, wells) {
   }
 }
 function mergeBoxes(geos) {
-  let n = 0; for (const g of geos) n += g.toNonIndexed().attributes.position.count;
+  const flat = geos.map((g) => (g.index ? g.toNonIndexed() : g));
+  let n = 0; for (const g of flat) n += g.attributes.position.count;
   const pos = new Float32Array(n * 3); let o = 0;
-  for (const g of geos) { const a = g.toNonIndexed().attributes.position.array; pos.set(a, o); o += a.length; }
+  for (const g of flat) { const a = g.attributes.position.array; pos.set(a, o); o += a.length; }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.computeVertexNormals();

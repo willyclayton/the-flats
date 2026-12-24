@@ -239,14 +239,25 @@ export const GRANT_FIELD = {
     // are not recorded: 26 fit the 7,339 seats it added and that depth, at a 24 in tread
     { id: 'west67', kind: 'stand', deck: true, y: 1967, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
       rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, aisle: 19,
-      // (seven mouths 19 m apart, an aisle through each: the county's photographs of 2010 and 2022; to 1.5 m)
-      aisles: alongZ(107.3, [-40.5, -21.5, -2.5, 16.5, 35.5, 54.5, 73.5]), voms: { rail: true, row: 7, rows: 6, at: alongZ(107.3, [-40.5, -21.5, -2.5, 16.5, 35.5, 54.5, 73.5]) } },
+      // (seven mouths 19 m apart, an aisle through each: the county's photographs of 2010 and 2022 for the spacing.
+      // Their place along the deck from two photographs taken from the ground, which do not lean as an aerial does:
+      // the camera of the AJC's print of 26 August 1989 solved on the stand (fits/gsu-ajc-9736.json: 7 px with the
+      // south mouth at z 71.5, 22 px at 73.5), and the front view of 25 July 1967, where the south mouth is 0.69 of
+      // a spacing from the deck's south end)
+      aisles: alongZ(107.3, [-42.5, -23.5, -4.5, 14.5, 33.5, 52.5, 71.5]), voms: { rail: true, row: 7, rows: 6, at: alongZ(107.3, [-42.5, -23.5, -4.5, 14.5, 33.5, 52.5, 71.5]) } },
     // the press level of 1967 "between the present lower West Stands and the new double-deck" (Alumnus
     // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): on the
     // walk behind the stand's top row, the upper level set back: the survey steps up there from 14 m at
     // x 111 to 16 and 18 m before the deck's edge at 107. Their depth is not recorded
     ...[0, 2.55].flatMap((up) => [[1992, 2000, 'west47'], [2000, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr', 'lidar'], o0: up ? 31.3 : 29.7, w: 4, up, h: 2.5, bay: 2.4 }))),
-    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'placed', src: ['hsr'], o0: 29.7, w: 4, h: 2.6, bay: 2.4 },
+    // Measured through the camera of the AJC's print of 26 August 1989 (fits/gsu-ajc-9736.json, good to 1 m): a
+    // press box slung at the deck's front edge from z 1 to 45, 21.7 to 25 m above the field, a band of windows over
+    // a white band lettered WELCOME TO BOBBY DODD STADIUM AT HISTORIC GRANT FIELD (the lettering is not drawn); a
+    // floor's white edge the whole length at 17.5 to 18.7 m; behind the stand's top row a white wall from z 8 to
+    // 34.5 only, open floors either side. The slung box is on the front view of 25 July 1967 too.
+    { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['hsr', 'gsu-ajc-9736'], from: 0.455, to: 0.663, o0: 29.7, w: 4, h: 2.6, bay: 2.4 },
+    { id: 'pressbox67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736', 'gta-va494'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.7, h: 3.3, bay: 2.4 },
+    { id: 'pressfloor67', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], line: [[109.3, -50], [109.3, 84]], w: 5, y0: 17.5, h: 18.7 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
     // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967
