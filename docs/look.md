@@ -38,7 +38,16 @@ What makes the picture, and where to change it. The stadium itself is in
 - **The city.** Real footprints of 9 m and up fill the ground between the towers (1,756 buildings; it
   was 387). The survey's roof detail is kept only from 25 m. On a phone the opening view draws as many
   triangles as before (about 695 thousand).
-- **Opening time.** The page opens an hour and a quarter before sunset on the sun's date.
+
+## The model on its plinth (24 December 2026)
+
+- From outside only the stadium's block is drawn, cut along its streets (`EDGE` in `gatech/js/cutout.js`), before a
+  plain backdrop. Five clipping planes make the cut; going to a seat or the field they run outwards and the
+  city is there. What lies wholly outside is on camera layer 1 and costs the model nothing.
+- Clipping planes do not reach a `ShaderMaterial`: such a thing tests `cutAway()` (`cells.js`), as the lamps' glow,
+  the cars' lights and the trees do.
+- The eye does not adapt to the backdrop (`drawOptions` in `main.js`), so its colours are fixed: `LIGHT`, `DARK`.
+- Day is 15:36 and night 20:30 on 26 September 2026 (`HOURS` in `explore.js`).
 
 ## Checking a change
 
@@ -47,8 +56,7 @@ late night without one. Look toward the sun and away from it, and at 1930 as wel
 `?still=1`, in the console or `tests/probe.js`:
 
 ```js
-const { set } = app.sky.dayInfo(), s = document.getElementById('timeSlider');
-s.max = 24; s.value = set + 0.4; s.dispatchEvent(new Event('input', { bubbles: true }));
+app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 ```
 
 ## Not done

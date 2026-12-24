@@ -15,7 +15,11 @@ export const CELL = 200;
 // uEye: the camera's place, for the shaders (the shadow pass has the sun's camera, not this one);
 // meshes: those with a range
 // far: the cells of a split mesh that are not drawn beyond a distance (`splitMesh`'s `far`)
-export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [], far: [] };
+// outside: (sphere) => is it wholly outside the cut-out model (cutout.js)
+export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [], far: [], outside: null };
+// the edge of what is drawn (x0, z0, x1, z1), for the shaders the clipping planes do not reach: the lights
+export const CUT = { uCut: { value: new THREE.Vector4(-1e6, -1e6, 1e6, 1e6) } };
+export const CUT_GL = 'uniform vec4 uCut; bool cutAway(vec2 p) { return p.x < uCut.x || p.y < uCut.y || p.x > uCut.z || p.y > uCut.w; }';
 
 // the items of a list by cell: an array of lists, each of one cell's items in their first order
 export function byCell(items, xz, size = CELL) {
@@ -72,6 +76,7 @@ export function updateCells(camera, year) {
       if (m.isInstancedMesh) m.boundingSphere = c.sphere;
       m.frustumCulled = true;
       m.matrixAutoUpdate = false;       // (it stands at the origin: not composed each frame)
+      if (LOD.outside?.(c.sphere)) m.layers.set(1);
       c.parent.add(m);
     }
     if (c.mesh) c.mesh.visible = on;

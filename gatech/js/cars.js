@@ -11,7 +11,7 @@ import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
 import { carBody, BODIES } from './carbody.js';
-import { LOD, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
+import { LOD, CELL, byCell, shareGeometry, sphereOf, cell, CUT, CUT_GL } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
 // 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
@@ -461,11 +461,11 @@ function lampLight(pts, terrain) {
     return q;
   };
   // (both sides: the pool's quad, laid on the ground, faces down, and was culled at first)
-  const mat = (vs, fs) => new THREE.ShaderMaterial({ uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight }, vertexShader: vs, fragmentShader: fs,
+  const mat = (vs, fs) => new THREE.ShaderMaterial({ uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uCut: CUT.uCut }, vertexShader: vs, fragmentShader: fs,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
-  const head = 'uniform float uYear, uNight; attribute vec4 aAt; varying vec2 vQ; varying float vK;';
+  const head = 'uniform float uYear, uNight; attribute vec4 aAt; varying vec2 vQ; varying float vK; ' + CUT_GL;
   // (off the screen by day, and before the lamp's year)
-  const off = 'vK = uNight * step(aAt.w, uYear); vQ = position.xy; if (vK < 0.001) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }';
+  const off = 'vK = uNight * step(aAt.w, uYear); vQ = position.xy; if (vK < 0.001 || cutAway(aAt.xz)) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }';
   // the glow, 3.2 m across, at the globe (to 1966) or the lantern (after: buildLamps)
   const halo = new THREE.Mesh(quad(false), mat(`${head}
     void main() {

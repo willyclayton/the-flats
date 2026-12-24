@@ -75,8 +75,8 @@ async function open(year, w, h) {
       // a first frame through the orbit camera at the same place, so that shadows and detail follow
       const fwd = new THREE.Vector3(cam.R[2][0], cam.R[2][1], cam.R[2][2]);
       const t = (app.terrain.heightAt(C.x, C.z) - C.y) / Math.min(-0.05, fwd.y);
-      app.state.labels = false;
-      if (hour !== undefined && app.setHour) app.setHour(hour);
+      app.cut.open(true, true);
+      if (hour !== undefined) app.setTime(hour);
       app.camera.position.copy(C); app.controls.target.copy(C).addScaledVector(fwd, Math.min(t, 3000)); app.controls.update();
       app.step();
       // then the photograph's own camera: world -> camera is R (x right, y down, z forward)

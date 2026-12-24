@@ -15,14 +15,6 @@ async function modes(page) {
   console.log(await page.evaluate(async()=>{
     const a=window.__app,m=a.landmarks.models;
     const check=(v,label)=>{if(!v)throw Error(label);};
-    a.toggleBlueprint(true);
-    for(const y of [1911,1925,1950,1970,1987,2003,2026]) {
-      a.syncYear(y);
-      a.landmarks.update(y);
-      a.blueprint.draw();
-      check(a.blueprint.active && !m.at(y),'Blueprint '+y);
-    }
-    a.toggleBlueprint(false);
     a.applyToggle('gameday',true);
     const eye=a.camera.position;
     for(const y of [1911,1925,1950,1970,1987,2003,2026]) {
@@ -36,32 +28,17 @@ async function modes(page) {
       check(a.crowd.group.visible,'crowd '+y);
     }
     a.applyToggle('gameday',false);
-    a.startStadiumTour();
-    const tour=a.tour;
-    const years=[];
-    for(let i=0;i<tour.stops.length;i++) {
-      if(i) tour.next();
-      for(let j=0;j<100 && (tour.waiting || a.clock.anim || !j);j++){
-        a.finishFly();
-        a.clock.update(.5);
-        await new Promise(resolve=>setTimeout(resolve,25));
-      }
-      check(tour.index===i && !tour.waiting && !a.clock.anim,'tour '+i);
-      years.push(a.clock.year);
-    }
-    tour.stop();
-    check(years.at(-1)===2026,'tour finish');
     a.renderer.setSize(256,160);
     a.syncYear(2026);
-    document.getElementById('compareBtn').click();
-    const select=document.querySelector('#comparison select');
+    document.getElementById('compare').click();
+    const select=document.getElementById('yearA');
     select.value='1925';
     select.dispatchEvent(new Event('change'));
     await Promise.all(m.loadingFor(1925));
-    check(a.clock.year===2026 && document.getElementById('leftYear').width>0,'compare');
-    document.getElementById('comparison').close();
+    check(a.clock.year===2026 && document.getElementById('stillA').width>0,'compare');
+    document.getElementById('compareBox').close();
     check(!m.list.some(k=>k.state==='failed'),'asset load');
-    return ['Blueprint, Game day, Compare and tour',years];
+    return 'The crowd and Compare';
   }));
 }
 
@@ -83,6 +60,7 @@ async function modes(page) {
    await page.evaluate(()=>{
     if(window.__error) throw Error(window.__error);
     const a=window.__app;
+    a.cut.open(true,true);
     a.renderer.setPixelRatio(1);
     a.renderer.setSize(innerWidth,innerHeight);
    });

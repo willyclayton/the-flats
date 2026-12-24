@@ -41,7 +41,7 @@ const fr = (x) => x - Math.floor(x), hash = (a, b) => fr(Math.sin(a * 12.9898 + 
 const CHUNK = 14, STAND = 3;                      // (the fourth figure stands and cheers)
 
 // a stand's seats: [x, y, z, heading, four numbers of its own, the figure]
-function seatsOf(mesh, fill) {
+export function seatsOf(mesh, fill) {
   const g = mesh.geometry, P = g.attributes.position.array, R = g.attributes.aRow.array, A = g.attributes.aAlong.array, N = g.attributes.aPlan.array, out = [], v = new THREE.Vector3(), f = new THREE.Vector3(), M = mesh.matrixWorld;
   const T = 0.7;                                   // (how far back on the step one sits)
   for (let q = 0; q + 6 <= R.length / 2; q += 6) {

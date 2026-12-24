@@ -82,7 +82,7 @@ one era at a time.
     # before every commit
     python3 tools/stamp.py gatech
     # tests, from a scratch folder, NODE_PATH=$(npm root -g); WebGL renders need 150 s each
-    node tests/tour_test.js main tour; node tests/phone_ui.js; node tests/perf_phone.js   # heap about 198 MB
+    node tests/explore_test.js 1; node tests/explore_test.js phone 1; node tests/perf_phone.js   # heap about 198 MB
 
 Renders run one at a time (a render started in a background subshell gets killed). A still
 render of any view: `tests/probe.js 'gatech/?still=2&year=YYYY&ui=0' out.png "<js>" W H`, the

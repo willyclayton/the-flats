@@ -4,6 +4,10 @@ A static site (no build step): Georgia Tech's football stadium in three.js, any 
 Cut on 23 December 2026 from gatech-history, the whole-campus model. The page is **`gatech/`**, on an
 app shell in `shared/`; three.js r170 is vendored. The root `index.html` redirects to `gatech/`.
 
+**The page** (rebuilt 24 December 2026 at the owner's request): the stadium alone, cut out of its block as a model (`cutout.js`);
+one turns it, sits in any seat or stands on the field, and picks a year (`explore.js`). Nothing scrolls, and there is no
+navigation that is not the stadium's. `tests/explore_test.js` presses all of it.
+
 **What the owner wants:** the stadium really, really detailed, in every era. The block round it kept
 but secondary. Downtown and Midtown as a simple skyline. Everything else stays cut: do not bring the
 campus, the yearbook, directions, rides or stories back.
@@ -26,8 +30,8 @@ but much of it is about the campus and is no longer here.
 
 - **Never show a guessed date.** A building's year comes from a source (history table, the
   preservation plans, the Fact Books, OSM tags, Wikipedia, the city survey) or is evidence that it
-  stood by then (a map, a photograph, lidar), and the card says which. Same for demolitions:
-  shown through the last evidence it stood, and the card says the end is not recorded.
+  stood by then (a map, a photograph, lidar). Same for demolitions:
+  shown through the last evidence it stood.
 - **Never show a guessed shape.** An outline, a stand, a street comes from a registered picture or
   map of its years (`evidence/<precinct>/`, guidebook 4.14); a piece placed from a text alone says
   so (`how: 'placed'`), and what no source shows is not drawn. The plan: `docs/accuracy-plan.md`.
@@ -43,15 +47,15 @@ but much of it is about the campus and is no longer here.
 - Git: work on the session's branch; the user has authorized pushing to `main` too. No PRs
   unless asked. Commit messages end with the session's attribution lines.
 
-- **Do not clutter the app with text and slop** (the owner, 23 December 2026). A card opens with one or two
-  short sentences; the evidence goes in its facts, behind Read more. No new panel, tab, badge or list without being asked.
+- **Do not clutter the app with text and slop** (the owner, 23 December 2026). A year has one or two
+  short sentences; the evidence goes in `sources.html`. No new panel, tab, badge or list without being asked.
 
 ## Working on it
 
 - Frame: x east, z south, metres from Tech Tower (180 m west of the field, itself not drawn). Midfield:
   179, 24.7 to 1946; 180.5, 24.7 to 2001; 177.1, 14.45 from 2002.
 - `gatech/js/data/scope.js` says what is kept: `BLOCK` in full, buildings of 9 m and more to the east
-  and south as skyline (`r.sky`: no cards, no names). `buildCatalog` filters by it.
+  and south as skyline (`r.sky`). `buildCatalog` filters by it.
 - The data files were cut to it once by `tools/trim_flats.mjs`. To widen the block, take the full
   files from gatech-history again, change `scope.js`, delete `data/ghosts.json` and run it.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
@@ -61,6 +65,6 @@ but much of it is about the campus and is no longer here.
 - How the light, the sky and the city round it are made, and how to check a change: `docs/look.md`.
 - Light, sky and haze are one linear picture: draw through `app.draw()`, never `renderer.render`.
 - Many small things go through `cell()` (`cells.js`), never one unculled mesh.
-- Phones: every control tappable at 390 px; never cover the year bar or the toolbar. Back closes what
-  is open (`shared/app/back.js`): a new layer goes in `spotLayers` (`main.js`).
+- Phones: every control tappable at 390 px; never cover the year. Back closes what
+  is open (`shared/app/back.js`): a new layer goes in `layers()` (`explore.js`).
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.

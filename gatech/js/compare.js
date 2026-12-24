@@ -1,92 +1,44 @@
-// One WebGL scene, two stills. Only changing a year needs another render.
-// Both renders use exactly the same camera, even if a later building occupies it.
-import { stadiumName, shortName, holds } from './data/site.js';
+// Two years from the same place: one scene, two stills (both by the same camera, even where a later stand
+// would be in its way), the line between them dragged across. Only changing a year needs another picture.
 import { YEAR0, YEAR1, MILESTONES } from './data/site.js';
 
-export function bindComparison(app) {
-  const el = id => document.getElementById(id);
-  const dialog = el('comparison'), split = el('compareSplit');
-  const inputs = [...dialog.querySelectorAll('select')];
-  const canvases = [el('leftYear'), el('rightYear')];
-  const milestones = new Map(MILESTONES.map(m => [m.y, m.label]));
-  let previousRest, camera;
-  function divide() {
-    dialog.style.setProperty('--split', split.value + '%');
-    split.setAttribute('aria-valuetext', split.value + '% of the left image');
-  }
-  split.oninput = divide;
-  dialog.onkeydown = event => event.stopPropagation();
-  dialog.onclose = () => {
-    app.rest = previousRest;
-    for (const c of canvases) c.width = c.height = 0;
-  };
-  function draw(index) {
-    const year = Number(inputs[index].value);
-    const canvas = canvases[index], source = app.renderer.domElement;
-    const scale = Math.min(1, 2048 / Math.max(source.width, source.height));
-    canvas.width = Math.round(scale * source.width);
-    canvas.height = Math.round(scale * source.height);
-    app.renderYear(year, camera);
-    // Compare stores a still. Repaint after a cold year loads its detail,
-    // provided the user is still comparing this camera and year.
-    const waiting = app.landmarks.models?.loadingFor(year);
-    const shot = camera;
-    if (waiting?.length) Promise.all(waiting).then(() => {
-      if (dialog.open && camera === shot && Number(inputs[index].value) === year)
-        refresh([index]);
-    });
-    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-    dialog.querySelectorAll('output')[index].textContent = [shortName(stadiumName(year)), holds(year) && 'seats ' + holds(year)].filter(Boolean).join(', ');
-  }
-  function refresh(indices) {
-    const original = app.clock.year;
-    try {
-      for (const i of indices) draw(i);
-    } finally {
-      app.syncYear(original);
-      app.renderer.shadowMap.needsUpdate = true;
-    }
-  }
-  inputs.forEach((input, i) => {
-    for (let y = YEAR0; y <= YEAR1; y++) {
-      const note = milestones.get(y);
-      input.add(new Option(note ? y + ' · ' + note : y, y));
-    }
-    input.onchange = () => refresh([i]);
-  });
-  el('compareBtn').onclick = () => {
-    if (app.blueprint.active) app.toggleBlueprint(false);
-    app.finishFly();      // (still on its way somewhere: there at once)
-    app.wantPlay = false;
-    app.clock.pause();
-    app.setOrbiting(false);
-    const year = Math.min(YEAR1, Math.floor(app.clock.year));
-    inputs[0].value = year === YEAR1 ? 1913 : year;
-    inputs[1].value = YEAR1;
-    camera = app.camera.clone();
-    // Drop any offset used to keep an open information card clear of the subject.
-    camera.clearViewOffset();
-    previousRest = app.rest;
-    app.rest = true;
-    split.value = 50;
-    divide();
-    dialog.showModal();
-    refresh([0, 1]);
-  };
+const $ = (id) => document.getElementById(id);
 
-  el('savePhoto').onclick = () => {
-    el('scenePanel').hidePopover();
-    if (app.blueprint.active) app.toggleBlueprint(false);
-    const { renderer, scene, camera } = app;
-    const year = Math.floor(app.clock.year);
-    app.draw(camera);
-    renderer.domElement.toBlob(blob => {
-      if (!blob) return app.ui.toast('Unable to save this view.');
-      const link = document.createElement('a');
-      link.download = 'Georgia-Tech-' + year + '.png';
-      link.href = URL.createObjectURL(blob);
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    });
-  };
+export function bindCompare(app, explore) {
+  const box = $('compareBox'), split = $('split'), years = [$('yearA'), $('yearB')], stills = [$('stillA'), $('stillB')];
+  const names = new Map(MILESTONES.map((m) => [m.y, m.label]));
+  let camera = null, rest;
+  const divide = () => { box.style.setProperty('--split', split.value + '%'); split.setAttribute('aria-valuetext', `${split.value}% of the first year`); };
+  split.addEventListener('input', divide);
+  function draw(i) {
+    const year = Number(years[i].value), c = stills[i], from = app.renderer.domElement, k = Math.min(1, 2048 / Math.max(from.width, from.height));
+    c.width = Math.round(k * from.width); c.height = Math.round(k * from.height);
+    app.renderYear(year, camera);
+    c.getContext('2d').drawImage(from, 0, 0, c.width, c.height);
+    // (a year not seen before may still be loading its detail: drawn again with it)
+    const waits = app.landmarks.models?.loadingFor(year), shot = camera;
+    if (waits?.length) Promise.all(waits).then(() => { if (box.open && camera === shot && Number(years[i].value) === year) refresh([i]); });
+  }
+  function refresh(list) {
+    const was = app.clock.year;
+    try { for (const i of list) draw(i); } finally { app.syncYear(was); app.renderer.shadowMap.needsUpdate = true; }
+  }
+  years.forEach((s, i) => {
+    for (let y = YEAR0; y <= YEAR1; y++) s.add(new Option(names.has(y) ? `${y}, ${names.get(y)}` : y, y));
+    s.addEventListener('change', () => { $(i ? 'numB' : 'numA').textContent = s.value; refresh([i]); });
+  });
+  box.addEventListener('close', () => { app.rest = rest; for (const c of stills) c.width = c.height = 0; });
+  $('compareClose').addEventListener('click', () => box.close());
+  $('compare').addEventListener('click', () => {
+    explore.hold(); app.finishFly();
+    if (app.clock.anim) app.clock.set(app.clock.anim.to);
+    const y = app.clock.whole;
+    years[0].value = y >= 2003 ? 1925 : y; years[1].value = YEAR1;
+    $('numA').textContent = years[0].value; $('numB').textContent = years[1].value;
+    camera = app.camera.clone();
+    rest = app.rest; app.rest = true;
+    split.value = 50; divide();
+    box.showModal(); split.focus();
+    refresh([0, 1]);
+  });
 }

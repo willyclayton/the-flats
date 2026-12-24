@@ -9,7 +9,7 @@
 // and carries its route, speed, phase and years; the vertex shader places it: walkers go to and fro,
 // vehicles drive on and come round again.
 import * as THREE from 'three';
-import { byCell, sphereOf, cell, LOD } from './cells.js';
+import { byCell, sphereOf, cell, LOD, CUT, CUT_GL } from './cells.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { inRing } from './catalog.js';
 import { mulberry32 } from '../../shared/engine/util.js';
@@ -927,17 +927,17 @@ function carLights(src, n, routes, era) {
   for (const k of ['aRoute', 'aMove', 'aYr', 'aOff', 'aKind', 'aLane']) g.setAttribute(k, src.attributes[k]);
   g.instanceCount = n;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep },
+    uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep, uCut: CUT.uCut },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       uniform float uYear, uNight, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
       attribute vec2 aRoute, aMove, aYr, aQ; attribute float aOff, aKind, aWhich, aLane;
-      varying vec2 vQ; varying float vWhich, vBrake;
+      varying vec2 vQ; varying float vWhich, vBrake; ${CUT_GL}
       void main() {
         vQ = aQ; vWhich = aWhich; vBrake = 0.0;
         if (uNight < 0.01) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
         ${PLACE}
-        if (hide) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+        if (hide || cutAway(p2)) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
         vBrake = brake;
         vec3 t = position;
         // the beam: a fan on the road, 2 m wide at the lamps and 7 m wide 15 m on

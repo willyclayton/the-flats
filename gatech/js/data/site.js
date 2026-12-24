@@ -29,8 +29,8 @@ const HOLDS = [[1915, 1924, 'about 5,600'], [1925, 1947, 'about 30,000'], [1947,
 export const holds = (y) => HOLDS.find(([a, b]) => y >= a && y < b)?.[2] || '';
 
 export const MILESTONES = [
-  { y: 1905, label: 'The Flats', text: 'The field is levelled by convict labour and students build wooden stands. Their size is not recorded. They are drawn from 1911, when a map shows them.' },
-  { y: 1913, label: 'Grant Field', text: 'John W. Grant gives $15,000 for the first permanent stands. The field is named for his son, Hugh Inman Grant.' },
+  { y: 1905, label: 'The Flats', text: 'The field is levelled by convict labour and students build wooden stands. Their size is not recorded. They are drawn from 1908, when a map shows them.' },
+  { y: 1913, label: 'Grant Field', text: 'John W. Grant gives $15,000 for the first permanent stands: half are ready for 1914. The field is named for his son, Hugh Inman Grant.' },
   { y: 1925, label: 'The horseshoe', text: 'The south stand joins the east and west sides: a horseshoe for about 30,000, with a towered front on North Avenue.' },
   { y: 1947, label: 'New west stand', text: 'A new concrete west stand opens over the old one on 27 September 1947. It is still in use.' },
   { y: 1958, label: 'North stand', text: 'A permanent steel stand closes the north end.' },
@@ -40,5 +40,5 @@ export const MILESTONES = [
   { y: 1988, label: 'Bobby Dodd', text: 'The stadium is renamed for the coach: Bobby Dodd Stadium at Historic Grant Field.' },
   { y: 2003, label: 'Rebuilt', text: 'The lower bowl is rebuilt for 2002 and the north upper deck follows in 2003: 55,000 seats.' },
   { y: 2023, label: 'Hyundai Field', text: 'The name becomes Bobby Dodd Stadium at Hyundai Field.' },
-  { y: 2026, label: 'Today', text: 'The stadium today.' },
+  { y: 2026, label: 'Today', text: 'Press a year below to see the stadium as it was.' },
 ];

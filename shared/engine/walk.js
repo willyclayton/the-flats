@@ -1,6 +1,5 @@
 // First-person walking: mouse-look with pointer lock, WASD / arrow keys,
-// Shift to run, and on touch screens a virtual joystick (left) plus drag to
-// look (right).  Collision and floor height come from a site-specific world:
+// Shift to run, drag to look; or seated, looking only.  Collision and floor height come from a site-specific world:
 //   world.resolve(feet: Vector3, dx, dz) -> { x, z, floor, ceiling } | null
 import * as THREE from 'three';
 import { typing } from './util.js';
@@ -8,7 +7,7 @@ import { typing } from './util.js';
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class WalkController {
-  constructor(camera, dom, world, { onLockChange, joystickEl } = {}) {
+  constructor(camera, dom, world, { onLockChange } = {}) {
     this.camera = camera; this.dom = dom; this.world = world;
     this.enabled = false;
     this.feet = new THREE.Vector3();
@@ -18,8 +17,6 @@ export class WalkController {
     this.keys = new Set();
     this.onLockChange = onLockChange;
     this.speedWalk = 1.6; this.speedRun = 5.5;
-    this.joy = { x: 0, y: 0, active: false };
-    this.joyEl = joystickEl;
     this._bind();
   }
 
@@ -57,30 +54,6 @@ export class WalkController {
     });
     addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) drag = null; });
     addEventListener('pointercancel', () => { drag = null; });
-    // joystick
-    if (this.joyEl) {
-      const knob = this.joyEl.querySelector('.knob');
-      let jid = null, cx = 0, cy = 0;
-      const R = 46;
-      this.joyEl.addEventListener('pointerdown', (e) => {
-        e.stopPropagation(); this.touch = true;
-        jid = e.pointerId; const r = this.joyEl.getBoundingClientRect();
-        cx = r.left + r.width / 2; cy = r.top + r.height / 2;
-        this.joyEl.setPointerCapture(e.pointerId); move(e);
-      });
-      const move = (e) => {
-        if (e.pointerId !== jid) return;
-        let dx = e.clientX - cx, dy = e.clientY - cy;
-        const l = Math.hypot(dx, dy);
-        if (l > R) { dx *= R / l; dy *= R / l; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        this.joy = { x: dx / R, y: dy / R, active: true };
-      };
-      this.joyEl.addEventListener('pointermove', move);
-      const end = (e) => { if (e.pointerId !== jid) return; jid = null; this.joy = { x: 0, y: 0, active: false }; knob.style.transform = ''; };
-      this.joyEl.addEventListener('pointerup', end);
-      this.joyEl.addEventListener('pointercancel', end);
-    }
   }
 
   look(dx, dy, k) {
@@ -90,7 +63,7 @@ export class WalkController {
   }
 
   enable(feet, yaw = 0, pitch = 0) {
-    this.enabled = true;
+    this.enabled = true; this.seated = null;
     this.forward = this.strafe = this.bobAmp = 0;
     this.feet.copy(feet);
     this.yaw = yaw; this.pitch = pitch;
@@ -101,7 +74,17 @@ export class WalkController {
     this.apply();
   }
 
+  // seated: the eye stays where it is put, only the head turns
+  sit(eye, yaw = 0, pitch = 0) {
+    this.cancelAuto(false);
+    this.enabled = true; this.seated = eye.clone(); this.feet.copy(eye);
+    this.forward = this.strafe = this.bobAmp = 0;
+    this.yaw = yaw; this.pitch = pitch;
+    this.apply();
+  }
+
   disable() {
+    this.seated = null;
     this.cancelAuto(false);
     this.enabled = false;
     this.keys.clear();
@@ -125,6 +108,7 @@ export class WalkController {
 
   update(dt) {
     if (!this.enabled) return;
+    if (this.seated) { this.apply(); return; }
     dt = Math.min(dt, 0.05);
     const k = this.keys;
     let f = 0, s = 0;
@@ -132,11 +116,10 @@ export class WalkController {
     if (k.has('KeyS') || k.has('ArrowDown')) f -= 1;
     if (k.has('KeyA') || k.has('ArrowLeft')) s -= 1;
     if (k.has('KeyD') || k.has('ArrowRight')) s += 1;
-    if (this.joy.active) { f -= this.joy.y; s += this.joy.x; }
-    const run = k.has('ShiftLeft') || k.has('ShiftRight') || (this.joy.active && Math.hypot(this.joy.x, this.joy.y) > 0.95);
+    const run = k.has('ShiftLeft') || k.has('ShiftRight');
     const len = Math.hypot(f, s);
     let dx, dz;
-    // (keys or the joystick take over a walk; a ride has no steering: they are ignored)
+    // (keys take over a walk; a ride has no steering: they are ignored)
     if (this.auto && len > 0.05 && !this.ride) { this.cancelAuto(false); this.onUserMove?.(); }
     if (this.auto) this.forward = this.strafe = 0;
     if (this.auto && this.paused) { dx = 0; dz = 0; }
@@ -222,6 +205,7 @@ export class WalkController {
   }
 
   apply() {
+    if (this.seated) { this.camera.position.copy(this.seated); this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); return; }
     let eye = this.eyeCur;
     // never let the eye poke through a low ceiling
     if (this.ceiling !== undefined && isFinite(this.ceiling)) eye = Math.min(eye, this.ceiling - this.feet.y - 0.12);

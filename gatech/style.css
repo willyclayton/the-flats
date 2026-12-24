@@ -1,1164 +1,164 @@
-/* Georgia Tech: Tech gold and navy accents, the year dock and the view chips */
-:root { --accent: #c9b06b; --accent-ink: #14202e; }
-.k-pyramid { --kc: #e7c66f; }
-.k-temple { --kc: #8fc6ff; }
-.k-tomb { --kc: #ff9a7a; }
-.k-feature { --kc: #c7d1db; }
-
-/* the year dock above the toolbar */
-.yearbar {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); z-index: 19;
-  width: min(820px, calc(100vw - 20px)); display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px;
-  padding: 7px 12px 6px 7px;
-  background: var(--glass); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
-  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-.yb-play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700; cursor: pointer; flex: none; }
-.yb-when { width: 232px; min-width: 0; line-height: 1.1; }   /* a fixed width: the bar never changes size as the year runs */
-.yb-yearrow { display: flex; align-items: center; gap: 2px; }
-.yb-year { border: 0; background: transparent; color: var(--text); font: 650 24px/1.05 var(--serif); padding: 0 4px; cursor: text; font-variant-numeric: tabular-nums; border-radius: 6px; }
-.yb-year:hover { background: rgba(255, 255, 255, .07); }
-.yb-input { width: 76px; font: 650 20px var(--serif); background: rgba(0, 0, 0, .35); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; padding: 1px 6px; }
-.yb-step { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
-.yb-step:hover { background: rgba(255, 255, 255, .08); }
-.yb-stats { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.yb-stats b { color: var(--accent); font-weight: 650; }
-.yb-track { position: relative; min-width: 0; height: 30px; display: flex; align-items: center; }
-.yb-track input { width: 100%; margin: 0; accent-color: var(--accent); position: relative; z-index: 1; }
-.yb-ticks { position: absolute; left: 8px; right: 8px; bottom: -3px; height: 8px; pointer-events: none; }
-.yb-tick { position: absolute; bottom: 4px; width: 1px; height: 4px; background: rgba(255, 236, 205, .22); }
-.yb-tick.major { height: 6px; background: rgba(255, 236, 205, .4); }
-.yb-tick[data-y]::after { content: attr(data-y); position: absolute; top: 6px; left: -14px; width: 28px; text-align: center; font-size: 12px; color: var(--muted); }
-.yb-marks { position: absolute; left: 8px; right: 8px; top: 3px; height: 0; pointer-events: none; z-index: 2; }
-.yb-mark { position: absolute; width: 7px; height: 7px; margin-left: -3.5px; top: -2px; border-radius: 50%; border: 1.5px solid rgba(255, 236, 205, .55); background: rgba(20, 16, 12, .85); padding: 0; pointer-events: auto; cursor: pointer; }
-.yb-mark.past { background: var(--accent); border-color: var(--accent); }
-.yb-speed { min-width: 40px; height: 30px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 13px var(--sans); cursor: pointer; }
-.yb-speed:hover { background: rgba(255, 255, 255, .07); }
-.yb-news { grid-column: 2 / 5; min-width: 0; font-size: 12px; line-height: 15px; color: #e9dcc3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 15px; padding-left: 4px; }
-/* (the line is always there, empty or not: a line that came and went made the bar jump) */
-
-/* one-tap views */
-.view-chips { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 19; display: flex; gap: 4px; padding: 4px;
-  background: var(--glass); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
-.view-chips::-webkit-scrollbar { display: none; }
-.view-chips button { flex: none; border: 0; background: transparent; color: var(--text); padding: 6px 12px; border-radius: 999px; font: 500 13px var(--sans); cursor: pointer; white-space: nowrap; }
-.view-chips button:hover { background: rgba(255, 255, 255, .08); }
-.view-chips button.on { background: var(--accent); color: var(--accent-ink); }
-
-.attrib { margin-top: 10px; }
-.attrib a { color: var(--accent); }
-
-/* the tour card sits above the dock */
-body.touring .tour { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 132px); }
-body.touring .view-chips { display: none; }
-body.clean .yearbar, body.clean .view-chips { display: none !important; }
-
-/* no eras or cutaway here: the year takes their place */
-#eraBtn, #eraSeg, #secBtn, #xrayBtn, .era-badge { display: none !important; }
-
-@media (max-width: 1560px) and (min-width: 1061px) {
-  .view-chips { left: 286px; transform: none; max-width: calc(100vw - 366px); }
-  .view-chips button { padding: 6px 10px; font-size: 13px; }
-}
-@media (max-width: 1060px) {
-  .view-chips { top: 62px; left: 118px; transform: none; max-width: calc(100vw - 126px); }
-}
-@media (max-width: 860px) {
-  .yearbar { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px); column-gap: 8px; padding: 5px 8px 5px 5px; grid-template-columns: auto auto 1fr; }
-  .yb-speed { display: none; }
-  .yb-play { width: 36px; height: 36px; }
-  .yb-when { width: 128px; }
-  .yb-year { font-size: 20px; }
-  .yb-stats { font-size: 12px; }
-  .yb-news { grid-column: 1 / 4; font-size: 12px; line-height: 14px; height: 14px; }
-  .view-chips { left: 112px; padding: 3px; max-width: calc(100vw - 120px); }
-  .view-chips button { padding: 5px 10px; font-size: 13px; }
-  body.touring .tour { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 140px); }
-  #info { bottom: 150px; max-height: 44vh; }
-}
-/* walking or flying on a phone: a compact year control at the top, clear of the joystick */
-@media (pointer: coarse) {
-  body.walking .yearbar, body.flying .yearbar { top: calc(env(safe-area-inset-top) + 112px); bottom: auto; width: auto; grid-template-columns: auto auto; padding: 4px 8px 4px 4px; }
-  body.walking .yb-track, body.flying .yb-track, body.walking .yb-news, body.flying .yb-news, body.walking .yb-stats, body.flying .yb-stats, body.walking .yb-speed, body.flying .yb-speed { display: none; }
-  body.walking .view-chips, body.flying .view-chips { display: none; }
-}
-
-/* blueprint mode: the plan canvas over the 3D view */
-canvas.blueprint { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; touch-action: none; cursor: grab; }
-canvas.blueprint:active { cursor: grabbing; }
-canvas.blueprint.hidden { display: none; }
-body.blueprint-on #labels, body.blueprint-on #walkHud, body.blueprint-on #compass, body.blueprint-on #homeBtn, body.blueprint-on .fly-tip { display: none !important; }
-.view-chips button.bp-chip { border: 1px solid rgba(140, 190, 255, .45); }
-.view-chips button.bp-chip.on { background: #2f6fb3; color: #fff; }
-
-/* walking or flying: the building under the crosshair, and how to open its card */
-.aim-tag { position: absolute; left: 50%; top: calc(50% + 16px); transform: translateX(-50%); z-index: 6; display: flex; align-items: baseline; gap: 8px;
-  max-width: min(420px, 86vw); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(201, 176, 107, .55);
-  background: rgba(16, 20, 28, .78); color: var(--text); font: 500 13px var(--sans); cursor: pointer; white-space: nowrap; pointer-events: auto;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.aim-tag b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
-.aim-tag .yr { color: var(--accent); font-size: 12px; }
-.aim-tag .how { color: var(--muted); font-size: 12px; }
-.aim-tag.hidden { display: none; }
-body.flying .aim-tag { top: calc(50% + 10px); }
-
-/* first-visit hint: flying is the easiest way round */
-.fly-tip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 150px); z-index: 21;
-  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(201,176,107,.6);
-  background: rgba(20, 24, 32, .86); color: var(--text); font: 500 13px var(--sans); cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; }
-.fly-tip svg { width: 16px; height: 16px; fill: var(--accent); }
-.fly-tip b { color: var(--accent); }
-.fly-tip .ft-touch { display: none; }
-@media (pointer: coarse) { .fly-tip .ft-touch { display: inline; } .fly-tip .ft-desk { display: none; } }
-body.touring .fly-tip, body.walking .fly-tip, body.flying .fly-tip, body.clean .fly-tip { display: none; }
-@media (pointer: coarse) { body.walking .walk-hint, body.flying .walk-hint { top: 168px; } }
-
-/* photographs on a building's card: a strip that scrolls sideways */
-.photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px 0 10px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-.photos[hidden] { display: none; }
-.ph-sets { display: flex; gap: 6px; margin: 8px 0 -2px; flex-wrap: wrap; }
-.ph-sets[hidden] { display: none; }
-.ph-sets button { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 500 13px var(--sans); cursor: pointer; min-height: 30px; }
-.ph-sets button span { color: var(--muted); font-size: 12px; margin-left: 2px; }
-.ph-sets button[aria-selected="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 650; }
-.ph-sets button[aria-selected="true"] span { color: var(--accent-ink); }
-.photos figure { flex: 0 0 auto; margin: 0; width: 200px; scroll-snap-align: start; }
-.photos img { display: block; width: 200px; height: 140px; object-fit: cover; border-radius: 8px; background: rgba(255,255,255,0.06); }
-.photos figcaption { font-size: 12px; line-height: 1.3; opacity: 0.7; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 560px) { .photos figure, .photos img { width: 160px; } .photos img { height: 112px; } }
-
-/* Buzz: drag him onto the campus for street view (bottom-right corner) */
-.buzz-btn { position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 22; width: 62px; height: 62px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 6px; cursor: grab; touch-action: none;
-  box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .15s ease, background .15s ease; }
-.buzz-btn svg { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-.buzz-btn:hover { transform: translateY(-2px) scale(1.04); }
-.buzz-btn:active { cursor: grabbing; }
-.buzz-btn .buzz-label { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); white-space: nowrap; font: 600 12px/1 system-ui, sans-serif; color: var(--text, #f3efe6);
-  background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; opacity: 0; pointer-events: none; transition: opacity .2s; }
-.buzz-btn:hover .buzz-label { opacity: 1; }
-.buzz-btn .buzz-x { display: none; }
-.buzz-btn.exit { cursor: pointer; background: #b3a369; }
-.buzz-btn.exit .buzz-x { display: flex; position: absolute; right: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: #1b1b1b; color: #fff;
-  align-items: center; justify-content: center; font: 700 15px/1 system-ui, sans-serif; border: 2px solid #b3a369; }
-.buzz-ghost { position: fixed; left: 0; top: 0; width: 52px; height: 52px; z-index: 40; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(0,0,0,.45)); }
-.buzz-ghost svg { width: 100%; height: 100%; }
-.buzz-ghost.hidden { display: none; }
-body.buzz-dragging, body.buzz-dragging * { cursor: grabbing !important; }
-body.buzz-dragging #labels { opacity: .35; }
-@media (max-width: 860px) {
-  .buzz-btn { width: 52px; height: 52px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px); right: 10px; }
-  .buzz-btn .buzz-label { display: none; }
-}
-body.blueprint-on .buzz-btn { bottom: max(18px, env(safe-area-inset-bottom)); }
-
-/* street view: the little map, bottom-left */
-.mini-map { position: fixed; left: 16px; bottom: max(18px, env(safe-area-inset-bottom)); width: 180px; height: 180px; z-index: 21; border-radius: 50%;
-  box-shadow: 0 6px 18px rgba(0,0,0,.4); cursor: pointer; }
-.mini-map.hidden { display: none; }
-@media (max-width: 860px) { .mini-map { width: 120px; height: 120px; left: 10px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px); } }
-@media (pointer: coarse) { .mini-map { bottom: auto; top: calc(env(safe-area-inset-top) + 160px); } }
-body.street-view .crosshair { opacity: .5; }
-
-/* ======================================================================
-   Design pass (app quality): system typography, crisp 8-10 px corners,
-   neutral dark material with hairline edges, layered shadows, quick press
-   feedback and soft entrances. Georgia Tech gold for what is active.
-   ====================================================================== */
+/* The Flats: the model fills the window; the type stands on its backdrop. Nothing on the page scrolls. */
+@font-face { font-family: 'League Gothic'; src: url('fonts/league-gothic.woff2') format('woff2'); font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: 'Libre Franklin'; src: url('fonts/libre-franklin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  --bg: #0e1013;
-  --glass: rgba(22, 24, 28, 0.78);
-  --glass-strong: rgba(18, 20, 24, 0.94);
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #f5f5f7;
-  --muted: #a1a1a8;
-  --accent: #b3a369;          /* Tech gold */
-  --accent-hi: #cdbd84;
-  --accent-ink: #0d1b2a;
-  --navy: #003057;
-  --sel: rgba(179, 163, 105, 0.18);
-  --radius: 12px;
-  --r-btn: 8px;
-  --shadow: 0 1px 1px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.28), 0 18px 40px rgba(0, 0, 0, 0.22);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 3px 8px rgba(0, 0, 0, 0.2);
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --paper: #cfdae4; --mist: 214, 223, 231; --ink: #0b2342; --soft: #3c5270; --gold: #7a5a08; --hair: rgba(11, 35, 66, .2);
+  --navy: #0b2342; --leaf: #e2c36b;
+  --edge: 28px;
+  --big: 'League Gothic', 'Oswald', 'Arial Narrow', sans-serif;
+  color-scheme: light;
 }
-html, body { font: 14px/1.45 var(--sans); letter-spacing: -0.005em; }
-#vignette { background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 62%, rgba(0,0,0,.12) 84%, rgba(0,0,0,.3) 100%); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.45 'Libre Franklin', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+body.night, body.inside { --ink: #fff; --soft: rgba(255, 255, 255, .84); --gold: var(--leaf); --hair: rgba(255, 255, 255, .34); color-scheme: dark; }
+body.night { --paper: #0a1526; --mist: 8, 18, 36; }
+button, input, select { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; }
+button { cursor: pointer; touch-action: manipulation; }
+a { color: inherit; }
+p, h1 { margin: 0; }
+svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
-/* materials */
-.panel, #toolbar, .yearbar, .view-chips, .brand, .fab, .round-btn, #compass, .buzz-btn, #toast, .popover, .subbar{
-  background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: var(--shadow);
+#app { position: fixed; inset: 0; touch-action: none; }
+#app canvas { display: block; width: 100%; height: 100%; }
+/* inside, the type stands on the picture itself: the sky and the near seats go a little darker under it */
+#app::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s;
+  background: linear-gradient(rgba(6, 16, 32, .5), rgba(6, 16, 32, 0) 24%, rgba(6, 16, 32, 0) 52%, rgba(6, 16, 32, .72)); }
+body.inside #app::after { opacity: 1; }
+/* close to the model: a mist of the backdrop's colour under the type */
+body.near:not(.inside) #app::after { opacity: 1; background: linear-gradient(rgba(var(--mist), .82), rgba(var(--mist), 0) 20%, rgba(var(--mist), 0) 50%, rgba(var(--mist), .94) 88%); }
+
+#title, #dock, #tools { transition: color .5s; }
+#title { position: fixed; top: calc(20px + env(safe-area-inset-top)); left: var(--edge); pointer-events: none; }
+#name { font: 400 46px/1 var(--big); letter-spacing: .01em; }
+#seats { margin-top: 5px; color: var(--soft); }
+
+#tools { position: fixed; top: calc(18px + env(safe-area-inset-top)); right: calc(var(--edge) - 12px); display: flex; gap: 4px; }
+#tools button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-weight: 550; }
+#tools button:hover { color: var(--gold); }
+#tools [aria-pressed=true] { color: var(--gold); }
+#tools [aria-pressed=true] svg { fill: currentColor; }
+
+/* the foot: the year and what changed; where one looks from; the changes */
+#dock { position: fixed; inset: auto 0 0; padding: 0 var(--edge) calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template: 'when seat' auto 'stops stops' auto 'credit credit' auto / 1fr auto; align-items: end; column-gap: 40px; pointer-events: none; }
+#dock button, #dock a, #dock input { pointer-events: auto; }
+#when { grid-area: when; max-width: 440px; }
+.yr { display: flex; align-items: center; }
+#year, #yearIn { font: 400 124px/.86 var(--big); letter-spacing: -.005em; font-variant-numeric: tabular-nums; }
+#year { cursor: ew-resize; touch-action: none; padding: 6px 2px 2px; }
+#yearIn { width: 1.72em; padding: 6px 2px 2px; border-bottom: 3px solid var(--gold); outline: 0; user-select: text; -webkit-user-select: text; }
+#prev, #next { width: 44px; height: 64px; display: grid; place-items: center; color: var(--soft); }
+#prev { margin-left: -14px; }
+#prev:hover, #next:hover { color: var(--gold); }
+#prev:disabled, #next:disabled { opacity: .25; cursor: default; }
+#play { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; margin-left: 6px; font-weight: 550; }
+#play:hover { color: var(--gold); }
+#play svg { fill: currentColor; stroke: none; }
+#play .p2, #play.on .p1 { display: none; }
+#play.on .p2 { display: inline; }
+#what { margin: 6px 0 16px; min-height: 4.35em; color: var(--soft); text-wrap: pretty; }
+#what b { color: var(--ink); font-weight: 650; }
+#what b::after { content: '.'; }
+body.inside #whatText { display: none; }
+body.inside #what { min-height: 0; }
+
+#seat { grid-area: seat; padding-bottom: 18px; text-align: right; }
+#hint { margin-bottom: 12px; color: var(--soft); opacity: 0; transition: opacity .5s; }
+#hint.on { opacity: 1; }
+#where { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--navy); color: #fff; }
+#where button { min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+#where button:hover { color: var(--leaf); }
+#where [aria-pressed=true], #where [aria-pressed=true]:hover { background: var(--leaf); color: var(--navy); }
+
+#stops { grid-area: stops; display: flex; justify-content: space-between; border-top: 1px solid var(--hair); margin: 0 -8px; }
+#stops button { flex: 1; min-height: 46px; font: 400 25px/1 var(--big); letter-spacing: .02em; color: var(--soft); position: relative; }
+#stops i { font-style: normal; }
+#stops button:hover { color: var(--ink); }
+#stops [aria-current] { color: var(--gold); }
+#stops [aria-current]::before { content: ''; position: absolute; top: -2px; left: 50%; width: 40px; height: 3px; margin-left: -20px; background: currentColor; }
+#credit { grid-area: credit; display: flex; gap: 14px; justify-content: flex-end; font-size: 12px; color: var(--soft); }
+#credit a { text-decoration: none; padding: 4px 0; }
+#credit a:hover { text-decoration: underline; }
+
+#note { position: fixed; left: 50%; top: 96px; transform: translate(-50%, -12px); max-width: min(440px, calc(100vw - 40px)); padding: 12px 18px; border-radius: 8px; background: var(--navy); color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#note.on { opacity: 1; transform: translate(-50%, 0); }
+#tip { position: fixed; left: 0; top: 0; padding: 5px 10px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; }
+
+/* full-window layers: two years, and the photographs */
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #081222; color: #fff; }
+dialog .close { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; z-index: 3; }
+#compareBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stillA { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+#compareBox .line { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: var(--leaf); }
+#compareBox .line i { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2342' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 28px no-repeat; }
+#split { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 1; }
+#split::-webkit-slider-thumb { width: 60px; height: 100vh; }
+#split:focus-visible ~ .side.a { outline: 0; }
+.side { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: baseline; gap: 10px; padding: 8px 16px 6px; border-radius: 10px; background: var(--navy); cursor: pointer; }
+.side b { font: 400 54px/1 var(--big); }
+.side span { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.side select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; color: #000; background: #fff; }
+.side:focus-within { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.side.a { left: 20px; } .side.b { right: 20px; }
+
+#photoBox[open] { display: grid; grid-template-rows: 1fr auto; }
+#photo { width: 100%; height: 100%; min-height: 0; object-fit: contain; touch-action: pan-y; }
+.cap { display: flex; align-items: center; gap: 22px; padding: 14px 24px calc(18px + env(safe-area-inset-bottom)); min-height: 104px; }
+.cap b { font: 400 60px/1 var(--big); }
+.cap p { flex: 1; max-width: 70ch; }
+.cap a { display: block; font-size: 13px; color: rgba(255, 255, 255, .7); }
+#photoGo { min-height: 46px; padding: 0 20px; border-radius: 999px; background: var(--leaf); color: var(--navy); font-weight: 600; }
+#photoPrev, #photoNext { width: 44px; height: 64px; display: grid; place-items: center; }
+#photoPrev:hover, #photoNext:hover { color: var(--leaf); }
+#photoPrev { margin-left: -12px; }
+
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 16px; background: radial-gradient(#e6ecf1, #c9d5e0); color: #0b2342; transition: opacity .9s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading .yr { font: 400 min(34vw, 190px)/.86 var(--big); gap: .14em; }
+#loading .yr i { font-style: normal; opacity: .26; }
+.bar { width: min(62vw, 340px); height: 3px; background: rgba(11, 35, 66, .16); }
+.bar i { display: block; height: 100%; background: #7a5a08; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+#loadMsg { max-width: 34ch; text-align: center; }
+.noscript { position: fixed; inset: auto 0 20px; z-index: 10; text-align: center; }
+
+@media (max-width: 899px) {
+  :root { --edge: 18px; }
+  #title { top: calc(12px + env(safe-area-inset-top)); right: 64px; }
+  #name { font-size: 38px; }
+  #seats { font-size: 14px; }
+  #tools { top: calc(8px + env(safe-area-inset-top)); right: 6px; flex-direction: column; gap: 0; }
+  #tools button { width: 58px; min-height: 52px; padding: 0; flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; }
+  #dock { grid-template: 'when' auto 'seat' auto 'stops' auto 'credit' auto / minmax(0, 1fr); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  #when { max-width: none; }
+  #year, #yearIn { font-size: 88px; }
+  #prev, #next { height: 56px; }
+  #play { margin-left: auto; margin-right: -12px; }
+  #what { font-size: 14px; line-height: 1.4; margin: 2px 0 12px; min-height: 5.6em; }
+  #seat { padding-bottom: 10px; text-align: left; position: relative; }
+  #hint { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0 0 252px; text-align: center; font-size: 14px; pointer-events: none; }
+  #where { display: flex; }
+  #where button { flex: 1; padding: 0 6px; }
+  #stops { margin: 0 -10px; }
+  #stops button { font-size: 22px; min-height: 44px; }
+  #stops i { display: none; }
+  #stops [aria-current]::before { width: 24px; margin-left: -12px; }
+  #credit { justify-content: center; font-size: 11px; }
+  .cap { flex-wrap: wrap; gap: 4px 16px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .cap p { flex-basis: 100%; min-height: 8.5em; font-size: 14px; }
+  #photoGo { width: 100%; }
+  .side b { font-size: 42px; }
+  .side { padding: 6px 12px 4px; }
+  .side.a { left: 12px; } .side.b { right: 12px; }
 }
-.panel { border-radius: var(--radius); }
-
-/* every control: quick press feedback */
-button, .brand, .fab { transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease), transform .12s var(--ease), box-shadow .15s var(--ease), opacity .15s; -webkit-tap-highlight-color: transparent; }
-button:active:not(:disabled), .brand:active { transform: scale(0.96); }
-:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
-
-/* top bar: name of the place, not a pill */
-.topbar { top: 12px; left: 12px; gap: 10px; }
-.brand { border-radius: 10px; padding: 7px 11px 7px 9px; font-weight: 600; font-size: 13px; letter-spacing: 0; }
-.brand svg { color: var(--accent); }
-.crumb { display: none; }
-.topbar h1 { font: 700 19px/1.1 var(--serif); letter-spacing: -0.02em; text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.45); }
-
-/* the views: a segmented control */
-.view-chips { top: 12px; border-radius: 10px; padding: 3px; gap: 2px; }
-@media (max-width: 1060px) { .view-chips { top: 62px; } }   /* (below the title, as before the design pass) */
-.view-chips button { border-radius: 8px; padding: 6px 11px; font: 590 13px var(--sans); color: rgba(245,245,247,.86); letter-spacing: -0.005em; }
-.view-chips button:hover { background: rgba(255,255,255,.07); color: #fff; }
-.view-chips button.on { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
-.view-chips .bp-chip { margin-left: 4px; position: relative; }
-.view-chips .bp-chip::before { content: ''; position: absolute; left: -4px; top: 6px; bottom: 6px; width: 1px; background: var(--line-strong); }
-
-/* toolbar */
-#toolbar { border-radius: 14px; padding: 5px; gap: 4px; }
-.tool, .seg button, .chip, .icon-btn, .fab { border-radius: var(--r-btn); }
-.tool { padding: 8px 11px; font-weight: 560; color: rgba(245,245,247,.9); }
-.tool:hover, .seg button:hover, .chip:hover, .icon-btn:hover { background: rgba(255,255,255,.08); }
-.tool.tour-btn { border: 1px solid rgba(179,163,105,.45); color: var(--accent-hi); }
-.tool.tour-btn:hover { background: rgba(179,163,105,.14); }
-.seg { background: rgba(0,0,0,.32); border-radius: 10px; padding: 2px; box-shadow: inset 0 1px 1px rgba(0,0,0,.25); }
-.seg button { border-radius: 8px; padding: 7px 11px; font-weight: 560; }
-.seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.2) inset; }
-.tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-#toolbar .div { background: var(--line); margin: 6px 3px; }
-
-/* sliders: a thin track and a white knob with a shadow */
-input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; }
-input[type="range"]::-moz-range-track { height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; }
-input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45), 0 0 0 .5px rgba(0,0,0,.2); transition: transform .12s var(--ease); }
-input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
-input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
-
-/* the year dock */
-.yearbar { border-radius: 14px; padding: 8px 14px 7px 8px; column-gap: 14px; }
-.yb-play { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-sm); font-size: 15px; }
-.yb-play:hover { background: var(--accent-hi); }
-.yb-year { font: 700 25px/1.05 var(--serif); letter-spacing: -0.03em; }
-.yb-step { border-radius: 6px; border-color: var(--line); color: var(--muted); }
-.yb-step:hover { color: var(--text); }
-.yb-stats b { color: var(--accent-hi); }
-.yb-mark { border-color: rgba(255,255,255,.45); background: rgba(20,22,26,.9); }
-.yb-mark.past { background: var(--accent); border-color: var(--accent); }
-.yb-mark:hover { transform: scale(1.4); }
-.yb-speed { border-radius: 8px; }
-.yb-tick { background: rgba(255,255,255,.18); }
-.yb-tick.major { background: rgba(255,255,255,.34); }
-.yb-news { color: #d9d9de; }
-
-/* the info card: slides in */
-#info { top: 60px; right: 12px; width: 340px; padding: 16px 18px 16px; border-radius: 14px; animation: cardIn .28s var(--ease); }
-#info .kicker { color: var(--accent-hi); letter-spacing: .08em; font-weight: 650; }
-#info h2 { font: 700 21px/1.2 var(--serif); letter-spacing: -0.02em; }
-#info p { color: #e2e2e6; }
-.facts dt { color: var(--muted); }
-.actions { gap: 8px; margin-top: 4px; }
-.actions button { border-radius: var(--r-btn); border: 1px solid var(--line-strong); background: rgba(255,255,255,.06); padding: 7px 12px; font-weight: 560; font-size: 13px; }
-.actions button:hover { background: rgba(255,255,255,.11); filter: none; }
-.actions button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: var(--shadow-sm); }
-.actions button.primary:hover { background: var(--accent-hi); }
-.actions button.ghost { color: var(--muted); }
-@keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* places, directions: buttons on the left, panels that slide in */
-.fab { border-radius: 10px; padding: 8px 12px 8px 10px; font-weight: 590; font-size: 13px; }
-.fab:hover { background: rgba(40,42,48,.85); }
-#places { top: 58px; left: 12px; border-radius: 14px; animation: cardIn .25s var(--ease); }
-.pl-item { border-radius: 8px; }
-.pl-item:hover { background: rgba(255,255,255,.06); }
-.search { border-radius: 10px; background: rgba(0,0,0,.35); }
-.btn { border: 1px solid var(--line-strong); background: rgba(255,255,255,.06); border-radius: var(--r-btn); padding: 8px 13px; font-weight: 590; font-size: 13px; }
-.btn:hover { background: rgba(255,255,255,.11); }
-.btn.primary { background: #2f8cff; border-color: transparent; color: #fff; box-shadow: var(--shadow-sm); }
-.btn.primary:hover { background: #4a9bff; }
-
-/* round buttons, compass, toast, modal */
-.round-btn { border-radius: 10px; }
-.round-btn:hover { background: rgba(40,42,48,.85); }
-#compass { border-radius: 50%; }
-#toast { border-radius: 10px; padding: 9px 14px; font-weight: 560; font-size: 13px; top: 64px; }
-/* a two-line note (the years when one source brings in many buildings at once) */
-#toast.wide { width: max-content; max-width: min(520px, calc(100vw - 32px)); text-align: center; line-height: 1.4; white-space: normal; }
-.modal-card { border-radius: 16px; background: rgba(20,22,26,.97); border: 1px solid var(--line); }
-.modal-card h2 { font: 700 22px var(--serif); letter-spacing: -0.02em; }
-
-/* the tour card */
-.tour { border-radius: 14px; }
-
-/* Buzz: a crisp tile rather than a bubble */
-.buzz-btn { border-radius: 14px; }
-.buzz-btn.exit { background: var(--accent); }
-.buzz-btn .buzz-label { border-radius: 8px; }
-
-/* labels on the map: a quieter halo, the selected one a gold tag */
-.lbl:hover .txt, .lbl.sel .txt { border-radius: 6px; }
-
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-/* the photographs full screen: a track of slides that scrolls sideways, one photograph each */
-.lightbox { position: fixed; inset: 0; z-index: 80; display: none; background: rgba(6,8,11,.94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.lightbox.on { display: block; animation: lbIn .22s var(--ease, ease-out); }
-.lb-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x pinch-zoom; }
-.lb-track::-webkit-scrollbar { display: none; }
-.lb-slide { flex: 0 0 100%; height: 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 56px) 16px calc(env(safe-area-inset-bottom) + 18px); box-sizing: border-box; }
-.lb-slide img { max-width: min(1200px, 100%); max-height: calc(100% - 96px); object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: #111; }
-.lb-slide figcaption { max-width: min(760px, 100%); display: flex; flex-direction: column; gap: 4px; color: #ece9e2; text-align: center; }
-.lb-slide .lb-cap { font-size: 14px; line-height: 1.45; }
-.lb-slide .lb-meta { color: #a9a59c; font-size: 12px; }
-.lb-slide a.lb-meta { text-decoration: none; }
-.lb-slide a.lb-meta:hover { color: #ece9e2; text-decoration: underline; }
-.lb-slide img:not([src]) { min-width: min(320px, 80vw); min-height: 200px; }  /* not started yet: a dark frame, not a broken icon */
-.lb-slide.lb-failed img { width: min(320px, 80vw); height: 200px; min-width: 0; min-height: 0; opacity: 0; cursor: pointer; }
-.lb-slide.lb-failed figcaption { position: relative; }   /* the note sits in the photograph's place, above the caption */
-.lb-slide.lb-failed figcaption::before { content: "This photograph did not load. Tap here to try again."; position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
-  width: min(320px, 80vw); height: 200px; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center;
-  background: #111; border: 1px solid #333; border-radius: 8px; color: #ece9e2; font-size: 14px; line-height: 1.45; pointer-events: none; }
-.lb-top { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.lb-count { color: #d7d3ca; font: 600 13px var(--sans, system-ui); font-variant-numeric: tabular-nums; }
-.lb-close { pointer-events: auto; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
-.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.07); color: #fff; font-size: 28px; cursor: pointer; }
-.lb-prev { left: 12px; } .lb-next { right: 12px; }
-.lb-nav:disabled { opacity: 0; pointer-events: none; }
-.lightbox.single .lb-nav { display: none; }
-@media (pointer: coarse) { .lb-nav { display: none; } }    /* (a finger swipes) */
-.photos .ph-open { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; }
-@keyframes lbIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
-
-/* ======================================================================
-   Phones and narrow windows: nothing on top of anything. The dock (year bar
-   and toolbar) is measured (layout.js, --dock-top) and everything that floats
-   at the foot of the screen sits above it.
-   ====================================================================== */
-@media (max-width: 860px) {
-  .buzz-btn { bottom: calc(var(--dock-top, 150px) + 12px); right: 10px; }
-  body.blueprint-on .buzz-btn { bottom: calc(var(--dock-top, 70px) + 12px); }
-  body.touring .tour { bottom: calc(var(--dock-top, 150px) + 10px); }
-  #info { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--dock-top, 150px) + 10px); max-height: min(52vh, calc(100vh - var(--dock-top, 150px) - 130px)); overflow-y: auto; }
-  /* (the card whole, pulled up: up to the top bar; guidebook 6.26) */
-  #info.full { max-height: calc(100vh - var(--dock-top, 150px) - 74px); }
-  body:not(.street-view) .mini-map { bottom: calc(var(--dock-top, 150px) + 12px); }
+/* a phone on its side: the words that explain wait */
+@media (max-height: 520px) {
+  #what, #hint { display: none; }
+  #year, #yearIn { font-size: 68px; }
+  #dock { grid-template: 'when seat' auto 'stops stops' auto / 1fr auto; }
+  #credit { position: fixed; right: var(--edge); top: 60px; }
+  #tools { flex-direction: row; }
+  #seat { padding-bottom: 6px; }
 }
-@media (max-width: 600px) {
-  /* the header: the spot's name, the way back to all spots as an icon, the compass */
-  .brand span, .topbar .crumb { display: none; }
-  .brand { padding: 8px; }
-  .topbar h1 { font-size: 18px; }
-  #homeBtn { display: none; }            /* (the Overview chip does the same) */
-  /* the year bar: the year, the slider, how many buildings, what is new; no more */
-  #ybName { display: none; }
-  .yb-news.yb-note { visibility: hidden; }
-  /* fewer, smaller names on the map */
-  .lbl .txt { font-size: 12px; }
-  .lbl.p1 .txt { font-size: 14px; }
-  .lbl.p3 { display: none !important; }
-  /* Buzz: small, in the corner above the dock */
-  .buzz-btn { width: 48px; height: 48px; padding: 5px; }
-}
-@media (max-width: 600px) {
-  /* the views scroll sideways: fade the edge so it shows there is more */
-  .view-chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 22px; }
-}
-/* the toolbar on a phone: the full width, its buttons sharing it evenly (after the design pass's
-   padding above, which would otherwise make them too wide and push the last one off) */
-@media (max-width: 860px) {
-  #toolbar { width: calc(100vw - 12px); max-width: 520px; justify-content: space-between; gap: 2px; padding: 4px; }
-  #toolbar > .tool:not(.hidden), #toolbar > .seg { flex: 1 1 0; min-width: 0; }
-  #toolbar > .seg { flex: 3 1 0; display: flex; }
-  #toolbar .seg button { flex: 1 1 0; min-width: 0; }
-  .tool, .seg button { padding: 6px 2px; min-width: 0; }
-  .tool span, .seg button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-}
-/* in street view the corner button is the way back to the map (a plain ×), and the car to call
-   sits above it (placed from it in streetview.js) */
-.buzz-btn.exit svg { display: none; }
-.buzz-btn.exit .buzz-x { position: static; width: 100%; height: 100%; border: 0; background: transparent; color: #1b1b1b; font-size: 30px; }
-.buzz-btn.exit .buzz-label { display: none; }
-/* during a tour Buzz stays out of the way (the tour card is where he sits) */
-body.touring .buzz-btn { display: none; }
- #modeSeg i { font-style: normal; }
- #modeSeg .lbl-sm { display: none; }
-@media (max-width: 600px) { #modeSeg .lbl-lg { display: none; } #modeSeg .lbl-sm { display: inline; } }
-/* on a phone, notes appear below the views row, not over it */
-@media (max-width: 860px) { #toast { top: calc(env(safe-area-inset-top) + 112px); } }
-.lbl.my-dorm .pin { background: var(--accent); box-shadow: 0 0 0 3px rgba(179,163,105,.35); }
-.lbl.my-dorm .txt { color: #111; background: var(--accent); }
-/* (a phone: the two first hints sat on the year bar's own row; under the chips, clear of the ? button) */
-@media (max-width: 760px) {  .fly-tip { bottom: auto; top: 160px; max-width: calc(100vw - 24px); white-space: normal; text-align: center; } }
-
-/* street names along the streets (streetnames.js): white on a dark halo, as on a satellite map */
-#streetNames { position: fixed; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
-#streetNames .sn { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em;
-  color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.9); will-change: transform; animation: snIn .35s ease-out; }
-@keyframes snIn { from { opacity: 0; } to { opacity: 1; } }   /* (replays each time a name comes back) */
-#streetNames .sn.major { font-weight: 650; font-size: 13px; }
-body.blueprint-on #streetNames, body.walking #streetNames { display: none; }
-
-/* the loading screen: Georgia Tech's navy and old gold, Tech Tower, a note for phones */
-#loading.gt-load { background: radial-gradient(ellipse at 50% 38%, #0d3f6e 0%, #002447 46%, #00111f 100%); }
-.gt-load .load-card { width: min(360px, 86vw); }
-.gt-load .load-logo { width: 74px; height: 89px; filter: drop-shadow(0 6px 18px rgba(179,163,105,.25)); }
-.gt-load .load-kicker { margin: 14px 0 0; color: #b3a369; font: 650 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
-.gt-load h2 { margin: 6px 0 4px; color: #fff; font-size: 32px; letter-spacing: .01em; }
-.gt-load .load-sub { margin: 0 0 22px; color: rgba(255,255,255,.72); font-size: 14px; }
-.gt-load .bar { height: 3px; background: rgba(179,163,105,.18); }
-.gt-load .bar i { background: linear-gradient(90deg, #b3a369, #e9d9a0); }
-.gt-load #loadMsg { margin: 12px 0 0; color: rgba(255,255,255,.78); font-size: 13px; min-height: 1.3em; }
-.gt-load .load-desk { display: inline-flex; align-items: center; gap: 7px; margin: 28px 0 0; padding: 6px 12px; border: 1px solid rgba(179,163,105,.35); border-radius: 999px; color: rgba(233,217,160,.9); font-size: 12px; }
-.gt-load .load-desk svg { width: 15px; height: 15px; }
-
-/* The toolbar (since the cleanup of December 2026: Tour, Explore, Fly, Directions, the time,
-   GT, Labels) needs about 820 px: below 940 px the time-of-day slider moves into the menu (its
-   row there, alone); below 1020 px Labels and Directions are icons (their titles say what they
-   are) and the dividers go. */
-@media (min-width: 861px) and (max-width: 939px) {
-  #toolbar .sun { display: none; }
-  #settings .mobile-only { display: block; }
-  #settings .mobile-only > :not(.sun-row) { display: none; }
-}
-@media (min-width: 861px) and (max-width: 1019px) {
-  #labelsBtn{ padding: 8px; }
-  #labelsBtn span{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  #toolbar .div { display: none; }
-}
-/* (a tour no longer hides the Yearbook: with every other control hidden under the open Yearbook, the
-   visitor was left with no button at all; the tour is held while it is open, yearbook.js) */
-@media (max-width: 860px) {
-  .yb-when { width: 160px; }
-}
-
-/* ======================================================================
-   The cleanup of December 2026 (guidebook 6.24): an app bar with a menu, a
-   drawer for everything else, a quieter card, a tidier year bar
-   ====================================================================== */
-/* the app bar: the menu button and the site's name */
-.topbar { top: 12px; left: 12px; gap: 8px; }
-.menu-btn { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--text);
-  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: var(--shadow-sm); }
-.menu-btn svg { width: 20px; height: 20px; }
-.menu-btn:hover, .menu-btn[aria-expanded="true"] { background: rgba(60,62,70,.85); }
-.topbar .brand { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 12px 6px; border-radius: 14px; line-height: 1.05; }
-.topbar .brand b { font: 700 16px/1.1 var(--serif); letter-spacing: -0.01em; color: var(--text); }
-.topbar .brand span { font: 600 12px/1.1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-hi); }
-@media (max-width: 600px) { .topbar .brand span { display: block; } .topbar .brand { padding: 5px 10px 6px; } .topbar .brand b { font-size: 15px; } }
-
-/* the menu: a drawer that slides in from the left, over a dimmed map; its head (title and ×)
-   stays put and the body scrolls under it. Rows are 44 px or more, one line each. It is solid, not
-   glass: nothing of the map reads through its rows, and a slide costs a phone no blur. */
-.drawer-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,.5); animation: scrimIn .2s ease-out; }
-.drawer-scrim.hidden { display: none; }
-.drawer-scrim.hidden.closing { display: block !important; pointer-events: none; animation: scrimOut .18s ease-in forwards; }
-#settings.drawer { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: min(340px, 88vw); z-index: 45; border-radius: 0 16px 16px 0; border-left: 0;
-  display: flex; flex-direction: column; padding: 0; overflow: hidden; background: #15171b; backdrop-filter: none; -webkit-backdrop-filter: none;
-  animation: drawerIn .24s var(--ease); }
-#settings.drawer.hidden { display: none; }
-#settings.drawer.hidden.closing { display: flex !important; pointer-events: none; animation: drawerOut .18s ease-in forwards; }
-@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: none; } }
-@keyframes drawerOut { from { transform: none; } to { transform: translateX(-100%); } }
-@keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes scrimOut { from { opacity: 1; } to { opacity: 0; } }
-.dr-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px;
-  padding: env(safe-area-inset-top) 6px 0 calc(20px + env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
-.dr-title { margin: 0; font: 700 19px/1.2 var(--serif); letter-spacing: -0.02em; }
-.dr-head .icon-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--text); cursor: pointer; }
-.dr-head .icon-btn svg { width: 18px; height: 18px; }
-.dr-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  padding: 2px 10px calc(14px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
-.dr-h { margin: 16px 10px 4px; font: 650 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-hi); }
-.dr-nav { display: grid; gap: 0; }
-.dr-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; text-align: left; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; font: inherit; text-decoration: none; }
-.dr-item:hover { background: rgba(255,255,255,.07); }
-.dr-item svg { width: 22px; height: 22px; fill: var(--accent-hi); flex: none; }
-.dr-item span { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.dr-item b { font-weight: 620; font-size: 14.5px; }
-.dr-item small { font-size: 12.5px; color: #b9b9c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dr-item kbd { flex: none; font: 600 12px var(--sans); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
-@media (hover: none) { .dr-item kbd { display: none; } }
-.dr-item.dr-small { min-height: 44px; }
-.dr-item.dr-small b { font-weight: 500; font-size: 14px; }
-.dr-item.dr-plain { min-height: 44px; color: var(--accent-hi); }
-#settings.drawer .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; padding: 4px 10px; border-radius: 10px; font-size: 14px; }
-#settings.drawer .row > span:first-child { flex: 1; min-width: 0; }
-#settings.drawer .row small { display: block; font-size: 12.5px; color: #b9b9c0; }
-#settings.drawer .row.check { cursor: pointer; }
-#settings.drawer .row.check:hover { background: rgba(255,255,255,.05); }
-/* a switch: its state reads from across the room (gold and to the right: on) */
-#settings.drawer .row input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 42px; height: 26px; margin: 0; border-radius: 13px; cursor: pointer;
-  background: rgba(255,255,255,.16); border: 1px solid var(--line-strong); transition: background-color .15s var(--ease); }
-#settings.drawer .row input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #f5f5f7; box-shadow: 0 1px 2px rgba(0,0,0,.4); transition: transform .15s var(--ease); }
-#settings.drawer .row input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
-#settings.drawer .row input[type="checkbox"]:checked::after { transform: translateX(16px); }
-#settings.drawer .row select, #settings.drawer .row input[type="date"] { min-height: 36px; max-width: 58%; }
-#settings.drawer .sun-row > span:first-child { flex: none; }
-#settings.drawer .sun-row .sun-m { flex: 1; min-width: 0; justify-content: flex-end; }
-#settings.drawer .sun-row input[type="range"] { flex: 1; min-width: 0; max-width: 170px; height: 28px; }
-#settings.drawer .mobile-only { display: none; }
-@media (max-width: 939px) { #settings.drawer .mobile-only { display: block; } #settings.drawer .mobile-only > :not(.sun-row) { display: none; } }
-/* what folds: the rarely used settings, and the note on the sources */
-.dr-more, .dr-about { border-radius: 10px; }
-.dr-more { margin-top: 8px; border: 1px solid var(--line); }
-.dr-more[open] { background: rgba(255,255,255,.03); padding-bottom: 4px; }
-.dr-more summary, .dr-about summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer; list-style: none; }
-.dr-more summary { min-height: 50px; }
-.dr-more summary::-webkit-details-marker, .dr-about summary::-webkit-details-marker { display: none; }
-.dr-more summary:hover, .dr-about summary:hover { background: rgba(255,255,255,.05); }
-.dr-more summary span, .dr-about summary span { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.dr-more summary b { font-weight: 620; font-size: 14.5px; }
-.dr-about summary b { font-weight: 500; font-size: 14px; }
-.dr-more summary small { font-size: 12.5px; color: #b9b9c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dr-more summary::after, .dr-about summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s var(--ease); }
-.dr-more[open] summary::after, .dr-about[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
-.dr-about summary { padding-left: 46px; }
-.dr-about p { margin: 2px 10px 8px; font-size: 13px; line-height: 1.5; color: #c8c8ce; }
-#settings.drawer .hint { margin: 12px 10px 0; font-size: 12px; color: var(--muted); }
-#settings.drawer .hint + .hint { margin-top: 4px; }
-#settings.drawer .attrib a { display: inline-block; padding: 6px 0; }
-
-/* help: one short card */
-.help-card { max-width: 520px; }
-.help-list { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 10px; }
-.help-list li { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: baseline; font-size: 14px; }
-.help-list b { color: var(--accent-hi); font-weight: 620; }
-.help-list span { color: #dcdce0; }
-.help-keys { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.9; }
-.help-keys kbd { font: 600 12px var(--sans); border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 5px; color: var(--text); }
-@media (max-width: 600px) { .help-list li { grid-template-columns: 1fr; gap: 2px; } }
-
-/* the card: "Read more", the place's extras as small chips, one row of actions */
-.read-more { display: inline-block; margin: -4px 0 8px; padding: 0; border: 0; background: none; color: var(--accent-hi); font: 600 13px var(--sans); cursor: pointer; }
-.read-more:hover { text-decoration: underline; }
-.read-more[hidden] { display: none; }
-#infoActions { display: grid; gap: 8px; margin-top: 6px; }
-.act-extras { display: flex; flex-wrap: wrap; gap: 6px; }
-.act-extras .chip-sm { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(201,176,107,.45); background: rgba(201,176,107,.1); color: var(--accent-hi); font: 560 12px var(--sans); cursor: pointer; }
-.act-extras .chip-sm:hover { background: rgba(201,176,107,.2); }
-.act-main { display: flex; gap: 6px; align-items: center; }
-.act-main .act { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.06);
-  color: var(--text); font: 590 13px var(--sans); cursor: pointer; }
-.act-main .act:first-child { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.act-main .act:hover { filter: brightness(1.12); }
-.act-main .act svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
-.act-main .act-icon { margin-left: auto; padding: 7px; }
-/* a phone's short card: how many photographs, the first one small (a tap opens the card whole) */
-.act-main .act.act-photos { display: none; }
-@media (max-width: 860px) {
-  .act-main { flex-wrap: wrap; }
-  /* (tighter: with a two-figure count of photographs the share button fell to a row of its own,
-     40 px of map lost under every card; 22 December 2026) */
-  .act-main { gap: 5px; }
-  .act-main .act { white-space: nowrap; padding: 7px 9px; gap: 5px; }
-  .act-main .act-icon { padding: 7px; }
-  .act-main .act.act-photos { display: inline-flex; padding: 3px 11px 3px 3px; gap: 7px; font-variant-numeric: tabular-nums; }
-  .act-photos img { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); }
-}
-.act-main .act-icon span { display: none; }
-
-}
-
-/* the year bar: the count alone under the year; the knob a ring that never hides a milestone */
-#ybName { display: none; }
-.yb-stats { color: #cfcfd5; }
-.yb-marks { top: 0; }
-.yb-mark { width: 8px; height: 8px; margin-left: -4px; top: -1px; }
-input#ybSlider::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -5px; background: var(--accent-ink); border: 3px solid #fff; box-sizing: border-box; }
-input#ybSlider::-moz-range-thumb { width: 14px; height: 14px; background: var(--accent-ink); border: 3px solid #fff; box-sizing: border-box; }
-.yb-book { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 650; }
-.yb-book:hover { background: var(--accent-hi); }
-
-/* the toolbar on a phone: Tour, Explore, Fly, Directions share it */
-@media (max-width: 860px) { #toolbar > .seg { flex: 3 1 0; } }
-
-/* ======================================================================
-   The Yearbook (guidebook 6.27): the whole screen, the map faint behind it.
-   Every year's pictures in one grid that scrolls, like a phone's photo
-   library: the year at the top in the head (a tap: every year at once), a
-   pinch for bigger or smaller pictures, the bar at the right edge to go
-   years in a moment, Map at the foot (and ×, Esc, Back) to go back.
-   ====================================================================== */
-.yearbook { --yk-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --yk-across: 3; --yk-gap: 3px; --yk-thumb: 46px;
-  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; overflow: hidden; outline: none;
-  background: rgba(6, 9, 13, .97); color: var(--text); animation: lbIn .18s var(--ease, ease-out); }
-.yearbook.hidden { display: none; }
-.yearbook * { box-sizing: border-box; }
-/* while it is open, the map's own controls and names are hidden behind it: only the map shows, faintly
-   (the names set their own visibility, hence the opacity) */
-body.yearbook-open > :not(#app):not(#yearbook):not(#lightbox) { visibility: hidden; }
-body.yearbook-open #labels { opacity: 0; }
-.yearbook button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-.yearbook button:focus-visible, .yearbook a:focus-visible { outline: 2px solid #e8d08c; outline-offset: 2px; }
-
-.yk-head { flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, .07);
-  padding: calc(env(safe-area-inset-top) + 8px) max(12px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
-.yearbook .yk-yearbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 8px 0 6px; border-radius: 10px; }
-.yearbook .yk-yearbtn:hover { background: rgba(255, 255, 255, .06); }
-.yk-year { font: 700 36px/1 var(--yk-serif); color: #f3e7c4; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
-.yk-chev { width: 18px; height: 18px; color: #c9b98d; transition: transform .2s; flex: none; }
-.yk-yearbtn[aria-expanded="true"] .yk-chev { transform: rotate(180deg); }
-.yk-count { flex: 1; min-width: 0; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yearbook .yk-btn { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: var(--text);
-  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
-.yearbook .yk-btn:hover { background: rgba(255, 255, 255, .14); }
-.yk-btn svg { width: 18px; height: 18px; }
-
-/* the grid of every year */
-.yk-body { flex: 1; min-height: 0; position: relative; }
-.yk-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none; scrollbar-width: none; }
-.yk-scroll::-webkit-scrollbar { display: none; }
-.yk-all { padding: 0 max(0px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 96px) max(0px, env(safe-area-inset-left)); }
-.yk-yh { margin: 0; display: flex; align-items: baseline; gap: 10px; padding: 20px 14px 9px; font: 700 23px/1.1 var(--yk-serif); color: #f3e7c4;
-  font-variant-numeric: lining-nums tabular-nums; }
-.yk-yc { font: 500 13px/1 var(--sans, system-ui, sans-serif); color: var(--muted); }
-.yk-tiles { display: grid; grid-template-columns: repeat(var(--yk-across), minmax(0, 1fr)); gap: var(--yk-gap); }
-.yearbook .yk-tile { display: block; position: relative; width: 100%; text-align: left; background: #151a21; -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.yk-ph { display: block; aspect-ratio: 1; overflow: hidden; background: #151a21; }
-.yk-ph img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.yk-tile.bad .yk-ph img { visibility: hidden; }
-.yk-tc { display: none; }
-.yearbook .yk-tile:hover .yk-ph img { filter: brightness(1.12); }
-.yearbook .yk-tile:focus-visible { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; }
-/* one or two across: each picture whole, with its caption */
-.yearbook[data-across="big"] { --yk-gap: 16px 12px; }
-.yearbook[data-across="big"] .yk-tiles { padding: 0 12px; }
-.yearbook[data-across="big"] .yk-tile { background: none; }
-.yearbook[data-across="big"] .yk-ph { aspect-ratio: 4 / 3; border-radius: 8px; background: #0e1217; }
-.yearbook[data-across="big"] .yk-ph img { object-fit: contain; }
-.yearbook[data-across="big"] .yk-tc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  margin-top: 6px; min-height: 2.7em; font-size: 14px; line-height: 1.35; color: #d9d4c8; }
-.yearbook[data-across="small"] { --yk-gap: 2px; }
-.yearbook[data-across="small"] .yk-yh { padding: 14px 12px 7px; font-size: 19px; }
-/* a run of years without pictures: one line, and where to read them */
-.yk-gap .yk-yh { color: #a9a294; font-size: 19px; }
-.yk-gapnote { margin: 0 14px 4px; max-width: 660px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.yk-gapnote a { color: #e8d08c; }
-
-/* the bar at the right edge: drag it (or touch it anywhere) to go years in a moment */
-.yk-scrub { position: absolute; z-index: 3; top: 8px; right: 0; bottom: calc(env(safe-area-inset-bottom) + 86px); width: 40px; touch-action: none; cursor: ns-resize; }
-.yk-thumb { position: absolute; top: 0; right: 4px; width: 6px; height: var(--yk-thumb); border-radius: 4px; background: rgba(255, 255, 255, .32);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); transition: width .15s, right .15s, background .15s; }
-.yearbook.scrolling .yk-thumb, .yearbook.scrubbing .yk-thumb, .yk-scrub:hover .yk-thumb { width: 12px; right: 3px; background: #e8d08c; }
-.yk-ticks { position: absolute; top: calc(var(--yk-thumb) / 2); right: 22px; bottom: 0; opacity: 0; transition: opacity .25s; pointer-events: none; }
-.yearbook.scrolling .yk-ticks, .yearbook.scrubbing .yk-ticks, .yk-scrub:hover .yk-ticks { opacity: 1; }
-.yk-ticks span { position: absolute; right: 0; transform: translateY(-50%); padding: 2px 7px; border-radius: 10px; white-space: nowrap;
-  background: rgba(10, 13, 18, .82); color: #d7d1c3; font: 600 12px/1.2 var(--sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
-.yk-bubble { position: absolute; top: calc(var(--yk-thumb) / 2 - 20px); right: 30px; height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center;
-  background: #e8d08c; color: #1c160a; font: 700 22px/1 var(--yk-serif); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .15s; pointer-events: none; }
-.yearbook.scrubbing .yk-bubble { opacity: 1; }
-.yearbook.scrubbing .yk-ticks span { opacity: .55; }
-
-/* the years at once, by decade */
-.yk-picker { position: absolute; inset: 0; z-index: 6; display: flex; justify-content: center; align-items: flex-start; padding: 6px 8px;
-  background: rgba(4, 6, 9, .62); }
-.yk-picker[hidden] { display: none; }
-.yk-pk { width: min(600px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
-  background: #11161d; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); animation: lbIn .16s var(--ease, ease-out); }
-.yk-pkhead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; font-weight: 650; }
-.yk-pkbody { overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 12px; }
-.yk-dec { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
-.yk-decl { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.yk-decy { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.yearbook .yk-decy button { height: 44px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; background: rgba(255, 255, 255, .07); }
-.yearbook .yk-decy button small { font-size: 12px; color: var(--muted); min-height: 10px; }
-.yearbook .yk-decy button.none { color: #6f7682; background: transparent; }
-.yearbook .yk-decy button:hover { background: rgba(255, 255, 255, .15); }
-.yearbook .yk-decy button.cur { background: #e8d08c; color: #1c160a; }
-.yearbook .yk-decy button.cur small { color: #4d3f1d; }
-@media (min-width: 620px) { .yk-decy { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-
-/* the way back to the map, under the thumb; and a word on the pinch */
-.yearbook .yk-back { position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 24px 0 16px; border-radius: 25px; color: #fff; font-size: 16px; font-weight: 650;
-  background: rgba(24, 29, 37, .92); border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 8px 30px rgba(0, 0, 0, .55);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.yearbook .yk-back:hover { background: rgba(36, 43, 54, .95); }
-.yk-back svg { width: 20px; height: 20px; }
-.yk-hint { position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 80px); transform: translateX(-50%); padding: 7px 14px; border-radius: 16px;
-  background: rgba(232, 208, 140, .96); color: #1c160a; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
-.yk-hint.on { opacity: 1; }
-
-@media (max-width: 760px) {
-  .yk-year { font-size: 31px; }
-  .yk-count { font-size: 13px; }
-  .yk-yh { padding: 18px 12px 8px; font-size: 21px; }
-}
-
-/* ======================================================================
-   The review of December 2026 (guidebook 6.28): what is lit is what is on,
-   the row of views shows that it scrolls, a column of map controls at the
-   right edge, targets a finger can hit, panels that stop at the year bar.
-   ====================================================================== */
-/* one style for "this is on": filled gold. The Tour button is a plain button until a tour runs,
-   and while one runs it alone is lit (Explore is not) */
-.tool.tour-btn, .tour-btn { border-color: transparent !important; color: rgba(245,245,247,.9); }
-.tool.tour-btn:hover { background: rgba(255,255,255,.08); }
-body.touring .tool.tour-btn { background: var(--accent); color: var(--accent-ink); }
-body.touring #modeSeg button.on { background: transparent; color: inherit; box-shadow: none; }
-.dr-item.dr-feature { background: transparent; border: 0; }
-.dr-item.dr-feature:hover { background: rgba(255,255,255,.07); }
-.view-chips button.gt-chip { border-color: var(--line-strong); }
-
-/* the row of views: an edge fades where there is more to scroll to (any width) */
-.view-chips { -webkit-mask-image: none; mask-image: none; }
-@media (max-width: 600px) { .view-chips { -webkit-mask-image: none; mask-image: none; padding-right: 3px; } }
-.view-chips.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
-.view-chips.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
-.view-chips.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
-/* in street view the views are not offered (as on a ride and in a tour) */
-body.walking .view-chips { display: none; }
-@media (min-width: 861px) and (max-width: 1060px) { .walk-hint { top: 106px; } }
-
-/* the map's controls, a column at the right edge: compass, the whole campus, zoom */
-#homeBtn { display: grid !important; right: 23px; top: 78px; width: 40px; height: 40px; }
-.zoom-ctl { position: fixed; z-index: 20; right: 23px; top: 126px; width: 40px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
-  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: var(--shadow); }
-.zoom-ctl button { height: 38px; border: 0; background: transparent; color: var(--text); font: 500 21px/1 var(--sans); cursor: pointer; padding: 0; }
-.zoom-ctl button + button { border-top: 1px solid var(--line); }
-.zoom-ctl button:hover { background: rgba(255,255,255,.08); }
-@media (max-width: 1060px) { #homeBtn { top: 106px; } .zoom-ctl { top: 154px; } }
-@media (max-width: 860px) { #homeBtn { right: 20px; width: 38px; height: 38px; } .zoom-ctl { right: 20px; width: 38px; } .zoom-ctl button { height: 36px; } }
-body.walking #homeBtn, body.walking .zoom-ctl, body.flying .zoom-ctl, body.riding .zoom-ctl, body.riding #homeBtn, body.touring .zoom-ctl, body.touring #homeBtn { display: none !important; }
-body.clean .zoom-ctl, body.clean #homeBtn { display: none !important; }
-/* (the cards at the right keep clear of the column) */
-@media (min-width: 861px) { #info { right: 76px; } .years { right: 76px; } }
-/* the compass's letters: a size that reads */
-#compass span { font-size: 12px; }
-
-/* the mouse over a building: its name and year beside the pointer */
-.hover-tag { position: fixed; left: 0; top: 0; z-index: 12; transform: translate(14px, 16px); display: flex; align-items: baseline; gap: 7px; max-width: 320px; padding: 4px 9px; border-radius: 6px;
-  background: rgba(16, 20, 28, .88); border: 1px solid var(--line-strong); color: var(--text); font: 590 13px var(--sans); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-sm); }
-.hover-tag b { font-weight: 620; overflow: hidden; text-overflow: ellipsis; }
-.hover-tag .yr { color: var(--accent-hi); font-size: 12px; }
-.hover-tag.hidden { display: none; }
-
-/* the places list: a key to the dots, groups that fold under headings that stay in view */
-.pl-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 7px 14px 6px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-.pl-key span { display: inline-flex; align-items: center; gap: 5px; }
-.pl-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--kc, var(--accent)); }
-.place-list { padding-top: 0; }
-.pl-group { margin-top: 0; }
-.pl-group h3 { position: sticky; top: 0; z-index: 1; margin: 0 -6px; padding: 0; background: rgba(24, 26, 31, .97); border-bottom: 1px solid var(--line); }
-.pl-group h3 button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; border: 0; background: none; color: var(--text); font: 650 12px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
-.pl-group h3 button:hover { background: rgba(255,255,255,.05); }
-.pl-group h3 .pl-gn { flex: 1; min-width: 0; }
-.pl-group h3 .pl-n { color: var(--muted); font-weight: 560; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.pl-group h3 svg { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .15s; transform: rotate(180deg); }
-.pl-group.collapsed h3 svg { transform: none; }
-.place-list:not(.searching) .pl-group.collapsed .pl-item { display: none; }
-.place-list.searching .pl-group h3 svg { visibility: hidden; }
-.pl-none { margin: 18px 14px; color: var(--muted); font-size: 14px; }
-
-/* the card: its × stays in view while the card scrolls, and is a size a finger hits */
-#info .info-close { position: sticky; top: 0; float: right; z-index: 3; width: 36px; height: 36px; margin: -6px -10px 0 6px; padding: 0; display: grid; place-items: center;
-  border-radius: 10px; background: rgba(34, 36, 42, .92); border: 1px solid var(--line-strong); font-size: 21px; }
-#info h2 { margin-right: 0; }
-@media (max-width: 860px) { #info .info-close { top: 0; margin: -2px -6px 0 6px; } #info::before { margin-bottom: 4px; } }
-/* a photograph's line of credit wraps to two lines */
-.photos figcaption { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; opacity: .8; }
-/* the selected place's name on the map is always the gold tag */
-.lbl .txt { text-shadow: 0 0 2px #000, 0 0 3px rgba(0,0,0,.95), 0 0 7px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.9); }
-/* street names read apart from buildings' names: lighter, slanted, spaced */
-#streetNames .sn { font-style: italic; font-weight: 500; letter-spacing: .05em; color: #e3e9f1; }
-#streetNames .sn.major { font-weight: 600; }
-
-/* a note with a button (the way back to the year you were on) */
-#toast.has-act { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
-#toast.has-act:not(.on) { pointer-events: none; }
-#toast button { border: 1px solid rgba(179,163,105,.6); background: rgba(179,163,105,.16); color: var(--accent-hi); border-radius: 6px; padding: 4px 9px; font: 620 13px var(--sans); cursor: pointer; white-space: nowrap; }
-
-/* the year bar: steps and the book a finger can hit; milestones with room round them, on two
-   rows where they crowd, each with its name as the pointer or the keyboard reaches it */
-.yb-step { width: 30px; height: 30px; font-size: 18px; }
-.yb-book { height: 30px; min-width: 34px; justify-content: center; }
-.yb-stats { font-size: 12px; }
-.yb-news { font-size: 12px; }
-.yb-tick[data-y]::after { font-size: 12px; }
-.yb-mark { width: 9px; height: 9px; margin-left: -4.5px; top: 0; }
-.yb-mark.up { top: -9px; }
-.yb-mark::after { content: ''; position: absolute; left: -5px; right: -5px; top: -7px; bottom: -7px; }
-.yb-mark.up::after { top: -9px; bottom: -1px; }
-.yb-mark:not(.up)::after { top: -1px; bottom: -11px; }
-.yb-mark:hover, .yb-mark:focus-visible { transform: scale(1.5); z-index: 3; }
-.yb-mark.now { box-shadow: 0 0 0 3px rgba(205,189,132,.4); }
-.yb-tip { position: absolute; bottom: 16px; transform: translateX(-50%); padding: 4px 9px; border-radius: 6px; background: rgba(14, 16, 20, .96); border: 1px solid var(--line-strong);
-  color: var(--text); font: 600 12px/1.2 var(--sans); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 5; box-shadow: var(--shadow-sm); }
-.yb-tip.on { opacity: 1; }
-.yb-track { height: 34px; }
-@media (max-width: 860px) { .yb-stats { font-size: 12px; } .yb-news { font-size: 12px; line-height: 15px; height: 15px; } }
-
-/* panels stop above the dock (the year bar and the toolbar), whatever its height */
-.dir-panel { max-height: calc(100vh - 122px - var(--dock-top, 150px) - 12px); }
-.years { max-height: calc(100vh - 120px - var(--dock-top, 150px) - 12px); }
-@media (max-width: 860px) { .dir-panel { max-height: calc(100vh - 96px - var(--dock-top, 150px) - 10px); } }
-@media (max-width: 760px) { .years { max-height: calc(100vh - 112px - var(--dock-top, 150px) - 10px); } }
-.dir-more { margin-top: 8px; }
-.dir-more summary { cursor: pointer; color: var(--accent-hi); font: 600 13px var(--sans); }
-.dir-more .dir-steps { margin-top: 6px; }
-/* Go somewhere (directions.js): the one panel for a route, a walk, a scooter, the Wreck and its rounds */
-/* (in street view on a phone the year is a strip at the top: the panel sits under it) */
-@media (max-width: 860px) { body.street-view .dir-panel { top: 172px; max-height: calc(100vh - 172px - var(--dock-top, 150px) - 10px); } }
-.go-tabs { display: flex; margin: 0 0 8px; }
-.go-tabs button { flex: 1 1 0; flex-direction: row; justify-content: center; padding: 8px 6px; min-height: 36px; font-size: 13px; white-space: nowrap; border: 0; background: transparent; color: var(--text); cursor: pointer; }
-.go-quick { display: flex; gap: 6px; overflow-x: auto; clear: both; margin: 8px 0 0; padding: 0 0 2px; scrollbar-width: none; }
-.go-quick::-webkit-scrollbar { display: none; }
-@media (min-width: 861px) { .go-quick { flex-wrap: wrap; overflow: visible; } }
-.go-quick button, .go-foot button { flex: none; min-height: 32px; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--text); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
-.go-quick button:hover, .go-foot button:hover, .go-round button:hover { background: rgba(255,255,255,.08); }
-.dir-panel .dir-acts { gap: 6px; }
-.dir-panel .dir-acts .btn { flex: 1 1 auto; min-height: 38px; padding: 8px 6px; white-space: nowrap; }
-.go-round { display: flex; flex-direction: column; gap: 2px; }
-.go-round button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
-.go-round b { font-size: 14px; font-weight: 650; }
-.go-round span, .go-note { font-size: 12px; color: var(--muted); }
-.go-note { margin: 6px 10px 0; line-height: 1.35; }
-.go-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-/* (on a short phone the open panel reaches down over the car that opened it: the car steps aside
-   until the panel's × or Back closes it; Stand here on foot is in the panel meanwhile) */
-@media (max-width: 860px) { body:not(.street-view):has(#dirPanel:not(.hidden)) #buzzBtn { display: none; } }
-/* (a short phone: the panel fits between the views and the year bar without the reminder) */
-@media (max-width: 860px) { .go-foot span { display: none; } .go-foot { margin-top: 8px; padding-top: 8px; } .go-tabs { margin-bottom: 4px; } .dir-panel .dir-head { margin-bottom: 6px; } .dir-panel .dir-out { margin: 6px 2px; } .dir-panel { padding: 12px; } .dir-panel .dir-row { margin: 4px 0; } .dir-panel .dir-row input { padding: 8px 0; } .go-quick { margin-top: 6px; } .dir-more { margin-top: 5px; } }
-/* notes: under the row of views, never three lines over the scene's names for long */
-#toast.wide { font-size: 13px; }
-
-/* the loading bar keeps moving while the first view is prepared */
-.gt-load .bar { position: relative; overflow: hidden; }
-.gt-load .bar::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34%; left: -34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: loadSweep 1.5s linear infinite; }
-@keyframes loadSweep { to { left: 100%; } }
-/* "Best viewed on desktop" is for phones: a narrow window on a desktop is a desktop */
-@media (pointer: fine) { .gt-load .load-desk { display: none; } }
-
-/* the Yearbook: one count on screen at a time, one × at a time (guidebook 6.29) */
-.yk-count.dup { visibility: hidden; }
-.yearbook.picking .yk-close { visibility: hidden; }
-
-/* the route walked: its bar above the dock, the step being walked in it (guidebook 6.29) */
-body.route-walking .walk-bar { display: flex; bottom: calc(var(--dock-top, 150px) + 10px); width: max-content; }
-body.riding .walk-bar { display: none; }
-.walk-bar .wb-step { flex: 1; min-width: 0; max-width: 46vw; padding: 0 6px; font-weight: 560; font-size: 13px; line-height: 1.25; color: #eee;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (max-width: 760px) { body.route-walking .walk-bar { width: calc(100vw - 16px); } .walk-bar .wb-step { max-width: none; } }
-@media (max-width: 860px) { body.route-walking .mini-map, body.route-walking .buzz-btn { bottom: calc(var(--dock-top, 150px) + 72px); } }
-
-/* Show me around (tutorial.js): a ring round one control at a time, the rest dimmed, a card beside it */
-.tut { position: fixed; inset: 0; z-index: 400; }
-.tut.hidden { display: none; }
-/* (a stop that rings nothing is about the map: a lighter veil, so that the campus is seen) */
-.tut.tut-open-map .tut-hole { box-shadow: 0 0 0 200vmax rgba(6, 10, 18, .3); }
-.tut-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(6, 10, 18, .62); outline: 2px solid var(--accent); outline-offset: 0; pointer-events: none;
-  transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
-.tut-card { position: fixed; width: min(360px, calc(100vw - 20px)); box-sizing: border-box; padding: 14px 16px 12px; color: #eef1f5; }
-.tut-step { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-.tut-card h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.2; }
-.tut-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #d5dbe3; }
-.tut-row { display: flex; align-items: center; gap: 8px; }
-.tut-gap { flex: 1; }
-.tut-btn, .tut-skip { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
-.tut-skip { border-color: transparent; color: #aab3bf; padding: 0 6px; }
-.tut-next { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.tut-btn:focus-visible, .tut-skip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .tut-hole { transition: none; } }
-/* the ? under the zoom buttons: Show me around, at any moment (in street view and in flight too) */
-#tutBtn { right: 23px; top: 212px; width: 40px; height: 40px; }
-@media (max-width: 1060px) { #tutBtn { top: 240px; } }
-@media (max-width: 860px) { #tutBtn { right: 20px; top: 236px; width: 38px; height: 38px; } }
-body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: none !important; }
-
-/* ======================================================================
-   A phone, simpler (12 December 2026; guidebook 6.32). The year's slider has a row of its own,
-   the bar's whole width, with a thumb a finger can take; the milestones' dots are only marks
-   there (they lay over the line and took the touch meant for it). Pinching zooms and the
-   Overview chip goes home, so the + − and house buttons are left out.
-   ====================================================================== */
-@media (max-width: 600px) {
-  .yearbar { grid-template-columns: auto 1fr; row-gap: 0; padding: 6px 10px 5px 6px; }
-  body:not(.walking):not(.flying) .yb-when { width: auto; }
-  /* (how many buildings: at the right of the bar's last line, beside what is new that year) */
-  .yb-stats { position: absolute; right: 12px; bottom: 5px; line-height: 15px; max-width: none; overflow: visible; }
-  .yb-campus { display: none; }
-  .yb-book span { display: inline; }
-  .yb-book { padding: 0 9px 0 7px; height: 32px; }
-  .yb-track { grid-column: 1 / 3; height: 46px; margin: 0 6px; }
-  .yb-track input { height: 46px; touch-action: none; }
-  input#ybSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; }
-  input#ybSlider::-moz-range-track { height: 6px; border-radius: 3px; }
-  input#ybSlider::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; border-width: 4px; background: var(--accent); }
-  input#ybSlider::-moz-range-thumb { width: 30px; height: 30px; border-width: 4px; background: var(--accent); }
-  .yb-marks { top: 8px; }
-  .yb-mark, .yb-mark.up { pointer-events: none; width: 5px; height: 5px; margin-left: -2.5px; top: 0; border-width: 1px; }
-  .yb-mark::after { display: none; }
-  .yb-ticks { bottom: 13px; }
-  .yb-news { grid-column: 1 / 3; padding-right: 96px; }
-  .zoom-ctl, body #homeBtn { display: none !important; }
-  /* (the Wreck's choice of rides: the screen's width, so the places sit two to a row; with the
-     taller year bar it ran off the top of a short phone, 13 December) */
-  body:not(.walking):not(.flying) #tutBtn { top: 110px; right: 12px; }
-  /* (on foot and in flight the bar is the small one at the top: the year and the book, no more) */
-  body.walking .yb-book span, body.flying .yb-book span { display: none; }
-  body.walking .yb-book, body.flying .yb-book { padding: 0 6px; }
-}
-
-/* the map is dragged by the ground with a mouse too (touchmap.js): a hand that says so */
-#app canvas:not(.blueprint) { cursor: grab; }
-body.walking #app canvas, body.flying #app canvas { cursor: default; }
-body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
-
-/* ======================================================================
-   The Yearbook joined to the map, and its kinds (guidebook 6.34)
-   ====================================================================== */
-/* a photograph's own way on, under its credit in the viewer */
-.lb-slide .lb-act { align-self: center; max-width: 100%; min-height: 42px; margin-top: 6px; padding: 0 18px; border-radius: 21px; cursor: pointer;
-  font: 650 14px/1.2 var(--sans, system-ui, sans-serif); color: #1c160a; background: #e8d08c; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-slide .lb-act:hover { background: #f1dea6; }
-.lb-slide .lb-act:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.lb-slide .lb-act[hidden] { display: none; }
-.lb-slide:has(.lb-act) img { max-height: calc(100% - 150px); }
-/* the kinds: one row under the head, which scrolls sideways where it is too long */
-.yk-kinds { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
-  border-bottom: 1px solid rgba(255, 255, 255, .07); }
-.yk-kinds::-webkit-scrollbar { display: none; }
-.yk-kinds:empty { display: none; }
-.yearbook .yk-kinds button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px; border-radius: 20px; font-size: 14px; font-weight: 600;
-  color: var(--text); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); white-space: nowrap; }
-.yearbook .yk-kinds button small { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.yearbook .yk-kinds button:hover { background: rgba(255, 255, 255, .14); }
-.yearbook .yk-kinds button[aria-pressed="true"] { background: #e8d08c; color: #1c160a; border-color: #e8d08c; }
-.yearbook .yk-kinds button[aria-pressed="true"] small { color: #4d3f1d; }
-.yearbook .yk-kinds button:disabled { opacity: .4; cursor: default; }
-.yearbook.picking .yk-kinds { visibility: hidden; }
-.yearbook .yk-allbtn { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; padding: 0 14px; border-radius: 20px; color: #e8d08c; font-weight: 600;
-  background: rgba(232, 208, 140, .1); border: 1px solid rgba(232, 208, 140, .35); }
-/* the picture a card's photograph led to */
-.yearbook .yk-tile.mark { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; animation: ykMark 1.05s ease-in-out 3; }
-@keyframes ykMark { 50% { outline-color: rgba(232, 208, 140, .25); } }
-
-#scenePanel {
-  position: fixed; inset: 110px 0 auto; margin: 0 auto; width: min(340px, 90vw);
-  max-height: calc(100dvh - 130px); overflow: auto; box-sizing: border-box;
-  padding: 16px; border-radius: 18px; background: #0b2135f5; color: #fff;
-  border: 1px solid #ffffff36; box-shadow: 0 12px 40px #0005; font: 600 16px var(--sans);
-}
-#scenePanel header { display: flex; align-items: center; justify-content: space-between; }
-#scenePanel fieldset { display: flex; flex-wrap: wrap; gap: 5px; border: none; padding: 0; margin: 12px 0 16px; }
-#scenePanel legend { color: #e4ce90; text-transform: uppercase; font-size: 11px; letter-spacing: .12em; padding: 0 0 7px; }
-#scenePanel button { color: inherit; flex: 1 0 auto; border: 0; border-radius: 10px; background: #ffffff16; padding: 0 9px; min-height: 40px; font: 500 13px var(--sans); cursor: pointer; }
-#scenePanel header button { flex: none; width: 40px; font-size: 22px; }
-#scenePanel button:hover { background: #ffffff30; }
-#scenePanel button[aria-pressed=true], #scenePanel #autoOrbit { color: #102438; background: #e4ce90; font-weight: 700; }
-#scenePanel #autoOrbit { width: 100%; }
-
-/* Campus navigation and timeline */
-:root {
-  --glass: rgba(5, 27, 48, .91); --glass-strong: #061d33;
-  --accent: #e7ca80; --accent-hi: #f1d99e; --muted: #bfccda;
-  --line: #c7dcf02b; --accent-ink: #09233b;
-}
-#viewChips { border-radius: 14px; gap: 2px; padding: 4px; }
-#viewChips > button { min-height: 36px; font-weight: 600; }
-#viewsBtn { background: #ffffff10; color: var(--accent-hi); }
-#viewChips > button:hover { background: #ffffff20; }
-#compareBtn { color: var(--accent-hi); }
-#viewsBtn span { display: inline-block; max-width: 136px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-#viewChips:has(#viewsPanel:popover-open) #viewsBtn { background: var(--accent); color: var(--accent-ink); }
-.campus-pop {
-  position: fixed; inset: 74px 0 auto; margin: 0 auto; width: min(355px, 94vw);
-  max-height: calc(100dvh - 132px); overflow: auto; padding: 12px; border-radius: 16px;
-  background: var(--glass-strong); color: white; border: 1px solid var(--line);
-  box-shadow: var(--shadow); overscroll-behavior: contain;
-}
-/* a building's stories: one quiet word on the card, opened by a tap (js/stories.js, guidebook 6.41) */
-#infoStories { display: none; }
-#info.stories-open #infoStories:not([hidden]) { display: block; }
-.stories-btn { margin: 0 0 8px 16px; padding: 6px 0; border: 0; background: none; color: var(--accent-hi); font: 600 13.5px var(--sans); cursor: pointer; }
-#infoReadMore[hidden] + .stories-btn { margin-left: 0; }
-.story { padding: 10px 0; border-top: 1px solid var(--line); }
-.story h3 { margin: 0 0 4px; font: 650 15px/1.3 var(--sans); color: #fff; }
-.story h3 span { margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; }
-#info .story p { margin: 0; line-height: 1.45; }
-.story a { color: #b9c6d6; font-size: 12.5px; }
-@media (max-width: 860px) {
-  #info:not(.full) #infoStories { display: none !important; }
-  .stories-btn { margin: 0; min-height: 32px; }
-}
-.campus-pop:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.campus-pop strong { grid-column: 1/-1; padding: 5px 8px 11px; color: var(--accent-hi); font: 650 15px var(--sans); }
-#viewsPanel button, #storiesPanel button {
-  background: #ffffff0e; color: white; border: 0; border-radius: 9px; min-height: 42px;
-  text-align: left; padding: 7px 10px; margin: 0; font: 550 14px var(--sans); cursor: pointer;
-}
-#viewsPanel .bp-chip::before { display: none; }
-#viewsPanel button:hover, #storiesPanel button:hover { background: #ffffff24; }
-#viewsPanel button.on { background: var(--accent); color: var(--accent-ink); }
-#storiesPanel:popover-open { grid-template-columns: 1fr; }
-#storiesPanel b { margin-right: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
-#scenePanel { top: 74px; }
-#ybPlay { display: grid; place-items: center; place-content: center; font-size: 0; }
-#ybPlay::before { content: ""; width: 14px; height: 16px; background: currentColor; }
-#ybPlay[aria-label="Play"]::before { clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
-#ybPlay[aria-label="Pause"]::before { background: linear-gradient(to right, currentColor 34%, transparent 34% 66%, currentColor 66%); }
-#ybYear { font-weight: 650; color: #fff; letter-spacing: -.03em; }
-#ybNews { color: #e0eaf4; }
-#ybSlider { accent-color: var(--accent); }
-#ybMarks .yb-mark.past { background: var(--accent); }
-@media (min-width:1061px) {
-  #viewChips { left: 50%; transform: translateX(-50%); }
-}
-@media (max-width:1060px) {
-  .campus-pop, #scenePanel { top: 114px; }
-}
-@media (max-width:640px) {
-  #viewChips > button { font-size: 12px; padding: 6px 8px; min-height: 40px; }
-  #viewsPanel button { white-space: normal; }
-}
-@media (max-height:520px) {
-  .campus-pop, #scenePanel { inset: 8px 0 auto; max-height: calc(100dvh - 16px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .campus-pop button, #viewChips button, #toolbar button, .yearbar button { transition: none; }
-}
-
-/* Two snapshots, one keyboard- and touch-operable divider. */
-#comparison {
-  position: fixed; inset: 0; margin: 0; background: #041626; color: white;
-  padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-  --split: 50%; overflow: hidden;
-}
-#comparison::backdrop { background: #041626; }
-.comparison-art, .comparison-art canvas, #compareSplit { position: absolute; inset: 0; width: 100%; height: 100%; }
-.comparison-art canvas { object-fit: contain; pointer-events: none; }
-#leftYear { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-#compareSplit { display: block; opacity: 0; margin: 0; cursor: ew-resize; touch-action: none; }
-.seam { position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: #ffe6a9; box-shadow: 0 0 6px #001c32; }
-.seam span {
-  position: absolute; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px;
-  border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink);
-  background: var(--accent); font: 700 24px var(--sans); box-shadow: var(--shadow);
-}
-.comparison-art:focus-within .seam span { outline: 3px solid #fff; }
-.comparison-head { position: absolute; inset: max(12px, env(safe-area-inset-top)) 10px auto; display: flex; align-items: start; justify-content: space-between; }
-.comparison-head > div, .comparison-head button, #comparison p {
-  color: white; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
-}
-.comparison-head select {
-  cursor: pointer; font: 650 17px var(--sans); color: var(--accent); background: var(--glass-strong);
-  border-radius: 14px; border: none; padding: 0 9px; width: min(33vw, 220px); height: 44px;
-}
-.comparison-head output { display: block; padding: 0 10px 10px; font: 500 12px var(--sans); }
-.comparison-head button { height: 44px; padding: 0 14px; cursor: pointer; font-weight: 650; }
-#comparison p { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); margin: 0; padding: 9px 14px; font-size: 13px; white-space: nowrap; pointer-events: none; }
-@media (max-width:520px) {
-  .comparison-head output { font-size: 11px; max-width: 33vw; }
-  .comparison-head select { font-size: 15px; }
-}
-@media (max-width:640px) {
-  #placesBtn { top: 14px; right: 74px; left: auto; height: 40px; }
-  #viewChips { left: 50%; transform: translateX(-50%); max-width: calc(100vw - 12px); }
-  #viewsBtn span { display: none; }
-  #viewsBtn::before { content: "Views"; }
-  #viewChips > button { padding-inline: clamp(6px, 2.6vw, 14px); }
-}
-@media (max-width:360px) {
-  #placesBtn { width: 40px; height: 40px; }
-  #placesBtn span { display: none; }
-  #viewChips > button { padding-inline: 6px; }
-}
-/* Mouse users keep the full timeline in Street View even in narrow windows. */
-@media (pointer: fine) and (max-width: 1240px) {
-  body.street-view:not(.route-walking) .mini-map {
-    bottom: calc(var(--dock-top, 190px) + 12px);
-    width: 120px; height: 120px;
-  }
-}
-
-/* ======================================================================
-   The whole looked over (guidebook 6.40)
-   ====================================================================== */
-#sceneBtn { display: inline-flex; align-items: center; gap: 6px; }
-#sceneBtn svg { width: 14px; height: 14px; flex: none; }
-#viewsPanel button { align-items: center; }
-/* a note takes the width it needs (centred by `left: 50%` it had half the screen) */
-#toast { width: max-content; max-width: min(520px, calc(100vw - 32px)); box-sizing: border-box; }
-/* the empty places of the tools this site hides left their dividers side by side */
-#toolbar .div:has(+ .tool.hidden), #toolbar .div:has(+ .seg.hidden) { display: none; }
-/* Places on a desktop: above the dock, under no other panel, its × inside it */
-.search, .search input { min-width: 0; }
-@media (min-width: 861px) {
-  #places { bottom: calc(var(--dock-top, 150px) + 12px); }
-  body.street-view #places { bottom: calc(max(var(--dock-top, 150px), 198px) + 12px); }
-  body:has(#dirPanel:not(.hidden)) #places { display: none; }
-  .yb-news { padding-left: 0; }
-  .yb-stats { margin-top: 2px; }
-}
-/* (?clean: a picture of the campus alone) */
-body.clean .buzz-btn { display: none; }
-/* street view says how to walk once, in the note */
-body.street-view .walk-hint { display: none; }
-@media (pointer: coarse) {
-  /* under the year and the little map, not over them */
-  body.street-view #toast { top: calc(env(safe-area-inset-top) + 292px); }
-}
-/* flying on a phone: Climb and Descend above the car, which lay over Descend */
-@media (max-width: 860px) { body.flying .climb { bottom: calc(var(--dock-top, 76px) + 72px); } }
-/* Compare on a phone: the two years side by side across the screen, Done at the foot */
-@media (max-width: 520px) {
-  .comparison-head { gap: 8px; }
-  .comparison-head > div { flex: 1 1 0; min-width: 0; }
-  .comparison-head select { width: 100%; text-overflow: ellipsis; }
-  .comparison-head output { max-width: none; }
-  .comparison-head form { position: fixed; right: 10px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 1; }
-  #comparison p { left: 10px; right: 84px; transform: none; min-height: 44px; box-sizing: border-box; padding: 6px 12px; display: grid; place-items: center; text-align: center; white-space: normal; line-height: 1.25; }
-}
-
-/* ======================================================================
-   A phone held sideways (guidebook 6.40): some 390 px high at most. One row at the top (menu,
-   name, chips, Places, compass), one at the foot (the year beside the tools as icons), the car
-   above it; pinching zooms, so + and − go, and the ? is in the menu.
-   ====================================================================== */
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  .topbar { left: max(10px, env(safe-area-inset-left)); top: 10px; }
-  #compass { right: max(10px, env(safe-area-inset-right)); top: 8px; }
-  .buzz-btn { width: 48px; height: 48px; padding: 5px; right: max(10px, env(safe-area-inset-right)); bottom: calc(var(--dock-top, 60px) + 10px); }
-  .yb-marks { top: 2px; }
-  .yb-mark, .yb-mark.up { pointer-events: none; width: 5px; height: 5px; margin-left: -2.5px; top: 0; border-width: 1px; }
-  .yb-mark::after { display: none; }
-  .zoom-ctl, body #homeBtn, #tutBtn { display: none !important; }
-  .view-chips { top: 10px; left: calc(max(10px, env(safe-area-inset-left)) + 180px); transform: none; max-width: none; }
-  #viewChips > button { font-size: 12px; padding: 6px 8px; min-height: 38px; }
-  #viewsBtn span { max-width: 84px; }
-  #placesBtn { top: 12px; left: auto; right: calc(max(10px, env(safe-area-inset-right)) + 62px); width: 42px; height: 42px; padding: 0; justify-content: center; }
-  #placesBtn span { display: none; }
-  #toolbar { left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; max-width: none; height: 52px; padding: 4px; gap: 2px; }
-  #toolbar > .tool:not(.hidden), #toolbar > .seg, #toolbar .seg button { flex: none; }
-  #toolbar > .tool.gt-btn, #toolbar > #labelsBtn, #toolbar .sun, #toolbar .div { display: none; }
-  #toolbar .tool, #toolbar .seg button { width: 50px; min-width: 0; height: 42px; padding: 3px 0; font-size: 11px; flex-direction: column; gap: 1px; justify-content: center; }
-  .view-chips #viewsPanel button.gt-chip { display: inline-flex; }
-  body:not(.walking):not(.flying) .yearbar { left: max(10px, env(safe-area-inset-left)); right: calc(max(10px, env(safe-area-inset-right)) + 224px); transform: none; width: auto; max-width: none; min-width: 0; bottom: max(8px, env(safe-area-inset-bottom)); height: 52px; box-sizing: border-box; padding: 4px 10px 4px 6px; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; }
-  .yb-when { width: auto; }
-  .yb-stats, .yb-news, .yb-speed, .yb-book span { display: none; }
-  .yb-play { width: 40px; height: 40px; }
-  body.walking .yearbar, body.flying .yearbar { top: 10px; }
-  body.walking .walk-hint, body.flying .walk-hint { top: 66px; }
-  .mini-map { top: 66px; left: max(10px, env(safe-area-inset-left)); width: 100px; height: 100px; }
-  .joystick { bottom: 70px; left: max(26px, env(safe-area-inset-left)); }
-  body.flying .climb { bottom: calc(var(--dock-top, 60px) + 66px); }
-  .where { top: 68px; bottom: auto; left: max(16px, env(safe-area-inset-left)); }
-  .climb { gap: 6px; right: max(12px, env(safe-area-inset-right)); }
-  .climb button { width: 48px; height: 48px; }
-  #toast, body.street-view #toast { top: 66px; }
-  .fly-tip, .years-tip { bottom: auto; top: 66px; }
-  .dir-panel, .years { top: 64px; max-height: calc(100vh - 64px - var(--dock-top, 60px) - 8px); }
-  #places { top: 62px; height: auto; bottom: calc(var(--dock-top, 60px) + 6px); }
-  .campus-pop:popover-open { grid-template-columns: repeat(3, 1fr); }
-  .campus-pop { width: min(520px, 94vw); }
-  #storiesPanel:popover-open { grid-template-columns: 1fr 1fr; }
-}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

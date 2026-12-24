@@ -19,7 +19,7 @@ import { BUILD } from './buildings.js';
 import { HDR } from '../../shared/engine/light.js';
 import { inRing } from './catalog.js';
 import { inCore, MAPPED, GRID } from './ground.js';
-import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
+import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell, CUT, CUT_GL } from './cells.js';
 import { NOT_TREES } from './data/canopy.js';
 import { BALLPARKS } from './data/history.js';
 
@@ -295,12 +295,12 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
   const patch = (m, bark = false) => {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uBreeze = breeze;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uBreeze = breeze;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
+        .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
         .replace('#include <color_vertex>', bark ? '#include <color_vertex>\n  vColor = vec3(1.0); vBark = aBuv;' : '#include <color_vertex>')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          float tk = clamp((uYear - aYear) / 15.0, 0.0, 1.0);
+          float tk = cutAway(instanceMatrix[3].xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0);      // (rooted beyond the model's edge: not drawn)
           ${fadeV.replace('FOOT', 'instanceMatrix[3].xyz')}
           transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
           // Bend in world space so random tree rotations do not reverse the wind.
@@ -481,11 +481,11 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide });
   for (const m of [mat, depth]) {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uEye;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec3 aBase, aTint; attribute vec4 aDim; attribute float aYear, aTop; uniform float uYear; uniform vec3 uEye; varying float vFar; varying vec3 vTint;')
+        .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute vec3 aBase, aTint; attribute vec4 aDim; attribute float aYear, aTop; uniform float uYear; uniform vec3 uEye; varying float vFar; varying vec3 vTint;')
         .replace('#include <uv_vertex>', `#include <uv_vertex>\n  vMapUv = vec2((uv.x + aDim.w) / ${NV.toFixed(1)}, uv.y); vTint = aTint;`)
-        .replace('#include <begin_vertex>', `float tk = clamp((uYear - aYear) / 15.0, 0.0, 1.0);
+        .replace('#include <begin_vertex>', `float tk = cutAway(aBase.xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0);
           vFar = distance(aBase, uEye);
           float gk = tk < 0.01 || vFar < ${(F0 - 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
           vec3 transformed = aBase + vec3(position.x * aDim.x, mix(position.y * aDim.y, aDim.z, aTop), position.z * aDim.x) * gk;`);
