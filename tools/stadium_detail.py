@@ -140,9 +140,10 @@ def goals(name,start,end,kind):
             pts=[(0,foot-s*(1-cos(i*pi/12)),2.07+.98*sin(i*pi/12)) for i in range(7)]
             for a,b in zip(pts,pts[1:]): beam(color,a,b,.176,n=10)
 
-goals('goal-H',1925,1945,'H')
-goals('goal-H-postwar',1952,1961,'H')
-goals('goal-fork',1974,1975,'fork')
+# Each form is carried on to the next one a picture shows; the stadium's card says so.
+goals('goal-H',1925,1952,'H')
+goals('goal-H-postwar',1952,1974,'H')
+goals('goal-fork',1974,1985,'fork')
 goals('goal-single',1985,2003,'single')
 goals('goal-modern',2003,99999,'single')
 kit('border',2025,reach=345,turn=.154)

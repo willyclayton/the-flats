@@ -2,21 +2,21 @@
   {
     "file": "goal-H.glb",
     "mode": "add",
-    "to": 1945,
+    "to": 1952,
     "distance": 340,
     "from": 1925
   },
   {
     "file": "goal-H-postwar.glb",
     "mode": "add",
-    "to": 1961,
+    "to": 1974,
     "distance": 340,
     "from": 1952
   },
   {
     "file": "goal-fork.glb",
     "mode": "add",
-    "to": 1975,
+    "to": 1985,
     "distance": 340,
     "from": 1974
   },

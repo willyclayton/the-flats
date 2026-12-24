@@ -16,6 +16,29 @@ import { obb } from './buildings.js';
 
 const centroidOf = (r) => r.reduce((a, p) => [a[0] + p[0] / r.length, a[1] + p[1] / r.length], [0, 0]);
 
+// outlines filled and laid on the ground: cut into pieces under 1.6 m so that they follow it
+function drape(rings, at) {
+  const pos = [];
+  const cut = (a, b, c) => {
+    const e = [[a, b, c], [b, c, a], [c, a, b]].map((t) => [Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]), t]).sort((p, q) => q[0] - p[0])[0];
+    if (e[0] > 1.6) { const [p, q, r] = e[1], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; cut(p, m, r); cut(m, q, r); return; }
+    pos.push(...at(...a), ...at(...b), ...at(...c));
+  };
+  for (const ring of rings) {
+    const v = ring.map(([x, z]) => new THREE.Vector2(x, z));
+    if (v.length > 1 && v[0].distanceTo(v[v.length - 1]) < 0.01) v.pop();
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(v, [])) {
+      const A = [v[i].x, v[i].y], B = [v[j].x, v[j].y], C = [v[k].x, v[k].y];
+      const up = (B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) > 0;
+      if (up) cut(A, B, C); else cut(A, C, B);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) {
   const group = new THREE.Group(); group.name = 'landmarks';
   const timed = [];
@@ -139,17 +162,17 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
-    // Paving only inside the north apron. Follow the grade under the rakers.
-    const apron = new THREE.PlaneGeometry(96, 35, 64, 24).rotateX(-Math.PI/2);
-    const v = apron.attributes.position;
-    for (let i=0;i<v.count;i++) {
-      const x = 151 + v.getX(i), z = -89 + v.getZ(i);
-      v.setXYZ(i,x-F.cx,terrain.heightAt(x,z)-gy+.095,z-F.cz);
-    }
-    apron.computeVertexNormals();
-    const pavement = new THREE.Mesh(apron,finish(concrete,true));
+    // the paving north of the field: under the stand's rakers, and the plaza beyond it in its mapped
+    // outline (the ground's own paint is too coarse for its edges). Laid over the grade in small pieces.
+    const plaza = (osm?.areas || []).filter((a) => a.c === 'plaza').map((a) => a.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale]))
+      .find((r) => r.some(([x, z]) => Math.hypot(x - 183, z + 138) < 4));
+    const slabs = [[[103, -106.5], [133, -106.5], [133, -114.5], [200.8, -114.5], [200.8, -112], [199, -106.5], [199, -71.5], [103, -71.5]]];
+    if (plaza) slabs.push(plaza);
+    const pavement = new THREE.Mesh(drape(slabs, (x, z) => [x - F.cx, terrain.heightAt(x, z) - gy + 0.13, z - F.cz]), finish(concrete.clone(), true));
+    Object.assign(pavement.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    pavement.receiveShadow = true;
     world.add(pavement);
-    add(pavement,2003,99999,.01).castShadow = false;
+    add(pavement, 2003, 99999, 0.01).castShadow = false;
     buildBowl(STADIUM.stands, frame, add, seats, F, stadiumOutlines);
   }
 
