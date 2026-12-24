@@ -1,0 +1,281 @@
+# Grant Field / Bobby Dodd Stadium: accuracy audit, 1905 to 2026
+
+24 December 2026. The stadium only (stands, field, track, lights, press boxes, the North Avenue
+front). The model as it is in `gatech/js/data/stadium.js`, `STADIUM` in `gatech/js/data/history.js`,
+`gatech/js/stadium.js`, `grantArchitecture.js` and `gatech/models/models.json` was checked against the
+evidence bank and against three measured sources. Nothing in the model was changed: this is the list
+of what is right, what is wrong and what cannot be told.
+
+Frame: x east, z south, metres from Tech Tower. Heights are above the playing surface.
+
+## How it was checked
+
+| Check | Against | Tool |
+|---|---|---|
+| Every piece's first and last year | `chronology.md`, `observations-repo.md`, `observations-archives.md` | read |
+| What a visitor sees in each year | 22 years rendered from the air (`tests/grant_views.js`), 5 straight down | looked at |
+| The stands since 2002, and the three older ones that still stand | the 2018 lidar survey (`gatech/data/lidar.json`) | `node tools/grant_lidar_check.mjs [year]` |
+| Stand fronts, the field, the north end | Fulton County photographs of 2000, 2003, 2018, 2022 (`tools/aerial_crop.py`, 0.1 and 0.3 m a pixel; not redistributed) | overlay by eye, good to about 1 m on the ground |
+| The stadium of 1947-57 | the traced aerial of 1 March 1949 (`rectified/1949-gsu-aerial.trace.json`) | distances from traced points to the model's lines |
+| The stands of 1911 | `rectified/1911-sanborn.trace.json` | boxes compared |
+| Row counts | seats recorded for each stand, at 18 in a seat and 1.2 m an aisle | arithmetic on the model's own lines |
+
+Verdicts: **right** (agrees with a source of the time or a measurement), **off** (a measured or
+photographed fact says otherwise), **unsourced** (drawn, but no source gives it), **gap** (stood, by
+the evidence, and is not drawn), **open** (sources disagree or nothing was read).
+
+## 1. The findings that matter most
+
+Ranked by how wrong the picture is for a visitor.
+
+1. **No floodlights from 1932 to 1946.** The model takes the lights of 1929 away in 1932. Steel
+   lattice towers with banks of eight lamps stand on both sides in The Blue Print 1933
+   (`img/bp1933-high-view.jpg`), and the digests have them in the 1936, 1938 and 1945 seasons, three
+   in use at night in 1939, a row of masts behind the west stand on 1 December 1945. The Alumnus of
+   1929 prints their number and height: "8 eighty-foot towers, four on each side of the stadium".
+   The model's are 19 m posts with six lamps each, called illustrative; the source gives 24 m
+   lattice towers. East side 1947-49: no lights in the model either.
+2. **The west lower stand of 1947 is two different stands in the model, and neither is the one
+   that stands.** It was not rebuilt in 2003 (HSR 2020), yet in 2003 the model moves its front 5.6 m
+   toward the field (x 139.5 to 145.1), shortens it and changes its rake. The survey and the
+   photographs of 2000 and 2018 put the front at x 140.5-141.5 in both years, the stand at
+   z -50 to 79.5 (model: -50 to 68 before 2003, -41.5 to 70.5 after), rising 0.39 m a metre for 21 m
+   and then 0.51 (model: 0.47 and 0.61 before 2003, 0.45 after). From 2003 the model is a median
+   3.0 m too high over the whole stand.
+3. **Both old upper decks stand too far toward the field.** West (1967): the survey has its front
+   edge at about x 107.5 and its back at about x 85.5; the model has x 115.1 to 90.8, so it overhangs
+   the lower stand by 7 m too much and stops 5 m short behind. It is also 7 m too far north
+   (survey z -51 to 84.5; model -60.5 to 79.5). East (1962): front edge at about x 229.5, back past
+   x 250; the model has 224.1 to 245.7 and sits a median 2.4 m too high. In 2003 the model lifts the
+   west deck's front row from 14 m to 18 m: the deck did not move; 18 m fits the survey better at
+   the back, and neither fits at the front (survey: about 24 m at x 107).
+4. **The north upper deck of 2003 is 19 m short at its east end and has no north-west wing.** The
+   photographs of 2018 and 2022 show it straight from about x 130 to x 218, with a wing turning
+   south-west down to about x 95. The model is a rectangle x 103 to 199. The cause: the survey grid
+   is cut to OpenStreetMap's stadium outline, which stops at x 200 there, and the deck's length was
+   read off the cut grid. The cut for the Fanning Center (2024) is therefore taken off the wrong
+   end point (model: x 199 to 167).
+5. **The rebuilt lower stands are too close to the field and about 2.4 m too high.** Fronts on the
+   2018 photograph: north z -45.4, south z 73.8, east x 210.4. Model: -41.55, 70.45, 209.1, so 3.9,
+   3.4 and 1.3 m too close. The model's north and south fronts stand on the end lines of the field
+   (z -40.4 and 69.3).
+6. **2002 is drawn with the new stands round the old field.** The lower east, north and south
+   stands of 2002 are set round the field's present middle (177.1, 14.45), but the paint stays at
+   the old middle (180.5, 24.7) until 2003: 9 m of the south end zone lie under the new south seats.
+7. **The running track is gone a season early.** `track47` ends in 1985; the photograph of
+   11 October 1985 shows six lanes round the field. Its removal is not recorded, so it should show
+   through 1985.
+8. **The north stand of 1958 is gone a season early.** `north58` ends at 2001.0, so the 2001 season
+   has an open north end. It stands on the county photograph of 2000 (x 150 to 215, z -64.5 to -39),
+   and ground was broken on 23 November 2001, after the season. `rectified/README.md` said the 2000
+   photograph shows it gone: that was wrong and is corrected.
+9. **The horseshoe's closed end is drawn as a semicircle; it was flatter.** On the 1949 trace the
+   side stands and the track run straight to about z 80-84 and the end is a half-ellipse (33.2 by
+   22 m at the track's inner edge). The model starts the curve at z 71. Traced points lie a median
+   3.0 m and up to 5.2 m from the model's front row, the track's inner edge up to 4.4 m: outside the
+   2 m that `how: 'measured'` promises. The west and east stands are 11.5 m and 8.5 m short at
+   their south ends for the same reason.
+10. **Too few rows in the stands of 1924, 1925, 1947 and 1958.** See 3.5. The east stand has 31
+    rows; a count on the 1933 photograph gives about 37, and its 9,684 seats need about 40. The west
+    stand of 1947 has 31 rows for 13,051 seats, which need about 45: the 1949 trace shows the upper
+    tier running back under the press gallery (seats to x 120, portals 116-120, the gallery
+    106-115.6), where the model has six rows.
+11. **No stand at all in 1913.** The wooden stands of the 1911 map go in 1913 and the concrete
+    stand comes in 1914. The first game on Grant Field was played on 27 September 1913. What stood
+    that season is not known; the picture of an empty field is not evidence either.
+12. **The north end before 1958 is shown in two sample years only** (1925, 1950). Photographs have
+    bleachers there in November 1925, in 1944, on 1 December 1945 and 2 October 1948; texts in 1950
+    and 1952-57. Off season the ground was open (aerials of 1949, 1952, 1955). The model's bleachers
+    start at z -62 and rise north; the photographs put them on the track's north curve (z -31 to -63).
+13. **The south stand has no cross-aisle and no vomitories.** Photographs of 1929, 1939 and 1985
+    and the vertical of about 1940 show a cross-aisle with hooded vomitories (three in view in 1929,
+    about six in 1985).
+14. **No scoreboard before 2009.** Photographs: on a frame over the north bleachers (1925), at field
+    level in the curve (about 1935), on the gymnasium's wall (1944, 1948), on top of the south curve
+    (1958 to 1985), at the top of the north stand (1962, about 1973), on the Wardlaw Center's roof
+    (1995). None is drawn, by choice (`architecture.md`). Likewise no goalposts in 1913-24, 1945-51,
+    1961-73, 1975-84.
+
+## 2. Year by year
+
+| Years | The model shows | The evidence | Verdict |
+|---|---|---|---|
+| 1905-1910 | open ground | bleachers and a fence by January 1905, sizes not recorded; the 1908 campus map draws outlines on the west, north and east edges (not registered) | right to draw nothing; the 1908 map is unused |
+| 1911-1912 | four timber stands from the Sanborn map, the grandstand roofed | boxes agree within 2 m, except the east seats: 9 m deep on the map, 4.8 m in the model, front 3 m too far east. Also on the map and not drawn: "PLATFORM 12' HIGH", the 12 ft board fence | right; rows and heights unsourced |
+| 1913 | the field, no stand | first game 27 September 1913 | gap (finding 11) |
+| 1914-1924 west | concrete stand, 23 rows, 108 m, whole from 1914; cover of 21 bays with a glazed press box under it from 1915; three brick stairs | half ready for 1914, whole by 1915 (which half not recorded). Rows, tread, riser, brick ends: HSR. 5,640 seats: the model's lines give 5,190. Roof on posts in photographs dated 1914-15: 14 posts counted (1914-15, 1920), HSR says 21 bays. Press box in 1920: a small hut ON the roof near the middle (also on the roof in 1933) | stand right; length placed; press box unsourced and against the photographs; roof bays open; south end was open concrete steps (1920), drawn as a wall |
+| 1914-1924 east | timber stand, 14 rows, 80 m | HSR: timber, "1913-1914". Photographs of the 1915 and 1916 seasons show no stand on the other side, only a rail; a long low unroofed bank by 1919-20 | start year open; size unsourced (marked placed) |
+| 1914-1924 other | no track, no south seats | the 1915 bird's-eye drawing has an oval track and a diamond; old wooden stands at the south were cleared in March 1925 | gap (no shape known) |
+| 1925-1946 | east (1924) and south (1925) concrete stands, North Avenue front and towers, track, wooden south-west link, north bleachers in 1925 only | dates right. See findings 9, 10, 13. Arcade: 28 arches in the model, 24 counted on the straight in 1952. A booth on the east stand's top rear near midfield (1933, 1945, 1951, 1952) is not drawn. The link is recorded in 1944; its start in 1925 is assumed | dates right; shapes off as listed |
+| 1929-1946 lights | eight posts 1929-31, none after | finding 1 | off |
+| 1929 | loudspeaker bank on the south wall, this year only | one photograph, 1929 | right |
+| 1945-46 | plain end zones | diamond-hatched end zones on 1 December 1945; the model hatches 1947-57 | off (start), end year unsourced |
+| 1947-1957 | new west stand, press gallery, two round ramps, three concrete light masts, chute, new track | opened 27 September 1947. Stand depth, gallery, portals (every 23.6 m), ramps, masts (0.14, 0.44, 0.73 of the length) agree with the 1949 trace and the 1952 aerial within 2.5 m. Gallery: two glazed levels and a roof deck in photographs of 1947 and 1958; one level of 3.1 m in the model | plan right; rows and south end off (2, 9, 10) |
+| 1950-1961 east lights | four lattice towers behind the east stand from 1950 | "1950" is a bid list for a deck that was not built; a lattice tower in 1951; single-shaft towers in the 1952 aerial | start year unsourced; type open |
+| 1958-2000 | north stand, 61 m, 28 rows | finished for 1958. On the 1962 photograph: four sections, four vomitories, a steel trestle at its east end. On the 2000 photograph x 150-215, z -64.5 to -39 (model x 150-211, z -61.6 to -40). 5,700 seats recorded; the model's lines give 3,440 | date right; placed within 4 m; rows off; end off (finding 8) |
+| 1962-2002 | east upper deck, 30 rows, eight sections; lamp racks on its rim | 1962 right. Position: finding 3. A concrete tower with a ring of lamps stands beside the deck in 1964; racks are first seen about 1973 | deck date right, place off; lights 1962-72 unsourced |
+| 1967-2002 | west upper deck, 12 bays, 7 vomitories, three gantries; press level the whole length | 1967 right (Wikipedia: 1968). Position: finding 3. Press box under the deck for about 40% of its length (aerial of about 1973) | date right; place off; press level off |
+| 1971-1994 | green synthetic field | April 1971; grass from 1995 rests on Wikipedia | right |
+| 1985 | south stand, no track | finding 7 | off |
+| 1986-2001 | no south stand; aluminium east benches from 1986; Wardlaw front from 1988 | demolition from December 1985; benches 25 July 1986; Wardlaw 1986-88 in the sources. The 2000 photograph shows no seats at the south. The field in 2000: goalposts at z -33.4 and 75.1, so its middle was at about z 20.9, not 24.7 | right; field 3.8 m too far south by 2000 (when it moved is not known) |
+| 2001 | open north end | finding 8 | off |
+| 2002 | new lower east, north, south; old west; old field | finding 6. Whether the field had moved by the 2002 season was not read in a source of the time | off as drawn |
+| 2003-2023 | today's bowl | findings 2 to 5. Seats by the model's lines: about 44,800 against 55,000 | off in place, by 2 to 19 m |
+| 2009 on | south video board, ribbon boards | Wikipedia only (low) | open |
+| 2020 on | synthetic turf; dark end zones from 2025 | announcement of 2020; photograph of 2025 | right |
+| 2024 on | north upper deck cut by 32 m at the east | sections 217-219 removed (Wikipedia); no plan or survey read | unsourced width; wrong end point (finding 4) |
+
+## 3. The measurements
+
+### 3.1 The 2018 lidar survey
+
+`node tools/grant_lidar_check.mjs 2018` and `... 2002`. Model minus survey, metres, over the cells
+where both have a stand.
+
+| Stand | Model of 2003 on: median (10th to 90th) | Model of 2002: median |
+|---|---|---|
+| west lower | +3.0 (+2.5 to +8.4) | +1.1 |
+| west upper deck | +0.5 (-20.7 to +2.7) | -0.6 |
+| east lower | +2.4 (+1.7 to +4.3) | +2.3 |
+| east upper deck | +2.4 (+0.2 to +2.9) | +2.3 |
+| north lower | +2.5 (+1.9 to +3.1) | +2.2 |
+| north upper deck | -1.3 (-7.9 to 0.0) | not built |
+| south seats | +2.4 (+0.7 to +3.0) | +2.4 |
+
+The large negative tails are the backs of the decks, which the model stops short of. Read off the
+survey's cross-sections (grid 1.5 m, smoothed over about 4 m, so edges are good to about 2 m):
+
+| What | Survey | Model |
+|---|---|---|
+| west lower: front, rake | x 141; 0.39 to x 120, then 0.51 | 145.1; 0.45 (2003 on) |
+| west upper: front edge, top row, back; length | x 107.5 at about 24 m; x 90 at 34 m; x 85.5; z -51 to 84.5 | 115.1 at 19 m; 90.8 at 34 m; 91; z -60.5 to 79.5 |
+| east upper: front edge, back; length | x 229.5; beyond 250; z -48.5 to 78.5 | 224.1; 245.7; z -53.5 to 76.5 |
+| north lower: rake | 0.35 | 0.38 |
+| north upper: front edge, top | z -75; z -107 at 34.5 m | -69.6; -103 at 33 m |
+
+The west deck's 27 rows fit the surveyed 17.5 m at a tread of about 0.65 m; the model uses 0.9.
+The east deck's 30 rows fit 20.5 m at about 0.68 m; the model uses 0.72.
+
+The survey grid is masked by OpenStreetMap's stadium outline and by the pitch: it says nothing
+north of z -63 east of x 200, and nothing lower than 0.6 m.
+
+### 3.2 The county photographs
+
+- 2018, 0.1 m a pixel: the painted field matches the model's (177.1, 14.45) within 0.5 m. Stand
+  fronts: west x 140.5-141, east 210.4, north z -45.4, south z 73.8.
+- 2000: west front x 140, east front 218.6 (model 220.6), the north stand as in finding 8, no
+  south seats, no track; cars parked on the old track's west straight. Goalposts at (181.2, -33.4)
+  and (180.5, 75.1).
+- 2018 and 2022: the north upper deck as in finding 4. Tall roofs lean up to 3 m on these
+  photographs; the figures above are for the ground or allow for it.
+
+### 3.3 The aerial of 1 March 1949
+
+| Traced | Model | Difference |
+|---|---|---|
+| west stand 105 to 140.5 by -50 to 79.5 | 105.2 to 139.5 by -50 to 68 | south end 11.5 m short |
+| its gallery 106-115.6, portals at z -37, -13.5, 11.5, 35 | gallery 105.2-114.9, portals -38.2, -14.6, 9, 32.6 | within 2.5 m |
+| east stand 220.3 to 246.5 by -48 to 79.5; walk at x 232.4; portals every 19.5 m from z 8 | 220.6 to 246.1 by -49.5 to 71; walk 231.2-232.8; every 19.6 m from z 8 | south end 8.5 m short; rest within 1.5 m |
+| south stand's front, 13 points | arc about (180.5, 71), r 41 | median 3.0 m, worst 5.2 m |
+| south stand's back, 15 points | arc about (178, 63), r 67 | median 1.0 m, worst 3.0 m |
+| track's inner edge, south end and north curve | two half circles of 33.2 m on straights z -22.3 to 71.7 | up to 4.4 m and 3.2 m; traced straights run z -31 to 84 |
+| ramps, chute, towers on North Avenue | the same boxes | right |
+
+### 3.4 The Sanborn map of 1911
+
+Grandstand, the U of open seats and the north seats agree within 2 m. East seats: 245-254 by 41-82
+on the map; the model's are 248-252.8 by 40-82.
+
+### 3.5 Seats
+
+Seats the model's own lines hold (18 in a seat, 1.2 m an aisle, vomitories taken out) against the
+seats recorded for the same stand. At 16 in a seat the model's figures rise by an eighth.
+
+| Stand | Model | Recorded | Share |
+|---|---|---|---|
+| west 1914-46 | 5,190 | 5,640 (1916), 5,460 painted numbers | 92% |
+| east 1924 | 6,980 | 9,684 (1950) | 72% |
+| south 1925 | 8,090 | 10,898 (1950), 12,000 (1985) | 74% |
+| west 1947 | 7,060 | 13,051 (1950) | 54% |
+| north 1958 | 3,440 | "5,700 plus" (1958); 4,105 (Wikipedia) | 60% |
+| east deck 1962 | 7,640 | 44,000 to 52,300: 8,300 added | 92% |
+| west deck 1967 | 7,590 | 7,339 | 103% |
+| all, 2003 | 44,790 | 55,000 | 81% |
+| north deck's cut, 2024 | 2,430 | 3,087 | 79% |
+
+The decks and the first west stand come out right, so the method holds; the concrete stands of
+1924-58 are short of rows, the west stand of 1947 by about a third.
+
+## 4. Dates, piece by piece
+
+| Piece | Years in the model | Verdict |
+|---|---|---|
+| `grand11`, `court11`, `north11`, `east11` | 1911-1912 | start is "on the map of 1911": right. End: not recorded; a roofed timber stand is in a photograph of "about 1912-13" |
+| `west13`, `westStairs` | 1914-1946 | right (whole footprint from 1914 is a stated choice) |
+| `cover15` | 1915-1946 | a roof is on photographs the archive dates "1914-15", so 1915 may be a season late; there in 1933; end not shown by a picture |
+| `east14` | 1914-1923 | start open (see 2) |
+| `east24` / `east86` | 1924-1985 / 1986-2001 | right |
+| `south25`, `front25`, towers | 1925-1985.95 | right; the front's own end is not recorded |
+| `track25` | 1925-1946 | "by March 1925" is right; a track is drawn on the 1915 bird's-eye |
+| `woodLink25` | 1925-1946 | recorded in 1944 only: start unsourced. Whether concrete replaced it in 1947 is not confirmed; the model draws concrete seating there from 1947 |
+| `temporaryNorth1925`, `temporaryNorth1950` | 1925, 1950 | each right for its year; see finding 12 |
+| `earlyLights29` | 1929-1931 | start right, end off (finding 1) |
+| `southPA29` | 1929 | right |
+| `west47`, ramps | 1947-2002 | right; the stand is the same one after 2003 (finding 2) |
+| `press47`, `masts47` | 1947-1966.9 | right (demolition from 28 November 1966; towers wrecked early 1967) |
+| `chute47` | 1947-1957 | on the 1949 aerial; its end is assumed (the north stand of 1958) |
+| `track47` | 1947-1984 | end off by a season (finding 7) |
+| field hatch | 1947-1957 | there in 1945 and 1952; both ends unsourced |
+| `towers50` | 1950-1961 | start unsourced (see 2); "down for the construction" in 1962: right |
+| `north58` | 1958-2000 | end off by a season (finding 8) |
+| `east62`, `racks62` | 1962-2002 | deck right; racks placed from a picture of about 1973 |
+| `west67`, `press67`, `gantries67` | 1967 on | right |
+| synthetic turf | 1971-1994, 2020 on | right |
+| `South end glazing` (Wardlaw) | 1988 on | sources give 1986, 1987, 1988 |
+| `E`, `N`, `S` 2002; `W`, `W2`, `E2`, `N2` 2003 | | right, but the field does not move with them (finding 6); `W`, `W2`, `E2` are not new stands |
+| `poles05`, `racks03` | 2005 on, 2003 on | first photograph that shows them: right |
+| video board, ribbon boards | 2009 on | Wikipedia only |
+| `N2 2024` | 2024 on | year right, shape unsourced |
+| goalposts (kits) | H 1925-44 and 1952-60, fork 1974, single 1985-2002, modern 2003 on | each is a window a picture proves; the gaps between are blank |
+
+`STADIUM.stands` still lists six stands from before 2002 (W 1913, N 1958-1995 and so on). Nothing
+draws them; their years are stale.
+
+## 5. Drawn without a source
+
+Stated as conjecture in `architecture.md` or in the data, and confirmed as such here: the glazed
+press box of 1915; rows and heights of every timber stand; the timber east stand's size; the
+south-west link's shape; the bleachers' position and rows; the lights' layout in 1929; the east
+tower of the North Avenue front (copied from the west one); glazing, rails, steel sections and
+bracing of the decks; the modern street fronts beyond the photographed bays; the 1971 turf's green.
+
+Not stated anywhere as conjecture: the field's place before 1947 (179, 24.7: moved "a number of
+feet", by how much is not recorded); 0.76 m treads in the stands of 1924-58; the east stand's seat
+boards "painted dark".
+
+## 6. Words in the app
+
+- The stadium's card and `HOLDS` give "about 30,000" for 1925. The Technique of 18 September 1925
+  prints 26,183; 30,000 is the HSR and Wikipedia.
+- The tour's last stop says "the stadium as the 2018 lidar survey measured it". Section 3.1 says
+  how far that holds.
+- The card says the stands before 2003 "are drawn from the pictures of their years". True of the
+  plan; not of the rows (3.5) or the horseshoe's end (3.3).
+- The milestone of 1905 and the tour's first stop are right about what is not known.
+
+## 7. Corrected in the documents with this audit
+
+- `rectified/README.md`: the 2000 photograph shows the north stand of 1958 standing, not gone.
+- `chronology.md`, "Not found": the floodlight towers' number and height in 1929 ARE recorded
+  (`catalog-repo.json`, `alum1929-floodlights-text`). Not edited there; noted here.
+
+## 8. Not checked
+
+- The Blender scene `models/Bobby-Dodd.blend` (made from the same data: the same findings apply).
+- Colours, materials, crowds, sound, clothing (`game-day.md`).
+- Heights of any stand before 1962: no source measures one.
+- The 1949 photograph itself and the 57 archive pictures seen only at contact size: the caches are
+  not in this container, so the digests' words were taken as written. One picture was looked at
+  again (`img/bp1933-high-view.jpg`: towers and the hut on the west roof confirmed).
+- The county photographs of 2005-2017 and 2019-2021, and any picture of the bowl after the 2024 cut.
+- The buildings round the field (gymnasium, armory, Wardlaw, Edge, Moore): outside this audit.

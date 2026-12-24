@@ -13,7 +13,8 @@ campus, the yearbook, directions, rides or stories back.
 conjecture, `game-day.md` the crowds, turf and lights. Run `node tests/grant_model.mjs` after changing it. The app
 can also swap in a hand-made `.glb` by year (`gatech/js/models.js`, `gatech/models/README.md`); none is used.
 
-Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
+Read before stadium work: `evidence/grant-field/accuracy-audit.md` (what is wrong in the model, year by year, measured
+24 December 2026), `evidence/grant-field/chronology.md` (dates, and where sources disagree),
 `gatech/js/data/stadium.js` (each piece and how far to trust its shape), `docs/playbook.md` (the
 method). `docs/campus-guidebook.md` is the original's long how-to: code comments cite its sections,
 but much of it is about the campus and is no longer here.
