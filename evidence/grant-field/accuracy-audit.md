@@ -327,3 +327,34 @@ compared with the ground under it. What was changed:
 - The decks of 1962, 1967 and 2003: each frame a braced bent (ties and a diagonal a storey between its
   columns), columns and rakers heavier with height, the slab's underside concrete. That they stand on
   open frames is from the photographs (architecture.md); the sections and the bracing are not recorded.
+
+## Aisles, stair mouths and ways onto the field (24 December 2026)
+
+Until now every stand's aisles were painted at an even spacing counted from one mark, and its stair mouths
+half a spacing off them, so mouths sat in the middle of sections. They are now measured, stand by stand, off
+the county's photographs at 0.15 m a pixel (`tools/aerial_crop.py 80 -120 260 150 --res 0.15`), and cut through
+the steps as wells with walls (`aisles`, `voms.at` in `data/stadium.js` and `data/history.js`; `mouthParts` in
+`stadium.js`). Stands near the ground are good to 0.3 m; an upper deck leans on a photograph, so the whole
+set of its mouths is good to about 1.5 m though their spacing is good to 0.5 m.
+
+| stand | years | aisles | mouths | from |
+|---|---|---|---|---|
+| west, 1947 | 1947- | ten, 11.7 m apart, z -37.8 to 67.5 (eleven sections) | five, 3 m by 5 m, on the cross-aisle at aisles 1, 3, 5, 7, 9 | 2018 |
+| east, 1924 | 1924-2001 | thirteen, 9.75 m apart from z 8 | six on the cross-aisle, on every second aisle | 1949 plan; aisles seen again in 2000 |
+| north, 1958 | 1958-2000 | x 174.7 and 190.1 | four slots 1.7 m wide, z -58.5 to -53.6, at x 156.6, 172.8, 191.9, 207.8 | 2000 |
+| east deck, 1962 | 1962- | through each mouth | eight, 14.6, 14.6, 19.6, 13.8, 19.6, 14.6, 14.6 m apart | 2000, 2010, 2022 |
+| west deck, 1967 | 1967- | through each mouth | seven, 19 m apart | 2010, 2022 |
+| east lower, 2002 | 2002- | 10.6 m apart outside the gold chairs (z -9 to 37.9) | two of 2.2 m at z -1.1 and 29.5; at midfield a way 3.4 m wide down to the second row | 2018 |
+| north lower, 2002 | 2002- | x 150.9, 164.6, 178.6, 191.6, 202.5; a cross-aisle at z -65 to -63.3 | two of 4.2 m above the cross-aisle, x 150.6 and 178.4; a way onto the field 3.7 m wide at x 203 to 206.6 | 2018 |
+| south, 2002 | 2002- | x 153.1, 165.4, 181.9, 198.4 | two of 2 m at x 181.9 and 198.4; a stair from the second row at x 165.4 | 2018 |
+| north deck, 2003 | 2003- | x 136 to 204.2; a cross-aisle at z -83.4 to -81.7 | four of 4.2 m above it, x 136.2, 161.3, 189.2, 204.7, and one on the wing | 2018 |
+
+The photograph of 2018 is joined from two flights across the decks near z 38: mouths south of the join sit
+3 m off on it, so the decks are measured on 2000, 2010 and 2022 instead. The south stand's west end is the
+photograph's too (front from x 145.2, slanted), with the paved way onto the field beside it.
+
+Open: the north-west corner (a paved way from the field's corner runs under a corner block of seats set at
+45 degrees; the model still has the north stand's end mitred across it); the south-east corner's three facets;
+the mouths of the south curve of 1925 (nine counted, their aisles not measured: still evenly spaced, mouths
+between aisles); the 1913 stand's stairs; the white cover over the north-east way; every gate on the street
+side after 1985 except those the kits already carry.

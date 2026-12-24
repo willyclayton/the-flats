@@ -197,7 +197,7 @@ def rows_of(rows,tread,riser,y0,front,walks={},steeper=None):
         o+=tread
     return out
 
-def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),chairs=None,frames=False,clip=None):
+def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),chairs=None,frames=False,clip=None,aisles=None,mouths=()):
     P=[Vector(p) for p in line]
     seg=[]
     for a,b in zip(P,P[1:]):
@@ -220,6 +220,17 @@ def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),ch
             gap=(a.lerp(b,t)-Vector(mark)).length
             if gap<best: best,zero=gap,S[i]+(b-a).length*t
     zero-=off
+    # measured aisles and stair mouths (data/stadium.js, data/history.js: `aisles`, `voms.at`): each a point
+    # brought to the line; a mouth is (point, first row, rows, width)
+    def sof(q):
+        best,out=1e9,0
+        for i,(a,b) in enumerate(zip(P,P[1:])):
+            t=max(0,min(1,(Vector(q)-a).dot(b-a)/(b-a).length_squared))
+            gap=(a.lerp(b,t)-Vector(q)).length
+            if gap<best: best,out=gap,S[i]+(b-a).length*t
+        return out
+    A=[sof(q) for q in aisles] if aisles is not None else None
+    M=[(sof(q),r0,n,w) for q,r0,n,w in mouths]
     def at(u,d):
         i=max(0,min(len(P)-2,max(k for k in range(len(P)-1) if S[k]<=u or k==0)))
         if u<0 or u>total:                      # (a mitred end runs on straight)
@@ -244,9 +255,14 @@ def benches(line,inner,tread,prof,aisle=14,mark=None,off=0,vom=None,mit=(0,0),ch
             for a,b in prev:
                 if a<c-radius: spans.append((a,min(b,c-radius)))
                 if b>c+radius: spans.append((max(a,c+radius),b))
-        for k in range(-30,31):
-            cut(zero+(k+.5)*aisle,.71)
-            if vom and vom[0]<=r<vom[0]+vom[1]: cut(zero+k*vom[2],1.81)
+        if A is None:
+            for k in range(-30,31):
+                cut(zero+(k+.5)*aisle,.71)
+                if vom and vom[0]<=r<vom[0]+vom[1]: cut(zero+k*vom[2],1.81)
+        else:
+            for a in A: cut(a,.71)
+        for u,r0,n,w in M:
+            if r0<=r<r0+n: cut(u,w/2+.4)
         for a,b in spans:
             while clip and b-a>.5 and not clip(at(b,d)): b-=.3
             while clip and b-a>.5 and not clip(at(a,d)): a+=.3
@@ -284,22 +300,32 @@ def row_kit(name,year,end,focus,turn,*args,**kw):
 # The west stand of 1947 (aluminium benches from 2003) and the two old decks: in the map's own axes, as
 # their pieces in data/stadium.js. Kit coordinates: east and north of today's midfield (177.1, 14.45).
 K=lambda x,z:(x-177.1,14.45-z)
+KZ=lambda x,zs:[K(x,z) for z in zs]
+KX=lambda z,xs:[K(x,z) for x in xs]
 row_kit('west',2003,99999,[-56,8,0],0,[K(140.6,-50),K(140.6,77.5)],(0,0),.76,
-        rows_of(37,.76,.32,.1,.6,{25:1.3},(25,.4)),11.75,K(140.6,11),vom=(25,8,23.5))
+        rows_of(37,.76,.32,.1,.6,{25:1.3},(25,.4)),aisles=KZ(140.6,[-37.8,-26.1,-14.4,-2.7,9,20.7,32.4,44.1,55.8,67.5]),
+        mouths=[(K(140.6,z),25,6,3) for z in (-37.8,-14.4,9,32.4,55.8)])
+WU=[-40.5,-21.5,-2.5,16.5,35.5,54.5,73.5]
 row_kit('west-upper',2003,99999,[-78,28,0],0,[K(107.3,-51),K(107.3,84.5)],(0,0),.62,
-        rows_of(26,.62,.37,22.4,1.1),19.36,vom=(8,4,19.36),frames=True)
+        rows_of(26,.62,.37,22.4,1.1),aisles=KZ(107.3,WU),mouths=[(K(107.3,z),7,6,3) for z in WU])
+EU=[-40.1,-25.6,-11,8.6,22.4,42,56.6,71.1]
 row_kit('east-upper',2003,99999,[63,18,0],0,[K(230.9,78.5),K(230.9,-48.5)],(0,0),.67,
-        rows_of(30,.67,.44,10.15,1.1),15.875,off=7.9375,vom=(10,5,15.875),frames=True)
+        rows_of(30,.67,.44,10.15,1.1),aisles=KZ(230.9,EU),mouths=[(K(230.9,z),10,6,3) for z in EU])
 # The stands of 2002-03, in the pitch's axes (STADIUM in data/history.js).
 row_kit('east',2002,99999,[42,3,0],.154,[(33.3,-59.35),(33.3,59.85)],(0,0),.9,
-        rows_of(19,.9,.29,0,.1),mit=(1,1),chairs=(59.35,23))
-row_kit('south',2002,99999,[0,3,-67],.154,[(-36.3,-59.35),(33.3,-59.35)],(0,0),.9,
-        rows_of(16,.9,.31,0,.2),mit=(0,1))
+        rows_of(19,.9,.29,0,.1),mit=(1,1),chairs=(59.35,23.45),
+        aisles=KZ(215,[-35.5,-25,-14.3,-9,-1.1,13.9,29.5,37.9,43.3,53.9,64.8]),
+        mouths=[(K(215,-1.1),5,4,2.4),(K(215,13.9),2,7,3.4),(K(215,29.5),5,4,2.4)])
+row_kit('south',2002,99999,[0,3,-67],.154,[(-31.9,-59.35),(33.3,-59.35)],(0,0),.9,
+        rows_of(16,.9,.31,0,.2),mit=(.33,1),aisles=KX(76,[153.1,165.4,181.9,198.4]),
+        mouths=[(K(165.4,76),2,8,2),(K(181.9,76),6,4,2),(K(198.4,76),6,4,2)])
 row_kit('north',2002,99999,[0,6,73],.154,[(33.3,59.85),(-36.3,59.85)],(0,0),.9,
-        rows_of(30,.9,.28,0,.9,steeper=(17,.42)),mit=(1,1))
+        rows_of(28,.9,.28,0,.9,{20:1.7},steeper=(17,.5)),mit=(1,1),aisles=KX(-50,[150.9,164.6,178.6,191.6,202.5]),
+        mouths=[(K(150.6,-50),20,6,4.2),(K(178.4,-50),20,6,4.2),(K(204.8,-50),0,8,3.7)])
 for start,end,east in [(2003,2024,218),(2024,99999,186)]:
     row_kit('north-'+str(start),start,end,[-10,25,106],.154,[K(east,-75.9),K(136,-75.9),K(119.6,-67.75),K(116.9,-66.4)],(0,0),.82,
-            rows_of(38,.82,.44,16.56,1.1),mit=(0,.33),
+            rows_of(36,.82,.48,16.56,1.1,{7:1.7}),mit=(0,.33),aisles=KX(-75.9,[x for x in (136,148.6,161.2,175.2,189.2,204.2) if x<east-3]),
+            mouths=[(K(x,-75.9),7,4,4.2) for x in (136.2,161.3,189.2,204.7) if x<east-3]+[(K(117,-66.4),7,4,4.2)],
             # (the wing's back corner is cut off: the same line as the stand's rim)
             clip=lambda q:21*(q.x+177.1-95)+17.5*(14.45-q.y+85)>12)
 

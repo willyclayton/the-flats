@@ -51,12 +51,14 @@ function seatsOf(mesh, fill) {
     const al0 = A[a] + (A[c] - A[a]) * T, al1 = A[b] + (A[d] - A[b]) * T, lo = Math.min(al0, al1), hi = Math.max(al0, al1);
     if (hi - lo < 0.05) continue;
     const every = N[a * 4] > 0.5 ? N[a * 4] : 14, vr = N[a * 4 + 1], vn = N[a * 4 + 2], ve = N[a * 4 + 3];
+    const K = g.attributes.aKnot?.array, ks = K ? K[a * 2 + 1] : 0, k0 = K ? K[a * 2] + (K[c * 2] - K[a * 2]) * T : 0, k1 = K ? K[b * 2] + (K[d * 2] - K[b * 2]) * T : 0;
     f.set(P[a * 3] - P[c * 3], 0, P[a * 3 + 2] - P[c * 3 + 2]).transformDirection(M);
     const yaw = Math.atan2(f.x, f.z);
     for (let k = Math.floor(lo / 0.5); k * 0.5 < hi; k++) {
       const al = (k + 0.5) * 0.5;
       if (al < lo || al >= hi) continue;
-      if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.5 / every) continue;                                 // an aisle
+      if (ks > 0.5) { const kc = k0 + (k1 - k0) * (al - al0) / (al1 - al0); if (Math.abs(fr(kc + 0.5) - 0.5) * ks < 0.75) continue; }   // an aisle, measured
+      else if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.5 / every) continue;                            // an aisle
       if (ve > 0.5 && row >= vr && row < vr + vn && Math.abs(fr(al / ve + 0.5) - 0.5) * ve < 1.75) continue;    // a tunnel's mouth
       if (hash(row, k) > fill) continue;
       const t = (al - al0) / (al1 - al0), at = (i) => { const p = P[a * 3 + i] + (P[b * 3 + i] - P[a * 3 + i]) * t, s = P[c * 3 + i] + (P[d * 3 + i] - P[c * 3 + i]) * t; return p + (s - p) * T; };

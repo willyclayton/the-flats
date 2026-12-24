@@ -943,19 +943,44 @@ export const STADIUM = {
     // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
     // decks of 1962 and 1967 were not rebuilt: they are in data/stadium.js for all their years)
     // Rakes measured: east 0.32, south 0.34, north 0.31 for 15 m and 0.47 above. Treads are not measured.
-    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03' },
-    { side: 'N', y: 2002, rows: 30, out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.42 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03' },
-    { side: 'S', y: 2002, rows: 16, out: 59.35, shift: -1.5, tread: 0.9, riser: 0.31, front: 0.2, len: 69.6, mitre: [0, 1], key: 'S03' },
+    // Aisles and stair mouths off the county's photograph of 2018 (0.15 m a pixel; the lower stands are near the
+    // ground and do not lean on it). East: aisles 10.6 m apart outside the block of gold chairs (z -9 to 37.9), which has
+    // a mouth 2.2 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide that
+    // runs down to the second row
+    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03',
+      aisles: [-35.5, -25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9, 64.8].map((z) => [215, z]),
+      voms: { rail: true, row: 5, rows: 4, w: 2.4, at: [[215, -1.1], [215, 13.9, { row: 2, rows: 7, w: 3.4 }], [215, 29.5]] } },
+    // North: a cross-aisle 1.7 m wide at z -65 to -63.3 and two mouths 4.2 m wide and 5.4 m deep above it, at x 150.6
+    // and 178.4; the rows above and below it are not counted (three steep rows below it and eight above keep the
+    // survey's heights)
+    { side: 'N', y: 2002, rows: 28, out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
+      walks: [{ after: 20, w: 1.7 }], aisles: [150.9, 164.6, 178.6, 191.6, 202.5].map((x) => [x, -50]),
+      // (and at the east end of the front a way onto the field 3.7 m wide through the first eight rows, x 203 to 206.6:
+      // under a white cover on the photograph, which is not drawn)
+      voms: { rail: true, row: 20, rows: 6, w: 4.2, at: [[150.6, -50], [178.4, -50], [204.8, -50, { row: 0, rows: 8, w: 3.7, tunnel: true }]] } },
+    // South: aisles at x 153.1, 165.4, 181.9 and 198.4; a mouth 2 m wide on each of the last two (z 79 to 82.4) and at
+    // x 165.4 a stair 2 m wide from the second row up (z 75.2 to 82.4)
+    // (its west end: the front from x 145.2, the end running out to x 139.5 at the back; a paved way 5 m wide
+    // between it and the west stand)
+    { side: 'S', y: 2002, rows: 16, out: 59.35, shift: 0.7, tread: 0.9, riser: 0.31, front: 0.2, len: 65.2, mitre: [0.33, 1], key: 'S03',
+      aisles: [153.1, 165.4, 181.9, 198.4].map((x) => [x, 76]),
+      voms: { rail: true, row: 6, rows: 4, w: 2, at: [[165.4, 76, { row: 2, rows: 8 }], [181.9, 76], [198.4, 76]] } },
     // The free-standing north upper deck. Its front edge on the survey: straight along z -75.9, then at
     // x 136 a wing turned 27 degrees to the south-west as far as (116.9, -66.4), its end cut at 45 degrees out to
     // x 99 and the back corner cut off from there to (106, -100) (the survey's edges); the first row 18.5 m
     // above the field, 0.54 m a metre up to 34.5 m. Its east end (x 218) is off the county's photographs
-    // of 2018 and 2022: the survey's grid is cut at x 200 there. Rows are not measured: 38 as before
-    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
+    // of 2018 and 2022: the survey's grid is cut at x 200 there. A cross-aisle 1.7 m wide at z -83.4 to -81.7 and
+    // above it four mouths 4.2 m wide at x 136.2, 161.3, 189.2 and 204.7 and one on the wing (photograph of 2018).
+    // Rows are not measured: 36 and the aisle fill the depth
+    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 36, y0: 16.56, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
+      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2, 189.2, 204.2].map((x) => [x, -75.9]),
+      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [189.2, -75.9], [204.7, -75.9], [117, -66.4]] },
       line: [[218, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
     // NE removal for Fanning. Keep the west end fixed. Width inferred from two
     // sections plus part of a third, not a post-construction survey.
-    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 38, y0: 16.56, tread: 0.82, riser: 0.44, topWalk: 2.5, bay: 8,
+    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 36, y0: 16.56, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
+      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2].map((x) => [x, -75.9]),
+      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [117, -66.4]] },
       line: [[186, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
   ],
 };

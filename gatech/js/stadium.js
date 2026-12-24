@@ -31,15 +31,16 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};
     sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; attribute vec2 aKnot; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan; vKnot = aKnot;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
           float seat = vLook.x, back = vLook.y;
-          float aisleEvery = vPlan.x > 0.5 ? vPlan.x : 14.0;
+          float aisleEvery = vKnot.y > 0.5 ? vKnot.y : vPlan.x > 0.5 ? vPlan.x : 14.0;
+          float aisleU = vKnot.y > 0.5 ? vKnot.x + 0.5 : vAlong / aisleEvery;   // (measured aisles: whole at each)
           bool seating = vRow.y > 0.15;
           if (vRow.y > 0.5) {
             // treads in rows
@@ -194,8 +195,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float section = hCrowd(vec2(floor(vAlong / 3.6), floor(vRow.x)));
             c *= 1.0 - 0.24 * shadow + (section - 0.5) * 0.095 * detail;
             // the aisles: stepped concrete along the stand
-            float al = abs(fract(vAlong / aisleEvery + 0.5) - 0.5) * 2.0;
-            float fa = fwidth(vAlong / aisleEvery);
+            float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
+            float fa = fwidth(aisleU);
             float aw = 1.0 - 1.26 / aisleEvery;                           // an aisle about 1.2 m wide
             c = mix(c, vec3(0.6, 0.59, 0.56) * (seat > 1.5 && seat < 2.5 ? 0.75 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
             // vomitories: the dark mouths of the tunnels through the stand (vPlan: first row, rows, spacing)
@@ -217,7 +218,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float rid = floor(vRow.x - 0.0005), rr = vRow.x - rid;
             bool below = !onTread || rr < 0.3;                 // (the one sitting a row down)
             float own = below ? rid - 1.0 : rid;
-            float al = abs(fract(vAlong / aisleEvery + 0.5) - 0.5) * 2.0;
+            float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
             vec2 cell = vec2(own, floor(vAlong / 0.5));
             float h = hCrowd(cell), h2 = hCrowd(cell + 17.0), h3 = hCrowd(cell + 31.0), h4 = hCrowd(cell + 53.0);
             float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
@@ -408,6 +409,35 @@ function rayToLine(p, n, line) {
 export function sweepStand(pts, centre, groundAt, spec) {
   const first = pts[0];
   pts = orient(pts, centre);
+  // aisles: [[x, z], ...] and voms.at: [[x, z], ...]: measured places of the aisles and of the stair
+  // mouths (off a photograph), each brought to the nearest point of the line; the line gets a point at
+  // each, and the aisles are then counted between them instead of every `aisle` metres
+  let aisleS = null, mouthS = null;
+  if (spec.aisles || spec.voms?.at) {
+    const proj = (q) => {
+      let best = Infinity, at = 0, acc = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const ex = pts[i + 1][0] - pts[i][0], ez = pts[i + 1][1] - pts[i][1], l = Math.hypot(ex, ez) || 1;
+        const t = Math.max(0, Math.min(1, ((q[0] - pts[i][0]) * ex + (q[1] - pts[i][1]) * ez) / (l * l)));
+        const d = Math.hypot(pts[i][0] + ex * t - q[0], pts[i][1] + ez * t - q[1]);
+        if (d < best) { best = d; at = acc + l * t; }
+        acc += l;
+      }
+      return at;
+    };
+    aisleS = (spec.aisles || []).map(proj).sort((a, b) => a - b);
+    // (a mouth may carry its own { row, rows, w }: [x, z, { ... }])
+    mouthS = (spec.voms?.at || []).map((q) => ({ row: spec.voms.row, rows: spec.voms.rows, w: spec.voms.w ?? 3, ...(q[2] || {}), s: proj(q) })).sort((a, b) => a.s - b.s);
+    const all = [...aisleS, ...mouthS.map((m) => m.s)].sort((a, b) => a - b), out = [pts[0]];
+    let acc = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const ex = pts[i + 1][0] - pts[i][0], ez = pts[i + 1][1] - pts[i][1], l = Math.hypot(ex, ez) || 1;
+      let last = acc;
+      for (const u of all) if (u > last + 0.05 && u < acc + l - 0.05) { out.push([pts[i][0] + ex * (u - acc) / l, pts[i][1] + ez * (u - acc) / l]); last = u; }
+      out.push(pts[i + 1]); acc += l;
+    }
+    pts = out;
+  }
   const N = offsets(pts, centre);
   const n = pts.length;
   // skew: [first end, last end] (as the line is given): the end is cut on a slant, each metre of depth
@@ -450,8 +480,18 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const at = (i, o) => [pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o];
   const seat = spec.seat ?? SEAT.concrete, back = spec.back ?? BACK.wall, bay = spec.bay ?? 6;
   const aisle = spec.aisle ?? 14, vom = spec.voms || null;
-  const pos = [], row = [], along = [], look = [], plan = [];
-  const push = (x, y, z, r0, r1, al, lk) => { pos.push(x, y, z); row.push(r0, r1); along.push(al); look.push(seat, lk[0], lk[1], lk[2]); plan.push(aisle, vom ? vom.row : 0, vom ? vom.rows : 0, vom ? vom.every : 0); };
+  const pos = [], row = [], along = [], look = [], plan = [], knot = [];
+  const push = (x, y, z, r0, r1, al, lk, kc = 0, ks = 0) => { pos.push(x, y, z); row.push(r0, r1); along.push(al); look.push(seat, lk[0], lk[1], lk[2]); plan.push(aisle, vom ? vom.row : 0, vom ? vom.rows : 0, vom && !vom.at ? vom.every : 0); knot.push(kc, ks); };
+  // measured aisles: a count that is whole at each aisle, and the width of the section there (aKnot)
+  const knotOf = (sv, mid) => {
+    const A = aisleS, m = A ? A.length : 0;
+    if (!m) return [0, 0];
+    if (mid < A[0]) { const d = Math.max(A[0], 0.5); return [-0.5 * (A[0] - sv) / d, 2 * d]; }
+    if (mid >= A[m - 1]) { const d = Math.max(total - A[m - 1], 0.5); return [m - 1 + 0.5 * (sv - A[m - 1]) / d, 2 * d]; }
+    let k = 0; while (k < m - 2 && mid >= A[k + 1]) k++;
+    return [k + (sv - A[k]) / (A[k + 1] - A[k]), A[k + 1] - A[k]];
+  };
+  const mouthU = mouthS && mouthS.length ? mouthS.map((m) => ({ ...m, u: m.s - zero + (vom.offset ?? 0), hw: m.w / 2 })) : null;
   const quad = (A, B, C, D) => { for (const v of [A, C, B, B, C, D]) push(...v); };
   const deck = !!spec.deck;
   const yFascia = (spec.y0 ?? 0) + (spec.front ?? 1.1) - (spec.fascia ?? 1.5);
@@ -505,23 +545,28 @@ export function sweepStand(pts, centre, groundAt, spec) {
           const H = Math.max(0.5, pr.rim - gB[e]);
           r0 = y - gB[e]; r1 = 0; lk = [back, bay, H]; al = sb[e] - sbRun / 2;
         }
-        return [x, y, z, r0, r1, al, lk];
+        const [kc, ks] = isBack ? [0, 0] : knotOf(s[j] + slant[j] * q.o, (s[i] + s[i + 1]) / 2);
+        return [x, y, z, r0, r1, al, lk, kc, ks];
       };
       // Split each affected row into quads so both the tread and the
       // crowd generator stop at the cheeks of the stairwell.
-      const rowIndex = b.kind === 'tread' ? b.row-1 : b.kind === 'riser' ? b.row : -1;
-      if (deck && vom && vom.hole !== false && rowIndex >= vom.row && rowIndex < vom.row+vom.rows) {
+      const rowIndex = b.kind === 'tread' ? b.row-1 : b.kind === 'riser' ? b.row : isFoot ? -1 : -2;   // (-1: the front wall, cut by a tunnel)
+      if (vom && (mouthU ? mouthU.some((m) => rowIndex >= (m.tunnel ? -1 : m.row) && rowIndex < m.row+m.rows) : deck && vom.hole !== false && rowIndex >= vom.row && rowIndex < vom.row+vom.rows)) {
         const lo=sf[i], hi=sf[i+1];
         const sample=(q,u)=>{
           const left=v(q,i), right=v(q,i+1), t=(u-lo)/(hi-lo);
-          for (const j of [0,2,5]) left[j]+=t*(right[j]-left[j]);
+          for (const j of [0,2,5,7]) left[j]+=t*(right[j]-left[j]);
           return left;
         };
         let start=lo;
         const span=end=>{
-          if (end>start) quad(sample(a,start),sample(a,end),sample(b,start),sample(b,end));
+          if (end>start+0.01) quad(sample(a,start),sample(a,end),sample(b,start),sample(b,end));
         };
-        for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) {
+        if (mouthU) for (const m of mouthU) {
+          if (rowIndex < (m.tunnel ? -1 : m.row) || rowIndex >= m.row+m.rows || m.u+m.hw<=lo || m.u-m.hw>=hi) continue;
+          span(Math.max(lo,m.u-m.hw));
+          start=Math.min(hi,m.u+m.hw);
+        } else for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) {
           span(u-1.51);
           start=u+1.51;
         }
@@ -559,11 +604,12 @@ export function sweepStand(pts, centre, groundAt, spec) {
   g.setAttribute('aAlong', new THREE.Float32BufferAttribute(along, 1));
   g.setAttribute('aLook', new THREE.Float32BufferAttribute(look, 4));
   g.setAttribute('aPlan', new THREE.Float32BufferAttribute(plan, 4));
+  g.setAttribute('aKnot', new THREE.Float32BufferAttribute(knot, 2));
   g.computeVertexNormals();
   const backLine = [];
   for (let i = 0; i < n; i++) { const d = spanInfo[Math.min(i, n - 2)].pr.depth; backLine.push(at(i, d)); }
   const outline = [...pts.map((p) => [p[0], p[1]]), ...backLine.slice().reverse()];
-  return { geo: g, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N };
+  return { geo: g, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
 }
 
 // a box swept along a line (a press box on a stand's rim, a wall, a fence): from `o0` to `o1`
@@ -715,7 +761,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(bank,p);
     } else if (p.kind === 'stand') {
       const pts = linePoints(p.line).map(rel);
-      const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null };
+      const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null, aisles: p.aisles ? p.aisles.map(rel) : null, voms: p.voms?.at ? { ...p.voms, at: p.voms.at.map((q) => [...rel(q), q[2]]) } : p.voms };
       const up = liftOf(p), gAt = up ? (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy - up : groundAt;
       const st = sweepStand(pts, c, gAt, spec);
       st.geo.dispose(); st.geo = null;
@@ -725,29 +771,10 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const S = stands[p.id];
       const tread = p.tread ?? 0.76, riser = p.riser ?? 0.4;
       const geos = [];
-      // vomitories: a pair of wing walls at each mouth (the stair well between them is painted dark)
-      if (p.voms && p.voms.walls !== false) {
-        const v = p.voms;
-        const walkBefore = (r) => (p.walks || []).filter((w) => w.after <= r).reduce((q, w) => q + w.w, 0);
-        const o0 = v.row * tread + walkBefore(v.row), y0 = (p.y0 ?? 0) + (p.front ?? 1.1) + v.row * riser;
-        const h = v.h ?? 2.2, len = Math.min(v.rows * tread, h / riser * tread);
-        for (let k = Math.ceil(S.sf[0] / v.every); k * v.every <= S.sf[S.sf.length - 1]; k++) {
-          const q = along(S, k * v.every);
-          for (const side of [-1.5, 1.5]) {
-            // a wall 0.3 m thick, from the mouth back to where the seats reach its top
-            const w = new THREE.BoxGeometry(0.3, h, len);
-            w.rotateY(Math.atan2(q.nx, q.nz));
-            w.translate(q.x + q.tx * side + q.nx * (o0 + len / 2), y0 + h / 2, q.z + q.tz * side + q.nz * (o0 + len / 2));
-            geos.push(w);
-          }
-          // and a lintel over the back of the mouth
-          const lt = new THREE.BoxGeometry(3.3, 0.35, 0.5);
-          lt.rotateY(Math.atan2(q.nx, q.nz));
-          lt.translate(q.x + q.nx * (o0 + len), y0 + h - 0.1, q.z + q.nz * (o0 + len));
-          geos.push(lt);
-        }
-      }
-      if (geos.length) hold(new THREE.Mesh(mergeBoxes(geos), concrete), p);
+      const wells = [];
+      mouthParts(S, p, geos, wells);
+      if (wells.length) hold(named(new THREE.Mesh(mergeBoxes(wells), wellDark), 'Stair wells'), p);
+      if (geos.length) hold(named(new THREE.Mesh(mergeBoxes(geos), concrete), 'Stair mouths'), p);
       if (p.deck && S.sf.at(-1) - S.sf[0] > 3) {
         const len = S.sf.at(-1) - S.sf[0], q = along(S,(S.sf[0] + S.sf.at(-1)) / 2);   // (the middle, wherever the aisles are counted from)
         const truss = deckFrame(p,len,S.depth,S.top);
@@ -915,6 +942,53 @@ function clipLine(pts, f0, f1) {
   return out;
 }
 
+const named = (m, name) => { m.name = name; return m; };
+// A stand's stair mouths: a pair of cheek walls and a lintel at each (into `walls`); where the mouths are
+// measured ones, cut through the steps, also the well's floor and the dark way in under the seats behind
+// it (into `wells`). S: what sweepStand returned; p: the stand's record
+const wellDark = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 1 });
+const bowlConcrete = new THREE.MeshStandardMaterial({ color: 0xb4b0a6, roughness: 0.9 });
+function mouthParts(S, p, walls, wells) {
+  const v = p.voms;
+  if (!v || v.walls === false) return;
+  const tread = p.tread ?? 0.76, riser = p.riser ?? 0.4, L = S.pts, sf = S.sf;
+  const along = (u) => {
+    let i = 0; while (i < L.length - 2 && sf[i + 1] < u) i++;
+    const sl = Math.hypot(L[i + 1][0] - L[i][0], L[i + 1][1] - L[i][1]) || 1, tx = (L[i + 1][0] - L[i][0]) / sl, tz = (L[i + 1][1] - L[i][1]) / sl, d = u - sf[i];
+    return { x: L[i][0] + tx * d, z: L[i][1] + tz * d, tx, tz, nx: -tz, nz: tx };
+  };
+  const walkBefore = (r) => (p.walks || []).filter((w) => w.after <= r).reduce((q, w) => q + w.w, 0);
+  const rise = (r) => { let y = 0; for (let k = 0; k < r; k++) y += p.steeper && k >= p.steeper.from ? p.steeper.riser : riser; return y; };
+  const at = S.mouths ?? (() => { const out = []; for (let k = Math.ceil(sf[0] / v.every); k * v.every <= sf[sf.length - 1]; k++) out.push({ u: k * v.every, row: v.row, rows: v.rows, hw: 1.5 }); return out; })();
+  for (const m of at) {
+    // (tunnel: true: a way through the front rows at the field's level, the front wall cut with it)
+    const o0 = m.row * tread + walkBefore(m.row), y0 = m.tunnel ? (p.y0 ?? 0) : (p.y0 ?? 0) + (p.front ?? 1.1) + rise(m.row), lift = m.tunnel ? (p.front ?? 1.1) : 0;
+    const h = v.h ?? 2.2, len = Math.min(m.rows * tread, h / (p.steeper && m.row >= p.steeper.from ? p.steeper.riser : riser) * tread), hw = m.hw;
+    const q = along(m.u), yaw = Math.atan2(q.nx, q.nz);
+    const put = (list, w, hh, d, side, y, o) => { const g = new THREE.BoxGeometry(w, hh, d); g.rotateY(yaw); g.translate(q.x + q.tx * side + q.nx * o, y, q.z + q.tz * side + q.nz * o); list.push(g); };
+    if (v.rail) {
+      // a well open to the sky: a low wall each side stepping up with the rows, and a wall across its head
+      for (let r = 0; r < m.rows; r++) {
+        const up = rise(m.row + r + 1) - rise(m.row) + 0.9 + lift;
+        for (const side of [-hw - 0.1, hw + 0.1]) put(walls, 0.2, up + 0.1, tread, side, y0 + up / 2 - 0.05, o0 + (r + 0.5) * tread);
+      }
+      const up = rise(m.row + m.rows) - rise(m.row) + 0.9 + lift;
+      put(walls, hw * 2 + 0.4, Math.max(0.3, up - 2.1), 0.2, 0, y0 + 2.1 + Math.max(0.3, up - 2.1) / 2, o0 + m.rows * tread + 0.1);
+      put(wells, hw * 2, 0.2, m.rows * tread + 0.1, 0, y0 - 0.1, o0 + m.rows * tread / 2);
+      put(wells, hw * 2, 2.1, 0.2, 0, y0 + 1.05, o0 + m.rows * tread + 0.15);
+      continue;
+    }
+    // a hooded mouth: a wall 0.3 m thick each side, from the mouth back to where the seats reach its top, and a lintel
+    const deep = S.mouths ? m.rows * tread : len;
+    for (const side of [-hw - 0.15, hw + 0.15]) put(walls, 0.3, h, len, side, y0 + h / 2, o0 + len / 2);
+    put(walls, hw * 2 + 0.6, 0.35, 0.5, 0, y0 + h - 0.17, o0 + len + 0.1);
+    if (S.mouths) {
+      put(wells, hw * 2, 0.2, deep + 0.1, 0, y0 - 0.1, o0 + deep / 2);         // the well's floor, level with the walk
+      put(wells, hw * 2, h, 0.2, 0, y0 + h / 2 - 0.2, o0 + deep + 0.15);      // the way in, under the seats
+      if (deep > len + 0.1) for (const side of [-hw - 0.1, hw + 0.1]) put(wells, 0.2, h, deep - len, side, y0 + h / 2, o0 + (len + deep) / 2);
+    }
+  }
+}
 function mergeBoxes(geos) {
   let n = 0; for (const g of geos) n += g.toNonIndexed().attributes.position.count;
   const pos = new Float32Array(n * 3); let o = 0;
@@ -1073,11 +1147,18 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
     let st, ring;
     if (upper) {
       // (the north upper deck: its front edge is a bent line, given in the map's frame)
-      const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel,rim:s.rim?.map(([x,z]) => [F.cx-x,F.cz-z])};
-      st = sweepStand(s.line.map(([x,z]) => [F.cx-x,F.cz-z]),[0,0],()=>0,spec);
+      const map = ([x,z,o]) => [F.cx-x,F.cz-z,o];
+      const spec = {...s,deck:true,seat:SEAT.aluminium,back:BACK.steel,rim:s.rim?.map(map),aisles:s.aisles?.map(map),voms:s.voms ? {...s.voms,at:s.voms.at.map(map)} : null};
+      const line = s.line.map(map);
+      st = sweepStand(line,[0,0],()=>0,spec);
       base.add(new THREE.Mesh(st.geo,seats));
-      for (let i=0;i<st.pts.length-1;i++) {
-        const [a,b] = [st.pts[i],st.pts[i+1]], len = Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const walls = [], wells = [];
+      mouthParts(st,spec,walls,wells);
+      if (walls.length) base.add(named(new THREE.Mesh(mergeBoxes(walls),bowlConcrete),'Stair mouths'));
+      if (wells.length) base.add(named(new THREE.Mesh(mergeBoxes(wells),wellDark),'Stair wells'));
+      const run0 = Math.hypot(st.pts[0][0]-line[0][0],st.pts[0][1]-line[0][1]) < 0.01 ? line : line.slice().reverse();
+      for (let i=0;i<run0.length-1;i++) {
+        const [a,b] = [run0[i],run0[i+1]], len = Math.hypot(b[0]-a[0],b[1]-a[1]);
         if (len < 5) continue;
         const run = new THREE.Group();
         run.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);
@@ -1088,16 +1169,23 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       ring = st.outline;
     } else {
       base.position.set(s.shift||0,0,s.out);
-      base.add(aisleSteps(s));
-      st = stand(s.len,s.rows,{...s,foot:9});
+      const half = s.len/2, mit = Array.isArray(s.mitre) ? s.mitre : [s.mitre||0,s.mitre||0];
+      // (measured aisles and mouths are given in the map's frame, like everything else)
+      const loc = (q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,0,q[2]]; };
+      const spec = {...s,seat:SEAT.aluminium,back:BACK.wall,topWalk:2,parapet:0,skew:mit,aisles:s.aisles?.map(loc),voms:s.voms ? {...s.voms,at:s.voms.at.map(loc)} : null};
+      st = sweepStand([[-half,0],[half,0]],[0,-50],()=>-8.4,spec);
+      base.add(aisleSteps({...s,aisleX:spec.aisles?.map((q) => q[0]),mouthX:spec.voms?.at.map((q) => ({x:q[0],row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(q[2]||{})}))}));
       if (side==='N') {
         const {aLook,aRow,position} = st.geo.attributes;
         for (let i=0;i<aLook.count;i++)
           if (position.getZ(i)>st.depth-.01) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
       }
-      if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,22.9); }
+      if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }
       base.add(new THREE.Mesh(st.geo,seats));
-      const half = s.len/2, mit = Array.isArray(s.mitre) ? s.mitre : [s.mitre||0,s.mitre||0];
+      const walls = [], wells = [];
+      mouthParts(st,spec,walls,wells);
+      if (walls.length) base.add(named(new THREE.Mesh(mergeBoxes(walls),bowlConcrete),'Stair mouths'));
+      if (wells.length) base.add(named(new THREE.Mesh(mergeBoxes(wells),wellDark),'Stair wells'));
       ring = [[-half,0],[half,0],[half+mit[1]*st.depth,st.depth],[-half-mit[0]*st.depth,st.depth]];
     }
     // Project the actual deck and mitred bowl corners through the same

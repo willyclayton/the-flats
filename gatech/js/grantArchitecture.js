@@ -289,11 +289,17 @@ export function aisleSteps(s) {
   for(let j=0; j<s.rows; j++) {
     const h = s.steeper && j>=s.steeper.from ? s.steeper.riser : s.riser, angle = -Math.atan2(h,d);
     y += h;
-    const z = j*d;
-    for(let x=s.voms?.offset ? 0 : spacing/2; x<s.len/2+Math.max(...mit)*j*d-0.7; x+=spacing) for(const side of [-1,1]) {
+    const z = j*d + (s.walks||[]).filter((w) => w.after<=j).reduce((q,w) => q+w.w,0);
+    // (measured aisles: s.aisleX, their places along the stand from its middle)
+    const xs = [];
+    if (s.aisleX) for (const x of s.aisleX) xs.push(x);
+    else for(let x=s.voms?.offset ? 0 : spacing/2; x<s.len/2+Math.max(...mit)*j*d-0.7; x+=spacing) for(const side of [-1,1]) {
       if (x===0 && side<0) continue;
       if (x>=s.len/2+mit[side<0 ? 0 : 1]*j*d-0.7) continue;
-      const u=x*side;
+      xs.push(x*side);
+    }
+    for (const u of xs) {
+      if (s.mouthX?.some((m) => Math.abs(m.x-u)<m.w/2+0.6 && j>=m.row && j<m.row+m.rows)) continue;   // (a stair mouth here)
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
       if(j%4===0 && j+3<s.rows) {
         box(u,y+0.48,z+0.15,0.055,1,0.055,steel);
