@@ -730,6 +730,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const concrete = new THREE.MeshStandardMaterial({ color: 0xb4b0a6, roughness: 0.9 });
   const steel = new THREE.MeshStandardMaterial({ color: 0x6f7376, roughness: 0.6, metalness: 0.4 });
   const timber = new THREE.MeshStandardMaterial({ color: 0x6b5b47, roughness: 0.95 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: 0.6, metalness: 0.2 }); finish(white);
   finish(concrete); finish(steel); finish(timber);
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
@@ -851,12 +852,14 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led)
+          : p.style === 'trestle' ? trestle(h, p.paint === 'white' ? white : steel, lamps, p.lamps) : p.style === 'pole' ? pole(h, steel, lamps) : latticeTower(h, steel, lamps);
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
         // (across the field; a corner's pole at the field's middle)
         // The assembly is still unparented, so aim in field coordinates.
-        if (bank) {
+        if (t.userData.face) t.rotation.y = Math.atan2(centre[0] - t.position.x, p.style === 'pole' ? centre[1] - t.position.z : 0);
+        else if (bank) {
           t.updateMatrixWorld(true);
           bank.lookAt(centre[0], 1, p.style === 'pole' ? centre[1] : t.position.z);
         }
@@ -915,14 +918,20 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const m = new THREE.Mesh(g, paved); m.receiveShadow = true;
       hold(m, p, 0.3);
     } else if (p.kind === 'ramp') {
-      // a tight round ramp at the end of a stand: a concrete drum, round-ended (a capsule in plan)
+      // a round-ended ramp at the end of a stand (a capsule in plan): a concrete deck one storey up with a solid
+      // parapet, on round columns, open beneath (the report's photographs of 2020; the print of 28 August 1967).
+      // Until 24 December 2026 it was a closed drum as high as the stand.
       const [x, z] = rel(p.at), r = p.w / 2, hs = Math.max(0, p.len / 2 - r);
-      const ring = oval(x, z, hs, r, 15);
+      const ring = oval(x, z, hs, r, 15), inner = oval(x, z, hs, r - 0.25, 15);
+      const gs = ring.map(([a, b]) => groundAt(a, b)), g0 = Math.min(...gs) - 0.5, deck = Math.max(...gs) + 3.4;
       const sh = new THREE.Shape(ring.map(([a, b]) => new THREE.Vector2(a, -b)));
-      const g0 = Math.min(...ring.map(([a, b]) => groundAt(a, b))) - 0.5;
-      const g = new THREE.ExtrudeGeometry(sh, { depth: p.top - g0, bevelEnabled: false });
-      g.rotateX(-Math.PI / 2); g.translate(0, g0, 0);
-      hold(new THREE.Mesh(g, concrete), p);
+      const slab = new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: false }); slab.rotateX(-Math.PI / 2); slab.translate(0, deck - 0.35, 0);
+      const wallSh = new THREE.Shape(ring.map(([a, b]) => new THREE.Vector2(a, -b))); wallSh.holes.push(new THREE.Path(inner.map(([a, b]) => new THREE.Vector2(a, -b)).reverse()));
+      const wall = new THREE.ExtrudeGeometry(wallSh, { depth: 1.15, bevelEnabled: false }); wall.rotateX(-Math.PI / 2); wall.translate(0, deck, 0);
+      const parts = [slab, wall];
+      const cols = oval(x, z, hs, r - 0.6, 15).filter((_, k, a) => k % Math.max(1, Math.round(a.length / 8)) === 0);
+      for (const [a, b] of cols) { const c = new THREE.CylinderGeometry(0.3, 0.3, deck - g0, 10); c.translate(a, (deck + g0) / 2, b); parts.push(c); }
+      hold(new THREE.Mesh(mergeBoxes(parts), concrete), p);
       note(ring, p, 'ramp');
     }
   }
@@ -1029,12 +1038,12 @@ function earlyBank(h,steel,lamps) {
 function pylon(h, mat, lampMat) {
   const g = new THREE.Group();
   // (a round platform with three tiers of lamps, as on the photographs of 1950, 1954 and 1958)
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, h, 14).scale(1.5, 1, 1), mat); shaft.position.y = h / 2;
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.22, 24), mat); plate.position.y = h;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, h, 14), mat); shaft.position.y = h / 2;
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.22, 24), mat); plate.position.y = h;
   const bank = new THREE.Group(); bank.position.y = h + 1.5;
   const lens = [], cage = [];
   for (let t = 0; t < 3; t++) {
-    const r = 1.95 - t * 0.12, y = h + 0.65 + t * 0.95;
+    const r = 2.15 - t * 0.12, y = h + 0.6 + t * 0.95;
     const ring = new THREE.TorusGeometry(r - 0.12, 0.05, 5, 24); ring.rotateX(Math.PI / 2); ring.translate(0, y, 0); cage.push(ring);
     for (let k = 0; k < 9; k++) { const a = (k - 4) * 0.36, l = new THREE.CylinderGeometry(0.33, 0.24, 0.34, 10); l.rotateZ(-Math.PI / 2 - 0.25); l.translate(r, 0, 0); l.rotateY(a); l.translate(0, y, 0); lens.push(l); }
   }
@@ -1046,22 +1055,117 @@ function pylon(h, mat, lampMat) {
 // a steel pole with a cluster of lamp heads at the top (the corners of today's bowl): the top
 // of the lamps at h + 1.9
 function pole(h, mat, lampMat) {
-  const g = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, h, 10), mat); shaft.position.y = h / 2;
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.0, 0.5), lampMat); bank.position.y = h + 0.4;
-  g.add(shaft, bank); g.userData.bank = bank;
-  return g;
+  const B = barsOf(), lens = [];
+  const shaft = new THREE.CylinderGeometry(0.28, 0.5, h, 10); shaft.translate(0, h / 2, 0); B.list.push(shaft);
+  for (let j = 0; j < 3; j++) B.bar([-1.8, h - 0.9 + j * 1.1, 0], [1.8, h - 0.9 + j * 1.1, 0], 0.12);     // three cross-arms
+  lampRows(4, 3, 3.6, 3.3, h - 1.3, 0.1, 0.25, 0.3, B, lens);
+  return lightGroup(B, lens, mat, lampMat, 'Floodlights');
 }
 
-// a rack of lamps on a short steel frame: on the front edge of an upper deck, or on its rim
-// (`bank`: [width, height] of the lamps, when measured; else 5.4 x 2.4 m)
-function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
-  const g = new THREE.Group();
-  for (const dx of [-bw / 2 + 0.7, bw / 2 - 0.7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.18), mat); leg.position.set(dx, h / 2, 0); g.add(leg); }
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.5), lampMat); bank.position.y = h + 0.6 + (bh - 2.4) / 2;
-  bank.add(lampFrame(bw,bh,h-0.6));
-  g.add(bank); g.userData.bank = bank;
+// ---- floodlights as built things (24 December 2026: the banks were flat boards on two sticks) ----
+// steel members between points, as one geometry
+function barsOf() {
+  const list = [], up = new THREE.Vector3(0, 1, 0);
+  const bar = (a, b, t = 0.12, w = t) => {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q = new THREE.BoxGeometry(w, d.length(), t);
+    q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()));
+    q.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); list.push(q);
+  };
+  return { bar, list, geo: () => mergeBoxes(list) };
+}
+// lamp heads in rows on a frame w wide and h high whose foot is at (0, y0, z0), leaning `lean` forward (to +z):
+// each a round reflector with its lens (the lit material) and a housing behind
+function lampRows(cols, rows, w, h, y0, z0, lean, r, B, lens) {
+  const s = Math.sin(lean), c = Math.cos(lean), at = (x, u, d = 0) => [x, y0 + u * c - d * s, z0 + u * s + d * c];
+  for (let j = 0; j < rows; j++) {
+    const u = h * (j + 0.5) / rows;
+    B.bar(at(-w / 2, u - r - 0.08), at(w / 2, u - r - 0.08), 0.09);                 // the rail the row hangs on
+    for (let i = 0; i < cols; i++) {
+      const x = -w / 2 + w * (i + 0.5) / cols;
+      const bowl = new THREE.CylinderGeometry(r, r * 0.45, r * 1.1, 10, 1, true); bowl.rotateX(Math.PI / 2 + lean + 0.2); bowl.translate(...at(x, u, 0.15)); B.list.push(bowl);
+      const face = new THREE.CircleGeometry(r * 0.93, 10); face.rotateX(lean + 0.2); face.translate(...at(x, u, 0.15 + r * 0.5)); lens.push(face);
+    }
+  }
+  for (const x of [-w / 2, w / 2]) B.bar(at(x, 0), at(x, h), 0.14);
+  for (let k = 1; k < 4; k++) B.bar(at(-w / 2 + w * k / 4, 0), at(-w / 2 + w * k / 4, h), 0.08);
+  B.bar(at(-w / 2, 0), at(w / 2, 0), 0.14); B.bar(at(-w / 2, h), at(w / 2, h), 0.14);
+  return at;
+}
+const lightGroup = (B, lens, mat, lampMat, name) => {
+  const g = new THREE.Group(), frame = new THREE.Mesh(B.geo(), mat), heads = new THREE.Mesh(mergeBoxes(lens), lampMat);
+  heads.name = name; g.add(frame, heads); g.userData.face = true;       // (the whole thing is turned to the field)
   return g;
+};
+
+// The west deck's racks of 1967 (progress prints of 25 July and 28 August 1967, the colour print of 26 August
+// 1989, the photograph of 2018): a braced steel frame over the top rows and the walk behind them, two raked
+// sides leaning to the field, and on top a lamp frame 12 m wide leaning about 10 degrees, a grated catwalk
+// behind each tier and a ladder post. `lampsOf`: [lamps a row, rows]. Origin: the foot of the front legs.
+function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false) {
+  const B = barsOf(), lens = [], W = 9, back = -7, y1 = 1.6, lean = 3, bw = 12, bh = 6;
+  for (const x of [-W / 2, W / 2]) {
+    B.bar([x, 0, 0], [x, y1, 0], 0.22); B.bar([x, y1, back], [x, y1, 0], 0.22);                // the base, over the seats
+    B.bar([x, y1, back], [x, h, back + lean], 0.22); B.bar([x, y1, -2], [x, h, -2 + lean], 0.22);  // the raked legs
+    B.bar([x, h, back + lean], [x, h, 1.2], 0.2);
+    B.bar([x, y1, back], [x, h, -2 + lean], 0.1); B.bar([x, y1, -2], [x, h, back + lean], 0.1);  // and their cross
+    B.bar([x, y1 + 0.2, back], [x, -2.4, back - 0.5], 0.2);                                       // the bracket down the back of the deck
+  }
+  for (const [y, z] of [[y1, back], [y1, 0], [h, back + lean], [h, -2 + lean], [(y1 + h) / 2, back + lean / 2]]) B.bar([-W / 2, y, z], [W / 2, y, z], 0.18);
+  B.bar([-W / 2, y1, back], [W / 2, y1, 0], 0.09); B.bar([W / 2, y1, back], [-W / 2, y1, 0], 0.09);
+  B.bar([-W / 2, y1, back], [W / 2, h, back + lean], 0.09); B.bar([W / 2, y1, back], [-W / 2, h, back + lean], 0.09);
+  const at = led ? lampRows(cols, rows, bw, 1.5, h + bh - 1.5, 1.2 + (bh - 1.5) * 0.17, 0.17, 0.2, B, lens) : lampRows(cols, rows, bw, bh, h, 1.2, 0.17, Math.min(0.36, bh / rows * 0.36), B, lens);
+  if (led) for (const x of [-bw / 2, bw / 2]) B.bar([x, h, 1.2], [x, h + bh - 1.5, 1.2 + (bh - 1.5) * 0.17], 0.14);
+  for (let t = 0; t < 3; t++) {                                                                  // the catwalks and their rails
+    const y = h + 0.2 + t * 2, z = 1.2 + (y - h) * 0.17 - 0.75;
+    const deck = new THREE.BoxGeometry(bw, 0.05, 0.8); deck.translate(0, y, z); B.list.push(deck);
+    B.bar([-bw / 2, y + 1, z - 0.4], [bw / 2, y + 1, z - 0.4], 0.05);
+    for (let k = 0; k <= 6; k++) { const x = -bw / 2 + bw * k / 6; B.bar([x, y, z - 0.4], [x, y + 1, z - 0.4], 0.05); B.bar([x, y - 0.5, z + 0.5], [x, y, z - 0.4], 0.06); }
+  }
+  B.bar([0, h, 0], [0, h + bh + 0.6, 0], 0.16);                                                  // the ladder post
+  for (let y = h + 0.4; y < h + bh; y += 0.4) B.bar([-0.25, y, 0], [0.25, y, 0], 0.03);
+  void at;
+  return lightGroup(B, lens, mat, lampMat, led ? 'LED floodlights' : `${cols * rows} floodlights`);
+}
+
+// The east deck's racks (the game photograph of 1962-66, the vertical of 1968, Techwood Drive in 2013): an
+// open steel trestle on the rear rail, a platform with a rail, two rows of large floodlights, a ladder.
+function trestle(h, mat, lampMat, [cols, rows] = [10, 2]) {
+  const B = barsOf(), lens = [], W = 5.6, D = 2.2, bw = 10;
+  for (const x of [-W / 2, W / 2]) for (const z of [-D, 0]) B.bar([x, 0, z], [x, h, z], 0.18);
+  const n = Math.max(2, Math.round(h / 2.6));
+  for (let k = 0; k < n; k++) {
+    const a = h * k / n, b = h * (k + 1) / n;
+    for (const z of [-D, 0]) { B.bar([-W / 2, b, z], [W / 2, b, z], 0.1); B.bar([-W / 2, a, z], [W / 2, b, z], 0.07); B.bar([W / 2, a, z], [-W / 2, b, z], 0.07); }
+    for (const x of [-W / 2, W / 2]) { B.bar([x, b, -D], [x, b, 0], 0.1); B.bar([x, a, -D], [x, b, 0], 0.07); }
+  }
+  const deck = new THREE.BoxGeometry(bw, 0.08, D + 0.6); deck.translate(0, h, -D / 2); B.list.push(deck);
+  for (const x of [-bw / 2, bw / 2]) B.bar([x, h, -D / 2], [(x > 0 ? 1 : -1) * W / 2, h - 2, -D / 2], 0.1);     // the platform's brackets
+  B.bar([-bw / 2, h + 1.05, -D - 0.3], [bw / 2, h + 1.05, -D - 0.3], 0.05);
+  for (let k = 0; k <= 5; k++) { const x = -bw / 2 + bw * k / 5; B.bar([x, h, -D - 0.3], [x, h + 1.05, -D - 0.3], 0.05); }
+  lampRows(cols, rows, bw, 2.8, h + 0.15, 0.2, 0.2, 0.42, B, lens);
+  for (const x of [-0.25, 0.25]) B.bar([W / 2 + x * 0 + 0.3 + x, 0, -D], [W / 2 + 0.3 + x, h + 1, -D], 0.05);   // the ladder
+  for (let y = 0.4; y < h + 1; y += 0.4) B.bar([W / 2 + 0.05, y, -D], [W / 2 + 0.55, y, -D], 0.03);
+  return lightGroup(B, lens, mat, lampMat, `${cols * rows} floodlights`);
+}
+
+// The east stand's towers of 1947 (the commencement print of 1950-55, the game photographs of 1947 and 1950):
+// a square shaft of angle steel 2.1 m a side, crossed in panels, a ladder up one face, and a box cage two and
+// a half times as wide at the top with three rows of eight lamps on its field face.
+function latticeTower(h, mat, lampMat) {
+  const B = barsOf(), lens = [], w = 1.05, hh = 3.4, top = h - hh, n = Math.round(top / 2.4), cw = 2.9, cd = 1.45;
+  const P = (k, y) => [[-1, 1, 1, -1][k % 4] * w, y, [-1, -1, 1, 1][k % 4] * w];
+  for (let k = 0; k < 4; k++) {
+    B.bar(P(k, 0), P(k, top), 0.14);
+    for (let i = 0; i < n; i++) { const a = top * i / n, b = top * (i + 1) / n; B.bar(P(k, b), P(k + 1, b), 0.07); B.bar(P(k, a), P(k + 1, b), 0.06); B.bar(P(k + 1, a), P(k, b), 0.06); }
+  }
+  for (const x of [-0.25, 0.25]) B.bar([x, 0, -w - 0.1], [x, top, -w - 0.1], 0.05);
+  for (let y = 0.4; y < top; y += 0.4) B.bar([-0.25, y, -w - 0.1], [0.25, y, -w - 0.1], 0.03);
+  const floor = new THREE.BoxGeometry(cw * 2, 0.1, cd * 2); floor.translate(0, top, 0); B.list.push(floor);
+  for (const x of [-cw, cw]) for (const z of [-cd, cd]) B.bar([x, top, z], [x, h, z], 0.1);
+  for (const y of [top + 1.1, h]) { for (const z of [-cd, cd]) B.bar([-cw, y, z], [cw, y, z], 0.08); for (const x of [-cw, cw]) B.bar([x, y, -cd], [x, y, cd], 0.08); }
+  for (const x of [-cw, cw]) B.bar([x, top, 0], [Math.sign(x) * w, top - 2.2, 0], 0.08);
+  lampRows(8, 3, cw * 2, hh, top, cd, 0.08, 0.3, B, lens);
+  return lightGroup(B, lens, mat, lampMat, 'Twenty-four floodlights');
 }
 
 // Local x runs along a row. At the north end positive x points west.

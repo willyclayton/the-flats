@@ -621,8 +621,17 @@ export const LOST = [
     note: 'The first permanent residence hall, finished in 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
   // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
   // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
-  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
-    ring: [[221, -120], [248, -120], [248, -110], [244, -110], [244, -55.5], [220.5, -55.5], [220.5, -110], [221, -110]],
+  // (its parts on the oblique photographs of 1949-51, a commencement print of 1950-55 and the vertical of 22 November
+  // 1968, Georgia Tech Archives: a long drill hall under a low gable, light walls; a flat block across the north
+  // end; a white flat block of three storeys at the south end against the east stand; a lower strip along the
+  // west side. The outline is the trace of 1949; where the parts divide inside it is good to 3 m)
+  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 9, look: 'concrete', roof: 'gable', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
+    ring: [[225.7, -110], [244, -110], [244, -62], [225.7, -62]],
+    parts: [
+      { ring: [[221, -120], [248, -120], [248, -110], [221, -110]], lv: 2, roof: 'flat', what: 'the two-storey front on Third Street' },
+      { ring: [[220.5, -62], [244, -62], [244, -55.5], [220.5, -55.5]], lv: 3, roof: 'flat', what: 'the three-storey block at its south end' },
+      { ring: [[220.5, -110], [225.7, -110], [225.7, -62], [220.5, -62]], lv: 1, roof: 'flat', what: 'the low strip along its west side' },
+    ],
     note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
   { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
     ring: [[160, -118], [207, -118], [207, -87], [160, -87]],
@@ -633,6 +642,13 @@ export const LOST = [
   { id: 'aaoffice', nm: 'Athletic Association Building', y: 1941, g: 2002, gt: 'by 2003 (it is on the county aerial photograph of 2000; the north stands of 2002-03 stand on its ground)', h: 8, lv: 2, look: 'concrete', roof: 'flat',
     ring: [[111.5, -123.5], [139.5, -123.5], [139.5, -106], [111.5, -106]],
     note: 'The Athletic Association (Athletic Office) Building, 190 Third Street, at the north-west corner of Grant Field on the corner of Fowler and Third: begun in 1940, its team rooms in use from the autumn of 1941 and its offices by early 1942. Two storeys of reinforced concrete: the upper floor, level with Third Street, held the business, ticket and coaches’ offices; the lower, level with the field, the visiting teams’ rooms and a rifle range (Georgia Tech Alumnus, November 1940 and March 1942). The year it was pulled down is not recorded here. Its outline is traced from an aerial photograph of 1949.' },
+  // (a low building north of the west stand: on the vertical photograph of 22 November 1968 (Georgia Tech Archives)
+  // and the county's of 2000, where its brown hipped roof is x 128 to 138, z -91 to -67.5 beside a tree; its west
+  // side is the 1968 photograph's. What it was is not on any picture read)
+  { id: 'nwhall68', nm: 'Building north of the west stand', y: 1968, yt: 'not recorded: it stands on the aerial photograph of 22 November 1968', g: 2002, gt: 'not recorded: it is on the county aerial photograph of 2000, and the north stands of 2002-03 stand on its ground', lv: 1, look: 'concrete', roof: 'hip',
+    ring: [[119, -91], [138, -91], [138, -67.5], [119, -67.5]],
+    src: 'aerial photograph of 22 November 1968 (Georgia Tech Archives); Fulton County aerial photograph of 2000',
+    note: 'A one-storey building with a hipped roof between the west stand and the Athletic Association Building. Its name, its walls and the years it was built and pulled down are not recorded here.' },
   // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
   // county's photograph of 2000, which agree to 2 m: a north block and a wider block across its
   // south end. evidence/hill/rectified. `map`: the USGS shape this replaces, 36 m too long)

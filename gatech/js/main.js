@@ -47,9 +47,12 @@ const CONFIG = {
   id: 'the-flats', name: 'The Flats',
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
   atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45 },
-  bounds: { x0: -2100, x1: 1800, z0: -2300, z1: 2800 },
-  fly: { margin: 500, yMax: 1800, style: 'block', lock: false },   // creative-mode flight; drag to look (the mouse is never captured)
-  maxDistance: 4600,
+  // the stadium and nothing else (the owner, 24 December 2026): the view's centre stays on the stands and the
+  // streets round them, and the camera within sight of them
+  bounds: { x0: 75, x1: 285, z0: -95, z1: 135 },
+  walkBounds: { x0: 55, x1: 305, z0: -115, z1: 155 },
+  fly: { margin: 60, yMax: 320, style: 'block', lock: false },   // creative-mode flight; drag to look (the mouse is never captured)
+  maxDistance: 480,
   hour: 15.2, beforeSunset: 1.25,
   fogDensity: 0.00023,
   noFitViews: ['sideline'],

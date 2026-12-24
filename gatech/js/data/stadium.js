@@ -79,8 +79,16 @@ export const GRANT_FIELD = {
     { id: 'westRemnant', kind: 'original', y: 1947, rows: 18, how: 'placed', src: ['hsr'] },
     // Eight 80 ft towers, four a side (caption of 1929); lattice masts with two rows of four lamps on
     // the pictures of 1932 and 1945. Which four places each side: an even spread, not measured.
+    // On the east the photographs of November 1935, 1939, 1941 and 1946 (Lane Brothers and the AJC at Georgia State,
+    // Georgia Tech Archives) show three, not four: square lattice masts standing on the stand's rim, about 13 m above
+    // it, behind the first, third and fifth mouths from the north (where the towers of 1947 stand). On the west
+    // two are seen in 1939-43 on a frame that does not reach the stand's ends: the caption's four are kept there.
     { id:'earlyLights29', kind:'lights', style:'early', y:1929, g:1947, how:'placed',
-      src:['Technique 1929','Alumnus 1931'], at:[112,248].flatMap(x=>[-36,-6,24,54].map(z=>[x,z,24.4])) },
+      src:['Technique 1929','Alumnus 1931'], at:[-36,-6,24,54].map(z=>[112,z,24.4]) },
+    { id:'earlyLightsE29', kind:'lights', style:'early', y:1929, g:1935, how:'placed',
+      src:['Technique 1929','Alumnus 1931'], at:[-36,-6,24,54].map(z=>[248,z,24.4]) },
+    { id:'earlyLightsE35', kind:'lights', style:'early', y:1935, g:1947, how:'counted',
+      src:['gsu-lane-15412','gsu-ajc-12661','gsu-ajc-8639'], at:[-15,23,57].map(z=>[245,z,13,11]) },
     { id: 'southPA29', kind: 'speaker', y: 1929, g: 1940, how: 'counted', src: ['alum51024_p11_106_168'] },
     // ------------------------------------------------ the first concrete stand, 1913-1947 (west)
     // 22-24 rows of 30 in by 14 in, the first row 44-48 in above the field, about 5,500 seats (hsr);
@@ -179,7 +187,9 @@ export const GRANT_FIELD = {
     { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
     // steel floodlight towers behind the east stand: three (their shadows on bp52, all three on the aerial
     // of 1957, two on bp61; taken down for the deck). Their height is not measured
-    { id: 'towers50', kind: 'lights', y: 1950, g: 1962, how: 'measured', src: ['bp52', 'bp61', 'bp1957'], at: [[248.5, -15, 34], [248.5, 23, 34], [248.5, 57, 34]] },
+    // (three lattice towers stand behind the full east stand on a photograph the library dates 1947: Lane Brothers 1909
+    // at Georgia State; their form on a commencement print of 1950-55)
+    { id: 'towers50', kind: 'lights', y: 1947, g: 1962, how: 'measured', src: ['bp52', 'bp61', 'bp1957'], at: [[248.5, -15, 34], [248.5, 23, 34], [248.5, 57, 34]] },
 
     // ------------------------------------------------ 1958-1967: the north stand and the decks
     // the permanent north stand of 1958, over the track's north curve (bp74: a straight stand up to the
@@ -217,8 +227,12 @@ export const GRANT_FIELD = {
     // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57; the
     // county's photographs from 2006 their shadows on Techwood Drive (2000-2005 too coarse there).
     // That these are the racks of 1962 is not shown: placed from 1963 by bp74 (guidebook 4.23.1)
-    { id: 'racks62', kind: 'lights', style: 'rack', y: 1963, how: 'measured', src: ['bp74', 'lidar', 'fulton'], bank: [12, 5],
-      at: [[250.4, -20.0, 4.3, 24.4], [250.4, 23.0, 4.3, 24.4], [250.4, 57.0, 4.3, 24.4]] },
+    // Their form on a game photograph of 1962-66 (the deck up, the west stand still one tier: AJC negative 14020 at
+    // Georgia State) and the vertical of 22 November 1968: an open braced trestle on the rear rail, a platform,
+    // two rows of about ten large floodlights, a ladder; narrow white frames from Techwood Drive in 2013. The top
+    // is the survey's (33.2 m above the field). Rows and lamps after 1968 are not resolved on any picture.
+    { id: 'racks62', kind: 'lights', style: 'trestle', y: 1963, how: 'measured', src: ['bp74', 'lidar', 'fulton'], lamps: [10, 2],
+      at: [[250.4, -20.0, 5.8, 24.4], [250.4, 23.0, 5.8, 24.4], [250.4, 57.0, 5.8, 24.4]] },
     // the west upper deck of 1967 (twelve bays, seven vomitories: hsr), over Fowler Street: it still
     // stands, so its size is the survey's of 2018: the front edge at x 107.3, the first row 23.9 m above
     // the field, 0.6 m a metre up to 34 m at x 91, a walk behind to x 86, from z -51 to 84.5. Its rows
@@ -236,8 +250,17 @@ export const GRANT_FIELD = {
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
     // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967
-    { id: 'gantries67', kind: 'lights', style: 'rack', y: 1967, how: 'measured', src: ['hsr', 'lidar', 'fulton'], bank: [12, 7],
-      at: [[93.0, -18.0, 7.9, 32.6], [93.0, 20.0, 7.9, 32.6], [93.0, 57.5, 7.9, 32.6]] },
+    // Their form on the progress prints of 25 July and 28 August 1967 (Georgia Tech Archives) and the colour print
+    // of 26 August 1989 (AJC at Georgia State): a braced frame over the top rows, raked to the field, a lamp frame
+    // 12 m wide leaning forward, three catwalks behind. Three tiers of about thirteen lamps in 1969 and 1989; a
+    // denser white bank on the photograph of 2007 (the lighting was replaced in 1998: hsr), about six by fourteen;
+    // LED fixtures in two rows round the frame's top on the photograph of 2025 (fitted 2020: hsr).
+    { id: 'gantries67', kind: 'lights', style: 'gantry', y: 1967, g: 1998, how: 'measured', src: ['hsr', 'lidar', 'fulton'], lamps: [13, 3],
+      at: [[93.0, -18.0, 9.5, 32.6], [93.0, 20.0, 9.5, 32.6], [93.0, 57.5, 9.5, 32.6]] },
+    { id: 'gantries98', kind: 'lights', style: 'gantry', y: 1998, g: 2020, how: 'measured', src: ['hsr', 'lidar', 'fulton'], lamps: [14, 6],
+      at: [[93.0, -18.0, 9.5, 32.6], [93.0, 20.0, 9.5, 32.6], [93.0, 57.5, 9.5, 32.6]] },
+    { id: 'gantries20', kind: 'lights', style: 'gantry', y: 2020, how: 'measured', src: ['hsr', 'lidar', 'fulton'], lamps: [16, 2], led: true,
+      at: [[93.0, -18.0, 9.5, 32.6], [93.0, 20.0, 9.5, 32.6], [93.0, 57.5, 9.5, 32.6]] },
 
     // ------------------------------------------------ 2003 on: the corners of today's bowl
     // four steel poles with a cluster of lamp heads, one at each corner: first seen on the county's

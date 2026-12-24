@@ -1025,6 +1025,10 @@ export class SpotApp {
       let focus, radius;
       if (state.mode === 'walk') {
         this.walk.update(dt);
+        if (this.cfg.walkBounds) {      // (a place with an edge: the walker stops at it)
+          const B = this.cfg.walkBounds, f = this.walk.feet, x = THREE.MathUtils.clamp(f.x, B.x0, B.x1), z = THREE.MathUtils.clamp(f.z, B.z0, B.z1);
+          if (x !== f.x || z !== f.z) { camera.position.x += x - f.x; camera.position.z += z - f.z; f.x = x; f.z = z; }
+        }
         focus = this.walk.feet; radius = 90;
         this.ui.setWhere(this.walk.inside ? this.structName(this.walk.inside) : '');
       } else if (state.mode === 'fly') {

@@ -358,3 +358,34 @@ Open: the north-west corner (a paved way from the field's corner runs under a co
 the mouths of the south curve of 1925 (nine counted, their aisles not measured: still evenly spaced, mouths
 between aisles); the 1913 stand's stairs; the white cover over the north-east way; every gate on the street
 side after 1985 except those the kits already carry.
+
+## Photograph survey: lights, ramps and the buildings beside the stands (24 December 2026)
+
+Three readers went through the archives by era (1905-46, 1947-85, 1986-2026) and catalogued 163 photographs not
+read before: `photo-survey/catalog-*.json` (where each is, its date and how the date is known) and
+`photo-survey/findings-*.md` (what each shows, every claim marked seen or only read). The pictures themselves are
+not copied here. Wikimedia, Openverse, the Library of Congress and the Atlanta History Center refused the
+requests, so 2003-2026 still rests on the report of 2020, the county's photographs and pictures already held.
+
+Changed from it:
+
+- **Floodlights** are built things now, not boards: the west deck's braced racks of 1967 with their catwalks (three
+  tiers of lamps to 1997, a denser bank from 1998, LED fixtures from 2020); the east deck's trestles with two rows
+  of lamps; the east stand's lattice towers with a box head, from 1947 (the library's date for the Lane Brothers
+  photograph) and not 1950; three masts on the east rim from 1935, where four were spread evenly; the corner poles'
+  heads.
+- **The west stand's ramps** are decks with a parapet on round columns, open beneath, not closed drums.
+- **The Naval Armory** is a gabled drill hall with light walls, a front block, a three-storey south block and a low
+  west strip, not a red-brick box.
+- **A one-storey building north of the west stand** (1968 vertical, county photograph of 2000) is drawn.
+- **The view** stays on the stadium: the orbit's centre, the flight and the walker are held to the block.
+
+Shown by the photographs and still not drawn (each needs its shape measured first): the gallery on the west stand's
+rim of 1939-43 and the east press box's three forms; the frame gymnasium of 1925; scoreboards on the gymnasium
+(1939-58) and behind the north stand (1962-68); the trestle ramp and the fenced walk at the ends of the east deck;
+the press box and concourse floors between the west decks before 1995 and the suites from 1995; the Wardlaw
+Center's terraced north front and its scoreboard; the white gallery over the Techwood Drive pavement; the stair
+tower in the north-west corner after 2003; the Edge Center's stepped blocks; the car park on the gymnasium's ground
+(1995-2002); a second small building north of the west stand in 1968; the armory's wider lean-to; North Avenue's
+gates as doorways under blind arches; fences of 1910-20 and 1927; the south rim wall at 4.5-5 m; the flagpole at
+x 199, z 97. No photograph shows lights on the north deck, and the model draws none.
