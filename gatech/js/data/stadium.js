@@ -167,11 +167,23 @@ export const GRANT_FIELD = {
     { id: 'towers50', kind: 'lights', y: 1950, g: 1962, how: 'measured', src: ['bp52', 'bp61', 'bp1957'], at: [[248.5, -15, 34], [248.5, 23, 34], [248.5, 57, 34]] },
 
     // ------------------------------------------------ 1958-1967: the north stand and the decks
-    // the permanent north stand of 1958, over the track's north curve (bp74: a straight stand up
-    // to the gymnasium's wall). Its plan off the county's photograph of 2000: x 150 to 215, z -39 to
-    // -64.5. Its rows are not counted: as many 30 in treads as that depth holds; the rise is not recorded
-    { id: 'north58', kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[150, -39], [215, -39]], centre: [180.5, 24.7],
-      rows: 33, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 15 },
+    // the permanent north stand of 1958, over the track's north curve (bp74: a straight stand up to the
+    // gymnasium's wall). Its plan off the county's photograph of 2000: the front 48 m wide (x 157.2 to
+    // 205.5, z -38.8), the sides straight for ten rows, then splayed out to x 150.2 and 214.4 and straight
+    // again to the back at z -64.3; an aisle at each end of the front block and at x 174.5 and 189.7; four
+    // stair mouths at z -58 to -53.5, beside those aisles (four sections and four mouths in a note of
+    // 1962 too). Rows are not counted: as many 30 in treads as that depth holds; the rise is not recorded.
+    // Drawn in halves so that each mouth sits by its aisle; dark plank benches (a photograph of 1969; bright
+    // by 2000, the change not recorded)
+    ...[[[157.2, 181.9], [157.2, -38.8], 34.6, 15.6, 'north58'], [[181.9, 205.5], [205.5, -38.8], 31.6, 14, 'north58e']].map(([[x0, x1], mark, aisle, every, id]) => ({
+      id, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[x0, -38.8], [x1, -38.8]], centre: [180.5, 24.7],
+      rows: 33, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle, mark, voms: { row: 19, rows: 6, every } })),
+    ...[[157.2, 150.2, 'W'], [205.5, 214.4, 'E']].flatMap(([x, out, side]) => [
+      { id: 'north58splay' + side, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton'], line: side === 'W' ? [[x - 0.1, -46.4], [x, -46.4]] : [[x, -46.4], [x + 0.1, -46.4]],
+        skew: side === 'W' ? [Math.abs(out - x) / 6.08, 0] : [0, Math.abs(out - x) / 6.08], centre: [180.5, 24.7],
+        rows: 8, tread: 0.76, riser: 0.4, y0: 5.69, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60, plan: false },
+      { id: 'north58wing' + side, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton'], line: [[Math.min(x, out), -52.48], [Math.max(x, out), -52.48]], centre: [180.5, 24.7],
+        rows: 15, tread: 0.76, riser: 0.4, y0: 8.89, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60 }]),
     // one like the first behind the north stand (October 1962, 1965, about 1973)
     { id: 'boardN62', kind: 'board', style: 'wings', y: 1962, g: 1982, how: 'placed', src: ['gsu-ajc-11832', 'bp74'], at: [182.5, -64.3], w: 10, h: 4.5, on: 'north58', up: 1.6, north: true },
     // the steel upper deck over the east stand, 1962: it still stands, so its size is the survey's of

@@ -29,6 +29,7 @@ now gives a median within 0.5 m for all seven regions (before: 2.4 to 3 m, and 2
 | North, lower | 2002 on | z -45.4 | 17 rows at 0.31, 13 at 0.47 a metre |
 | North, upper | 2003 on | z -75.9 from x 218 (186 from 2024) to 136, then a wing turned 27 degrees to (116.9, -66.4), its end cut at 45 degrees, the back corner cut off | 38 rows, first 18.5 m, 0.537 a metre, top 34.5 m |
 | South | 2002 on | z 73.8 | 16 rows, 0.34 a metre |
+| North (1958) | 1958-2001 | z -38.8, x 157.2 to 205.5; splayed after ten rows to x 150.2 and 214.4; back z -64.3 (photograph of 2000) | 33 rows by the depth; four mouths beside the aisles |
 | Horseshoe | 1925-85 | flatter end than a half circle (1949 trace) | 33 rows |
 | Track | 1925-70 | the 1949 trace's two ends, each its own ellipse | |
 

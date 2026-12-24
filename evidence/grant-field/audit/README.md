@@ -30,9 +30,8 @@ The stands' positions and heights were rebuilt from the 2018 survey and the 1949
 | East stand of 1914-23: roofed in 1915, long and open by 1919 | the changeover is not dated |
 | 1911 board fence and platform; rail fence round the pitch, 1915-19; first Coca-Cola scoreboard | not drawn yet |
 | Gymnasium-wall scoreboards, 1939-55 | size not recorded |
-| North stand of 1958: rows, front line, four mouths | never measured |
+| North stand of 1958: rows and rise (its plan, aisles and four mouths are now off the county's photograph of 2000); when its benches turned bright | not counted; not recorded |
 | 1975-83, 1986-2001 | no dated photograph was found |
-| West lower stand jumps 5.6 m at its front row in 2003 | no source for new front rows; needs a survey |
 | Outside north video board (2018), statues, south wall signs | dates known, positions not |
 | North upper deck's cut of 2024 | width still inferred |
 | 1971 turf colour, 2021-23 end zones, mowing stripes | no source |

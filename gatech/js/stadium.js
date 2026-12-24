@@ -412,12 +412,14 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const n = pts.length;
   // skew: [first end, last end] (as the line is given): the end is cut on a slant, each metre of depth
   // carrying it that many metres further along the line
+  const slant = new Array(n).fill(0);                              // (metres along, a metre of depth, at each point)
   if (spec.skew) {
     const sk = pts[0] === first || (pts[0][0] === first[0] && pts[0][1] === first[1]) ? spec.skew : [spec.skew[1], spec.skew[0]];
     for (const [i, j, t] of [[0, 1, sk[0]], [n - 1, n - 2, sk[1]]]) {
       if (!t) continue;
       const dx = pts[i][0] - pts[j][0], dz = pts[i][1] - pts[j][1], l = Math.hypot(dx, dz) || 1;
       N[i] = [N[i][0] + t * dx / l, N[i][1] + t * dz / l];
+      slant[i] = i ? t : -t;
     }
   }
   const tread = spec.tread ?? 0.76;
@@ -493,7 +495,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
         const e = j - i;                                             // 0 or 1: which end of the span
         const [x, z] = at(j, q.o);
         const y = q.y === null ? (isBack ? gB[e] : gFront[j]) : q.y;
-        let r0 = 0, r1 = 0, al = sf[j], lk = [0, 0, 0];
+        let r0 = 0, r1 = 0, al = sf[j] + slant[j] * q.o, lk = [0, 0, 0];
         if (b.kind === 'tread') { r0 = (b.row - 1) + (q === b ? 1 : 0); r1 = 1; }
         else if (b.kind === 'walk') { r0 = 0; r1 = 0.45; }
         else if (b.kind === 'riser') { r0 = b.row + (q === b ? 1 : 0); r1 = 0.3; }
