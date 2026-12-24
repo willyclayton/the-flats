@@ -44,12 +44,23 @@ export function deckFrame(p,len,depth,top) {
   for (let i=0; i<=bays; i++) {
     const x = (len-0.5)*(i/bays-0.5);
     // Web and flanges follow the sloping underside of the slab.
-    for (const [drop,w,h] of [[0.53,0.14,0.95],[0.1,0.46,0.1],[1,0.46,0.1]])
+    const deep = start > 9 ? 1.6 : 1;   // (a high deck's rakers are deeper)
+    for (const [drop,w,h] of [[0.53*deep,0.14*deep,0.95*deep],[0.1,0.46*deep,0.1],[deep,0.46*deep,0.1]])
       box(x,start+rise/2-drop,depth/2,w,h,length,steel,angle);
     for (const f of cols) {
       const y = start+rise*f-0.65;
-      box(x,(y-8)/2,depth*f,0.46,y+8,0.55,steel);
-      box(x,y-0.7,depth*f,0.61,0.25,1.5,steel);
+      // (a column's section grows with its height: one of 25 m as thin as one of 8 m reads as scaffolding)
+      const t = Math.min(1.1,Math.max(0.46,y/22));
+      box(x,(y-8)/2,depth*f,t,y+8,t*1.2,steel);
+      box(x,y-0.7,depth*f,t+0.15,0.25,1.5,steel);
+    }
+    // each frame a braced bent: ties between its columns every storey, and one diagonal a storey
+    if (F.rear !== false) for (let k=0; k<cols.length-1; k++) {
+      const z0 = depth*cols[k], z1 = depth*cols[k+1], top = start+rise*cols[k]-2.2;
+      for (let y=top, n=0; y>2.5; y-=5.8, n++) {
+        box(x,y,(z0+z1)/2,0.3,0.4,z1-z0,steel);
+        if (y-5.8>2.5 || n===0) { const h = Math.min(5.8,y-0.3); box(x,y-h/2,(z0+z1)/2,0.2,0.2,Math.hypot(z1-z0,h),steel,(n%2?1:-1)*Math.atan2(h,z1-z0)); }
+      }
     }
   }
   for (const f of (F.cols || [0.37,0.91]))

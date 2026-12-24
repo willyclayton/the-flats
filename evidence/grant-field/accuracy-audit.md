@@ -324,3 +324,6 @@ compared with the ground under it. What was changed:
   (placed; what is inside is not recorded).
 - Suites of 1992 and the press level of 1967: on the walk behind the west stand's top row, the upper
   level set back, as the survey steps there (14, 16, 18 m). The east press hut of 1947 on its stand.
+- The decks of 1962, 1967 and 2003: each frame a braced bent (ties and a diagonal a storey between its
+  columns), columns and rakers heavier with height, the slab's underside concrete. That they stand on
+  open frames is from the photographs (architecture.md); the sections and the bracing are not recorded.

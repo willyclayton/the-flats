@@ -531,7 +531,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
     if (deck) {
       // the underside: from the foot of the fascia up to the back, facing down
       const f0 = at(i, 0), f1 = at(i + 1, 0), b0 = at(i, pr.depth), b1 = at(i + 1, pr.depth);
-      const lk = [BACK.steel, bay, 6];
+      const lk = [BACK.wall, bay, 6];   // (the slab's underside: concrete, not the dark panels of a back)
       quad([f1[0], yFascia, f1[1], 0, 0, sf[i + 1], lk], [f0[0], yFascia, f0[1], 0, 0, sf[i], lk], [b1[0], ySoffit, b1[1], 5.5, 0, sf[i + 1], lk], [b0[0], ySoffit, b0[1], 5.5, 0, sf[i], lk]);
     }
   }
