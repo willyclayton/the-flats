@@ -95,7 +95,17 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               c = vec3(0.4, 0.39, 0.36);
             }
           } else if (back < -0.5) {
-            c = vec3(0.085,0.098,0.107);
+            // the back of the lower north stand: the piers, floor bands and louvres of the
+            // street-north kit, painted where the kit stands, so the wall reads from afar too
+            float y = vRow.x, fy = max(fwidth(y), 0.01), fa = max(fwidth(vAlong), 0.01);
+            float u = abs(fract((vAlong - 3.64) / 8.0 + 0.5) - 0.5) * 8.0;
+            float pier = 1.0 - smoothstep(0.335 - fa * 0.5, 0.335 + fa * 0.5, u);
+            float d = min(abs(y - 5.84), abs(y - 10.75));
+            float band = 1.0 - smoothstep(0.425 - fy * 0.5, 0.425 + fy * 0.5, d);
+            float slat = smoothstep(0.45, 0.6, abs(fract((y - (y < 5.8 ? 1.12 : 6.2)) / 0.42 + 0.5) - 0.5) * 2.0);
+            slat = mix(1.0 - slat, 0.52, smoothstep(0.1, 0.3, fy));
+            c = mix(vec3(0.012,0.02,0.03), vec3(0.11,0.14,0.16), slat);
+            c = mix(c, vec3(0.62,0.57,0.49), max(pier, band));
           } else if (back > 6.5) {
             // white stucco (the North Avenue front of 1925): a coping, and (gates) a run of
             // round-arched gateways: 3.7 m wide, the crown at 5.5 m, the gate dark to the springing
@@ -975,9 +985,9 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = []) {
     } else {
       st = stand(s.len,s.rows,{...s,foot:9});
       if (side==='N') {
-        const {aLook,position} = st.geo.attributes;
+        const {aLook,aRow,position} = st.geo.attributes;
         for (let i=0;i<aLook.count;i++)
-          if (position.getZ(i)>st.depth-.01) aLook.setY(i,-1);
+          if (position.getZ(i)>st.depth-.01) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
       }
       base.add(new THREE.Mesh(st.geo,seats));
       if (side==='W') {

@@ -36,7 +36,7 @@ The web app combines procedural Three.js geometry with 33 additive Blender kits.
 
 ### Field
 
-The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. Unresolved transitions are left blank.
+The H on the goal line is recorded in the 1925, 1929 and 1944 views. Postwar H frames are visible by the 1952 aerial and 1958 north-stand view. The single central stem is visible on 11 October 1985. The 1974 yearbook aerial shows the fork, possibly photographed the previous season. See observations-repo.md, sections on the corresponding years. These are evidence windows, not installation dates. Crossbar height 3.05 m and goal-line offsets follow football dimensions. The H and fork spans, support bends, pad diameters and colors are approximate. Between those windows the last recorded form is carried on until the next one (1945-51, 1961-73, 1975-84), by the owner's decision of 23 December 2026; the stadium's card says so.
 
 The 2005 and 2014 stadium views show lettering on green. The 2018 image shows outlined lettering, the 2020 view is too distant to fix the change, and cm_d6dc6bed54bd (2025) confirms the dark fill, gold lettering with light edges and broad white perimeter. Apply that treatment from the confirmed view. Letterforms, paint widths and the distribution of movable benches and pylons are visual approximations. Modern team-area props follow the rebuilt field and the front wall of the lower bowl. Their individual installation dates are unknown.
 
@@ -46,7 +46,7 @@ Upper stairwell cuts span the recorded opening counts with estimated 3.02 m clea
 
 ### Street
 
-The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.
+The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. The back of the lower north stand is painted with the same piers, bands and louvres as its kit (`stadium.js`, `back < -0.5`), so it reads beyond the kit's 110 m. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.
 
 ### Horseshoe entrance
 
