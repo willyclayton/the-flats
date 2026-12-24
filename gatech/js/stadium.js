@@ -510,7 +510,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
       // Split each affected row into quads so both the tread and the
       // crowd generator stop at the cheeks of the stairwell.
       const rowIndex = b.kind === 'tread' ? b.row-1 : b.kind === 'riser' ? b.row : -1;
-      if (deck && vom && rowIndex >= vom.row && rowIndex < vom.row+vom.rows) {
+      if (deck && vom && vom.hole !== false && rowIndex >= vom.row && rowIndex < vom.row+vom.rows) {
         const lo=sf[i], hi=sf[i+1];
         const sample=(q,u)=>{
           const left=v(q,i), right=v(q,i+1), t=(u-lo)/(hi-lo);
@@ -687,6 +687,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   finish(concrete); finish(steel); finish(timber);
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
+  const paved = new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const cinder = new THREE.MeshStandardMaterial({ color: 0x4a4541, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const surfaced = cinder.clone(); surfaced.color.set(0x40322a);
   const lanes = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -747,8 +748,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         }
       }
       if (geos.length) hold(new THREE.Mesh(mergeBoxes(geos), concrete), p);
-      if (p.deck) {
-        const len = S.sf.at(-1) - S.sf[0], q = along(S,p.voms?.offset ?? 0);
+      if (p.deck && S.sf.at(-1) - S.sf[0] > 3) {
+        const len = S.sf.at(-1) - S.sf[0], q = along(S,(S.sf[0] + S.sf.at(-1)) / 2);   // (the middle, wherever the aisles are counted from)
         const truss = deckFrame(p,len,S.depth,S.top);
         truss.rotation.y = Math.atan2(q.nx,q.nz);
         truss.position.set(q.x,0,q.z);
@@ -870,6 +871,22 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const m = new THREE.Mesh(g, cinder); m.receiveShadow = true;
       hold(m, p, 0.3).traverse((o) => { o.castShadow = false; });
       note(p.ring.map(rel), p, 'track');
+    } else if (p.kind === 'ground') {
+      // a paved surface between the stands: its corners [x, z, height above the field], a skirt to the ground
+      const P = p.ring.map(([x, z, h = 0.36]) => [x - ox, h, z - oz]), pos = [], idx = [];
+      for (const q of P) pos.push(...q);
+      for (let i = 1; i < P.length - 1; i++) idx.push(0, i + 1, i);
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length];
+        if (Math.max(a[1], b[1]) < 0.6) continue;
+        const k = pos.length / 3;
+        pos.push(a[0], a[1], a[2], b[0], b[1], b[2], a[0], -1, a[2], b[0], -1, b[2]);
+        idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k, k + 2, k + 1, k + 1, k + 2, k + 3);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, paved); m.receiveShadow = true;
+      hold(m, p, 0.3);
     } else if (p.kind === 'ramp') {
       // a tight round ramp at the end of a stand: a concrete drum, round-ended (a capsule in plan)
       const [x, z] = rel(p.at), r = p.w / 2, hs = Math.max(0, p.len / 2 - r);

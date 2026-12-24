@@ -38,24 +38,26 @@ export function deckFrame(p,len,depth,top) {
   const {box,mesh} = assembly('Rakers and guardrails');
   const start = p.y0 - 0.4, rise = top - 2.6 - start;
   const angle = -Math.atan2(rise,depth), length = Math.hypot(depth,rise);
-  const bays = Math.round(len/p.bay);
+  const bays = Math.max(1,Math.round(len/p.bay));
+  // frame: { cols: where the columns stand (fractions of the depth), rear: false, rail: false }
+  const F = p.frame || {}, cols = F.cols || (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91]);
   for (let i=0; i<=bays; i++) {
     const x = (len-0.5)*(i/bays-0.5);
     // Web and flanges follow the sloping underside of the slab.
     for (const [drop,w,h] of [[0.53,0.14,0.95],[0.1,0.46,0.1],[1,0.46,0.1]])
       box(x,start+rise/2-drop,depth/2,w,h,length,steel,angle);
-    for (const f of (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91])) {
+    for (const f of cols) {
       const y = start+rise*f-0.65;
       box(x,(y-8)/2,depth*f,0.46,y+8,0.55,steel);
       box(x,y-0.7,depth*f,0.61,0.25,1.5,steel);
     }
   }
-  for (const f of [0.37,0.91])
+  for (const f of (F.cols || [0.37,0.91]))
     box(0,start+rise*f-1.7,depth*f,len,0.68,0.38,steel);
   // Rear stringers and bracing in the outer column line.
   const rear = depth*0.91, span = (len-0.5)/bays;
   const height = start+rise*0.91-1.7;
-  for (let y=height-5.8; y>1; y-=5.8) {
+  for (let y=height-5.8; y>1 && F.rear!==false; y-=5.8) {
     box(0,y,rear,len,0.37,0.29,steel);
     for (let i=0;i<bays;i++) {
       if (i%3===1) continue;
@@ -64,6 +66,7 @@ export function deckFrame(p,len,depth,top) {
         (i%2 ? 1 : -1)*Math.atan2(5.8,span));
     }
   }
+  if (F.rail===false) return mesh();
   for (const y of [0.45,0.95]) box(0,start+2.2+y,0.04,len,0.06,0.06,trim);
   for (let i=0; i<=bays*5; i++)
     box((len-0.1)*(i/(bays*5)-0.5),start+2.55,0.04,0.055,1.25,0.055,trim);

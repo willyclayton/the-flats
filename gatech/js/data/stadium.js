@@ -36,6 +36,8 @@ const TRACK49 = { inner: [{ arc: [181.4, -31, 33.9, 270, 450], rz: 25 }, { arc: 
   outer: [{ arc: [180.45, -31, 39.85, 270, 450], rz: 32.5 }, { arc: [180.45, 88, 39.85, 90, 270], rz: 23.5 }] };
 const shiftX = (ring, dx) => ring.map((q) => ({ ...q, arc: [q.arc[0] + dx, ...q.arc.slice(1)] }));
 
+// the steel north stand's frame: columns at the front of its raised part only, clear of the track beneath
+const NFRAME = { cols: [0.03], rear: false, rail: false };
 export const GRANT_FIELD = {
   centre: [180.5, 24.7],
   // the football field, era by era (its paint: fieldPaint.js). Moved north and west with the new
@@ -66,8 +68,11 @@ export const GRANT_FIELD = {
     ...[1925,1944,1945,1950].map(y => ({ id: 'temporaryNorth'+y, kind: 'stand', y, g:y+1, how:'placed',
       src:['hsr','Alumnus 1950'], line:[[149,-62],[211,-62]], rows:y===1950?20:y===1925?10:12,
       seat:SEAT.timber, back:BACK.boards, tread:0.72, riser:0.36, aisle:12.4, parapet:0 })),
+    // the wooden stand that joined the west stand to the south curve (hsr; 'joined the west and south stands',
+    // 1944): the west stand's front carried straight on to the curve's end, as the audit of 1925-46 reads
+    // the aerial of 1945 (not the diagonal first drawn). Its rows are the west stand's; in timber by the text
     { id:'woodLink25', kind:'stand', y:1925, g:1947, how:'placed', src:['hsr'],
-      line:[[XW-9.1,62],[XW,79.5]], rows:15, seat:SEAT.timber, back:BACK.boards, parapet:0 },
+      line:[[XW-9.1,62],[XW-9.1,79.5]], rows:23, tread:0.762, riser:0.356, y0:0.1, front:1.1, seat:SEAT.timber, back:BACK.boards, parapet:0, aisle:27 },
     { id: 'westStairs', kind: 'original', y: 1914, g: 1947, rows: 23, how: 'placed', src: ['hsr'] },
     { id: 'westRemnant', kind: 'original', y: 1947, rows: 18, how: 'placed', src: ['hsr'] },
     // Eight 80 ft towers, four a side (caption of 1929); lattice masts with two rows of four lamps on
@@ -119,8 +124,9 @@ export const GRANT_FIELD = {
     { id: 'towerW25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[147, 134], [153, 134]], ground: true, w: 4, h: 11.5, look: BACK.stucco, bay: 6 },
     { id: 'towerE25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[202.5, 133], [209, 133]], ground: true, w: 4, h: 11.5, look: BACK.stucco, bay: 6.5 },
     // the cinder track (on the drawing of the grounds published in 1915, in use in 1916), until the field was moved in 1946-47
-    // (its place is not measured: the oval of 1949, 1.5 m to the west with the field)
-    { id: 'track25', kind: 'track', y: 1915, g: 1947, how: 'placed', inner: shiftX(TRACK49.inner, -1.5), outer: shiftX(TRACK49.outer, -1.5) },
+    // (its place is not measured: the inner edge of the oval of 1949, 1.5 m to the west with the field; the outer
+    // edge where the stands of 1924-25 have their feet, which have not moved)
+    { id: 'track25', kind: 'track', y: 1915, g: 1947, how: 'placed', inner: shiftX(TRACK49.inner, -1.5), outer: TRACK49.outer },
 
     // ------------------------------------------------ the west stand of 1947 (it still stands)
     // 25 rows, the cross-aisle, 12 steeper rows with the five vomitories (hsr: the lower two thirds at a
@@ -143,8 +149,9 @@ export const GRANT_FIELD = {
     { id: 'pressdeck56', kind: 'box', open: true, on: 'west47', y: 1956, g: 1966.9, how: 'placed', src: ['alum1958-crowd-b'], from: 0.42, to: 0.67, o0: 27.8, w: 5, y0: 20.2, h: 2.8, bay: 3.5 },
     { id: 'rampN47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49'], at: [106.5, -69], w: 7, len: 12, top: 13 },
     { id: 'rampS47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49'], at: [103, 89], w: 10, len: 18, top: 13 },
-    // the sprint straight: the track's west side carried on north to Third Street (a49)
-    { id: 'chute47', kind: 'strip', y: 1947, g: 1958, how: 'measured', src: ['a49'], ring: [[142, -131], [150, -131], [150, -31], [142, -31]] },
+    // the sprint straight: the track's west side carried on north to Third Street (a49): read at x 142 to 150, a metre
+    // and a half off the straight it continues (140.5 to 147.5, read to half a metre), so drawn on that
+    { id: 'chute47', kind: 'strip', y: 1947, g: 1958, how: 'measured', src: ['a49'], ring: [[140.5, -131], [147.5, -131], [147.5, -31], [140.5, -31]] },
     { id: 'masts47', kind: 'lights', style: 'pylon', y: 1947, g: 1966.9, how: 'counted', src: ['bp52'], at: [[108, 50.5, 14.2, 20.2], [108, 15.5, 14.2, 20.2], [108, -19.5, 14.2, 20.2]] },
     // the quarter-mile track with concrete kerbs, laid 1946-47; from 1971 with a dark surface and white
     // lanes, as on the colour photograph of 11 October 1985, the last sight of it (yb/1985)
@@ -174,16 +181,20 @@ export const GRANT_FIELD = {
     // stair mouths at z -58 to -53.5, beside those aisles (four sections and four mouths in a note of
     // 1962 too). Rows are not counted: as many 30 in treads as that depth holds; the rise is not recorded.
     // Drawn in halves so that each mouth sits by its aisle; dark plank benches (a photograph of 1969; bright
-    // by 2000, the change not recorded)
-    ...[[[157.2, 181.9], [157.2, -38.8], 34.6, 15.6, 'north58'], [[181.9, 205.5], [205.5, -38.8], 31.6, 14, 'north58e']].map(([[x0, x1], mark, aisle, every, id]) => ({
-      id, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[x0, -38.8], [x1, -38.8]], centre: [180.5, 24.7],
-      rows: 33, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle, mark, voms: { row: 19, rows: 6, every } })),
+    // by 2000, the change not recorded). A steel stand that reached over the track (Alumnus 1958; still
+    // over it in 1980): the curve passes under its upper rows, so from the eleventh row up it is drawn
+    // as a deck on its frame, open beneath
+    ...[[[157.2, 181.9], [157.2, -38.8], 34.6, 15.6, ''], [[181.9, 205.5], [205.5, -38.8], 31.6, 14, 'e']].flatMap(([[x0, x1], mark, aisle, every, e]) => [
+      { id: 'north58f' + e, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[x0, -38.8], [x1, -38.8]], centre: [180.5, 24.7],
+        rows: 10, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, topWalk: 0, parapet: 0, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle, mark, plan: false },
+      { id: 'north58' + e, kind: 'stand', deck: true, frame: NFRAME, y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[x0, -46.4], [x1, -46.4]], centre: [180.5, 24.7],
+        rows: 23, tread: 0.76, riser: 0.4, y0: 5.69, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle, mark: [mark[0], -46.4], voms: { row: 9, rows: 6, every, walls: false, hole: false } }]),
     ...[[157.2, 150.2, 'W'], [205.5, 214.4, 'E']].flatMap(([x, out, side]) => [
       { id: 'north58splay' + side, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton'], line: side === 'W' ? [[x - 0.1, -46.4], [x, -46.4]] : [[x, -46.4], [x + 0.1, -46.4]],
         skew: side === 'W' ? [Math.abs(out - x) / 6.08, 0] : [0, Math.abs(out - x) / 6.08], centre: [180.5, 24.7],
-        rows: 8, tread: 0.76, riser: 0.4, y0: 5.69, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60, plan: false },
+        deck: true, frame: NFRAME, rows: 8, tread: 0.76, riser: 0.4, y0: 5.69, front: 0.01, topWalk: 0, parapet: 0, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60, plan: false },
       { id: 'north58wing' + side, kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton'], line: [[Math.min(x, out), -52.48], [Math.max(x, out), -52.48]], centre: [180.5, 24.7],
-        rows: 15, tread: 0.76, riser: 0.4, y0: 8.89, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60 }]),
+        deck: true, frame: NFRAME, rows: 15, tread: 0.76, riser: 0.4, y0: 8.89, front: 0.01, seat: SEAT.dark, back: BACK.steel, bay: 6, aisle: 60 }]),
     // one like the first behind the north stand (October 1962, 1965, about 1973)
     { id: 'boardN62', kind: 'board', style: 'wings', y: 1962, g: 1982, how: 'placed', src: ['gsu-ajc-11832', 'bp74'], at: [182.5, -64.3], w: 10, h: 4.5, on: 'north58', up: 1.6, north: true },
     // the steel upper deck over the east stand, 1962: it still stands, so its size is the survey's of
@@ -221,6 +232,22 @@ export const GRANT_FIELD = {
     // and on the survey of 2018 (tops at y 26.8, 25.5, 17.1, 15.3); 2022's shows the north-west
     // pole, the others are unclear (shadows), so all are kept (guidebook 4.23.1). From the model's
     // ground to the measured top
+    // under the east deck since the lower stand was rebuilt shallower in 2002: the room between its back
+    // and the Techwood front (that front is drawn from a photograph). What is inside is not recorded: a
+    // plain block, so that the deck does not stand over open grass
+    { id: 'concourseE02', kind: 'wall', y: 2002, how: 'placed', src: ['fulton'], line: [[237.6, 78.5], [237.6, -48.5]], w: 19.6, h: 9.2, look: BACK.wall, bay: 7.9375, plan: false },
+    // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
+    // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
+    // the south-west an opening at the field's level between the west and south stands
+    { id: 'groundNW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
+      ring: [[140.6, -50, 0.5], [111, -50, 9.1], [108, -53, 9.9], [108, -66, 9.9], [114.6, -71.6, 8]] },
+    { id: 'groundSW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
+      ring: [[140.8, 77.5], [125, 77.5], [125, 93], [140.8, 93]] },
+    // the paved apron round the field after the track was taken up, on the county's photograph of 2000
+    // (cars parked on it); what lay there from 1986 is not recorded
+    { id: 'apronW00', kind: 'ground', y: 2000, g: 2002, how: 'measured', src: ['fulton'], ring: [[140.6, -39], [148.7, -39], [148.7, 84.7], [140.6, 84.7]] },
+    { id: 'apronE00', kind: 'ground', y: 2000, g: 2002, how: 'measured', src: ['fulton'], ring: [[212.3, -39], [220.3, -39], [220.3, 84.7], [212.3, 84.7]] },
+    { id: 'apronS00', kind: 'ground', y: 2000, g: 2002, how: 'measured', src: ['fulton'], ring: [[140.6, 84.7], [220.3, 84.7], [220.3, 89.5], [140.6, 89.5]] },
     { id: 'poles05', kind: 'lights', style: 'pole', y: 2005, how: 'measured', src: ['lidar', 'fulton'],
       at: [[107.3, -73.6, 36.9], [110.2, 101.8, 34.8], [233.8, 93.0, 33.0], [224.5, -54.8, 31.2]] },
   ],
