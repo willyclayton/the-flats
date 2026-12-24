@@ -74,7 +74,6 @@ body.inside #what { min-height: 0; }
 
 #stops { grid-area: stops; display: flex; justify-content: space-between; border-top: 1px solid var(--hair); margin: 0 -8px; }
 #stops button { flex: 1; min-height: 46px; font: 400 25px/1 var(--big); letter-spacing: .02em; color: var(--soft); position: relative; }
-#stops i { font-style: normal; }
 #stops button:hover { color: var(--ink); }
 #stops [aria-current] { color: var(--gold); }
 #stops [aria-current]::before { content: ''; position: absolute; top: -2px; left: 50%; width: 40px; height: 3px; margin-left: -20px; background: currentColor; }
@@ -141,8 +140,7 @@ dialog .close { position: absolute; top: calc(14px + env(safe-area-inset-top)); 
   #where { display: flex; }
   #where button { flex: 1; padding: 0 6px; }
   #stops { margin: 0 -10px; }
-  #stops button { font-size: 22px; min-height: 44px; }
-  #stops i { display: none; }
+  #stops button { font-size: 20px; letter-spacing: 0; min-height: 44px; }
   #stops [aria-current]::before { width: 24px; margin-left: -12px; }
   #credit { justify-content: center; font-size: 11px; }
   .cap { flex-wrap: wrap; gap: 4px 16px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); }

@@ -27,6 +27,7 @@ const PARTS = {
   1986: [[108, 252, 44, 146, 16], 16, 34], 2003: [[92, 258, -140, 60, 30], 24, 32],
 };
 const WHOLE = [EDGE.x0, EDGE.x1, EDGE.z0, EDGE.z1, 22];
+const STOPS = MILESTONES.filter((m) => !m.name);      // (the row of years)
 const EYE = 1.2;      // (a seated spectator's eye over the step)
 
 export class Explore {
@@ -50,9 +51,9 @@ export class Explore {
 
   // ------------------------------------------------------------ the year --
   buildStops() {
-    this.stops = MILESTONES.map((m) => {
+    this.stops = STOPS.map((m) => {
       const b = document.createElement('button');
-      b.innerHTML = `<i>${String(m.y).slice(0, 2)}</i>${String(m.y).slice(2)}`;
+      b.textContent = m.y;
       b.setAttribute('aria-label', `${m.y}: ${m.label}`); b.title = m.label;
       b.addEventListener('click', () => { this.hold(); this.goYear(m.y); });
       $('stops').append(b);
@@ -109,13 +110,13 @@ export class Explore {
     const Y = Math.min(YEAR1, Math.floor(year + 1e-6));
     if (Y === this.shownYear) return;
     this.shownYear = Y;
-    const k = this.changeOf(Y), m = MILESTONES[k], [name, rest] = stadiumName(Y).split(' at '), n = holds(Y);
+    const k = this.changeOf(Y), m = MILESTONES[k], on = STOPS.findLastIndex((q) => q.y <= Y), [name, rest] = stadiumName(Y).split(' at '), n = holds(Y);
     $('year').textContent = Y; $('year').setAttribute('aria-label', `${Y}. Drag sideways or press to type another year`);
     $('name').textContent = name;
     $('seats').textContent = [rest && 'at ' + rest, n && n[0].toUpperCase() + n.slice(1) + ' seats'].filter(Boolean).join(' · ');
-    $('whatName').textContent = m.y === Y || Y === YEAR1 ? m.label : `${m.y}: ${m.label}`;
+    $('whatName').textContent = m.y === Y ? m.label : `${m.label} (${m.y})`;
     $('whatText').textContent = m.text;
-    this.stops.forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    this.stops.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     $('prev').disabled = Y <= YEAR0; $('next').disabled = Y >= YEAR1;
     this.meshes = null; this.addrT = 0.7;
     if (this.where === 'stands') this.reseat = 0.2;
@@ -132,7 +133,7 @@ export class Explore {
   }
   rested() { if (this.where === 'stands') this.reseat = 0; }
   step(d) {
-    const y = this.app.clock.anim ? this.app.clock.anim.to : this.app.clock.whole, list = MILESTONES.map((m) => m.y);
+    const y = this.app.clock.anim ? this.app.clock.anim.to : this.app.clock.whole, list = STOPS.map((m) => m.y);
     const to = d > 0 ? list.find((q) => q > y) : [...list].reverse().find((q) => q < y);
     if (to !== undefined) this.goYear(to);
   }
@@ -140,11 +141,11 @@ export class Explore {
   async play() {
     const me = this.playing = (this.plays = (this.plays || 0) + 1), wait = (ms) => new Promise((r) => setTimeout(r, ms));
     this.syncPlay();
-    let k = this.changeOf(this.app.clock.whole) + 1;
-    if (k >= MILESTONES.length) k = 0;
-    for (; k < MILESTONES.length; k++) {
-      this.goYear(MILESTONES[k].y);
-      await wait(2700 + clamp(MILESTONES[k].text.length * 34, 1500, 5200));
+    let k = STOPS.findLastIndex((q) => q.y <= this.app.clock.whole) + 1;
+    if (k >= STOPS.length) k = 0;
+    for (; k < STOPS.length; k++) {
+      this.goYear(STOPS[k].y);
+      await wait(2700 + clamp(STOPS[k].text.length * 34, 1500, 5200));
       if (this.playing !== me) return;
     }
     this.playing = 0; this.syncPlay();

@@ -28,6 +28,7 @@ export const shortName = (n) => n.replace(/ at .*/, '');
 const HOLDS = [[1915, 1924, 'about 5,600'], [1925, 1947, 'about 30,000'], [1947, 1958, 'about 40,000'], [1958, 1962, '44,000'], [1962, 1967, '52,300'], [1967, 1986, 'about 58,000'], [2002, 2003, '43,719'], [2003, 2024, '55,000'], [2024, 99999, '51,913']];
 export const holds = (y) => HOLDS.find(([a, b]) => y >= a && y < b)?.[2] || '';
 
+// (name: only the name changed that year: the page says so, but the row of years is of what was built)
 export const MILESTONES = [
   { y: 1905, label: 'The Flats', text: 'The field is levelled by convict labour and students build wooden stands. Their size is not recorded. They are drawn from 1908, when a map shows them.' },
   { y: 1913, label: 'Grant Field', text: 'John W. Grant gives $15,000 for the first permanent stands: half are ready for 1914. The field is named for his son, Hugh Inman Grant.' },
@@ -37,8 +38,8 @@ export const MILESTONES = [
   { y: 1962, label: 'East upper deck', text: 'A steel upper deck goes up over the east stand.' },
   { y: 1967, label: 'West upper deck', text: 'The west side gets its upper deck and a new press level.' },
   { y: 1986, label: 'South stand gone', text: 'The south stand comes down after the Georgia game of 30 November 1985. The Wardlaw Center goes up in its place.' },
-  { y: 1988, label: 'Bobby Dodd', text: 'The stadium is renamed for the coach: Bobby Dodd Stadium at Historic Grant Field.' },
+  { y: 1988, name: true, label: 'Bobby Dodd', text: 'The stadium is renamed for the coach: Bobby Dodd Stadium at Historic Grant Field.' },
   { y: 2003, label: 'Rebuilt', text: 'The lower bowl is rebuilt for 2002 and the north upper deck follows in 2003: 55,000 seats.' },
-  { y: 2023, label: 'Hyundai Field', text: 'The name becomes Bobby Dodd Stadium at Hyundai Field.' },
+  { y: 2023, name: true, label: 'Hyundai Field', text: 'The name becomes Bobby Dodd Stadium at Hyundai Field.' },
   { y: 2026, label: 'Today', text: 'Press a year below to see the stadium as it was.' },
 ];

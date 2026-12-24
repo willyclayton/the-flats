@@ -26,7 +26,8 @@ export const SEAT = { aluminium: 0, concrete: 1, timber: 2, dark: 3 };
 export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbox: 5, bank: 6, gates: 7, stucco: 8 };
 
 export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85,
+    side: THREE.DoubleSide, shadowSide: THREE.BackSide });   // (a face seen from behind is still there; its shadow as before)
   m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};
@@ -60,10 +61,10 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.93, r) * 0.25;
               c = mix(c, vec3(0.565, 0.55, 0.51), smoothstep(0.25, 0.6, fwr));
             } else if (seat < 2.5) {
-              // timber bleachers: a seat board and a foot board, daylight between
+              // timber bleachers: a seat board and a foot board, the boards under them in shade between
               float board = step(r, 0.36) + step(0.55, r) * step(r, 0.9);
-              c = mix(vec3(0.2, 0.17, 0.14), vec3(0.5, 0.42, 0.32), board);
-              c = mix(c, vec3(0.4, 0.34, 0.27), smoothstep(0.25, 0.6, fwr));
+              c = mix(vec3(0.37, 0.31, 0.24), vec3(0.5, 0.42, 0.32), board);
+              c = mix(c, vec3(0.45, 0.38, 0.295), smoothstep(0.25, 0.6, fwr));
             } else if (seat > 3.5) {
               // chair-back seats in navy on concrete treads (Russ Chandler Stadium from 2002)
               float chair = smoothstep(0.4 - fwr, 0.4 + fwr, r) * (1.0 - smoothstep(0.86 - fwr, 0.86 + fwr, r));
@@ -73,8 +74,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             } else {
               // concrete tiers, the seat boards painted dark (the east and south stands of 1924-25)
               float plank = smoothstep(0.34 - fwr, 0.34 + fwr, r) * (1.0 - smoothstep(0.9 - fwr, 0.9 + fwr, r));
-              c = mix(vec3(0.5, 0.49, 0.45), vec3(0.17, 0.19, 0.17), plank);
-              c = mix(c, vec3(0.29, 0.3, 0.28), smoothstep(0.25, 0.6, fwr));
+              c = mix(vec3(0.5, 0.49, 0.45), vec3(0.26, 0.285, 0.26), plank);
+              c = mix(c, vec3(0.34, 0.355, 0.33), smoothstep(0.25, 0.6, fwr));
             }
           } else if (vRow.y > 0.4) {
             // a walkway: a cross-aisle or the concourse along the top
@@ -86,12 +87,13 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float fwy = max(fwidth(vRow.x), 1e-4);
             if (seat < 0.5) {
               float edge = smoothstep(0.55 - fwy, 0.55 + fwy, rh);
-              c = mix(vec3(0.2, 0.2, 0.21), vec3(0.74, 0.75, 0.76), edge);
-              c = mix(c, vec3(0.5, 0.5, 0.5), smoothstep(0.3, 0.8, fwy));
+              // (closed: metal in the bench's shade. It was nearly black, and read as open air under every bench)
+              c = mix(vec3(0.53, 0.535, 0.54) * (1.0 - 0.2 * smoothstep(0.15, 0.55, rh)), vec3(0.74, 0.75, 0.76), edge);
+              c = mix(c, vec3(0.59, 0.595, 0.6), smoothstep(0.3, 0.8, fwy));
             } else if (seat < 1.5) {
               c = vec3(0.5, 0.49, 0.455);
             } else if (seat < 2.5) {
-              c = mix(vec3(0.1, 0.09, 0.08), vec3(0.42, 0.35, 0.27), step(0.72, rh));
+              c = mix(vec3(0.34, 0.285, 0.22), vec3(0.44, 0.37, 0.285), step(0.72, rh));
             } else if (seat > 3.5) {
               c = vec3(0.55, 0.54, 0.51);
             } else {
@@ -107,7 +109,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float band = 1.0 - smoothstep(0.425 - fy * 0.5, 0.425 + fy * 0.5, d);
             float slat = smoothstep(0.45, 0.6, abs(fract((y - (y < 5.8 ? 1.12 : 6.2)) / 0.42 + 0.5) - 0.5) * 2.0);
             slat = mix(1.0 - slat, 0.52, smoothstep(0.1, 0.3, fy));
-            c = mix(vec3(0.012,0.02,0.03), vec3(0.11,0.14,0.16), slat);
+            c = mix(vec3(0.16,0.18,0.2), vec3(0.27,0.3,0.32), slat);
             c = mix(c, vec3(0.62,0.57,0.49), max(pier, band));
           } else if (back > 6.5) {
             // white stucco (the North Avenue front of 1925): a coping, and (gates) a run of
@@ -144,15 +146,15 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             c = vec3(0.47, 0.4, 0.31) * (0.86 + 0.14 * step(0.12, b));
             c = mix(c, vec3(0.16, 0.14, 0.12), step(0.9, fract(vAlong / 2.4)) * 0.6);
           } else if (back > 2.5) {
-            // an open steel frame: columns, a diagonal brace in every bay, the dark under the seats
+            // an open steel frame: columns, a diagonal brace in every bay, the shade under the seats
             float bw = max(vLook.z, 2.0);
             float u = fract(vAlong / bw), v = vRow.x / max(vLook.w, 0.1);
             float col = step(u, 0.05) + step(0.95, u);
             float brace = 1.0 - smoothstep(0.0, 0.035, abs(u - fract(v * 2.0)));
             float beam = step(0.94, fract(v * 2.0));
             float far = smoothstep(0.15, 0.5, fwidth(vAlong / bw));
-            c = mix(vec3(0.1, 0.1, 0.11), vec3(0.42, 0.44, 0.45), clamp(col + brace + beam, 0.0, 1.0) * (1.0 - far));
-            c = mix(c, vec3(0.2, 0.2, 0.21), far);
+            c = mix(vec3(0.27, 0.28, 0.295), vec3(0.42, 0.44, 0.45), clamp(col + brace + beam, 0.0, 1.0) * (1.0 - far));
+            c = mix(c, vec3(0.31, 0.32, 0.335), far);
           } else if (back > 1.5) {
             // a concrete wall: pilasters, a coping, a board-marked face
             float bw = max(vLook.z, 2.0);
@@ -257,7 +259,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-seats14';
+  m.customProgramCacheKey = () => 'gt-seats16';
   return m;
 };
 
@@ -913,7 +915,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         if (Math.max(a[1], b[1]) < 0.6) continue;
         const k = pos.length / 3;
         pos.push(a[0], a[1], a[2], b[0], b[1], b[2], a[0], -1, a[2], b[0], -1, b[2]);
-        idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k, k + 2, k + 1, k + 1, k + 2, k + 3);
+        idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);      // (once: drawn both ways round its normals cancelled, and it was black)
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -1304,8 +1306,10 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       base.add(aisleSteps({...s,aisleX:spec.aisles?.map((q) => q[0]),mouthX:spec.voms?.at.map((q) => ({x:q[0],row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(q[2]||{})}))}));
       if (side==='N') {
         const {aLook,aRow,position} = st.geo.attributes;
-        for (let i=0;i<aLook.count;i++)
-          if (position.getZ(i)>st.depth-.01) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
+        // (whole triangles only: an end wall has corners on the back line too)
+        const onBack = (i) => position.getZ(i)>st.depth-.01;
+        for (let t=0;t<aLook.count;t+=3) if (onBack(t) && onBack(t+1) && onBack(t+2))
+          for (let i=t;i<t+3;i++) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }
       base.add(new THREE.Mesh(st.geo,seats));
