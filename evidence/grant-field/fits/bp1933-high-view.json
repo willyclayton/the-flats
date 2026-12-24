@@ -1,0 +1,233 @@
+{
+ "image": "bp1933-high-view (not kept: see photo-survey)",
+ "size": [
+  1488,
+  2000
+ ],
+ "year": 1932,
+ "model_year": 1932,
+ "source": "Blue Print 1933, high view over Knowles to the east stand (photograph of 1932-33)",
+ "points": [
+  {
+   "px": [
+    208,
+    950.8
+   ],
+   "xz": [
+    233.2,
+    -11.5
+   ],
+   "y": -11.41,
+   "on": 6.43,
+   "what": "east mouth z -11.5, foot at the cross aisle",
+   "err_px": 0.8,
+   "err_m": 0.4,
+   "miss_px": [
+    -0.1,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    505.4,
+    950.8
+   ],
+   "xz": [
+    233.2,
+    8
+   ],
+   "y": -11.41,
+   "on": 6.43,
+   "what": "east mouth z 8",
+   "err_px": 0.5,
+   "err_m": 0.2,
+   "miss_px": [
+    -0.1,
+    -0.5
+   ]
+  },
+  {
+   "px": [
+    800,
+    948.6
+   ],
+   "xz": [
+    233.2,
+    27.5
+   ],
+   "y": -11.41,
+   "on": 6.43,
+   "what": "east mouth z 27.5",
+   "err_px": 2.2,
+   "err_m": 0.9,
+   "miss_px": [
+    0.8,
+    2.0
+   ]
+  },
+  {
+   "px": [
+    1095.4,
+    950.3
+   ],
+   "xz": [
+    233.2,
+    47
+   ],
+   "y": -11.41,
+   "on": 6.43,
+   "what": "east mouth z 47",
+   "err_px": 1.2,
+   "err_m": 0.3,
+   "miss_px": [
+    -1.0,
+    0.6
+   ]
+  },
+  {
+   "px": [
+    1385.7,
+    952.6
+   ],
+   "xz": [
+    233.2,
+    66.5
+   ],
+   "y": -11.41,
+   "on": 6.43,
+   "what": "east mouth z 66.5",
+   "err_px": 1.4,
+   "err_m": 0.7,
+   "miss_px": [
+    0.4,
+    -1.4
+   ]
+  },
+  {
+   "px": [
+    540,
+    1078
+   ],
+   "xz": [
+    220.3,
+    10
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east front wall, top (z by eye)",
+   "only": "v",
+   "err_px": 8.0,
+   "err_m": 2.4,
+   "miss_px": [
+    -9.5,
+    -8.0
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    1000,
+    1077
+   ],
+   "xz": [
+    220.3,
+    40.6
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east front wall, top (z by eye)",
+   "only": "v",
+   "err_px": 6.3,
+   "err_m": 2.5,
+   "miss_px": [
+    22.4,
+    -6.3
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    300,
+    832
+   ],
+   "xz": [
+    246.5,
+    -5.5
+   ],
+   "y": -4.84,
+   "on": 13.0,
+   "what": "east rim, top of the parapet (z by eye)",
+   "only": "v",
+   "err_px": 2.9,
+   "err_m": 1.9,
+   "miss_px": [
+    18.1,
+    -2.9
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    1150,
+    845
+   ],
+   "xz": [
+    246.5,
+    50.5
+   ],
+   "y": -4.84,
+   "on": 13.0,
+   "what": "east rim, top of the parapet (z by eye)",
+   "only": "v",
+   "err_px": 12.1,
+   "err_m": 6.3,
+   "miss_px": [
+    -32.6,
+    -12.1
+   ],
+   "skip": true
+  }
+ ],
+ "camera": {
+  "C": [
+   0.0,
+   22.16,
+   14.49
+  ],
+  "R": [
+   [
+    -0.038672,
+    0.006621,
+    0.99923
+   ],
+   [
+    -0.156213,
+    -0.987723,
+    0.000499
+   ],
+   [
+    0.986966,
+    -0.156074,
+    0.039232
+   ]
+  ],
+  "fx": 3568.18,
+  "fy": 3568.18,
+  "cx": 744.0,
+  "cy": 1000.0,
+  "fov_v_deg": 31.31,
+  "looking_az_deg": 92.3,
+  "looking_down_deg": 9.0,
+  "residual_px": {
+   "median": 1.19,
+   "max": 2.18
+  },
+  "residual_m": {
+   "median": 0.37,
+   "max": 0.94
+  },
+  "points_used": 5,
+  "solver": "work/fitx.py: started at C 0,22.16,20, locked [0, 1]"
+ },
+ "note": "Camera place assumed: on Tech Tower (x 0), 40 m above the field; only its z, direction and focal length were solved (the five mouths lie on one line). Heights and z on the east rim move less than 0.5 m when the camera is put 25 m east or west or 5 m higher or lower."
+}

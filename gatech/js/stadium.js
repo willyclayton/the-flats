@@ -817,12 +817,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const x = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t + N[i][0] * (o0 + 0.3), z = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t + N[i][1] * (o0 + 0.3);
         const b = new THREE.BoxGeometry(0.22, y0 - yb, 0.22); b.translate(x, (y0 + yb) / 2, z); posts.push(b);
       }
-      hold(new THREE.Mesh(mergeBoxes(posts), timber), p);
+      hold(new THREE.Mesh(mergeBoxes(posts), p.paint === 'white' ? white : timber), p);
     } else if (p.kind === 'hut' || p.kind === 'board') {
       // a press hut or a scoreboard at a point on a stand's rim, facing the field
       const S = stands[p.on], [x, z] = rel(p.at);
-      const o = p.kind === 'hut' ? pressHut(p.len, p.h, p.w) : scoreboard(p.style, p.w, p.h, p.up);
-      o.position.set(x, S.top + p.up, z);
+      const o = p.kind === 'hut' ? pressHut(p.len, p.h, p.w, p.paint === 'white' ? 0xe6e2d6 : undefined) : scoreboard(p.style, p.w, p.h, p.up);
+      o.position.set(x, (p.y0 ?? S.top) + p.up, z);
       o.rotation.y = p.kind === 'hut' ? (x < centre[0] ? Math.PI / 2 : -Math.PI / 2) : p.north ? 0 : Math.PI;
       hold(o, p);
     } else if (p.kind === 'flagpole') {
@@ -854,7 +854,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led)
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led, p.deep)
           : p.style === 'trestle' ? trestle(h, p.paint === 'white' ? white : steel, lamps, p.lamps) : p.style === 'pole' ? pole(h, steel, lamps) : latticeTower(h, steel, lamps);
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
@@ -1104,18 +1104,23 @@ const lightGroup = (B, lens, mat, lampMat, name) => {
 // 1989, the photograph of 2018): a braced steel frame over the top rows and the walk behind them, two raked
 // sides leaning to the field, and on top a lamp frame 12 m wide leaning about 10 degrees, a grated catwalk
 // behind each tier and a ladder post. `lampsOf`: [lamps a row, rows]. Origin: the foot of the front legs.
-function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false) {
-  const B = barsOf(), lens = [], W = 9, back = -7, y1 = 1.6, lean = 3, bw = 12, bh = 6;
+function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false, deep = false) {
+  // Through the cameras of 25 July 1967 (fits/gta-va494.json, 0.3 m), 1989 and 1995: two stub posts on the rim, two
+  // girders 9.6 m apart running 8.1 m forward and rising 2.8 m, posts at their tips, and on the posts the lamp frame,
+  // 11.4 m wide, its foot h above the rim, leaning 10 degrees. The origin is at the girders' tips, at the rim's level.
+  const B = barsOf(), lens = [], W = 9.6, back = -8.1, y1 = 1.6, tip = 4.4, bw = 11.4, f0 = deep ? 5 : h, bh = deep ? 6.7 : 5;
   for (const x of [-W / 2, W / 2]) {
-    B.bar([x, 0, 0], [x, y1, 0], 0.22); B.bar([x, y1, back], [x, y1, 0], 0.22);                // the base, over the seats
-    B.bar([x, y1, back], [x, h, back + lean], 0.22); B.bar([x, y1, -2], [x, h, -2 + lean], 0.22);  // the raked legs
-    B.bar([x, h, back + lean], [x, h, 1.2], 0.2);
-    B.bar([x, y1, back], [x, h, -2 + lean], 0.1); B.bar([x, y1, -2], [x, h, back + lean], 0.1);  // and their cross
-    B.bar([x, y1 + 0.2, back], [x, -2.4, back - 0.5], 0.2);                                       // the bracket down the back of the deck
+    B.bar([x, 0, back], [x, y1, back], 0.26);                                                    // the stub on the rim
+    B.bar([x, y1, back], [x, tip, 0], 0.3);                                                      // the girder
+    B.bar([x, tip, 0], [x, f0 + bh * 0.6, 0.9], 0.22);                                           // the post at its tip
+    B.bar([x, y1 + 0.2, back], [x, -2.4, back - 0.5], 0.2);                                      // the bracket down the back of the deck
   }
-  for (const [y, z] of [[y1, back], [y1, 0], [h, back + lean], [h, -2 + lean], [(y1 + h) / 2, back + lean / 2]]) B.bar([-W / 2, y, z], [W / 2, y, z], 0.18);
-  B.bar([-W / 2, y1, back], [W / 2, y1, 0], 0.09); B.bar([W / 2, y1, back], [-W / 2, y1, 0], 0.09);
-  B.bar([-W / 2, y1, back], [W / 2, h, back + lean], 0.09); B.bar([W / 2, y1, back], [-W / 2, h, back + lean], 0.09);
+  for (const t of [0, 0.5, 1]) B.bar([-W / 2, y1 + (tip - y1) * t, back * (1 - t)], [W / 2, y1 + (tip - y1) * t, back * (1 - t)], 0.2);
+  for (const [a, b] of [[0, 0.5], [0.5, 1]]) for (const sgn of [-1, 1])
+    B.bar([-sgn * W / 2, y1 + (tip - y1) * a, back * (1 - a)], [sgn * W / 2, y1 + (tip - y1) * b, back * (1 - b)], 0.09);
+  for (let k = 0; k <= 8; k++) { const t = k / 8, y = y1 + (tip - y1) * t, z = back * (1 - t); B.bar([-W / 2, y, z], [-W / 2, y + 1, z], 0.04); }
+  B.bar([-W / 2, y1 + 1, back], [-W / 2, tip + 1, 0], 0.04);                                     // the handrail up the north girder
+  h = f0;
   const at = led ? lampRows(cols, rows, bw, 1.5, h + bh - 1.5, 1.2 + (bh - 1.5) * 0.17, 0.17, 0.2, B, lens) : lampRows(cols, rows, bw, bh, h, 1.2, 0.17, Math.min(0.36, bh / rows * 0.36), B, lens);
   if (led) for (const x of [-bw / 2, bw / 2]) B.bar([x, h, 1.2], [x, h + bh - 1.5, 1.2 + (bh - 1.5) * 0.17], 0.14);
   for (let t = 0; t < 3; t++) {                                                                  // the catwalks and their rails
@@ -1133,7 +1138,8 @@ function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false) {
 // The east deck's racks (the game photograph of 1962-66, the vertical of 1968, Techwood Drive in 2013): an
 // open steel trestle on the rear rail, a platform with a rail, two rows of large floodlights, a ladder.
 function trestle(h, mat, lampMat, [cols, rows] = [10, 2]) {
-  const B = barsOf(), lens = [], W = 5.6, D = 2.2, bw = 10;
+  // (4.9 m wide, the bank 9 m long and 2 m high: the camera of the game photograph of 1962-66)
+  const B = barsOf(), lens = [], W = 4.9, D = 2.2, bw = 9;
   for (const x of [-W / 2, W / 2]) for (const z of [-D, 0]) B.bar([x, 0, z], [x, h, z], 0.18);
   const n = Math.max(2, Math.round(h / 2.6));
   for (let k = 0; k < n; k++) {
@@ -1145,7 +1151,8 @@ function trestle(h, mat, lampMat, [cols, rows] = [10, 2]) {
   for (const x of [-bw / 2, bw / 2]) B.bar([x, h, -D / 2], [(x > 0 ? 1 : -1) * W / 2, h - 2, -D / 2], 0.1);     // the platform's brackets
   B.bar([-bw / 2, h + 1.05, -D - 0.3], [bw / 2, h + 1.05, -D - 0.3], 0.05);
   for (let k = 0; k <= 5; k++) { const x = -bw / 2 + bw * k / 5; B.bar([x, h, -D - 0.3], [x, h + 1.05, -D - 0.3], 0.05); }
-  lampRows(cols, rows, bw, 2.8, h + 0.15, 0.2, 0.2, 0.42, B, lens);
+  lampRows(cols, rows, bw, 2, h + 0.95, 0.2, 0.2, 0.38, B, lens);
+  for (const x of [-bw / 2, bw / 2]) B.bar([x, h, 0.2], [x, h + 0.95, 0.2], 0.12);
   for (const x of [-0.25, 0.25]) B.bar([W / 2 + x * 0 + 0.3 + x, 0, -D], [W / 2 + 0.3 + x, h + 1, -D], 0.05);   // the ladder
   for (let y = 0.4; y < h + 1; y += 0.4) B.bar([W / 2 + 0.05, y, -D], [W / 2 + 0.55, y, -D], 0.03);
   return lightGroup(B, lens, mat, lampMat, `${cols * rows} floodlights`);
@@ -1173,6 +1180,7 @@ function latticeTower(h, mat, lampMat) {
 
 // Local x runs along a row. At the north end positive x points west.
 // Keep the same field rotation as the paint, independent of OSM ring winding.
+const BOARD_X = -4.05, BOARD_X0 = -1.8, WARDLAW_X = -3.6;   // (east is -x here)
 export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = null) {
   const yaw = Math.atan2(-F.ez,F.ex);
   const fieldYaw = Math.sign(yaw)*Math.PI/2;
@@ -1203,23 +1211,35 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   letters.position.z = 1.05;
   screen.add(letters);
   const gallery = southGallery();
-  gallery.position.set(0,0,79.7);
+  // (its base wall x 138.8 to 222.6 at z 91.3: two cameras, fits/gta-vaua316-940.json and fits/gsu-ajc-5253.json)
+  gallery.position.set(WARDLAW_X,0,78.85);
   gallery.position.applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
   gallery.rotation.y = Math.PI-fieldYaw;
   frame.add(gallery);
   add(gallery,1988);
-  screen.position.set(0,22,77.35);
+  // (through the camera of a photograph of 31 October 2020, fits/cmc5a0-2020.json: the screen x 172.2 to 190.1, 20.5 to
+  // 31.3 m above the field; the county's photograph of 2012 has the board at x 168.5 to 194.5)
+  screen.position.set(BOARD_X,25.9,77.35);
   screen.rotation.y = Math.PI;
   screen.position.applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
   screen.rotation.y -= fieldYaw;
   frame.add(screen);
   add(screen,2009);
-  // the board before it, on the same roof edge: seen by 1995 and in 2005-08, 32 by 24 ft
-  const old = scoreboard('video',9.75,7.32,1);
-  old.position.set(0,20.4,77.35).applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
+  // the board before it: seen by 1995 and in 2005-08. Through the camera of a photograph of 2007 (fits/cm3254-2007.json,
+  // to 1.5 m) a free-standing stack x 168.8 to 189, its top 34.2 m above the field, the screen 11.2 by 8.3 m from 20.3 m,
+  // on two legs down to 14.2 m (the '32 by 24 ft' read before does not fit the screen seen)
+  const old = scoreboard('stack',20.2,15.2,4.8);
+  old.position.set(BOARD_X0,19,77.35).applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
   old.rotation.y = Math.PI-fieldYaw;
   frame.add(old);
   add(old,1995,2009);
+  // a dark box on the roof at the centre on the aerial photograph of 27 June 1990 (fits/gsu-ajc-5253.json): 10 m wide,
+  // from the roof to 32 m above the field; the stack stands in its place by September 1995
+  const box90 = scoreboard('video',10,8.6,0);
+  box90.position.set(-3.5,23.4,81.55).applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw);
+  box90.rotation.y = Math.PI-fieldYaw;
+  frame.add(box90);
+  add(box90,1990,1995);
   // The ribbon boards on the two old decks' fronts (as installed in 2009: 150 ft on the west, two of 24 ft
   // on the east. Their places along the decks are not measured: the west one is drawn in two halves clear
   // of the press box), and the brick front on Techwood Drive under the east deck's rear. The decks

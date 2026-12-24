@@ -1,0 +1,170 @@
+{
+ "image": "gatech/img/yb/2007/cm_058476e73c9f.jpg",
+ "size": [
+  680,
+  393
+ ],
+ "year": 2007,
+ "model_year": 2007,
+ "source": "yearbook picture 2007 cm_058476e73c9f: from the east stand looking west at the west stand, band on the field",
+ "points": [
+  {
+   "px": [
+    245.5,
+    328
+   ],
+   "xz": [
+    159.6,
+    51.03
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "west numeral 10 S",
+   "err_px": 2.3,
+   "err_m": 0.4,
+   "miss_px": [
+    2.3,
+    0.5
+   ]
+  },
+  {
+   "px": [
+    320.5,
+    323.6
+   ],
+   "xz": [
+    159.6,
+    41.88
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "west numeral 20 S",
+   "err_px": 2.3,
+   "err_m": 0.4,
+   "miss_px": [
+    -2.2,
+    -0.6
+   ]
+  },
+  {
+   "px": [
+    17.3,
+    68.2
+   ],
+   "xz": [
+    89.5,
+    84.5
+   ],
+   "y": 16.16,
+   "on": 34,
+   "what": "west deck rim S end",
+   "err_px": 2.1,
+   "err_m": 7.4,
+   "miss_px": [
+    1.7,
+    -1.3
+   ]
+  },
+  {
+   "px": [
+    599,
+    83.2
+   ],
+   "xz": [
+    89.5,
+    -51
+   ],
+   "y": 16.16,
+   "on": 34,
+   "what": "west deck rim N end",
+   "err_px": 1.8,
+   "err_m": 9.4,
+   "miss_px": [
+    -1.4,
+    1.2
+   ]
+  },
+  {
+   "px": [
+    10,
+    122
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck front S end",
+   "err_px": 2.2,
+   "err_m": 6.2,
+   "miss_px": [
+    -1.8,
+    1.1
+   ]
+  },
+  {
+   "px": [
+    642,
+    129.5
+   ],
+   "xz": [
+    107.3,
+    -51
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck front N end",
+   "err_px": 1.8,
+   "err_m": 8.6,
+   "miss_px": [
+    1.5,
+    -1.0
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   244.6,
+   10.42,
+   65.92
+  ],
+  "R": [
+   [
+    0.296792,
+    0.018696,
+    -0.954759
+   ],
+   [
+    0.131584,
+    -0.991072,
+    0.021496
+   ],
+   [
+    -0.945833,
+    -0.132011,
+    -0.296602
+   ]
+  ],
+  "fx": 708.06,
+  "fy": 708.06,
+  "cx": 340.0,
+  "cy": 196.5,
+  "fov_v_deg": 31.02,
+  "fov_h_deg": 51.3,
+  "height_above_field": 28.26,
+  "looking_az_deg": 287.4,
+  "looking_down_deg": 7.6,
+  "residual_px": {
+   "median": 2.15,
+   "max": 2.31
+  },
+  "residual_m": {
+   "median": 6.77,
+   "max": 9.43
+  },
+  "points_used": 6,
+  "free_centre": false,
+  "solver": "wire.py refine (photofit.lm from a hand-set start)"
+ }
+}

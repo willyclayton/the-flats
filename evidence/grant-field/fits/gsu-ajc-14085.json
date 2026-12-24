@@ -1,0 +1,520 @@
+{
+ "image": "gsu-ajc-14085 (not kept: AJC Photographic Archive, Georgia State University Library)",
+ "size": [
+  1800,
+  1370
+ ],
+ "year": 1964,
+ "model_year": 1964,
+ "source": "AJC negative 14085: Duke game of 1962-66, from the south-west of the stands looking north",
+ "points": [
+  {
+   "px": [
+    1236,
+    1036
+   ],
+   "xz": [
+    156.12,
+    79.56
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "SW corner: south end line x west sideline",
+   "err_px": 4.0,
+   "err_m": 0.1,
+   "miss_px": [
+    3.8,
+    1.2
+   ]
+  },
+  {
+   "px": [
+    1082.5,
+    958
+   ],
+   "xz": [
+    156.12,
+    70.42
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south goal line x west sideline",
+   "err_px": 6.5,
+   "err_m": 0.3,
+   "miss_px": [
+    -6.3,
+    1.4
+   ]
+  },
+  {
+   "px": [
+    1018,
+    929.5
+   ],
+   "xz": [
+    156.12,
+    65.85
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "5-yard line x west sideline",
+   "err_px": 6.4,
+   "err_m": 0.2,
+   "miss_px": [
+    -6.3,
+    -0.7
+   ]
+  },
+  {
+   "px": [
+    951,
+    902
+   ],
+   "xz": [
+    156.12,
+    61.28
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "10-yard line x west sideline",
+   "err_px": 4.7,
+   "err_m": 0.2,
+   "miss_px": [
+    4.7,
+    0.2
+   ]
+  },
+  {
+   "px": [
+    901,
+    879
+   ],
+   "xz": [
+    156.12,
+    56.7
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "15-yard line x west sideline",
+   "err_px": 5.5,
+   "err_m": 0.2,
+   "miss_px": [
+    5.5,
+    -0.2
+   ]
+  },
+  {
+   "px": [
+    1239,
+    516.5
+   ],
+   "xz": [
+    230.9,
+    -48.5
+   ],
+   "y": -5.24,
+   "on": 12.6,
+   "what": "east deck front edge, north end, fascia top",
+   "err_px": 4.7,
+   "err_m": 356.6,
+   "miss_px": [
+    -4.6,
+    1.3
+   ]
+  },
+  {
+   "px": [
+    1402,
+    397
+   ],
+   "xz": [
+    251,
+    -48.5
+   ],
+   "y": 6.96,
+   "on": 24.8,
+   "what": "east deck rear top, north end (top row)",
+   "err_px": 6.4,
+   "err_m": 1.5,
+   "miss_px": [
+    6.3,
+    -0.9
+   ]
+  },
+  {
+   "px": [
+    1151,
+    627
+   ],
+   "xz": [
+    220.3,
+    -48
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand front, north end, wall top",
+   "weight": 0.5,
+   "err_px": 12.3,
+   "err_m": 11.2,
+   "miss_px": [
+    -10.5,
+    6.4
+   ]
+  },
+  {
+   "px": [
+    282,
+    647
+   ],
+   "xz": [
+    140.6,
+    -50
+   ],
+   "y": -15.94,
+   "on": 1.9,
+   "what": "west stand front, north end, heads of the front row",
+   "weight": 0.3,
+   "err_px": 7.7,
+   "err_m": 8.8,
+   "miss_px": [
+    -4.2,
+    6.4
+   ]
+  },
+  {
+   "px": [
+    1690.6,
+    984.5
+   ],
+   "xz": [
+    170,
+    79.56
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south end line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 1.1,
+   "err_m": 0.1,
+   "miss_px": [
+    0.0,
+    1.1
+   ]
+  },
+  {
+   "px": [
+    2092.4,
+    939.1
+   ],
+   "xz": [
+    185,
+    79.56
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south end line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.5,
+   "err_m": 0.1,
+   "miss_px": [
+    -0.1,
+    0.5
+   ]
+  },
+  {
+   "px": [
+    1606.4,
+    909.6
+   ],
+   "xz": [
+    175,
+    70.42
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south goal line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.7,
+   "err_m": 0.1,
+   "miss_px": [
+    -0.1,
+    -0.6
+   ]
+  },
+  {
+   "px": [
+    1954.0,
+    877.5
+   ],
+   "xz": [
+    190,
+    70.42
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south goal line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 1.6,
+   "err_m": 0.3,
+   "miss_px": [
+    -0.2,
+    -1.6
+   ]
+  },
+  {
+   "px": [
+    1514.5,
+    885.2
+   ],
+   "xz": [
+    175,
+    65.85
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "5-yard line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.6,
+   "err_m": 0.1,
+   "miss_px": [
+    -0.1,
+    -0.6
+   ]
+  },
+  {
+   "px": [
+    1848.2,
+    855.4
+   ],
+   "xz": [
+    190,
+    65.85
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "5-yard line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.2,
+   "err_m": 0.0,
+   "miss_px": [
+    -0.0,
+    -0.2
+   ]
+  },
+  {
+   "px": [
+    1433.7,
+    863.8
+   ],
+   "xz": [
+    175,
+    61.28
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "10-yard line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.7,
+   "err_m": 0.2,
+   "miss_px": [
+    -0.1,
+    -0.7
+   ]
+  },
+  {
+   "px": [
+    1754.5,
+    838.4
+   ],
+   "xz": [
+    190,
+    61.28
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "10-yard line (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 1.6,
+   "err_m": 0.4,
+   "miss_px": [
+    -0.2,
+    -1.6
+   ]
+  },
+  {
+   "px": [
+    1262.3,
+    697.0
+   ],
+   "xz": [
+    204.88,
+    0
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east sideline (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 1.8,
+   "err_m": 1.4,
+   "miss_px": [
+    0.3,
+    -1.8
+   ]
+  },
+  {
+   "px": [
+    1433.2,
+    722.2
+   ],
+   "xz": [
+    204.88,
+    20
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east sideline (on the line)",
+   "weight": 1,
+   "line": true,
+   "err_px": 0.6,
+   "err_m": 0.4,
+   "miss_px": [
+    0.1,
+    -0.6
+   ]
+  },
+  {
+   "px": [
+    1406.4,
+    518.3
+   ],
+   "xz": [
+    230.9,
+    -20
+   ],
+   "y": -5.24,
+   "on": 12.6,
+   "what": "east deck fascia top (on the line)",
+   "weight": 0.5,
+   "line": true,
+   "err_px": 1.7,
+   "err_m": 125.3,
+   "miss_px": [
+    0.1,
+    -1.7
+   ]
+  },
+  {
+   "px": [
+    1659.3,
+    521.0
+   ],
+   "xz": [
+    230.9,
+    10
+   ],
+   "y": -5.24,
+   "on": 12.6,
+   "what": "east deck fascia top (on the line)",
+   "weight": 0.5,
+   "line": true,
+   "err_px": 6.1,
+   "err_m": 131.8,
+   "miss_px": [
+    0.0,
+    -6.1
+   ]
+  },
+  {
+   "px": [
+    1600.7,
+    372.0
+   ],
+   "xz": [
+    251,
+    -20
+   ],
+   "y": 6.96,
+   "on": 24.8,
+   "what": "east deck rear rail (on the line)",
+   "weight": 0.5,
+   "line": true,
+   "err_px": 4.1,
+   "err_m": 5.3,
+   "miss_px": [
+    0.6,
+    4.1
+   ]
+  },
+  {
+   "px": [
+    1937.7,
+    329.7
+   ],
+   "xz": [
+    251,
+    15
+   ],
+   "y": 6.96,
+   "on": 24.8,
+   "what": "east deck rear rail (on the line)",
+   "weight": 0.5,
+   "line": true,
+   "err_px": 11.5,
+   "err_m": 9.9,
+   "miss_px": [
+    1.4,
+    11.4
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   131.95,
+   -5.19,
+   120.37
+  ],
+  "R": [
+   [
+    0.935613,
+    -0.007296,
+    0.352952
+   ],
+   [
+    -0.03663,
+    -0.996396,
+    0.076503
+   ],
+   [
+    0.351122,
+    -0.084506,
+    -0.932509
+   ]
+  ],
+  "fx": 1949.61,
+  "fy": 1949.61,
+  "cx": 900.0,
+  "cy": 685.0,
+  "fov_v_deg": 38.72,
+  "looking_az_deg": 20.6,
+  "looking_down_deg": 4.8,
+  "residual_px": {
+   "median": 3.98,
+   "max": 12.27
+  },
+  "residual_m": {
+   "median": 0.34,
+   "max": 356.62
+  },
+  "points_used": 23,
+  "free_centre": false
+ }
+}

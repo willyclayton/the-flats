@@ -1,0 +1,238 @@
+{
+ "image": "gta-vaua316-1166 (Georgia Tech Archives slide, September 1995; not kept)",
+ "size": [
+  1000,
+  713
+ ],
+ "year": 1995,
+ "model_year": 1995,
+ "source": "NOT a photofit solve (photofit cannot solve it: the control is one stand's plan, no known heights at depth). Solved by work/n1166.py: a level camera of ASSUMED height on the Wardlaw (19.5, 22 or 24.5 m above the field), weak prior z 93 +/- 6, on the north stand's plan off the county photograph of 2000. Result at 22 m: x 180.5, z 97.7, yaw -4.25 deg (west of north), pitch 18.7 deg down, f 1100 px; across residuals -8..+8 px (median 2.3). Heights read from it change 0.5 m between the three assumed camera heights.",
+ "points": [
+  {
+   "px": [
+    402,
+    165
+   ],
+   "xz": [
+    157.2,
+    -38.8
+   ],
+   "y": -16.64,
+   "on": 1.2,
+   "what": "north stand, west end of the front rail (plan: county photograph of 2000)",
+   "err_px": 2.8,
+   "err_m": 0.4,
+   "miss_px": [
+    -2.8,
+    -0.0
+   ]
+  },
+  {
+   "px": [
+    795,
+    165
+   ],
+   "xz": [
+    205.5,
+    -38.8
+   ],
+   "y": -16.64,
+   "on": 1.2,
+   "what": "north stand, east end of the front rail",
+   "err_px": 1.8,
+   "err_m": 0.2,
+   "miss_px": [
+    -1.8,
+    0.0
+   ]
+  },
+  {
+   "px": [
+    528,
+    165
+   ],
+   "xz": [
+    174.7,
+    -38.8
+   ],
+   "y": -16.64,
+   "on": 1.2,
+   "what": "north stand, foot of the west aisle",
+   "err_px": 5.8,
+   "err_m": 0.7,
+   "miss_px": [
+    5.8,
+    -0.0
+   ]
+  },
+  {
+   "px": [
+    660,
+    165
+   ],
+   "xz": [
+    190.1,
+    -38.8
+   ],
+   "y": -16.64,
+   "on": 1.2,
+   "what": "north stand, foot of the east aisle",
+   "err_px": 0.3,
+   "err_m": 0.0,
+   "miss_px": [
+    -0.3,
+    0.0
+   ]
+  },
+  {
+   "px": [
+    410,
+    92
+   ],
+   "xz": [
+    156.6,
+    -56.0
+   ],
+   "y": -9.84,
+   "on": 8.0,
+   "what": "north stand, stair mouth at x 156.6 (height not known: across only)",
+   "only": "u",
+   "err_px": 1.2,
+   "err_m": 28.0,
+   "miss_px": [
+    -1.2,
+    205.0
+   ]
+  },
+  {
+   "px": [
+    524,
+    92
+   ],
+   "xz": [
+    172.8,
+    -56.0
+   ],
+   "y": -9.84,
+   "on": 8.0,
+   "what": "north stand, stair mouth at x 172.8 (height not known: across only)",
+   "only": "u",
+   "err_px": 1.6,
+   "err_m": 27.7,
+   "miss_px": [
+    -1.6,
+    208.6
+   ]
+  },
+  {
+   "px": [
+    668,
+    92
+   ],
+   "xz": [
+    191.9,
+    -56.0
+   ],
+   "y": -9.84,
+   "on": 8.0,
+   "what": "north stand, stair mouth at x 191.9 (height not known: across only)",
+   "only": "u",
+   "err_px": 3.6,
+   "err_m": 27.4,
+   "miss_px": [
+    -3.6,
+    213.1
+   ]
+  },
+  {
+   "px": [
+    787,
+    92
+   ],
+   "xz": [
+    207.8,
+    -56.0
+   ],
+   "y": -9.84,
+   "on": 8.0,
+   "what": "north stand, stair mouth at x 207.8 (height not known: across only)",
+   "only": "u",
+   "err_px": 3.1,
+   "err_m": 27.3,
+   "miss_px": [
+    3.1,
+    217.0
+   ]
+  },
+  {
+   "px": [
+    369,
+    68
+   ],
+   "xz": [
+    150.2,
+    -64.3
+   ],
+   "y": -7.34,
+   "on": 10.5,
+   "what": "north stand, west end of the rear edge (height not known: across only)",
+   "only": "u",
+   "err_px": 2.3,
+   "err_m": 40.3,
+   "miss_px": [
+    2.3,
+    283.6
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   186.34,
+   -107.6,
+   -52.35
+  ],
+  "R": [
+   [
+    0.985315,
+    0.168878,
+    0.02517
+   ],
+   [
+    0.044155,
+    -0.109622,
+    -0.992992
+   ],
+   [
+    -0.164936,
+    0.979522,
+    -0.115469
+   ]
+  ],
+  "fx": 715.47,
+  "fy": 715.47,
+  "cx": 500.0,
+  "cy": 356.5,
+  "fov_v_deg": 52.97,
+  "looking_az_deg": 305.0,
+  "looking_down_deg": -78.4,
+  "residual_px": {
+   "median": 2.34,
+   "max": 5.84
+  },
+  "residual_m": {
+   "median": 27.26,
+   "max": 40.26
+  },
+  "points_used": 9,
+  "free_centre": false
+ },
+ "not_photofit": true,
+ "camera_assumed": {
+  "x": 180.5,
+  "z": 97.7,
+  "above_field": 22.0,
+  "yaw_deg_west_of_north": 4.25,
+  "pitch_down_deg": 18.7,
+  "f_px": 1100
+ }
+}

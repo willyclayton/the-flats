@@ -1,0 +1,267 @@
+{
+ "image": "gsu-ajc-5253 (not kept: AJC Photographic Archive, Georgia State University Library)",
+ "size": [
+  1851,
+  2766
+ ],
+ "year": 1990,
+ "model_year": 1990,
+ "source": "AJC aerial of 27 June 1990 (Mandela rally), from the north",
+ "points": [
+  {
+   "px": [
+    152.5,
+    2087.5
+   ],
+   "xz": [
+    251,
+    -48.5
+   ],
+   "y": 7.66,
+   "on": 25.5,
+   "what": "east deck, north end of the rear rim",
+   "weight": 0.5,
+   "err_px": 43.4,
+   "err_m": 7.1,
+   "miss_px": [
+    27.4,
+    -33.6
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    447.5,
+    1610
+   ],
+   "xz": [
+    251,
+    78.5
+   ],
+   "y": 7.66,
+   "on": 25.5,
+   "what": "east deck, south end of the rear rim",
+   "weight": 0.5,
+   "err_px": 3.8,
+   "err_m": 0.7,
+   "miss_px": [
+    -3.7,
+    -0.9
+   ]
+  },
+  {
+   "px": [
+    351,
+    2176
+   ],
+   "xz": [
+    230.9,
+    -48.5
+   ],
+   "y": -6.14,
+   "on": 11.7,
+   "what": "east deck, north end of the front edge",
+   "err_px": 9.8,
+   "err_m": 1.9,
+   "miss_px": [
+    -0.3,
+    9.8
+   ]
+  },
+  {
+   "px": [
+    580,
+    1695
+   ],
+   "xz": [
+    230.9,
+    78.5
+   ],
+   "y": -6.14,
+   "on": 11.7,
+   "what": "east deck, south end of the front edge",
+   "err_px": 2.8,
+   "err_m": 0.5,
+   "miss_px": [
+    -2.8,
+    -0.7
+   ]
+  },
+  {
+   "px": [
+    465,
+    2195
+   ],
+   "xz": [
+    220.3,
+    -48
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand, north end of the front wall",
+   "err_px": 49.3,
+   "err_m": 9.4,
+   "miss_px": [
+    -12.4,
+    47.7
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    645,
+    1765
+   ],
+   "xz": [
+    220.3,
+    79.5
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand, south end of the front wall",
+   "err_px": 12.9,
+   "err_m": 4.1,
+   "miss_px": [
+    4.0,
+    -12.3
+   ]
+  },
+  {
+   "px": [
+    1445,
+    2170
+   ],
+   "xz": [
+    107.3,
+    -51
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, north end of the front edge",
+   "err_px": 7.3,
+   "err_m": 1.1,
+   "miss_px": [
+    -4.3,
+    -5.9
+   ]
+  },
+  {
+   "px": [
+    1390,
+    1627.5
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, south end of the front edge",
+   "err_px": 7.4,
+   "err_m": 2.4,
+   "miss_px": [
+    -3.9,
+    6.2
+   ]
+  },
+  {
+   "px": [
+    1622.5,
+    2090
+   ],
+   "xz": [
+    88.2,
+    -51
+   ],
+   "y": 16.56,
+   "on": 34.4,
+   "what": "west deck, north end of the rear parapet",
+   "err_px": 4.3,
+   "err_m": 0.7,
+   "miss_px": [
+    2.9,
+    -3.1
+   ]
+  },
+  {
+   "px": [
+    1515,
+    1565
+   ],
+   "xz": [
+    88.2,
+    84.5
+   ],
+   "y": 16.56,
+   "on": 34.4,
+   "what": "west deck, south end of the rear parapet",
+   "err_px": 7.3,
+   "err_m": 2.4,
+   "miss_px": [
+    3.4,
+    6.5
+   ]
+  },
+  {
+   "px": [
+    1152,
+    1775
+   ],
+   "xz": [
+    140.6,
+    79.5
+   ],
+   "y": -16.74,
+   "on": 1.1,
+   "what": "west stand, south end of the front wall",
+   "weight": 0.5,
+   "err_px": 10.1,
+   "err_m": 1.6,
+   "miss_px": [
+    10.0,
+    -1.6
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   133.67,
+   201.93,
+   -333.67
+  ],
+  "R": [
+   [
+    -0.995097,
+    -0.011697,
+    0.098209
+   ],
+   [
+    -0.02357,
+    -0.936327,
+    -0.350338
+   ],
+   [
+    0.096053,
+    -0.350935,
+    0.93146
+   ]
+  ],
+  "fx": 3016.27,
+  "fy": 3016.27,
+  "cx": 925.5,
+  "cy": 1383.0,
+  "fov_v_deg": 49.26,
+  "looking_az_deg": 174.1,
+  "looking_down_deg": 20.5,
+  "residual_px": {
+   "median": 7.33,
+   "max": 12.92
+  },
+  "residual_m": {
+   "median": 1.64,
+   "max": 4.08
+  },
+  "points_used": 9,
+  "free_centre": false
+ }
+}

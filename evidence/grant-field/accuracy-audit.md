@@ -409,3 +409,40 @@ miss 7 px; the camera comes out in the south end zone 3 m above the field).
 
 Next to match: the north stand's scoreboard (AJC 14085, 1962-66), the gymnasium's scoreboard and the armory (the
 commencement prints of 1950-55), the west rim gallery (1939-43), the Wardlaw front (1990, 1995).
+
+## Camera matching, every era (25 December 2026)
+
+Four passes, one to an era, solved cameras for 24 photographs (`fits/`, with each fit's miss) and read the model
+against them: `camera-match/measurements-<years>.md` has every number with its picture and error, and
+`camera-match/years-<years>.md` a row for every year saying what it was checked against. The agents' tables are
+kept as written: where they say "the model draws", that was the model before this note.
+
+Built from them:
+- 1929-46: three floodlight masts a side at measured places (no photograph shows the fourth of the 1929 caption);
+  the gallery on the west rim of 1939-46 and its two radio boxes; the north bleachers of 1925 and 1945; North
+  Avenue's east tower 10 m further east and the front as long.
+- 1947-66: the scoreboard behind the north stand and the panel on the gymnasium wall; the gymnasium 5.5 m west,
+  its south block 12 m; the armory's plan; the west towers, the east lattice towers, the flagpole, the east hut
+  and the north stand's aisles and corners at measured places; the east deck's rack to size.
+- 1967-2002: the west gantries' true form (girders rising forward off the rim, the frame on posts at their tips)
+  and size; six rows of lamps from 1995; the deck's stair mouths at its front edge; the suites up to the deck; two
+  floor edges between the decks; the Wardlaw Center's front (base wall, three glazed bands, 23.3 m); a box on its
+  roof in 1990 and the board as a stack from 1995; the paved apron from 1990; the north-west ramp's plan; the
+  sign behind the north stand, 1990-2000.
+- 2003 on: seats in the north-west corner over the way onto the field; the low block of upper seats at the
+  north-east (to 2024); the closed band under the north deck's front; the west press box kept after 1992; the
+  south board at its measured height and place, its lit wings.
+
+Measured and not built, or in dispute:
+- The north stand of 1958: 14.7 m to its top row through the camera of 1962-66 (4 px), 10.2 to 10.9 m through a
+  slide of 1995 whose camera height was assumed. The first is kept.
+- The field before 1947: midfield x 176.8 in 1945 and 14 m further south in November 1925 (a weak fit); not moved.
+- The fit `gsu-ajc-9736` took the deck's mouths at row 7; they are at the front edge. Its places along the stand
+  hold, its absolute heights do not.
+- The west gantries' places along the stand: 1.5 to 2.5 m apart between the survey and the photograph of 2007.
+- The box on the north deck's rim (x 174.6 to 181, by 2010); the scoreboard on the gymnasium's parapet of 1939
+  (proportions only); the south-east corner's three facets and the block behind it; the walls round the field
+  other than the kits'; the east stand's rows under the deck; the planted bed before the Wardlaw in 1990; the
+  ribbons and lettering of the south end in 2020; the steel walk to the east deck of 1962-66; the wall behind the
+  south curve (4.9 m); the west stand's ramps' heights; the hut's gabled roof; the armory's lean-to.
+- Years with no photograph read are listed in each `years-` table.

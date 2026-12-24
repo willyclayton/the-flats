@@ -1,0 +1,206 @@
+{
+ "image": "gta-67999",
+ "size": [
+  680,
+  1000
+ ],
+ "year": 1941,
+ "model_year": 1941,
+ "source": "Georgia Tech Archives vac379_050 (Van Voorhees, 1939-43), MIRRORED left-right before measuring: the scan reads WSB backwards",
+ "points": [
+  {
+   "px": [
+    585,
+    681
+   ],
+   "xz": [
+    201.22,
+    24.2
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "50-yard line / east sideline (field as found on the 1945 aerial)",
+   "err_px": 1.8,
+   "err_m": 0.1,
+   "miss_px": [
+    0.0,
+    1.8
+   ]
+  },
+  {
+   "px": [
+    367.5,
+    672.5
+   ],
+   "xz": [
+    201.22,
+    28.772
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south 45 / east sideline",
+   "err_px": 1.2,
+   "err_m": 0.1,
+   "miss_px": [
+    -0.2,
+    -1.2
+   ]
+  },
+  {
+   "px": [
+    159,
+    661
+   ],
+   "xz": [
+    201.22,
+    33.344
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south 40 / east sideline",
+   "err_px": 0.7,
+   "err_m": 0.1,
+   "miss_px": [
+    0.2,
+    -0.7
+   ]
+  },
+  {
+   "px": [
+    467,
+    495
+   ],
+   "xz": [
+    183.72,
+    28.772
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "south 45-yard line, a point 17.5 m in (by the vanishing point)",
+   "skip": true
+  },
+  {
+   "px": [
+    542,
+    236
+   ],
+   "xz": [
+    109.5,
+    26.5
+   ],
+   "y": -5.34,
+   "on": 12.5,
+   "what": "west tower T2 (place from the 1945 aerial), where it passes the gallery roof",
+   "only": "u",
+   "err_px": 0.2,
+   "err_m": 20.5,
+   "miss_px": [
+    -0.2,
+    11.8
+   ]
+  },
+  {
+   "px": [
+    157,
+    228
+   ],
+   "xz": [
+    109.5,
+    59.5
+   ],
+   "y": -5.34,
+   "on": 12.5,
+   "what": "west tower T3, where it passes the gallery roof",
+   "only": "u",
+   "err_px": 0.7,
+   "err_m": 28.9,
+   "miss_px": [
+    0.7,
+    16.6
+   ]
+  },
+  {
+   "px": [
+    547.5,
+    55
+   ],
+   "xz": [
+    109.5,
+    26.5
+   ],
+   "y": 10.46,
+   "on": 28.3,
+   "what": "west tower T2, middle of the lamp rack (height from the 1945 aerial, +-1.5 m)",
+   "weight": 0.5,
+   "err_px": 3.5,
+   "err_m": 1.6,
+   "miss_px": [
+    0.9,
+    -3.4
+   ]
+  },
+  {
+   "px": [
+    161,
+    52.5
+   ],
+   "xz": [
+    109.5,
+    59.5
+   ],
+   "y": 10.46,
+   "on": 28.3,
+   "what": "west tower T3, middle of the lamp rack",
+   "weight": 0.5,
+   "err_px": 5.4,
+   "err_m": 2.0,
+   "miss_px": [
+    -3.9,
+    3.8
+   ]
+  }
+ ],
+ "mirrored": true,
+ "date": "1939-1943",
+ "camera": {
+  "C": [
+   230.34,
+   -10.06,
+   25.04
+  ],
+  "R": [
+   [
+    -0.150555,
+    0.014094,
+    -0.988501
+   ],
+   [
+    0.134766,
+    -0.990272,
+    -0.034645
+   ],
+   [
+    -0.979373,
+    -0.138432,
+    0.147191
+   ]
+  ],
+  "fx": 1415.5,
+  "fy": 1415.5,
+  "cx": 340.0,
+  "cy": 500.0,
+  "fov_v_deg": 38.91,
+  "looking_az_deg": 261.5,
+  "looking_down_deg": 8.0,
+  "residual_px": {
+   "median": 1.2,
+   "max": 5.44
+  },
+  "residual_m": {
+   "median": 1.6,
+   "max": 28.91
+  },
+  "points_used": 7,
+  "solver": "work/fitx.py: started at C 234,-10.4,24, locked []"
+ }
+}

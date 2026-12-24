@@ -22,7 +22,8 @@ for (const year of [2003,2023,2024,2026]) {
   const xs = bowl.find(p=>p.name.startsWith('N2')).xyz.map(v=>v[0]);
   assert(Math.abs(Math.min(...xs)+81.6)<0.6,'N2 west '+Math.min(...xs));
   assert(Math.abs(Math.max(...xs)-(year<2024 ? 41 : 9))<0.6,'N2 east '+Math.max(...xs));
-  assert.equal(season(year).filter(p=>p.part==='Press gallery').length,2);
+  // (two rows of suites and the press box at the deck's front)
+  assert.equal(season(year).filter(p=>p.part==='Press gallery').length,3);
 }
 console.log('Grant Field mesh, season and upper-deck checks passed');
 
@@ -33,7 +34,8 @@ for(const [id,year] of [['westRemnant',1947],['east86',1986],['Bill Moore Studen
   assert(!season(year-1).some(p=>p.name===id));
   assert(season(year).some(p=>p.name===id));
 }
-assert.equal(season(1929).filter(p=>p.part==='Eight floodlights').length,8);
+// (three masts a side: no photograph shows the fourth of the 1929 caption)
+assert.equal(season(1929).filter(p=>p.part==='Eight floodlights').length,6);
 assert(!season(1986).some(p=>p.name==='east24'));
 assert(!season(1952).some(p=>p.name.startsWith('temporaryNorth')));
 

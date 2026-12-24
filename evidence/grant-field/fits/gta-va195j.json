@@ -1,0 +1,325 @@
+{
+ "image": "gta-va195j: Georgia Tech Archives oblique of 1949-51 from the south-east (pixels of the TIFF, 6234 x 5260)",
+ "size": [
+  6234,
+  5260
+ ],
+ "year": 1950,
+ "model_year": 1950,
+ "source": "Oblique aerial photograph, 1949-51 (Georgia Tech Archives VA195j)",
+ "points": [
+  {
+   "px": [
+    4283,
+    2688
+   ],
+   "xz": [
+    140.6,
+    -50
+   ],
+   "y": -16.94,
+   "on": 0.9,
+   "what": "west stand front wall, north end",
+   "err_px": 19.1,
+   "err_m": 1.9,
+   "miss_px": [
+    -14.1,
+    -12.8
+   ]
+  },
+  {
+   "px": [
+    3115,
+    3465
+   ],
+   "xz": [
+    140.6,
+    77.5
+   ],
+   "y": -16.94,
+   "on": 0.9,
+   "what": "west stand front wall, south end",
+   "err_px": 29.9,
+   "err_m": 2.0,
+   "miss_px": [
+    -29.9,
+    -0.0
+   ]
+  },
+  {
+   "px": [
+    3980,
+    2550
+   ],
+   "xz": [
+    121.6,
+    -37.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand mouth 1 (north), field end",
+   "err_px": 8.2,
+   "err_m": 0.7,
+   "miss_px": [
+    7.6,
+    3.0
+   ]
+  },
+  {
+   "px": [
+    3775,
+    2675
+   ],
+   "xz": [
+    121.6,
+    -14.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand mouth 2, field end",
+   "err_px": 15.0,
+   "err_m": 1.1,
+   "miss_px": [
+    15.0,
+    0.8
+   ]
+  },
+  {
+   "px": [
+    3568,
+    2805
+   ],
+   "xz": [
+    121.6,
+    9
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand mouth 3, field end",
+   "err_px": 12.6,
+   "err_m": 0.9,
+   "miss_px": [
+    12.6,
+    1.0
+   ]
+  },
+  {
+   "px": [
+    3355,
+    2940
+   ],
+   "xz": [
+    121.6,
+    32.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand mouth 4, field end",
+   "err_px": 5.3,
+   "err_m": 0.5,
+   "miss_px": [
+    3.3,
+    4.2
+   ]
+  },
+  {
+   "px": [
+    3120,
+    3085
+   ],
+   "xz": [
+    121.6,
+    55.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand mouth 5, field end",
+   "err_px": 6.5,
+   "err_m": 0.7,
+   "miss_px": [
+    1.8,
+    6.2
+   ]
+  },
+  {
+   "px": [
+    5175,
+    3165
+   ],
+   "xz": [
+    220.3,
+    -48
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand front, north end",
+   "err_px": 5.9,
+   "err_m": 0.7,
+   "miss_px": [
+    -2.8,
+    5.2
+   ]
+  },
+  {
+   "px": [
+    4000,
+    4180
+   ],
+   "xz": [
+    220.3,
+    79.5
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand front, south end",
+   "err_px": 17.5,
+   "err_m": 1.2,
+   "miss_px": [
+    13.9,
+    -10.6
+   ]
+  },
+  {
+   "px": [
+    5245,
+    3320
+   ],
+   "xz": [
+    233.5,
+    -31
+   ],
+   "y": -10.04,
+   "on": 7.8,
+   "what": "east stand mouth 1 (north)",
+   "weight": 0.5,
+   "err_px": 14.9,
+   "err_m": 1.1,
+   "miss_px": [
+    -10.4,
+    -10.7
+   ]
+  },
+  {
+   "px": [
+    5085,
+    3455
+   ],
+   "xz": [
+    233.5,
+    -11.5
+   ],
+   "y": -10.04,
+   "on": 7.8,
+   "what": "east stand mouth 2",
+   "weight": 0.5,
+   "err_px": 8.9,
+   "err_m": 0.6,
+   "miss_px": [
+    -7.5,
+    -4.7
+   ]
+  },
+  {
+   "px": [
+    4735,
+    3755
+   ],
+   "xz": [
+    233.5,
+    27.5
+   ],
+   "y": -10.04,
+   "on": 7.8,
+   "what": "east stand mouth 4",
+   "weight": 0.5,
+   "err_px": 2.7,
+   "err_m": 0.2,
+   "miss_px": [
+    -0.1,
+    2.7
+   ]
+  },
+  {
+   "px": [
+    4550,
+    3920
+   ],
+   "xz": [
+    233.5,
+    47
+   ],
+   "y": -10.04,
+   "on": 7.8,
+   "what": "east stand mouth 5",
+   "weight": 0.5,
+   "err_px": 6.1,
+   "err_m": 0.5,
+   "miss_px": [
+    -2.2,
+    5.7
+   ]
+  },
+  {
+   "px": [
+    4355,
+    4085
+   ],
+   "xz": [
+    233.5,
+    66.5
+   ],
+   "y": -10.04,
+   "on": 7.8,
+   "what": "east stand mouth 6",
+   "weight": 0.5,
+   "err_px": 20.3,
+   "err_m": 1.5,
+   "miss_px": [
+    -6.3,
+    19.3
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   349.25,
+   260.83,
+   279.69
+  ],
+  "R": [
+   [
+    0.695706,
+    0.007793,
+    -0.718285
+   ],
+   [
+    0.425205,
+    -0.810404,
+    0.403047
+   ],
+   [
+    -0.57896,
+    -0.58582,
+    -0.567116
+   ]
+  ],
+  "fx": 6056.53,
+  "fy": 6056.53,
+  "cx": 3117.0,
+  "cy": 2630.0,
+  "fov_v_deg": 46.95,
+  "looking_az_deg": 314.4,
+  "looking_down_deg": 35.9,
+  "residual_px": {
+   "median": 10.75,
+   "max": 29.93
+  },
+  "residual_m": {
+   "median": 0.8,
+   "max": 1.97
+  },
+  "points_used": 14,
+  "free_centre": false
+ },
+ "nofield": true
+}

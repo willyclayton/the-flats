@@ -1,0 +1,211 @@
+{
+ "image": "gatech/img/yb/2008/cm_4ccc1a34ad43.jpg",
+ "size": [
+  680,
+  510
+ ],
+ "year": 2008,
+ "model_year": 2008,
+ "source": "yearbook picture 2008 cm_4ccc1a34ad43: from the east lower stand near the south-east corner looking north-west across the field at the west lower stand and the north-west corner",
+ "points": [
+  {
+   "px": [
+    281.9,
+    290.8
+   ],
+   "xz": [
+    194.6,
+    14.45
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east numeral 50",
+   "err_px": 5.0,
+   "err_m": 0.3,
+   "miss_px": [
+    5.0,
+    -0.2
+   ]
+  },
+  {
+   "px": [
+    132.4,
+    313.2
+   ],
+   "xz": [
+    194.6,
+    23.59
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east numeral 40 S",
+   "err_px": 2.0,
+   "err_m": 0.1,
+   "miss_px": [
+    -2.0,
+    0.2
+   ]
+  },
+  {
+   "px": [
+    422.3,
+    271.1
+   ],
+   "xz": [
+    194.6,
+    5.31
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east numeral 40 N",
+   "err_px": 4.1,
+   "err_m": 0.3,
+   "miss_px": [
+    -4.1,
+    0.3
+   ]
+  },
+  {
+   "px": [
+    527.9,
+    255
+   ],
+   "xz": [
+    194.6,
+    -3.84
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east numeral 30 N",
+   "err_px": 2.3,
+   "err_m": 0.2,
+   "miss_px": [
+    2.3,
+    0.1
+   ]
+  },
+  {
+   "px": [
+    628.1,
+    241.6
+   ],
+   "xz": [
+    194.6,
+    -12.98
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east numeral 20 N",
+   "err_px": 1.6,
+   "err_m": 0.1,
+   "miss_px": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "px": [
+    109,
+    45.5
+   ],
+   "xz": [
+    115.5,
+    9.5
+   ],
+   "y": -6.84,
+   "on": 11,
+   "what": "west lower mouth a",
+   "weight": 0.5,
+   "err_px": 2.8,
+   "err_m": 1.0,
+   "miss_px": [
+    -2.8,
+    0.2
+   ]
+  },
+  {
+   "px": [
+    261.4,
+    47
+   ],
+   "xz": [
+    115.5,
+    -14.8
+   ],
+   "y": -6.84,
+   "on": 11,
+   "what": "west lower mouth b",
+   "weight": 0.5,
+   "err_px": 1.8,
+   "err_m": 3.4,
+   "miss_px": [
+    1.6,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    390,
+    45.5
+   ],
+   "xz": [
+    115.5,
+    -38.8
+   ],
+   "y": -6.84,
+   "on": 11,
+   "what": "west lower mouth c",
+   "weight": 0.5,
+   "err_px": 3.6,
+   "err_m": 5.9,
+   "miss_px": [
+    3.4,
+    1.2
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   234.23,
+   -2.41,
+   31.15
+  ],
+  "R": [
+   [
+    0.448227,
+    0.019909,
+    -0.893698
+   ],
+   [
+    0.270735,
+    -0.955821,
+    0.114492
+   ],
+   [
+    -0.851936,
+    -0.293274,
+    -0.433815
+   ]
+  ],
+  "fx": 770.14,
+  "fy": 770.14,
+  "cx": 340.0,
+  "cy": 255.0,
+  "fov_v_deg": 36.64,
+  "fov_h_deg": 47.64,
+  "height_above_field": 15.43,
+  "looking_az_deg": 297.0,
+  "looking_down_deg": 17.1,
+  "residual_px": {
+   "median": 2.56,
+   "max": 4.97
+  },
+  "residual_m": {
+   "median": 0.29,
+   "max": 5.89
+  },
+  "points_used": 8,
+  "free_centre": false,
+  "solver": "wire.py refine (photofit.lm from a hand-set start)"
+ }
+}

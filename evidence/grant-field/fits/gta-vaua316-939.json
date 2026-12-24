@@ -1,0 +1,277 @@
+{
+ "image": "gta-vaua316-939 (Georgia Tech Archives slide, September 1995; not kept)",
+ "size": [
+  1000,
+  718
+ ],
+ "year": 1995,
+ "model_year": 1995,
+ "points": [
+  {
+   "px": [
+    243,
+    318
+   ],
+   "xz": [
+    106.7,
+    71.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 71.5: foot of its hood at the front",
+   "err_px": 3.4,
+   "err_m": 4.7,
+   "miss_px": [
+    -2.9,
+    -1.8
+   ]
+  },
+  {
+   "px": [
+    317,
+    300
+   ],
+   "xz": [
+    106.7,
+    52.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 52.5: foot of its hood at the front",
+   "err_px": 8.9,
+   "err_m": 8.1,
+   "miss_px": [
+    -7.4,
+    4.8
+   ]
+  },
+  {
+   "px": [
+    408,
+    285
+   ],
+   "xz": [
+    106.7,
+    33.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 33.5: foot of its hood at the front",
+   "err_px": 13.1,
+   "err_m": 7.2,
+   "miss_px": [
+    -11.8,
+    5.7
+   ]
+  },
+  {
+   "px": [
+    513,
+    267
+   ],
+   "xz": [
+    106.7,
+    14.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 14.5: foot of its hood at the front",
+   "err_px": 8.0,
+   "err_m": 5.6,
+   "miss_px": [
+    -5.8,
+    5.5
+   ]
+  },
+  {
+   "px": [
+    650,
+    248
+   ],
+   "xz": [
+    106.7,
+    -4.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z -4.5: foot of its hood at the front",
+   "err_px": 4.6,
+   "err_m": 0.7,
+   "miss_px": [
+    4.6,
+    0.3
+   ]
+  },
+  {
+   "px": [
+    847,
+    220
+   ],
+   "xz": [
+    106.7,
+    -23.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z -23.5: foot of its hood at the front",
+   "err_px": 13.8,
+   "err_m": 2.8,
+   "miss_px": [
+    12.7,
+    -5.3
+   ]
+  },
+  {
+   "px": [
+    170,
+    449
+   ],
+   "xz": [
+    121.6,
+    55.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 55.8: front of its box on the cross-aisle",
+   "err_px": 11.9,
+   "err_m": 1.6,
+   "miss_px": [
+    11.9,
+    -1.3
+   ]
+  },
+  {
+   "px": [
+    273,
+    456
+   ],
+   "xz": [
+    121.6,
+    32.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 32.4: front of its box on the cross-aisle",
+   "err_px": 5.2,
+   "err_m": 5.4,
+   "miss_px": [
+    3.7,
+    -3.7
+   ]
+  },
+  {
+   "px": [
+    408,
+    462
+   ],
+   "xz": [
+    121.6,
+    9
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 9: front of its box on the cross-aisle",
+   "err_px": 3.5,
+   "err_m": 3.5,
+   "miss_px": [
+    1.0,
+    -3.3
+   ]
+  },
+  {
+   "px": [
+    607,
+    472
+   ],
+   "xz": [
+    121.6,
+    -14.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z -14.4: front of its box on the cross-aisle",
+   "err_px": 3.8,
+   "err_m": 2.6,
+   "miss_px": [
+    -0.5,
+    -3.7
+   ]
+  },
+  {
+   "px": [
+    940,
+    480
+   ],
+   "xz": [
+    121.6,
+    -37.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z -37.8: front of its box on the cross-aisle",
+   "err_px": 7.9,
+   "err_m": 1.8,
+   "miss_px": [
+    -6.7,
+    4.1
+   ]
+  },
+  {
+   "px": [
+    178,
+    331
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, south end of the front edge",
+   "weight": 0.5,
+   "skip": true
+  }
+ ],
+ "camera": {
+  "C": [
+   172.06,
+   -2.37,
+   -72.07
+  ],
+  "R": [
+   [
+    -0.802996,
+    -0.059058,
+    -0.593052
+   ],
+   [
+    0.04356,
+    -0.998233,
+    0.040427
+   ],
+   [
+    -0.594391,
+    0.00663,
+    0.804149
+   ]
+  ],
+  "fx": 1209.8,
+  "fy": 1209.8,
+  "cx": 500.0,
+  "cy": 359.0,
+  "fov_v_deg": 33.06,
+  "looking_az_deg": 216.5,
+  "looking_down_deg": -0.4,
+  "residual_px": {
+   "median": 7.85,
+   "max": 13.8
+  },
+  "residual_m": {
+   "median": 3.47,
+   "max": 8.14
+  },
+  "points_used": 11,
+  "free_centre": false
+ },
+ "source": "ROUGH: median 8 px; the camera it gives (x 172, z -72, 15.8 m above the field) is behind the north stand, about 10 m from anywhere a person could stand, so only the heights near the west stand are used, checked on the deck's front edge (reads 23.1 m, is 23.5). Control: the deck's and the lower stand's stair mouths (which mouth is which was chosen by the lowest residual)."
+}

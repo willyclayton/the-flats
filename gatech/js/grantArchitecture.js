@@ -143,9 +143,9 @@ export function openGallery(len,h,d,bay) {
 }
 
 // A wooden press hut with an open front, a white board below it and a dark flat roof.
-export function pressHut(len,h,d) {
+export function pressHut(len,h,d,paint) {
   const {box,mesh} = assembly('Press hut');
-  const wood = 0x8b7a62;
+  const wood = paint ?? 0x8b7a62;
   box(0,0.55,d/2-0.06,len,1.1,0.12,0xe4dfd2);
   box(0,h/2,-d/2+0.06,len,h,0.12,wood);
   for (const s of [-1,1]) box(s*(len/2-0.06),h/2,0,0.12,h,d,wood);
@@ -158,7 +158,7 @@ export function pressHut(len,h,d) {
 // Scoreboards: a front toward +z, the foot at y 0, on posts `leg` long. No lettering or advertising.
 export function scoreboard(style,w,h,leg = 1) {
   const {box,mesh} = assembly('Scoreboard');
-  for (let x=-Math.floor(w/9.2)*2.3-2.3;x<=w/2;x+=4.6) for (const z of [-0.35,-1.1]) box(x,h*0.3-leg/2,z,0.18,h*0.6+leg,0.18,steel);
+  if (style!=='stack') for (let x=-Math.floor(w/9.2)*2.3-2.3;x<=w/2;x+=4.6) for (const z of [-0.35,-1.1]) box(x,h*0.3-leg/2,z,0.18,h*0.6+leg,0.18,steel);
   const lamp = 0xffe9a8;
   if (style==='wings') {
     box(0,h/2+0.35,0,w*0.42,h*0.93,0.5,0x24382f);
@@ -166,6 +166,13 @@ export function scoreboard(style,w,h,leg = 1) {
     box(0,h*0.86,0.27,w*0.38,h*0.2,0.06,trim);
     for (const x of [-1.05,-0.4,0.4,1.05]) box(x,h*0.55,0.27,0.42,0.8,0.05,lamp);
     box(0,h*0.12,0,w*0.62,h*0.16,0.4,0x1d2c26);
+  } else if (style==='stack') {
+    // a dark stack with a header band, the screen low in its middle, pale advertising panels either side
+    box(0,h/2,-0.2,w,h,0.9,0x15202e);
+    box(0,h-1.1,0.3,w-0.4,2.2,0.12,0x24364c);
+    box(0,1.3+4.15,0.3,11.2,8.3,0.12,0x1c334a);
+    for (const s of [-1,1]) for (const y of [3.2,7.4]) box(s*(5.6+(w/2-5.6)/2),y,0.3,w/2-5.6-0.5,3.6,0.1,0xdedbd2);
+    for (const s of [-1,1]) box(s*w*0.3,-leg/2,-0.2,0.9,leg,0.9,steel);
   } else if (style==='panels') {
     box(0,h/2,-0.1,w,h,0.5,0x16181a);
     box(-w/2+1.25,h/2,0.18,2.4,h-0.2,0.1,0xe8e5dc);
@@ -264,8 +271,11 @@ export function southBoard() {
   box(0,0,0,28,17,1.5,0x101e32);
   box(0,0,0.81,18.29,12.19,0.22,0x1c334a);      // (60 by 40 ft)
   for (const sign of [-1,1]) {
-    box(sign*23,1.2,0,18,5,0.75,steel);
-    for(let j=0;j<3;j++) box(sign*(17+j*6),1.2,0.4,5.84,4.6,0.1,[trim,0xb3a369,glass][j]);
+    // (the lit wings 14.5 m long, 23.8 to 27.2 m above the field, and small panels between them and the screen:
+    // the photograph of 31 October 2020 through its camera)
+    box(sign*21.8,-0.4,0,14.8,3.6,0.75,steel);
+    box(sign*21.8,-0.4,0.4,14.4,3.4,0.1,0x1c334a);
+    box(sign*11.7,1.65,0.4,4.5,7.3,0.1,[trim,0xb3a369][(sign+1)/2]);
     box(sign*11,0,0.81,0.22,16,0.13,0xb3a369);
     for(let j=0;j<4;j++) box(sign*(4+j*6),-6,-0.65,0.42,15,0.54,steel);
   }
@@ -333,15 +343,21 @@ export function lampFrame(w,h,leg) {
 // Only the stadium-facing elevation below the video board. The campus
 // building renderer owns the volume behind this wall.
 export function southGallery() {
+  // The Wardlaw Center's north front through two cameras (September 1995 and 27 June 1990; 1 m up, 1.5 m in z): a
+  // blank base wall 83.8 m long and 10.2 m high with a row of small square windows at 7.7 m; over it, 1.2 m back and
+  // 76.6 m long, three glazed bands (10.2 to 12.7, 15 to 16.8, 18 to 21 m) between pale spandrels; the parapet's top
+  // 23.3 m above the field. The origin is the middle of the base wall, 2.55 m behind its face.
   const {box,mesh} = assembly('South end glazing');
-  box(0,9.65,0,71,19.3,1.5,0xb7b2a5);
-  for (const y of [11.7,16.35]) {
-    box(0,y,0.83,70.6,3.15,0.34,glass);
-    for(let j=-18;j<=18;j++) box(j*1.9,y,1.04,0.105,3.2,0.1,steel);
-    for(const side of [-1,1]) box(0,y+side*1.63,1,71,0.18,0.94,trim);
+  const pale = 0xb7b2a5;
+  box(0,5.1,0.8,83.8,10.2,3.5,pale);
+  for (let x=-39;x<=39;x+=3) box(x,7.7,2.56,0.6,0.6,0.06,0x2a2f33);
+  box(-0.4,16.75,-0.4,76.6,13.1,3.5,pale);
+  for (const [a,b] of [[10.2,12.7],[15,16.8],[18,21]]) {
+    box(-0.4,(a+b)/2,1.4,76.2,b-a,0.14,glass);
+    for(let j=-20;j<=20;j++) box(-0.4+j*1.9,(a+b)/2,1.5,0.105,b-a,0.1,steel);
   }
-  for(let i=-6;i<=6;i++) box(i*5.7,12.9,1.33,0.39,6.2,0.56,trim);
-  box(0,19.4,0.4,72,0.4,2.9,trim);
+  for(let i=-6;i<=6;i++) box(-0.4+i*6.1,11.45,1.75,0.39,2.5,0.4,trim);
+  box(-0.4,23.2,-0.4,77,0.2,3.9,trim);
   return mesh();
 }
 

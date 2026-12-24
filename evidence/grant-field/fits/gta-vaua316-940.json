@@ -1,0 +1,229 @@
+{
+ "image": "gta-vaua316-940 (Georgia Tech Archives slide, September 1995; not kept)",
+ "size": [
+  1000,
+  718
+ ],
+ "year": 1995,
+ "model_year": 1995,
+ "source": "slide 'BDS, September 1995' from the north stand looking south",
+ "points": [
+  {
+   "px": [
+    696.7,
+    419.3
+   ],
+   "xz": [
+    183.32,
+    79.56
+   ],
+   "y": -14.79,
+   "on": 3.05,
+   "what": "south goal, east end of the crossbar (18 ft 6 in goal on the end line)",
+   "err_px": 2.4,
+   "err_m": 1.5,
+   "miss_px": [
+    2.3,
+    -0.7
+   ]
+  },
+  {
+   "px": [
+    744,
+    419.3
+   ],
+   "xz": [
+    177.68,
+    79.56
+   ],
+   "y": -14.79,
+   "on": 3.05,
+   "what": "south goal, west end of the crossbar",
+   "err_px": 1.7,
+   "err_m": 1.1,
+   "miss_px": [
+    -1.7,
+    0.5
+   ]
+  },
+  {
+   "px": [
+    696.7,
+    370.7
+   ],
+   "xz": [
+    183.32,
+    79.56
+   ],
+   "y": -8.7,
+   "on": 9.14,
+   "what": "south goal, top of the east upright (30 ft)",
+   "weight": 0.5,
+   "err_px": 3.6,
+   "err_m": 13.6,
+   "miss_px": [
+    2.8,
+    2.3
+   ]
+  },
+  {
+   "px": [
+    744.3,
+    370.7
+   ],
+   "xz": [
+    177.68,
+    79.56
+   ],
+   "y": -8.7,
+   "on": 9.14,
+   "what": "south goal, top of the west upright (30 ft)",
+   "weight": 0.5,
+   "err_px": 3.3,
+   "err_m": 18.4,
+   "miss_px": [
+    -1.4,
+    3.0
+   ]
+  },
+  {
+   "px": [
+    390,
+    461
+   ],
+   "xz": [
+    183.32,
+    -30.16
+   ],
+   "y": -8.7,
+   "on": 9.14,
+   "what": "north goal, top of the east upright",
+   "weight": 0.5,
+   "err_px": 1.5,
+   "err_m": 0.4,
+   "miss_px": [
+    0.3,
+    -1.5
+   ]
+  },
+  {
+   "px": [
+    578,
+    466
+   ],
+   "xz": [
+    177.68,
+    -30.16
+   ],
+   "y": -8.7,
+   "on": 9.14,
+   "what": "north goal, top of the west upright",
+   "weight": 0.5,
+   "err_px": 1.4,
+   "err_m": 0.3,
+   "miss_px": [
+    -0.2,
+    1.4
+   ]
+  },
+  {
+   "px": [
+    375.7,
+    351.3
+   ],
+   "xz": [
+    230.9,
+    78.5
+   ],
+   "y": -6.14,
+   "on": 11.7,
+   "what": "east deck, south end of the front edge",
+   "err_px": 9.6,
+   "err_m": 22.9,
+   "miss_px": [
+    -9.6,
+    -1.1
+   ]
+  },
+  {
+   "px": [
+    231.3,
+    250
+   ],
+   "xz": [
+    251,
+    78.5
+   ],
+   "y": 7.66,
+   "on": 25.5,
+   "what": "east deck, south end of the rear rim",
+   "weight": 0.5,
+   "err_px": 13.6,
+   "err_m": 11.4,
+   "miss_px": [
+    11.7,
+    7.0
+   ]
+  },
+  {
+   "px": [
+    431.3,
+    423.9
+   ],
+   "xz": [
+    220.3,
+    79.5
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand, south end of the front wall, top",
+   "err_px": 5.9,
+   "err_m": 3.5,
+   "miss_px": [
+    5.6,
+    -1.8
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   172.06,
+   -5.31,
+   -58.16
+  ],
+  "R": [
+   [
+    -0.962202,
+    0.009436,
+    0.272172
+   ],
+   [
+    -0.012645,
+    -0.99987,
+    -0.010038
+   ],
+   [
+    0.272042,
+    -0.0131,
+    0.962196
+   ]
+  ],
+  "fx": 1016.47,
+  "fy": 1016.47,
+  "cx": 500.0,
+  "cy": 359.0,
+  "fov_v_deg": 38.9,
+  "looking_az_deg": 164.2,
+  "looking_down_deg": 0.8,
+  "residual_px": {
+   "median": 3.31,
+   "max": 13.61
+  },
+  "residual_m": {
+   "median": 3.53,
+   "max": 22.94
+  },
+  "points_used": 9,
+  "free_centre": false
+ }
+}

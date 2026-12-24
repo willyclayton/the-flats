@@ -1,0 +1,306 @@
+{
+ "image": "gta-va200a: Georgia Tech Archives vertical of 22 November 1968 (pixels of the full TIFF, 5573 x 5546; north is to the right)",
+ "size": [
+  5573,
+  5546
+ ],
+ "year": 1968,
+ "model_year": 1968,
+ "source": "Vertical aerial photograph, 22 November 1968, 1 in = 500 ft (Georgia Tech Archives VA200a)",
+ "points": [
+  {
+   "px": [
+    3593,
+    4048.5
+   ],
+   "xz": [
+    230.9,
+    -48.5
+   ],
+   "y": -5.24,
+   "on": 12.6,
+   "what": "east deck front edge, north end",
+   "err_px": 1.6,
+   "err_m": 0.4,
+   "miss_px": [
+    -0.4,
+    1.5
+   ]
+  },
+  {
+   "px": [
+    3603,
+    4151
+   ],
+   "xz": [
+    251,
+    -48.5
+   ],
+   "y": 6.96,
+   "on": 24.8,
+   "what": "east deck rear edge, north end",
+   "err_px": 2.1,
+   "err_m": 0.5,
+   "miss_px": [
+    -0.5,
+    -2.0
+   ]
+  },
+  {
+   "px": [
+    3059,
+    4048.5
+   ],
+   "xz": [
+    230.9,
+    78.5
+   ],
+   "y": -5.24,
+   "on": 12.6,
+   "what": "east deck front edge, south end",
+   "err_px": 2.5,
+   "err_m": 0.6,
+   "miss_px": [
+    2.2,
+    1.1
+   ]
+  },
+  {
+   "px": [
+    3063,
+    4151
+   ],
+   "xz": [
+    251,
+    78.5
+   ],
+   "y": 6.96,
+   "on": 24.8,
+   "what": "east deck rear edge, south end",
+   "err_px": 3.0,
+   "err_m": 0.7,
+   "miss_px": [
+    2.2,
+    -2.0
+   ]
+  },
+  {
+   "px": [
+    3598,
+    3661
+   ],
+   "xz": [
+    140.6,
+    -50
+   ],
+   "y": -17.14,
+   "on": 0.7,
+   "what": "west stand front, north end",
+   "err_px": 6.6,
+   "err_m": 1.6,
+   "miss_px": [
+    -6.6,
+    0.7
+   ]
+  },
+  {
+   "px": [
+    3063,
+    3661
+   ],
+   "xz": [
+    140.6,
+    78.5
+   ],
+   "y": -17.14,
+   "on": 0.7,
+   "what": "west stand front, south end",
+   "weight": 0.5,
+   "err_px": 3.3,
+   "err_m": 0.8,
+   "miss_px": [
+    -3.1,
+    -1.1
+   ]
+  },
+  {
+   "px": [
+    3587,
+    3991
+   ],
+   "xz": [
+    220.3,
+    -48
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "east stand front, north end",
+   "weight": 0.5,
+   "err_px": 6.2,
+   "err_m": 1.5,
+   "miss_px": [
+    -5.5,
+    2.9
+   ]
+  },
+  {
+   "px": [
+    3536.5,
+    3725
+   ],
+   "xz": [
+    157.2,
+    -38.8
+   ],
+   "y": -16.14,
+   "on": 1.7,
+   "what": "north stand front, west corner",
+   "weight": 0.5,
+   "err_px": 11.0,
+   "err_m": 2.7,
+   "miss_px": [
+    9.1,
+    6.3
+   ]
+  },
+  {
+   "px": [
+    3536.5,
+    3932.5
+   ],
+   "xz": [
+    205.5,
+    -38.8
+   ],
+   "y": -16.14,
+   "on": 1.7,
+   "what": "north stand front, east corner",
+   "weight": 0.5,
+   "err_px": 7.6,
+   "err_m": 1.8,
+   "miss_px": [
+    7.6,
+    -0.1
+   ]
+  },
+  {
+   "px": [
+    3611.5,
+    3537.5
+   ],
+   "xz": [
+    107.3,
+    -51
+   ],
+   "y": 7.16,
+   "on": 25.0,
+   "what": "west deck front edge, north end",
+   "err_px": 6.2,
+   "err_m": 1.5,
+   "miss_px": [
+    6.1,
+    1.2
+   ]
+  },
+  {
+   "px": [
+    3050,
+    3537
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 7.16,
+   "on": 25.0,
+   "what": "west deck front edge, south end",
+   "err_px": 5.1,
+   "err_m": 1.2,
+   "miss_px": [
+    -5.0,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    3319,
+    3726
+   ],
+   "xz": [
+    156.12,
+    24.7
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "west sideline (u only)",
+   "only": "v",
+   "err_px": 1.3,
+   "err_m": 9.0,
+   "miss_px": [
+    -37.0,
+    -1.3
+   ]
+  },
+  {
+   "px": [
+    3319,
+    3928
+   ],
+   "xz": [
+    204.88,
+    24.7
+   ],
+   "y": -17.84,
+   "on": 0,
+   "what": "east sideline (u only)",
+   "only": "v",
+   "err_px": 0.3,
+   "err_m": 9.3,
+   "miss_px": [
+    -38.6,
+    -0.3
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   -59.5,
+   1113.88,
+   182.64
+  ],
+  "R": [
+   [
+    -0.009122,
+    0.032325,
+    -0.999436
+   ],
+   [
+    0.999899,
+    -0.010633,
+    -0.00947
+   ],
+   [
+    -0.010933,
+    -0.999421,
+    -0.032225
+   ]
+  ],
+  "fx": 4709.2,
+  "fy": 4709.2,
+  "cx": 2786.5,
+  "cy": 2773.0,
+  "fov_v_deg": 60.98,
+  "looking_az_deg": 341.3,
+  "looking_down_deg": 88.0,
+  "residual_px": {
+   "median": 3.31,
+   "max": 11.04
+  },
+  "residual_m": {
+   "median": 1.47,
+   "max": 9.33
+  },
+  "points_used": 13,
+  "free_centre": false
+ }
+}

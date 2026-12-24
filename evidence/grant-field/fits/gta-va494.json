@@ -1,0 +1,488 @@
+{
+ "image": "gta-va494 half size of the archive's TIFF (Georgia Tech Archives VA494, not kept)",
+ "size": [
+  3409,
+  2698
+ ],
+ "year": 1967,
+ "model_year": 1968,
+ "source": "progress print typed July 25, 1967: west stands from the east side",
+ "points": [
+  {
+   "px": [
+    602,
+    1494
+   ],
+   "xz": [
+    106.7,
+    71.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 71.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 13.6,
+   "err_m": 1.6,
+   "miss_px": [
+    -13.6,
+    1.4
+   ]
+  },
+  {
+   "px": [
+    1090,
+    1497
+   ],
+   "xz": [
+    106.7,
+    52.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 52.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 7.4,
+   "err_m": 7.3,
+   "miss_px": [
+    -2.0,
+    7.1
+   ]
+  },
+  {
+   "px": [
+    1540,
+    1492
+   ],
+   "xz": [
+    106.7,
+    33.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 33.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 4.7,
+   "err_m": 24.1,
+   "miss_px": [
+    4.7,
+    20.0
+   ],
+   "only": "u"
+  },
+  {
+   "px": [
+    1957,
+    1499
+   ],
+   "xz": [
+    106.7,
+    14.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z 14.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 6.9,
+   "err_m": 26.7,
+   "miss_px": [
+    6.9,
+    20.3
+   ],
+   "only": "u"
+  },
+  {
+   "px": [
+    2342,
+    1507
+   ],
+   "xz": [
+    106.7,
+    -4.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z -4.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 8.0,
+   "err_m": 27.3,
+   "miss_px": [
+    8.0,
+    19.0
+   ],
+   "only": "u"
+  },
+  {
+   "px": [
+    2700,
+    1527
+   ],
+   "xz": [
+    106.7,
+    -23.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z -23.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 8.5,
+   "err_m": 7.1,
+   "miss_px": [
+    6.7,
+    5.2
+   ]
+  },
+  {
+   "px": [
+    3034,
+    1535
+   ],
+   "xz": [
+    106.7,
+    -42.5
+   ],
+   "y": 6.06,
+   "on": 23.9,
+   "what": "west deck, stair mouth at z -42.5: front ends of the cheek walls on the front edge, middle",
+   "err_px": 4.4,
+   "err_m": 4.4,
+   "miss_px": [
+    3.3,
+    2.9
+   ]
+  },
+  {
+   "px": [
+    1051,
+    1950
+   ],
+   "xz": [
+    121.6,
+    55.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 55.8: its floor on the cross-aisle",
+   "err_px": 5.8,
+   "err_m": 0.3,
+   "miss_px": [
+    5.7,
+    -1.1
+   ]
+  },
+  {
+   "px": [
+    1668,
+    1940
+   ],
+   "xz": [
+    121.6,
+    32.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 32.4: its floor on the cross-aisle",
+   "err_px": 11.3,
+   "err_m": 1.6,
+   "miss_px": [
+    9.5,
+    -6.1
+   ]
+  },
+  {
+   "px": [
+    2233,
+    1927
+   ],
+   "xz": [
+    121.6,
+    9
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z 9: its floor on the cross-aisle",
+   "err_px": 7.2,
+   "err_m": 1.8,
+   "miss_px": [
+    -2.8,
+    -6.6
+   ]
+  },
+  {
+   "px": [
+    2733,
+    1912
+   ],
+   "xz": [
+    121.6,
+    -14.4
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z -14.4: its floor on the cross-aisle",
+   "err_px": 8.5,
+   "err_m": 1.0,
+   "miss_px": [
+    -7.7,
+    -3.6
+   ]
+  },
+  {
+   "px": [
+    3182,
+    1896
+   ],
+   "xz": [
+    121.6,
+    -37.8
+   ],
+   "y": -9.14,
+   "on": 8.7,
+   "what": "west stand, mouth at z -37.8: its floor on the cross-aisle",
+   "err_px": 10.7,
+   "err_m": 1.0,
+   "miss_px": [
+    -10.6,
+    1.5
+   ]
+  },
+  {
+   "px": [
+    247,
+    1500
+   ],
+   "xz": [
+    107.3,
+    84.5
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, south end of the front edge, top of the fascia",
+   "err_px": 0.6,
+   "err_m": 1.3,
+   "miss_px": [
+    -29.4,
+    0.6
+   ],
+   "only": "v"
+  },
+  {
+   "px": [
+    3245,
+    1550
+   ],
+   "xz": [
+    107.3,
+    -51
+   ],
+   "y": 5.66,
+   "on": 23.5,
+   "what": "west deck, north end of the front edge, top of the fascia",
+   "err_px": 0.9,
+   "err_m": 3.8,
+   "miss_px": [
+    -58.9,
+    -0.9
+   ],
+   "only": "v"
+  },
+  {
+   "px": [
+    765,
+    2295
+   ],
+   "xz": [
+    140.6,
+    67.5
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 67.5",
+   "weight": 0.5,
+   "err_px": 11.4,
+   "err_m": 1.3,
+   "miss_px": [
+    -2.7,
+    11.0
+   ]
+  },
+  {
+   "px": [
+    1155,
+    2286
+   ],
+   "xz": [
+    140.6,
+    55.8
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 55.8",
+   "weight": 0.5,
+   "err_px": 2.2,
+   "err_m": 0.3,
+   "miss_px": [
+    0.6,
+    -2.1
+   ]
+  },
+  {
+   "px": [
+    1535,
+    2272
+   ],
+   "xz": [
+    140.6,
+    44.1
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 44.1",
+   "weight": 0.5,
+   "err_px": 15.8,
+   "err_m": 1.1,
+   "miss_px": [
+    -13.3,
+    -8.6
+   ]
+  },
+  {
+   "px": [
+    1870,
+    2242
+   ],
+   "xz": [
+    140.6,
+    32.4
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 32.4",
+   "weight": 0.5,
+   "err_px": 6.9,
+   "err_m": 0.4,
+   "miss_px": [
+    -6.6,
+    2.2
+   ]
+  },
+  {
+   "px": [
+    2190,
+    2227
+   ],
+   "xz": [
+    140.6,
+    20.7
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 20.7",
+   "weight": 0.5,
+   "err_px": 10.1,
+   "err_m": 0.4,
+   "miss_px": [
+    -10.0,
+    1.4
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    2510,
+    2212
+   ],
+   "xz": [
+    140.6,
+    9
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z 9",
+   "weight": 0.5,
+   "err_px": 30.5,
+   "err_m": 1.1,
+   "miss_px": [
+    -30.5,
+    -0.3
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    2790,
+    2202
+   ],
+   "xz": [
+    140.6,
+    -2.7
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z -2.7",
+   "weight": 0.5,
+   "err_px": 29.3,
+   "err_m": 1.1,
+   "miss_px": [
+    -28.6,
+    -6.0
+   ],
+   "skip": true
+  },
+  {
+   "px": [
+    3085,
+    2190
+   ],
+   "xz": [
+    140.6,
+    -14.4
+   ],
+   "y": -16.34,
+   "on": 1.5,
+   "what": "west stand, front wall top at the foot of the aisle at z -14.4",
+   "weight": 0.5,
+   "err_px": 58.5,
+   "err_m": 2.1,
+   "miss_px": [
+    -57.9,
+    -8.8
+   ],
+   "skip": true
+  }
+ ],
+ "camera": {
+  "C": [
+   250.49,
+   12.03,
+   78.59
+  ],
+  "R": [
+   [
+    0.339603,
+    0.031473,
+    -0.940042
+   ],
+   [
+    0.004458,
+    -0.999483,
+    -0.031853
+   ],
+   [
+    -0.940558,
+    0.006627,
+    -0.339567
+   ]
+  ],
+  "fx": 3626.05,
+  "fy": 3626.05,
+  "cx": 1704.5,
+  "cy": 1349.0,
+  "fov_v_deg": 40.81,
+  "looking_az_deg": 289.9,
+  "looking_down_deg": -0.4,
+  "residual_px": {
+   "median": 7.26,
+   "max": 15.82
+  },
+  "residual_m": {
+   "median": 1.6,
+   "max": 27.25
+  },
+  "points_used": 18,
+  "free_centre": false
+ }
+}

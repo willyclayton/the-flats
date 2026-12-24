@@ -626,27 +626,41 @@ export const LOST = [
   // end; a white flat block of three storeys at the south end against the east stand; a lower strip along the
   // west side. The outline is the trace of 1949; where the parts divide inside it is good to 3 m)
   { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 9, look: 'concrete', roof: 'gable', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
-    ring: [[225.7, -110], [244, -110], [244, -62], [225.7, -62]],
+    // (the hall's eaves, the front block and the south block's corner through the cameras of the oblique of 1949-51 and
+    // the vertical of 1968, to 1.5 m; the outer strip of the lean-to on its west is drawn, the 6 m between it and the
+    // hall is roof or yard, not settled)
+    ring: [[223.5, -107.3], [242.2, -107.3], [242.2, -60], [223.5, -60]],
     parts: [
-      { ring: [[221, -120], [248, -120], [248, -110], [221, -110]], lv: 2, roof: 'flat', what: 'the two-storey front on Third Street' },
-      { ring: [[220.5, -62], [244, -62], [244, -55.5], [220.5, -55.5]], lv: 3, roof: 'flat', what: 'the three-storey block at its south end' },
-      { ring: [[220.5, -110], [225.7, -110], [225.7, -62], [220.5, -62]], lv: 1, roof: 'flat', what: 'the low strip along its west side' },
+      { ring: [[220.5, -124.3], [246.9, -124.3], [246.9, -107.3], [220.5, -107.3]], lv: 2, roof: 'flat', what: 'the two-storey front on Third Street' },
+      { ring: [[220.8, -60], [242.2, -60], [242.2, -54.4], [220.8, -54.4]], h: 9, roof: 'flat', what: 'the block at its south end' },
+      { ring: [[208.1, -100], [213.6, -100], [213.6, -69], [208.1, -69]], lv: 1, roof: 'flat', what: 'the low lean-to west of it' },
     ],
     note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
   { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
-    ring: [[160, -118], [207, -118], [207, -87], [160, -87]],
+    // (5.5 m west of the trace of 1949: the camera of the oblique photograph of 1949-51 and the vertical of 22 November
+    // 1968, solved as a camera, agree on x 154.5 to 201.5 to 1.5 m; the county's photograph of 2000 has the car park
+    // on its ground at x 151 to 195)
+    ring: [[154.5, -118], [201.5, -118], [201.5, -87], [154.5, -87]],
     note: 'The Auditorium-Gymnasium, later named for coach John Heisman: a New Deal project planned in 1934 to face Third Street just west of the Naval Armory, a concrete-framed hall of 2,500 seats in a restrained classical style, where the first intercollegiate basketball game televised in the South was played. It stood at the north end of the stadium, where the North Stands and Callaway Plaza are now, until 1995. Its outline here is traced from an aerial photograph of 1949.' },
-  { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 8.5, look: 'concrete', roof: 'flat',
-    ring: [[160, -86.5], [202.5, -86.5], [202.5, -85.5], [214.5, -85.5], [214.5, -77], [202.5, -77], [202.5, -65.5], [160, -65.5]],
+  // (its main roof x 161.7 to 194, the parapet 12 m above the field to 1 m, three ways; lower strips to x 154.8 and
+  // 198.7: the same two photographs. The wing at its east is the trace of 1949, moved with it)
+  { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 12, look: 'concrete', roof: 'flat',
+    ring: [[161.7, -87.5], [194, -87.5], [194, -65.5], [161.7, -65.5]],
+    parts: [
+      { ring: [[154.8, -87], [161.7, -87], [161.7, -65.5], [154.8, -65.5]], h: 8.5, roof: 'flat', what: 'the lower strip along its west side' },
+      { ring: [[194, -87], [198.7, -87], [198.7, -65.5], [194, -65.5]], h: 8.5, roof: 'flat', what: 'the lower strip along its east side' },
+      { ring: [[198.7, -85.5], [208, -85.5], [208, -77], [198.7, -77]], lv: 1, roof: 'flat', what: 'the one-storey wing at its south-east' },
+    ],
     note: 'The swimming pool of the Auditorium-Gymnasium, its south section on the Grant Field side: under construction from the spring of 1938 and nearly finished in April 1939, with seats for spectators on a mezzanine over the pool (The Technique, 21 April 1939; Georgia Tech Alumnus, March/April 1941). The running track passed a few metres from its wall. Gone with the gymnasium in 1995. Its outline here is traced from an aerial photograph of 1949.' },
   { id: 'aaoffice', nm: 'Athletic Association Building', y: 1941, g: 2002, gt: 'by 2003 (it is on the county aerial photograph of 2000; the north stands of 2002-03 stand on its ground)', h: 8, lv: 2, look: 'concrete', roof: 'flat',
-    ring: [[111.5, -123.5], [139.5, -123.5], [139.5, -106], [111.5, -106]],
+    // (its roof x 109.3 to 136.1 on the vertical of 1968, x 108.5 to 135.5 on the county's photograph of 2000: 3 m west of the older trace)
+    ring: [[109.3, -123.5], [136.1, -123.5], [136.1, -106], [109.3, -106]],
     note: 'The Athletic Association (Athletic Office) Building, 190 Third Street, at the north-west corner of Grant Field on the corner of Fowler and Third: begun in 1940, its team rooms in use from the autumn of 1941 and its offices by early 1942. Two storeys of reinforced concrete: the upper floor, level with Third Street, held the business, ticket and coaches’ offices; the lower, level with the field, the visiting teams’ rooms and a rifle range (Georgia Tech Alumnus, November 1940 and March 1942). The year it was pulled down is not recorded here. Its outline is traced from an aerial photograph of 1949.' },
   // (a low building north of the west stand: on the vertical photograph of 22 November 1968 (Georgia Tech Archives)
-  // and the county's of 2000, where its brown hipped roof is x 128 to 138, z -91 to -67.5 beside a tree; its west
-  // side is the 1968 photograph's. What it was is not on any picture read)
+  // and the county's of 2000, where its brown hipped roof is x 128 to 138, z -91 to -67.5 beside a tree (x 127.8 to
+  // 137.1 through the camera of 1968). What it was is not on any picture read)
   { id: 'nwhall68', nm: 'Building north of the west stand', y: 1968, yt: 'not recorded: it stands on the aerial photograph of 22 November 1968', g: 2002, gt: 'not recorded: it is on the county aerial photograph of 2000, and the north stands of 2002-03 stand on its ground', lv: 1, look: 'concrete', roof: 'hip',
-    ring: [[119, -91], [138, -91], [138, -67.5], [119, -67.5]],
+    ring: [[128, -91], [138, -91], [138, -67.5], [128, -67.5]],
     src: 'aerial photograph of 22 November 1968 (Georgia Tech Archives); Fulton County aerial photograph of 2000',
     note: 'A one-storey building with a hipped roof between the west stand and the Athletic Association Building. Its name, its walls and the years it was built and pulled down are not recorded here.' },
   // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
