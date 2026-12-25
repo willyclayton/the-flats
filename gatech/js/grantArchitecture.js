@@ -1,5 +1,4 @@
 import { finish } from './grantFinish.js';
-import { stucco } from './concourse.js';
 // Detail in stand coordinates (+z away from play). One draw per assembly.
 // Sources and limits of the reconstruction in evidence/grant-field/architecture.md.
 import * as THREE from 'three';
@@ -204,37 +203,6 @@ export function scoreboard(style,w,h,leg = 1) {
   return mesh();
 }
 
-// Paired arched lights, three lower windows and the lobed Mission parapet in al25.
-export function gateTower(w) {
-  const {box,mesh} = assembly('North Avenue tower');
-  for (const x of [-1,0,1]) {
-    box(x,2,0.05,0.61,1.37,0.12,glass);
-    box(x,1.28,0.12,0.82,0.1,0.24,trim);
-  }
-  for (const x of [-0.71,0.71]) {
-    box(x,6.63,0.05,1.18,1.99,0.12,glass);
-    for (let i=-6;i<=6;i++) {
-      const h = Math.sqrt(0.59**2-(i*0.09)**2);
-      box(x+i*0.09,7.62+h/2,0.05,0.091,h,0.12,glass);
-    }
-    box(x,6.54,0.45,1.21,0.08,1.18,steel,0.7);
-  }
-  for (const side of [-1,1]) box(side*(w/2-0.16),5,0.1,0.32,10,0.26,trim);
-  return mesh();
-}
-
-export function missionCrown(w) {
-  const a = w/2, sh = new THREE.Shape();
-  sh.moveTo(-a,0);
-  sh.lineTo(-a,0.32);
-  sh.bezierCurveTo(-0.6,0.32,-1.4,1.8,0,1.8);
-  sh.bezierCurveTo(1.4,1.8,0.6,0.32,a,0.32);
-  sh.lineTo(a,0);
-  sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh,{depth:0.32,bevelThickness:0.045,bevelSize:0.045,bevelSegments:2});
-  return new THREE.Mesh(g,stucco);
-}
-
 // South board and flanking panels, proportions from the 2012 Senior Day photograph.
 export function southBoard() {
   const {box,mesh} = assembly('South video board');
@@ -338,13 +306,13 @@ export function originalWest(rows, buried) {
   const brick = 0x924c39, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
   for (let r=0;r<rows;r++) {
     const h = 1.2+(r+1)*rise, z = (r+0.5)*tread;
-    if (buried) box(0,h/2,z,108,h,tread,stone);
-    for (const sign of [-1,1]) box(sign*54.12,h/2,z,0.24,h,tread,brick);
-    if (r+1<rows) for (const x of [-40.5,-13.5,13.5,40.5])
+    if (buried) box(0,h/2,z,110,h,tread,stone);
+    for (const sign of [-1,1]) box(sign*55.12,h/2,z,0.24,h,tread,brick);
+    if (r+1<rows) for (const x of [-48.2,-37.5,-26.8,-16.1,-5.4,5.4,16.1,26.8,37.5,48.2])
       box(x,h+rise/4,z+tread/4,1.18,rise/2,tread/2,stone);
   }
-  box(0,0.59,-0.12,108,1.18,0.24,brick);
-  if (!buried) for (const x of [-27,0,27]) for(let i=0;i<8;i++) {
+  box(0,0.59,-0.12,110,1.18,0.24,brick);
+  if (!buried) for (const x of [-36.9,7.5,40.9]) for(let i=0;i<8;i++) {
     const h = 1.55-i*rise/2;
     box(x,h/2,-0.17-i*0.31,1.48,h,0.31,brick);
     box(x,h,-0.17-i*0.31,1.5,0.055,0.32,stone);

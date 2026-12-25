@@ -9,8 +9,10 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
-import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
+import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
+import { northFront, northRain, frontName, southWall, pavementFence } from './northAvenue.js';
+import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard } from './early.js';
+import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import { LOOK, LOOKS } from './crowd.js';
 import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -205,7 +207,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
             float fa = fwidth(aisleU);
             float aw = 1.0 - 1.26 / aisleEvery;                           // an aisle about 1.2 m wide
-            c = mix(c, vec3(0.6, 0.59, 0.56) * (seat > 1.5 && seat < 2.5 ? 0.75 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
+            c = mix(c, vec3(0.6, 0.59, 0.56) * (seat > 1.5 && seat < 2.5 ? 0.75 : seat > 2.5 ? 0.7 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
             // vomitories: the dark mouths of the tunnels through the stand (vPlan: first row, rows, spacing)
             if (vPlan.w > 0.5) {
               float vr = vRow.x - vPlan.y;
@@ -715,6 +717,32 @@ export function lightTower(h, { bankW = 4.5, bankH = 2.6, mat, lampMat }) {
 }
 
 // ------------------------------------------------------------ Grant Field --
+// the part of a line between two values of x, cut at them
+function clipX(pts, x0, x1) {
+  const out = [], inside = (x) => x >= x0 && x <= x1;
+  pts.forEach((p, i) => { if (i && inside(p[0]) !== inside(pts[i - 1][0])) { const q = pts[i - 1], X = (p[0] > x1 || q[0] > x1) ? x1 : x0, k = (X - q[0]) / (p[0] - q[0]); out.push([X, q[1] + (p[1] - q[1]) * k]); } if (inside(p[0])) out.push(p); });
+  return out;
+}
+// The pieces of 1912-46 and the North Avenue front that are neither a stand nor a wall (early.js, northAvenue.js): what to put up, or null
+function earlyPiece(p, { ox, oz, c, stands, land }) {
+  const S = stands[p.on];
+  if (p.kind === 'goals') return [goals(p.x - ox, p.z.map((z) => z - oz), p.neck)];
+  if (p.kind === 'barrier') return p.lines.map((l) => barrier(l.map(([x, z]) => [x - ox, z - oz]), p.level === undefined ? land : () => p.level, p));
+  if (p.kind === 'gridboard') { const o = gridBoard(p.w, p.h, p.top, p.dark); o.position.set(p.at[0] - ox, 0, p.at[1] - oz); return [o]; }
+  if (p.kind === 'westfront') return [westFront(ox, oz, land, p.look)];
+  if (p.kind === 'westend') return [westEnd(ox, oz, land, {})];
+  if (p.kind === 'pavefence') return [pavementFence(ox, oz, land)];
+  if (p.kind === 'frontrain') return [northRain(ox, oz)];
+  if (p.kind === 'frontname') return [frontName(ox, oz)];
+  if (p.kind === 'southwall') return [southWall(S, c, p.x[0] - ox, p.x[1] - ox, S.top - 0.1, p.top, [145 - ox, 221.4 - ox])];
+  if (p.kind === 'roof' && p.timber) return [timberRoof({ ...p.timber, x0: p.timber.x0 - ox, x1: p.timber.x1 - ox, z0: p.timber.z0 - oz, z1: p.timber.z1 - oz, post: { x: p.timber.post.x - ox, y: p.timber.post.y } })];
+  if (p.kind === 'hut' && (p.hip || p.gable)) {
+    const o = p.hip ? hipHut(p.len, p.h, p.w) : gableBox(p.len, p.w, p.h, p.ridge), x = p.at[0] - ox;
+    o.position.set(x, p.y0, p.at[1] - oz); o.rotation.y = x < c[0] ? Math.PI / 2 : -Math.PI / 2; return [o];
+  }
+  return null;
+}
+
 // Build every dated piece of the stadium (data/stadium.js) round the field. `add(obj, from, to,
 // grow)` puts an object on the clock (landmarks.js); `terrain.heightAt` gives the ground.
 // Returns { outlines, lit }: outlines for the plan ([{ ring, hole, from, to, kind, id }]), and the
@@ -770,10 +798,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   };
   for (const p of data.pieces) {
     const c = p.centre ? rel(p.centre) : centre;
-    if (p.kind === 'original') {
-      const west = originalWest(p.rows,p.id === 'westRemnant');
+    const old = earlyPiece(p, { ox, oz, c, stands, land: (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy });
+    if (old) for (const o of old) hold(o, p);
+    else if (p.kind === 'original') {
+      const west = originalWest(p.rows,p.id === 'westRemnant'), L13 = data.pieces.find((o) => o.id === 'west13').line;
       west.rotation.y = -Math.PI/2;
-      west.position.set(data.pieces.find((o) => o.id === 'west13').line[0][0]-ox,0,8-oz);
+      west.position.set(L13[0][0]-ox,0,(L13[0][1]+L13[1][1])/2-oz);
       hold(west,p);
     } else if (p.kind === 'speaker') {
       const bank = southPA();
@@ -800,8 +830,9 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         // (a lawn outside the curve, level with the arches' feet and falling to the streets: the elevation model, 8 m between
         // its points, has the field's level ground run out under it. The arches' crowns are 3.4 m over the ground: 14 November 1925)
         const lawn = p.arcade.lawn, foot = lawn && st.rim - p.arcade.under - lawn;
-        hold(streetArcade(st.backLine, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, p.arcade), { ...p, g: p.arcade.g ?? p.g });
-        if (lawn) { const m = new THREE.Mesh(lawnOutside(st.backLine, c, land, foot, (x, z) => x + ox < 249 && x + ox > 113 && z + oz < 135.8), turf); m.receiveShadow = true; hold(m, p, 0.3); }
+        const runs = p.arcade.gap ? [clipX(st.backLine, -Infinity, p.arcade.gap[0] - ox), clipX(st.backLine, p.arcade.gap[1] - ox, Infinity)] : [st.backLine];
+        for (const run of runs) hold(streetArcade(run, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, p.arcade), { ...p, g: p.arcade.g ?? p.g });
+        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, (x, z) => x + ox < 249 && x + ox > 113 && z + oz < 135.8 && !(x + ox > 142 && x + ox < 224 && z + oz > 128.5)), turf); m.receiveShadow = true; hold(m, p, 0.3); }
       }
       if (p.back47) {
         // (its walk, louvres and columns: the wall drawn at the stand's back is the dark behind them)
@@ -918,20 +949,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // level: its foot on the ground as it lies there, its height above the highest of it)
       const gs = p.ground ? pts.map(([x, z]) => groundAt(x, z)) : [0];
       const y0 = p.ground ? Math.min(...gs) - 0.4 : p.y0 ?? -0.3, y1 = p.ground ? Math.max(...gs) + p.h : p.h;
-      if (p.id === 'front25') {
-        const gates = gateFront(pts[1][0]-pts[0][0],y0,y1,Math.max(...gs));
-        gates.position.set(pts[0][0],0,pts[0][1]);
-        hold(gates,p);
-      } else if (p.id === 'towerW25' || p.id === 'towerE25') {
-        const w = pts[1][0]-pts[0][0], z = pts[0][1]+p.w;
-        const tower = gateTower(w);
-        tower.position.set(pts[0][0]+w/2,y1-9.7,z);
-        const crown = missionCrown(w);
-        crown.position.set(0,9.7,-0.3);
-        tower.add(crown);
-        hold(tower,p);
-        asleep(() => sweepBox(pts,c,0,p.w,y0,y1-1.8,{look:p.look,bay:p.bay,floor:true}),seats,p);
-      } else asleep(() => sweepBox(pts, c, 0, p.w ?? 0.3, y0, y1, { look: p.look ?? BACK.wall, bay: p.bay ?? 4 }), seats, p);
+      if (p.id === 'front25') hold(northFront(ox, oz, groundAt), p);
+      else if (p.id !== 'towerW25' && p.id !== 'towerE25') asleep(() => sweepBox(pts, c, 0, p.w ?? 0.3, y0, y1, { look: p.look ?? BACK.wall, bay: p.bay ?? 4 }), seats, p);
       if (p.plan !== false) {
         const N = offsets(orient(pts, c), c), o = orient(pts, c), w = p.w ?? 0.3;
         note(w > 1 ? [...o, ...o.map(([x, z], i) => [x + N[i][0] * w, z + N[i][1] * w]).reverse()] : [...pts, ...pts.slice().reverse().map(([x, z]) => [x + 0.01, z + 0.01])], p, w > 1 ? 'stand' : 'wall');
@@ -1015,6 +1034,17 @@ function mouthParts(S, p, walls, wells) {
     const h = v.h ?? 2.2, len = Math.min(m.rows * tread, h / (p.steeper && m.row >= p.steeper.from ? p.steeper.riser : riser) * tread), hw = m.hw;
     const q = along(m.u), yaw = Math.atan2(q.nx, q.nz);
     const put = (list, w, hh, d, side, y, o) => { const g = new THREE.BoxGeometry(w, hh, d); g.rotateY(yaw); g.translate(q.x + q.tx * side + q.nx * o, y, q.z + q.tz * side + q.nz * o); list.push(g); };
+    if (v.rake) {
+      // a stair open to the sky: a wall each side whose top climbs with the rows, an upright at the walk, a wall with the
+      // doorway across the head (photographs of 1926, 1930 and 1933)
+      const deep = m.rows * tread, up = rise(m.row + m.rows) - rise(m.row), s = new THREE.Shape();
+      s.moveTo(0, -0.3); s.lineTo(0, 1.05); s.lineTo(0.16, 1.05); s.lineTo(deep + 0.1, up + 0.98); s.lineTo(deep + 0.1, -0.3); s.closePath();
+      for (const side of [-hw - 0.22, hw]) { const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(side + 0.22, y0, o0); g.applyMatrix4(new THREE.Matrix4().makeRotationY(yaw)); g.translate(q.x, 0, q.z); walls.push(g); }
+      put(walls, hw * 2 + 0.44, Math.max(0.35, up + 0.98 - 2.05), 0.24, 0, y0 + 2.05 + Math.max(0.35, up + 0.98 - 2.05) / 2, o0 + deep + 0.02);
+      put(wells, hw * 2, 0.2, deep + 0.1, 0, y0 - 0.1, o0 + deep / 2);
+      put(wells, hw * 2, 2.1, 0.2, 0, y0 + 1.02, o0 + deep + 0.15);
+      continue;
+    }
     if (v.rail) {
       // a well open to the sky: a low wall each side stepping up with the rows, and a wall across its head
       for (let r = 0; r < m.rows; r++) {
