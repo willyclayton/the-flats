@@ -317,7 +317,7 @@ export class Side {
     who.forEach((w, i) => {
       const s = rnd(i + 3.7, (w.num ?? 0) + 1.3), big = w.big ?? 0, skin = Math.floor((w.skin ?? 0.5) * 5.99), c = SKINS[skin].clone(); if (skin === 2) c.lerp(SKINS[3], rnd(i, 4.4) * 0.8); let bits = 0;
       for (const k in g) { const p = Array.isArray(g[k]) ? g[k][big > 0.5 ? 1 : 0] : g[k]; if (rnd(i * 1.7 + HAS[k] * 0.013, s * 9) < p) bits += HAS[k]; }
-      w._head = w.skin === 0.35 ? ['head.m0', 'head.m1', 'head.m6'][Math.floor(s * 2.99)] : HEADS[DARK[skin]][Math.floor(s * 2.99)]; w._glass = helm && (bits & HAS.VISOR) > 0;
+      w._head = w.skin >= 0.35 && w.skin <= 0.37 ? ['head.m0', 'head.m1', 'head.m6'][Math.floor(s * 2.99)] : HEADS[DARK[skin]][Math.floor(s * 2.99)]; w._glass = helm && (bits & HAS.VISOR) > 0;
       this.a.set([Math.min(1, Math.max(0, (big * 0.85 + 0.3 * (s - 0.5)) * (kit.heavy ?? 1))), w.num ?? -1, bits, s], (i * ACROSS + W + 3) * 4); this.a.set([c.r, c.g, c.b, (kit.soil ?? 0) * (rnd(i, 8.8) < 0.4 ? 0.12 : 0.3 + 1.1 * rnd(i, 8.8) ** 2)], (i * ACROSS + W + 4) * 4);
     });
   }
