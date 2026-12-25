@@ -440,7 +440,8 @@ function roadMaterial(cutYear) {
         float h21b(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
-          float w = vRd.x, code = mod(vRd.y, 10.0), major = step(9.5, vRd.y), dj = vRd.z, lanes = vRd.w;
+          // (whole numbers, carried across a triangle: rounded, or 10 came out as 9.999 at some pixels and lost its lines there)
+          float kind = floor(vRd.y + 0.5), w = vRd.x, code = mod(kind, 10.0), major = step(9.5, kind), dj = vRd.z, lanes = floor(vRd.w + 0.5);
           float u = vRUv.x, v = vRUv.y, hw = w * 0.5;
           vec2 wp = vRW.xz;
           vec4 nz = texture2D(uNoise, wp / 60.0);
@@ -567,6 +568,6 @@ function roadMaterial(cutYear) {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-5';
+  m.customProgramCacheKey = () => 'gt-roads-6';
   return m;
 }
