@@ -525,7 +525,15 @@ const ALBEDO = /* glsl */`
   float inside = step(0.0, luv.x) * step(luv.x, 1.0) * step(0.0, luv.y) * step(luv.y, 1.0);
   L1 *= inside; L2 *= inside;
   vec4 nz = texture2D(uNoise, wp / 300.0), nz2 = texture2D(uNoise, wp / 41.0 + 0.37), nz3 = texture2D(uNoise, wp / 7.0);
-  vec3 grass = mix(texture2D(tGrass, wp / 3.0).rgb, texture2D(tGrass, wp / 11.0).rgb, 0.35) * vec3(0.92, 0.76, 0.98);   // (as the photographs of the field of 2006-08 have it in sun: hue 0.22-0.25, saturation 0.5, value 0.39-0.54)
+  vec3 grass = mix(texture2D(tGrass, wp / 3.0).rgb, texture2D(tGrass, wp / 11.0).rgb, 0.35) * vec3(0.92, 0.80, 1.34);   // (as the photographs of the field of 2006-08 have it in sun: hue 0.22-0.25, saturation 0.4-0.5, value 0.39-0.54)
+  { // (close by, single blades: long one way and the other, light tips over the dark between them; gone before they shimmer)
+    vec2 fw = fwidth(wp); float gp = sqrt(max(fw.x * fw.y, 1e-9)), near_ = 1.0 - smoothstep(0.004, 0.022, gp), mid_ = 1.0 - smoothstep(0.03, 0.16, gp);
+    if (mid_ > 0.0) {
+      float turn = texture2D(uNoise, wp / 1.7).r * 6.0; mat2 R = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
+      float b1 = texture2D(uNoise, R * wp * vec2(1.9, 0.42)).g, b2 = texture2D(uNoise, wp.yx * vec2(1.1, 0.33) + 0.3).r, tuft = texture2D(uNoise, wp / 0.9 + 0.17).b;
+      grass *= mix(1.0, 0.42 + 1.16 * smoothstep(0.25, 0.75, b1 * 0.6 + b2 * 0.4), near_) * mix(1.0, 0.72 + 0.56 * tuft, mid_);
+    }
+  }
   vec3 soil = mix(texture2D(tSoil, wp / 3.0).rgb, texture2D(tSoil, wp / 12.0).rgb, 0.4) * vec3(1.08, 0.86, 0.72);   // Georgia red clay
   vec3 asph = texture2D(tAsph, wp / 6.0).rgb * 1.45 * mix(0.85, 1.08, nz2.r);
   vec3 pave = mix(texture2D(tCob, wp / 1.6).rgb * 1.7, vec3(0.72, 0.7, 0.66), 0.55);

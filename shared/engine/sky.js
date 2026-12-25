@@ -85,6 +85,14 @@ const TWILIGHT = /* glsl */`
 // three's Sky, changed: its light kept within what the picture's buffer holds; as a light on things
 // (`env`) without the sun's disc and the glare close round it (the sun is a light of its own), with
 // ground below the horizon, and a little less blue than it looks, as a camera set for daylight sees it
+// (the sky as seen, not as it lights: Preetham's is a pale cyan; a camera's is blue, deepest away from the sun and high up.
+// Matched to photographs of 13 October 2007 and November 2016: evidence/grant-field/fits/cm0584-2007, cmd47f-2016)
+const SKY_SEEN = `{
+        float k = smoothstep( 0.02, 0.32, vSunDirection.y ), up = smoothstep( -0.06, 0.34, direction.y ), off = 0.5 - 0.5 * dot( direction, vSunDirection );
+        float g = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ), deep = up * ( 0.45 + 0.55 * off );
+        vec3 c = max( mix( vec3( g ), retColor, 1.0 + 0.35 * k ), 0.0 );
+        c *= mix( vec3( 0.98, 0.93, 1.06 ), vec3( 0.38, 0.40, 0.72 ), deep );
+        retColor = mix( retColor, c, k ); }`;
 function makeSky(env) {
   const s = new Sky(), m = s.material;
   m.uniforms.uGround = { value: new THREE.Color(0, 0, 0) };
@@ -96,7 +104,7 @@ function makeSky(env) {
       retColor = min( retColor, vec3( 4.0 ) );
       retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
       retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
-      gl_FragColor = vec4( retColor, 1.0 );` : '{ float k = smoothstep( 0.0, 0.5, vSunDirection.y ), up = smoothstep( -0.02, 0.45, direction.y ); float g = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ); retColor = max( mix( vec3( g ), retColor, 1.0 + 0.5 * k ), 0.0 ) * mix( 1.0, mix( 0.84, 0.58, up ), k ); }\n retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+      gl_FragColor = vec4( retColor, 1.0 );` : SKY_SEEN + '\n retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
   return s;
 }
 
@@ -265,7 +273,7 @@ export class SkySystem {
     if (!this.horizon) return;
     const inside = this.interior;
     this.fog.color.copy(this.horizon).multiplyScalar(1 - inside * 0.98);
-    this.scene.environmentIntensity = (lerp(this.envDay, 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);
+    this.scene.environmentIntensity = (lerp(this.envDay * (1 + 0.75 * (1 - smoothstep(8, 34, this.alt / RAD))), 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);   // (a low sun leaves more of the light to the sky: the shaded field of 2016 and 2020)
   }
 
   setInterior(v) {

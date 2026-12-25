@@ -9,9 +9,10 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
+import { deckFrame, pressLevel, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
 import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import { LOOK } from './crowd.js';
+import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
 export const CROWD = { uField: { value: 0 }, uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 }, uJoy: { value: 0 },
@@ -55,7 +56,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.9, r) * 0.3;
               c = mix(c, vec3(0.54, 0.55, 0.555), smoothstep(0.25, 0.6, fwr));
               // the club chairs between the 25-yard lines of the lower east stand, gold
-              if (vPlan.z < -0.5 && abs(vAlong) < vPlan.w) c = mix(c, vec3(0.54, 0.36, 0.105), 0.85 * mix(step(0.35, r), 0.8, smoothstep(0.25, 0.6, fwr)));
+              if (vPlan.z < -0.5 && abs(vAlong) < vPlan.w) c = mix(c, vec3(0.62, 0.52, 0.33), 0.92 * mix(step(0.35, r), 0.8, smoothstep(0.25, 0.6, fwr)));
             } else if (seat < 1.5) {
               // concrete tiers, a plank bench along the back of each: weathered wood on pale concrete
               float plank = smoothstep(0.52 - fwr, 0.52 + fwr, r) * (1.0 - smoothstep(0.86 - fwr, 0.86 + fwr, r));
@@ -1230,11 +1231,10 @@ function carpet(era) {
         diffuseColor.rgb *= 0.88 + 0.2 * worn + 0.035 * along + 0.03 * (tz(vec2(roll, 3.0)) - 0.5);
         // tufts: long in the lie of the pile, gone where a pixel is wider than they are
         float a = 1.0 - smoothstep(0.004, 0.022, px), b = 1.0 - smoothstep(0.03, 0.16, px);
-        float tuft = tn(vec2(vT.x * 190.0, vT.y * 62.0 + 11.0 * tn(vT * 40.0))), clump = tn(vT * vec2(23.0, 11.0));
+        float tuft = tn(vec2(vT.x * 190.0, vT.y * 90.0 + 11.0 * tn(vT * 40.0))), clump = tn(vT * 19.0) * 0.6 + tn(vT * 41.0 + 5.0) * 0.4;
         diffuseColor.rgb *= mix(1.0, 0.45 + 1.1 * tuft, a) * mix(1.0, 0.84 + 0.32 * clump, b);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.038, 0.03), a * 0.55 * smoothstep(0.42, 0.18, tuft));
-        ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}
-        ${era.wall === 2 ? 'float outside = max(abs(vT.x) - 54.86, abs(vT.y) - 24.38); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.63, 0.6) * (0.8 + 0.2 * mix(1.0, tuft, a)), smoothstep(0.0, 0.02 + px, outside) * (1.0 - smoothstep(1.83, 1.85 + px, outside)));' : ''}`);
+        ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}`);
   };
   m.customProgramCacheKey = () => 'gt-carpet-' + (era.wall || 0);
   return m;
@@ -1251,8 +1251,8 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
   // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
   // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
-  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#6f8f5c',all:true},
-    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#6f8f5c'}, {y:2020,g:2025,synthetic:'#4d5f33',wall:1}, {y:2025,synthetic:'#54693a',wall:2}]) {
+  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#5a7d50',all:true},
+    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#56703f'}, {y:2020,g:2025,synthetic:'#4d5f33',wall:1}, {y:2025,synthetic:'#54693a',wall:2}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
     const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
     const turf = new THREE.Mesh(era.all ? infield() : (era.wall ? new THREE.PlaneGeometry(120.4,73.2) : new THREE.PlaneGeometry(109.7,48.8)).rotateX(-Math.PI/2), carpet(era));
@@ -1268,9 +1268,6 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
     turf.castShadow = false;
   }
   const screen = southBoard();
-  const letters = boardLetters();
-  letters.position.z = 1.05;
-  screen.add(letters);
   const gallery = southGallery();
   // (its base wall x 138.8 to 222.6 at z 91.3: two cameras, fits/gta-vaua316-940.json and fits/gsu-ajc-5253.json)
   gallery.position.set(WARDLAW_X,0,78.85);
@@ -1286,6 +1283,22 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   screen.rotation.y -= fieldYaw;
   frame.add(screen);
   add(screen,2009);
+  // what it shows, the lettering beside it, and the ribbons on the Wardlaw Center (boards.js): the picture of 2012, and
+  // from 2016, when the board was replaced at the same size, that of 2020
+  const southEnd = (o,x,y,z,from,to) => {
+    o.position.set(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),-fieldYaw); o.rotation.y = Math.PI-fieldYaw;
+    frame.add(o); add(o,from,to ?? 99999,0.01);
+  };
+  for (const [late,a,b] of [[false,2009,2016],[true,2016]]) {
+    southEnd(boardFace(late),BOARD_X,25.9,76.4,a,b);
+    for (const s of [-1,1]) southEnd(wingFace(late),BOARD_X+s*21.8,25.5,76.85,a,b);
+  }
+  // (x is the field's own here, east negative: the words of the left as one looks at it are on its positive side)
+  southEnd(lettering('WELCOME TO BOBBY DODD STADIUM',20.7,1,'#3d3b36'),WARDLAW_X+24.8,22.2,77.4,2009);
+  southEnd(lettering('AT HISTORIC GRANT FIELD',18.2,1,'#3d3b36'),WARDLAW_X-26,22.2,77.4,2009);
+  southEnd(lettering('Georgia Tech',11,1.7,'#a8843c'),WARDLAW_X+6,8.9,76.25,2009,2020);
+  southEnd(lettering('GEORGIA INSTITUTE OF TECHNOLOGY',32,1.35,'#8d7a4d'),WARDLAW_X+1.4,8.9,76.25,2020);
+  for (const [x,len] of [[27,21.4],[-23.2,25]]) southEnd(ribbonFace(len,1.3),WARDLAW_X+x,13.85,77.05,2009);
   // the board before it: seen by 1995 and in 2005-08. Through the camera of a photograph of 2007 (fits/cm3254-2007.json,
   // to 1.5 m) a free-standing stack x 168.8 to 189, its top 34.2 m above the field, the screen 11.2 by 8.3 m from 20.3 m,
   // on two legs down to 14.2 m (the '32 by 24 ft' read before does not fit the screen seen)
@@ -1308,13 +1321,15 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   for (const [side,mid,y,out,runs] of [['W',2.3,23.28,69.66,[[-36,22.9],[36,22.9]]], ['E',-0.55,10.5,53.06,[[-32,7.3],[32,7.3]]]]) {
     const turn = angles[side]-fieldYaw;
     for (const [at,len] of runs) {
-      const strip = ribbon(len);
+      const strip = ribbon(len), lit = ribbonFace(len,0.96);
+      lit.position.z = -0.13; lit.rotation.y = Math.PI; strip.add(lit);   // (a stand's +z is away from the field)
       strip.position.set(mid+at,y,out).applyAxisAngle(new THREE.Vector3(0,1,0),turn);
       strip.rotation.y = turn;
       frame.add(strip);
       add(strip,2009);
     }
   }
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x0b1a2e, roughness: 0.7 });
   for (const s of stands) {
     if (s.y<2002 || s.y >= (s.g ?? 99999)) continue;
     const side = s.side[0], upper = s.side.length>1;
@@ -1361,6 +1376,12 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         const onBack = (i) => position.getZ(i)>st.depth-.01;
         for (let t=0;t<aLook.count;t+=3) if (onBack(t) && onBack(t+1) && onBack(t+2))
           for (let i=t;i<t+3;i++) { aLook.setY(i,-1); aRow.setXY(i,position.getY(i),0); }
+      }
+      if (side==='N' || side==='S') {
+        // (the padded wall: photographs of 2012, 2013 and 2020)
+        const pads = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.4,0.16),padMat), f = endPads(s.len-0.4,1.4);
+        bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; pads.add(bar,f); pads.position.set(0,0.7+0.3,-0.14); base.add(pads);
+        add(pads,2012,99999,0.01);
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }
       base.add(new THREE.Mesh(st.geo,seats));
