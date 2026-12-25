@@ -315,7 +315,8 @@ export class SpotApp {
     // misses the frames between while only the traffic moves. Seated and on the field too (25 December 2026): at full speed the
     // owner's phone fell from 37 frames a second to 10 within a minute and stayed there
     let lastDraw = 0, lastInput = performance.now();
-    const calmCap = !this.STILL && (!this.params.has('bench') || this.params.get('bench') === 'soak') && this.coarse;
+    const calmCap = !this.STILL && (!this.params.has('bench') || ['soak', 'hold'].includes(this.params.get('bench'))) && this.coarse;
+    this.capMs = 29; this.drawn = 0;     // (the least time between two pictures at rest; how many were drawn: fps.js)
     if (calmCap) for (const ev of ['pointerdown', 'pointermove', 'keydown']) addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
     const dom = renderer.domElement;
     dom.addEventListener('pointerdown', () => { this.touching = true; });
@@ -323,8 +324,8 @@ export class SpotApp {
     renderer.setAnimationLoop(() => {
       if (this.rest) return;   // (a dialog covers the model; ?bench=soak lets the device rest)
       const t0 = performance.now();
-      if (calmCap && !this.fly && !this.busy?.() && t0 - lastInput > 1500 && t0 - lastDraw < 29) return;
-      lastDraw = t0;
+      if (calmCap && !this.fly && !this.busy?.() && t0 - lastInput > 1500 && t0 - lastDraw < this.capMs) return;
+      lastDraw = t0; this.drawn++;
       loop();
       this.loopMs = performance.now() - t0;   // (the page's own work in this frame, for fps.js)
     });

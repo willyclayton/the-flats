@@ -7,6 +7,8 @@
 //             seconds and is measured for five; then a table to copy. ?bench=3 measures only the
 //             third. While it runs the page does not lighten itself, so two runs compare.
 //   ?bench=foot   the same as ?bench=parts, on foot alone
+//   ?bench=hold   how much work the device keeps up: the first view drawn in several lighter ways, each
+//             held for 35 s or until the device slows itself, with a rest between.
 //   ?bench=parts  what each part of the picture costs: two views timed whole and with one part
 //             left out at a time (the site's benchParts).
 //
@@ -36,7 +38,7 @@ function box(css) {
 // triangles and draw calls of each frame
 async function record(app, time, least = 10, most = 40000) {
   const gaps = [], tris = [], calls = [], js = [];
-  const t0 = performance.now();
+  const t0 = performance.now(), d0 = app.drawn;
   let last = await frame();
   for (;;) {
     const now = await frame();
@@ -47,7 +49,7 @@ async function record(app, time, least = 10, most = 40000) {
     if ((el >= time && gaps.length >= least) || el >= most) break;
   }
   const mid = (a) => pct([...a].sort((x, y) => x - y), 0.5);
-  return { ...stats(gaps), triangles: mid(tris), calls: mid(calls), js: mid(js) };
+  return { ...stats(gaps), triangles: mid(tris), calls: mid(calls), js: mid(js), fps: (app.drawn - d0) / (performance.now() - t0) * 1000 };
 }
 
 async function setView(app, v) {
@@ -145,7 +147,7 @@ async function soak(app) {
     const r = await record(app, 5000);
     const mid = pct(js.sort((a, b) => a - b), 0.5) || 0;
     rows.push({ label, ...r, js: mid });
-    lines.push(`${label.padEnd(26)} ${ms(r.median).padStart(5)} ms (${String(Math.round(1000 / r.median)).padStart(2)} a second) · worst tenth ${ms(r.worst).padStart(5)} · the page's own work ${ms(mid).padStart(5)} ms · ${big(r.triangles)} triangles`);
+    lines.push(`${label.padEnd(26)} ${r.fps.toFixed(0).padStart(2)} pictures a second · ${ms(r.median).padStart(5)} ms · worst tenth ${ms(r.worst).padStart(5)} · the page's own work ${ms(mid).padStart(5)} ms · ${big(r.triangles)} triangles`);
   };
   const rest = async (s) => {
     app.rest = true;
@@ -178,6 +180,39 @@ async function soak(app) {
   }
   el.remove();
   report([...head(app, 'held under load, then rested'), ...lines].join('\n'), { rows });
+}
+
+async function hold(app) {
+  const v = app.cfg.bench?.[0], el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
+  const all = app.benchParts?.() || [], part = (...names) => all.filter((p) => names.includes(p.name)), lines = [], rows = [];
+  const trials = [
+    { name: '30 a second, as it is', cap: 29 },
+    { name: '20 a second', cap: 46 },
+    { name: '15 a second', cap: 62 },
+    { name: '30, no shadows, soft picture', cap: 29, off: part('shadows', 'two thirds of the pixels', 'smooth edges') },
+    { name: '30, few things round it', cap: 29, off: part('trees', 'parked cars', 'lamp posts', 'traffic', 'players and people', 'buildings') },
+    { name: '30, being turned by hand', cap: 29, hand: true },
+  ];
+  await wait(1500); await setView(app, v);
+  for (const [i, t] of trials.entries()) {
+    if (i) { app.rest = true; for (let s = 15; s > 0; s--) { el.textContent = `Test ${i + 1} of ${trials.length} in ${s} s${t.hand ? ': then keep turning the stadium slowly with a finger' : ''}`; await wait(1000); } app.rest = false; }
+    for (const p of t.off || []) p.set(true);
+    app.capMs = t.cap;
+    await wait(1500);
+    let first = 0, slow = 0; const got = [];
+    for (let s = 0; s < 35 && slow < 2 && !app.lost; s += 5) {
+      el.textContent = `Test ${i + 1} of ${trials.length}: ${t.name}${t.hand ? '. Keep turning it slowly with a finger' : ''} … ${s} of 35 s`;
+      const r = await record(app, 5000, 4);
+      first ||= r.js; got.push(r); slow = r.js > first * 1.7 || r.fps < 0.7 * 1000 / (t.cap + 4) ? slow + 1 : 0;
+    }
+    for (const p of t.off || []) p.set(false);
+    app.capMs = 29;
+    rows.push({ name: t.name, held: !slow, got });
+    lines.push(`${t.name.padEnd(29)} ${slow ? 'SLOWED' : 'held  '} · each 5 s: ${got.map((r) => `${r.fps.toFixed(0)}/${ms(r.js)}`).join('  ')}`);
+    if (app.lost) { lines.push('the browser took the graphics back here'); break; }
+  }
+  el.remove();
+  report([...head(app, 'how much it keeps up'), 'pictures a second / the page\'s own work in ms', ...lines].join('\n'), { rows });
 }
 
 async function bench(app, only) {
@@ -224,6 +259,7 @@ function meter(app) {
 
 export function startMeter(app, params) {
   if (params.get('bench') === 'soak') soak(app).catch((e) => { window.__error = String(e); });
+  else if (params.get('bench') === 'hold') hold(app).catch((e) => { window.__error = String(e); });
   else if (params.has('bench')) (params.get('bench') === 'parts' || params.get('bench') === 'foot' ? parts(app, params.get('bench') === 'foot') : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
   else meter(app);
 }
