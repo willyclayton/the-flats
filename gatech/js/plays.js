@@ -341,12 +341,12 @@ export function* working(plays, at, set) {
   function slow(m, a) { const v = hyp(m.vx, m.vy), w = Math.max(0, v - a * DT) / (v || 1); m.vx *= w; m.vy *= w; m.sp = -1; }
   // an official after the whistle: the umpire takes the ball to where it is next put down; two arms up for a score
   function ref(m, t, u, cx, cy) {
-    const O = owner(1e9), score = set.signals && pl.score && m.j < 4, gain = dead[1], turned = O && O.side === 1 && !pl.score, first = set.signals && m.j === 0 && !pl.score && (turned || (O && O.side === 0 && play.kind !== 'kick' && gain >= 10));
+    const O = owner(1e9), near3 = men.filter((o) => o.side === 2 && o.j).sort((p, q) => hyp(p.x - dead[0], p.y - dead[1]) - hyp(q.x - dead[0], q.y - dead[1])).slice(0, 3), score = set.signals && pl.score && (m.sees ??= m.j === 0 || near3.includes(m)), gain = dead[1], turned = O && O.side === 1 && !pl.score, first = set.signals && m.j === 0 && !pl.score && (turned || (O && O.side === 0 && play.kind !== 'kick' && gain >= 10));
     // (a first down: his arm out the way they are going, who now have it)
     if (first && u > 1.1 && u < 3.1) { slow(m, 6); m.face1 = (turned ? -1 : 1) * Math.PI / 2; set2(m, u > 1.35 ? 'first' : 'stand', t); return; }
     // (the linesmen come in level with where he was stopped, a foot on the spot)
     if ((m.j === 2 || m.j === 3) && !pl.score && u > 0.3 && u < 3.4 && Math.abs(gain - m.y) < 22 && m.blow !== undefined) { const d1 = Math.abs(gain - m.y); go(m, clamp(m.x0 * 0.9, -26.4 - px, 26.4 - px), gain, clamp(d1 * 1.6, 1.4, 6), d1 < 3 ? (m.x0 < 0 ? Math.PI / 2 : -Math.PI / 2) : null); set2(m, u < 1.3 && m.j === 2 ? 'whistle' : 'stand', t); return; } m.blow ??= t; const [ex, ey, eh, est] = m.end; m.t2 ??= t + (score ? 3.6 : m === spotter ? 0.3 : 1 + rnd(m.i) * 0.8);
-    if (score && u < 3.4) { slow(m, 6); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); set2(m, u > 0.35 + m.j * 0.12 ? 'signal' : 'stand', t); if (m !== spotter || u < 2.2) return; }
+    if (score && u < 3.4) { slow(m, 6); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); set2(m, u > 0.35 + (m.j ? near3.indexOf(m) * 0.16 : 0.5) + rnd(m.i) * 0.1 ? 'signal' : 'stand', t); if (m !== spotter || u < 2.2) return; }
     else if (u < 0.9 && m !== spotter) { slow(m, 6); set2(m, m.j === 2 || m.j === 0 ? 'whistle' : 'stand', t); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); return; }
     if (m === spotter && set.crew) {
       const B = O ? [O.x, O.y] : dead, far = hyp(B[0] - m.x, B[1] - m.y);
