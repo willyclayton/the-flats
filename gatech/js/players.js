@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { FT, peopleData } from './humans.js';
 import { P, W, solve } from './motion.js';
-import { R, body, headOf, visor, woman } from './gear.js';
+import { R, collarTop, body, headOf, visor, woman } from './gear.js';
 
 // -------------------------------------------------------------- pictures --
 // Block numerals, the helmet's interlocking GT (its shape after the photographs of 1978 and 1993: a round G, whose bar is the
@@ -80,11 +80,11 @@ void body(inout vec3 p, inout vec3 n) {
     p.z += 0.075 * smoothstep(0.3, 1.8, knee) * exp(-pow((s - 1.38) / 0.16, 2.0)) * smoothstep(-0.1, 0.2, n.z); if (IS(R_LEG) && bitOf(who.z, 64.0)) p += n * 0.02 * smoothstep(1.98, 1.97, s) * smoothstep(1.62, 1.68, s);
     if (n.z < 0.0) p.z += 0.05 * smoothstep(0.8, 2.0, knee) * exp(-pow((s - 1.4) / 0.2, 2.0)) * n.z;
   }
-  if (IS(R_TOWEL) && !bitOf(who.z, 16.0)) p = vec3(0.0, 0.3, 0.0);
   if (IS(R_SKIN) || IS(R_EYE) || IS(R_HAIR)) { float k = who.w; p.x *= 1.0 + 0.07 * (fract(k * 7.3) - 0.5) + 0.06 * (fract(k * 3.1) - 0.5) * smoothstep(2.6, 2.3, p.y); p.y += 0.02 * (fract(k * 5.7) - 0.5) * smoothstep(2.45, 2.6, p.y); }
   vec4 A = vec4(0.0), B = A, C = A;
   for (int i = 0; i < 3; i++) { float w = aWgt[i]; if (w <= 0.0) continue; int x = int(aBone[i] + 0.5) * 3; A += w * texelFetch(uJoints, ivec2(x, y), 0); B += w * texelFetch(uJoints, ivec2(x + 1, y), 0); C += w * texelFetch(uJoints, ivec2(x + 2, y), 0); }
   n = normalize(vec3(dot(A.xyz, n), dot(B.xyz, n), dot(C.xyz, n))); vec4 v = vec4(p, 1.0); p = vec3(dot(A, v), dot(B, v), dot(C, v));
+  if (IS(R_TOWEL) && !bitOf(who.z, 16.0)) p = vec3(0.0, 3.0, 0.0);      // (he has none: all its points in one)
 }`;
 const paint = /* glsl */`
 uniform vec3 kShell, kShell2, kMask, kDecal, kDecal2, kJersey, kNum, kEdge, kSleeve, kCollar, kPants, kSide, kSide2, kBelt, kSock, kSock2, kShoe, kLace, kGlove, kSoil, kPad;
@@ -139,8 +139,8 @@ Put dressed() {
     float seam = IS(R_SLEEVE) ? line(arm - h + 0.075, 0.004) * 0.7 : 0.0; if (r.y > 1.5) seam += 0.8 * line(ax - 0.77, 0.005); o.c *= 1.0 - 0.4 * seam;
 #if NEAR == 0
     if (kTex.w > 0.5) {      // the weave: open mesh, or ribbed knit
-      vec2 w = uv * (kTex.w < 1.5 ? vec2(52.0, 74.0) : vec2(46.0, 60.0)); float f = clamp(1.4 - max(fwidth(w.x), fwidth(w.y)) * 1.5, 0.0, 1.0);
-      if (kTex.w < 1.5) { w.x += 0.5 * mod(floor(w.y), 2.0); float hole = smoothstep(0.34, 0.2, length(fract(w) - 0.5)); o.c *= 1.0 - 0.55 * hole * f * step(r.y, 1.98) * (1.0 - sewn); } else { float rib = sin(w.x * 6.283); o.g.x += 0.22 * rib * f; o.c *= 1.0 - 0.18 * f * (0.5 - 0.5 * rib); }
+      vec2 w = uv * (kTex.w < 1.5 ? vec2(60.0, 84.0) : vec2(46.0, 60.0)); float f = clamp(1.4 - max(fwidth(w.x), fwidth(w.y)) * 1.5, 0.0, 1.0);
+      if (kTex.w < 1.5) { w.x += 0.5 * mod(floor(w.y), 2.0); float hole = smoothstep(0.34, 0.2, length(fract(w) - 0.5)); o.c *= 1.0 - mix(0.55, 0.3, kTex.z) * hole * f * step(r.y, 1.98) * (1.0 - sewn); } else { float rib = sin(w.x * 6.283); o.g.x += 0.22 * rib * f; o.c *= 1.0 - 0.18 * f * (0.5 - 0.5 * rib); }
     }
 #endif
     soil = 0.55 * smoothstep(0.55, 0.9, ax) + 0.55 * smoothstep(0.2, 0.0, abs(r.y - 1.1)) + 0.35 * low + (IS(R_SLEEVE) ? 0.4 : 0.0);
@@ -151,8 +151,8 @@ Put dressed() {
     if (has(8.0) && s < 1.5) { o.c = kNavy; o.rough = 0.7; o.g = vec2(0.0); }
     if (has(4.0) && s > 0.64 && s < 1.02) { o.c = kTex.z > 0.5 && fract(seed * 17.0) > 0.4 ? kNavy : vec3(0.62, 0.61, 0.58); o.rough = 0.8; o.g = vec2(0.0, 0.25 * sin(s * 90.0)); soil = 0.6; }
     if (has(2.0) && s > 1.35 && s < 1.57) { o.c = kHow4.y > 0.5 ? fract(seed * 13.0) > 0.45 || kTex.z < 0.5 ? vec3(0.66) : kNavy : kNavy; o.rough = 0.95; o.g = vec2(0.0, 0.3 * sin(s * 160.0)); }
-    if (has(1.0) && s > 1.575) { o.c = kGlove; o.rough = 0.6; }
-  } else if (IS(R_HAND)) { o.c = vSkin * (0.86 + 0.26 * L.z); o.rough = 0.48; if (has(1.0)) { o.c = kGlove * (0.85 + 0.25 * L.w); o.rough = 0.55; float cuff = band(length(r - vec3(sign(r.x) * 1.5886, 0.8709, 0.6696)), 0.0, 0.05); o.c *= 1.0 - 0.3 * cuff; } soil = 0.3; }
+    if (has(1.0) && s > 1.56) { o.c = kGlove; o.rough = 0.6; }
+  } else if (IS(R_HAND)) { o.c = vSkin * (0.86 + 0.26 * L.z); o.rough = 0.48; if (has(1.0)) { o.c = kGlove * (0.85 + 0.25 * L.w) * (fract(seed * 23.0) > 0.5 ? smoothstep(-0.02, 0.03, dot(r - vec3(sign(r.x) * 1.68, 0.72, 0.86), vec3(sign(r.x) * 0.75, 0.55, -0.35))) * 0.85 + 0.15 : 1.0); o.rough = 0.55; float cuff = band(length(r - vec3(sign(r.x) * 1.5886, 0.8709, 0.6696)), 0.0, 0.05); o.c *= 1.0 - 0.3 * cuff; } soil = 0.3; }
   else if (pants) {
     float s = uv.y, w = kHow3.y; o.c = kPants; float zc = r.y > -1.012 ? mix(-0.0124, 0.0995, clamp((0.3676 - r.y) / 1.38, 0.0, 1.0)) : 0.08, xc = 0.3634 + clamp(0.3676 - r.y, 0.0, 2.8) * 0.0965, d = r.z - zc;
     if (kHow2.z > 0.5 && ax > xc) { o.c = mix(o.c, kSide, band(d, -w, w)); if (kHow2.z > 1.5) o.c = mix(o.c, kSide2, band(d, -w * 0.36, w * 0.36)); }
@@ -176,7 +176,7 @@ Put dressed() {
   } else if (IS(R_SOLE)) { o.c = kTex.w > 1.5 ? vec3(0.06, 0.035, 0.02) : kLace * 0.55; o.rough = 0.6; soil = 0.9; }
   else if (IS(R_SKIN) || IS(R_EYE) || IS(R_HAIR)) {
     vec4 t = texture2D(uFace, uv); if (IS(R_HAIR)) { if (t.a < 0.42) discard; o.c = t.rgb * mix(vec3(0.05, 0.034, 0.022), vec3(0.2, 0.13, 0.07), step(0.55, fract(seed * 9.7)) * step(0.2, vSkin.r)); o.rough = 0.6; }
-    else if (IS(R_EYE)) { o.c = t.rgb; o.rough = 0.12; } else { o.c = t.rgb * vSkin * 2.0; o.rough = 0.46; if (has(32.0)) o.c = mix(o.c, vec3(0.012), 0.92 * smoothstep(0.075, 0.06, abs(ax - 0.125)) * smoothstep(0.03, 0.02, abs(r.y - 2.575 - 0.12 * (ax - 0.12))) * step(0.3, r.z)); }
+    else if (IS(R_EYE)) { o.c = t.rgb * vec3(0.5, 0.47, 0.44); o.rough = 0.15; } else { o.c = t.rgb * vSkin * 2.0; o.rough = 0.46; if (has(32.0)) o.c = mix(o.c, vec3(0.012), 0.92 * smoothstep(0.075, 0.06, abs(ax - 0.125)) * smoothstep(0.03, 0.02, abs(r.y - 2.575 - 0.12 * (ax - 0.12))) * step(0.3, r.z)); }
   } else if (IS(R_SHELL)) {
     float s = ax; o.c = kShell; o.rough = uShell.x; o.metal = uShell.y; o.coat = uShell.z;
     if (kStripe > 0.5) o.c = mix(o.c, kShell2, kStripe < 1.5 ? band(s, -1.0, 0.045) : kStripe < 2.5 ? band(s, 0.032, 0.078) : max(band(s, -1.0, 0.026), band(s, 0.05, 0.092)));
@@ -217,7 +217,7 @@ function clothes(k, small) {
   return { uJoints: v(null), uNum: v(numerals()), uFold: v(fold), uLie: v(lie), uFace: v(peopleData().color),
     kShell: v(col(k.shell)), kShell2: v(col(k.stripe ?? k.shell)), kMask: v(col(k.mask)), kDecal: v(col(k.decal)), kDecal2: v(col(k.decalEdge ?? k.decal)), kJersey: v(col(k.jersey)), kNum: v(col(k.num)), kEdge: v(col(k.edge ?? k.num)), kSleeve: v(col(k.bands ?? k.jersey)), kCollar: v(col(k.collar ?? k.jersey)),
     kPants: v(col(k.pants)), kSide: v(col(k.side ?? k.pants)), kSide2: v(col(k.side2 ?? k.side ?? k.pants)), kBelt: v(col(k.belt ?? '#1b1a1a')), kSock: v(col(k.socks)), kSock2: v(col(k.hoops ?? k.socks)), kShoe: v(col(k.shoes ?? '#17171a')), kLace: v(col(k.laces ?? (L ? '#2a2018' : '#d9d8d2'))), kGlove: v(col(k.gloves ?? '#d8d8d4')), kSoil: v(col('#4a3520')), kPad: v(col(k.under ?? k.side ?? '#d8d6d0')),
-    kInner: v(col(k.helmet === 'cage' || k.helmet === 'late' ? '#c6c4bc' : '#4a382a')), kNavy: v(col(k.wrap ?? '#1c2748')), uShell: v(V4(L ? 0.6 : metal ? 0.36 : 0.3, metal, L || off ? 0 : 1, L ? 1 : 0)), kStripe: v(k.stripe ? k.stripes ?? 1 : 0), kDecalOn: v(k.decal ? 1 : 0), uTop: v((k.pads ?? 1) > 0.5 ? 2.35 : 2.29), uDip: v((k.vee ?? 0.05) + 0.16 * Math.max(0, Math.min(1, 2 * (k.pads ?? 1) - 1))), kLate: v(k.helmet === 'late' ? 1 : 0), kWord: v(k.word ? 1 : 0), kHoop: v(k.hoops ? k.nHoops ?? 2 : 0), kSockTop: v(k.sock ?? 1.6), uGrass: v(k.turf ? 0.15 : 1), kPlateC: v(col(k.plate ?? '#e6e5e0')),
+    kInner: v(col(k.helmet === 'cage' || k.helmet === 'late' ? '#c6c4bc' : '#4a382a')), kNavy: v(col(k.wrap ?? '#1c2748')), uShell: v(V4(L ? 0.6 : metal ? 0.36 : 0.3, metal, L || off ? 0 : 1, L ? 1 : 0)), kStripe: v(k.stripe ? k.stripes ?? 1 : 0), kDecalOn: v(k.decal ? 1 : 0), uTop: v(collarTop(k.pads ?? 1)), uDip: v((k.vee ?? 0.05) + 0.16 * Math.max(0, Math.min(1, 2 * (k.pads ?? 1) - 1))), kLate: v(k.helmet === 'late' ? 1 : 0), kWord: v(k.word ? 1 : 0), kHoop: v(k.hoops ? k.nHoops ?? 2 : 0), kSockTop: v(k.sock ?? 1.6), uGrass: v(k.turf ? 0.15 : 1), kPlateC: v(col(k.plate ?? '#e6e5e0')),
     // (the sleeve's length, its bands; numbers: 1 back, 2 and front, 3 and shoulders; an edge to them)
     kHow: v(V4(k.sleeve ?? 0.62, k.bands && !k.official ? k.nBands ?? 2 : 0, k.num ? k.numbers ?? 2 : 0, k.edge ? 1 : 0)), kHow2: v(V4(k.long ? 1 : 0, k.patch ?? 0, k.side ? (k.side2 ? 2 : 1) : 0, k.satin ?? 0.75)), kHow3: v(V4(k.bandAt ?? 0, k.sideWide ?? 0.115, k.sweat ?? 0.5, k.official ? 1 : 0)), kHow4: v(V4(k.numTall ?? 0.78, k.whiteBands === false ? 0 : 1, Math.min(1, (k.slack ?? 0) * 8), k.yoke ? 1 : 0)), kTex: v(V4(...T)) };
 }
@@ -254,15 +254,16 @@ function cutOf(k) {
 }
 const T_ANKLE = 2.74;
 // (0.35, which gameday.js gives the men of the segregated years, is a light one)
-const SKINS = ['#8d6047', '#6d4530', '#c69a7e', '#a9785b', '#4b2f22', '#5b3a2a'].map((h) => new THREE.Color(h));
+const SKINS = ['#8d6047', '#6d4530', '#bf9377', '#a9785b', '#4b2f22', '#5b3a2a'].map((h) => new THREE.Color(h));
 const DARK = [0, 1, 0, 0, 1, 1], HEADS = [['head.m0', 'head.m5', 'head.m1'], ['head.m3', 'head.m4', 'head.m3']];
 const _x = new THREE.Vector3(), E = new THREE.Euler(), rnd = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const ACROSS = W + 5, KEYS = ['position', 'normal', 'aBone', 'aWgt', 'aBig', 'aUv'];
 const REST = { up: [[0.6603, -0.7510, -0.0006], [0.4962, -0.4815, 0.7226]], leg: [[0.0987, -0.9919, 0.0804], [0.0934, -0.9951, -0.0320]] };
 
+const COARSE = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 // a side in one dress. who: [{ num, skin 0..1, big 0..1 }]
 export class Side {
-  constructor(parent, kit, who, { shadow = true, tall = 6.1, small = false } = {}) {
+  constructor(parent, kit, who, { shadow = true, tall = 6.1, small = COARSE() } = {}) {
     this.n = who.length; this.who = who; this.parent = parent; this.tall = tall; this.kit = kit; this.a = new Float32Array(ACROSS * 4 * this.n); this.shadow = shadow; this.small = small;
     this.tex = new THREE.DataTexture(this.a, ACROSS, this.n, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter;
     this.U = clothes(kit, small); this.U.uJoints.value = this.tex; this.mats = {}; this.depth = depthOf(this.U); this.cut = cutOf(kit); this.kind = kit.helmet ?? 'none';
@@ -297,7 +298,7 @@ export class Side {
   // draw: the nearest in full, those within `near` and a little beyond in less, the rest in little
   end(eye, near) {
     for (const s of this.sets) s.k = 0;
-    const put = (s, i) => { s.q.setMatrixAt(s.k, this.M[i]); s.q.geometry.attributes.iWho.setX(s.k++, i); }, { kit, kind, cut } = this, fem = kit.body, near0 = Math.min(near * 0.5, this.small ? 5 : 15);
+    const put = (s, i) => { s.q.setMatrixAt(s.k, this.M[i]); s.q.geometry.attributes.iWho.setX(s.k++, i); }, { kit, kind, cut } = this, fem = kit.body, near0 = Math.min(near * 0.5, this.small ? 0 : this.shadow ? 15 : 9);
     this.who.forEach((w, i) => {
       if (w.off) return;
       const e = this.M[i].elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), lod = d < near0 ? 0 : d < near * 1.35 ? 1 : 2, head = kit.head ?? w._head;

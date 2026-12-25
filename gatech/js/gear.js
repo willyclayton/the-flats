@@ -34,7 +34,7 @@ const legAt = (s) => { const k = ss(T1 - 0.15, T1 + 0.15, s), d = unit([0, 1, 2]
 const ARM = curve([[-0.3, 0.2, 0.24], [0, 0.215, 0.255], [0.2, 0.226, 0.266], [0.38, 0.203, 0.245], [0.52, 0.205, 0.248], [0.72, 0.168, 0.205], [0.83, 0.156, 0.186], [0.98, 0.172, 0.202], [1.12, 0.166, 0.195], [1.38, 0.118, 0.142], [1.58, 0.092, 0.11], [1.7, 0.094, 0.11]]);
 const LEG = curve([[-0.3, 0.335, 0.4], [0, 0.345, 0.41], [0.3, 0.338, 0.402], [0.62, 0.312, 0.375], [0.95, 0.262, 0.312], [1.2, 0.215, 0.252], [1.4, 0.2, 0.232], [1.56, 0.188, 0.218], [1.78, 0.207, 0.238], [1.98, 0.2, 0.232], [2.25, 0.152, 0.178], [2.55, 0.115, 0.134], [2.75, 0.113, 0.13], [2.9, 0.12, 0.135]]);
 // (how a limb is not round: f from 1 before to -1 behind, o from 1 outside to -1 inside)
-const armR = (s, f, o, b) => ARM(s, 0) * (1 - b) + ARM(s, 1) * b + 0.02 * bell(s, 0.5, 0.17) * f - 0.012 * bell(s, 0.5, 0.2) * f * f * 0 + 0.012 * bell(s, 0.98, 0.16) * o + 0.012 * bell(s, 0.86, 0.09) * max(0, -f) - 0.02 * bell(s, 1.6, 0.2) * f * f;
+const armR = (s, f, o, b) => ARM(s, 0) * (1 - b) + ARM(s, 1) * b + 0.034 * bell(s, 0.52, 0.15) * max(0, f) + 0.024 * bell(s, 0.4, 0.17) * max(0, -f) - 0.014 * bell(s, 0.5, 0.2) * o * o + 0.022 * bell(s, 0.96, 0.14) * o + 0.012 * bell(s, 0.86, 0.07) * max(0, -f) - 0.02 * bell(s, 1.6, 0.2) * f * f;
 const legR = (s, f, o, b) => LEG(s, 0) * (1 - b) + LEG(s, 1) * b + 0.03 * bell(s, 0.55, 0.35) * max(0, f) + 0.02 * bell(s, 0.75, 0.3) * max(0, o) + 0.022 * bell(s, 1.13, 0.12) * max(0, f * 0.6 - o * 0.8) + 0.02 * bell(s, 0.6, 0.35) * max(0, -f) + 0.05 * bell(s, 1.84, 0.23) * max(0, -f) + 0.014 * bell(s, 1.75, 0.2) * max(0, -o) - 0.03 * bell(s, 1.9, 0.35) * max(0, f) + 0.016 * bell(s, 1.42, 0.09) * max(0, f);
 // the trunk, by height: half its width, its depth before and behind, and its middle
 const BARE = curve([[0.5, 0.53, 0.38, 0.34, 0.02], [0.64, 0.56, 0.41, 0.36, 0], [0.85, 0.555, 0.41, 0.365, -0.01], [1.2, 0.625, 0.46, 0.42, -0.03], [1.55, 0.7, 0.5, 0.45, -0.03], [1.82, 0.7, 0.42, 0.44, -0.02], [2.02, 0.5, 0.28, 0.37, -0.01], [2.15, 0.3, 0.215, 0.27, 0.02], [2.25, 0.245, 0.205, 0.24, 0.05], [2.36, 0.235, 0.2, 0.235, 0.06]]);
@@ -134,17 +134,19 @@ const flip = (m, f) => (u, v, b) => { const p = f(u, v, b); return m > 0 ? p : [
 // ---------------------------------------------------------------- the body --
 // how finely, by distance: near, middle, far
 const FINE = [{ torso: [40, 28], sleeve: [26, 12], arm: [16, 16], hip: [36, 9], leg: [28, 34], calf: [18, 16], shoe: [16, 14] }, { torso: [22, 13], sleeve: [12, 6], arm: [8, 8], hip: [18, 4], leg: [11, 12], calf: [8, 7], shoe: [9, 7] }, { torso: [10, 6], sleeve: [6, 3], arm: [4, 4], hip: [8, 2], leg: [6, 5], calf: [5, 3], shoe: [5, 3] }];
+// where a jersey's collar ends
+export const collarTop = (pads) => (pads > 0.5 ? 2.35 : pads ? 2.215 : 2.28);
 function clothed(M, k, lod) {
   const F = [form(k, 0), form(k, 1)], D = FINE[lod], hem = k.sleeve, all = (p) => min(F[0].top(...p), F[0].low(...p)), ao = (p, n) => { const e = 0.16, d = all([p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e]) / e; return 0.35 + 0.65 * sat(d); };
   // the jersey, from inside the trousers up to the collar and over its edge
-  const y0 = k.out ? 0.3 : 0.575, y1 = k.pads > 0.5 ? 2.35 : 2.29, V = D.torso[1];
+  const y0 = k.out ? 0.3 : 0.575, y1 = collarTop(k.pads), V = D.torso[1];
   M.sheet(D.torso[0], V, (u, v, b) => {
     const a = u * TAU, last = v > 1 - 0.5 / V, y = last ? y1 - 0.05 : mix(y0, y1, pow(min(1, v * V / (V - 1)), 0.86)), o = [0, y, mix(-0.01, 0.035, ss(1.6, 2.2, y))], d = [sin(a), 0, cos(a)];
     let r = cast(F[b].top, o, d, 1.3);
     if (y < 0.85) { const t = ss(0.85, 0.7, y), l = cast(F[b].low, [0, k.out ? max(0.2, y) : min(y, 0.57), 0], d, 1); r = mix(r, max(r, k.out ? l + 0.045 : l + 0.012 + 0.055 * bell(y, 0.665, 0.07)), t); if (v === 0) r = k.out ? r - 0.02 : l - 0.05; }
     const x = abs(d[0] * r); if (x > 0.8 + 0.05 * b) r *= (0.8 + 0.05 * b) / x; if (last) r *= 0.9;
     // (the collar dips before; it blouses over the belt)
-    const dip = -(k.vee + 0.16 * ss(0.5, 1, k.pads)) * ss(2.0, y1, y) * pow(max(0, cos(a)), 3) - 0.05 * ss(0.5, 1, k.pads) * ss(2.1, y1, y) * abs(sin(a)) + (k.out ? 0 : 0.022 * sin(3 * a + 1) * ss(0.66, 0.6, y)); return [d[0] * r, y + dip, o[2] + d[2] * r - dip * 0.25];
+    const dip = -(k.vee + 0.16 * ss(0.5, 1, k.pads)) * ss(2.0, y1, y) * pow(max(0, cos(a)), 3) - 0.05 * ss(0.5, 1, k.pads) * ss(2.1, y1, y) * abs(sin(a)) + (k.out ? 0 : 0.022 * sin(3 * a + 1) * ss(0.66, 0.6, y)); return [d[0] * r, y + dip - (last ? 0.05 : 0), o[2] + d[2] * r - dip * 0.25];
   }, { reg: R.JERSEY, wrap: true, of: F[0].top, w: wTop, ao, uv: (u, v, p) => [(u - 0.5) * 3.8, p[1]] });
   for (const m of [1, -1]) {
     // the sleeve, over the pad's cap and down the arm; its end turned in
@@ -202,7 +204,7 @@ function shell(kind) {
     const l = hypot(px, py, pz); return [HC[0] + px * (1 + k / l), HC[1] + py * (1 + k / l), HC[2] + pz * (1 + k / l)];
   };
   // its lower edge: the brow, down before the ear, the jaw or the ear flap, the nape
-  const brow = L ? 0.38 : 0.36, jaw = L ? -0.7 : -0.86, nape = L ? -0.62 : -0.66, f1 = L ? 0.9 : 0.78, f2 = L ? 1.32 : 1.08;
+  const brow = L ? 0.3 : 0.36, jaw = L ? -0.7 : -0.86, nape = L ? -0.62 : -0.66, f1 = L ? 0.9 : 0.78, f2 = L ? 1.32 : 1.08;
   const edge = (f) => { f = abs(f); const a = ss(f1, f2, f), b = ss(1.75, 2.5, f); return mix(mix(brow + 0.05 * f, jaw, a), nape, b) + (L ? 0 : 0.05 * bell(f, f2 + 0.05, 0.12)); };
   // points of the edge, evenly spaced along it
   const N = 400, len = [0], pt = (i) => { const f = -PI + TAU * i / N; return at(f, edge(f)); }; for (let i = 1; i <= N; i++) len.push(len[i - 1] + dist(pt(i), pt(i - 1)));
@@ -265,7 +267,8 @@ export const headOf = (head, kind, k) => lazy(['h', head, kind].join('|'), () =>
 function face(M, head, kind, lod) {
   const under = !['none', 'cap', 'tray'].includes(kind), cap = kind === 'cap';
   // (under a helmet only what shows: the face and the neck, thick as a player's; the hair stays under it)
-  M.piece(shape(head, lod ? 1 : 0), { reg: (r) => (r === 4 ? R.HAIR : r === 5 ? R.EYE : R.SKIN), keep: (r, p) => !under || (r !== 4 && !(p[1] > 2.93 || (p[1] > 2.62 && p[2] < 0.1))), move: (p, r, b) => { let [x, y, z] = p; const t = ss(2.5, 2.2, y), g = 1 + (under ? 0.2 : 0.1) * t + (0.05 + 0.2 * t) * b; x *= g; z = 0.13 + (z - 0.13) * (1 + (g - 1) * 0.8); if (cap && r === 4 && y > 2.72) { x *= 0.86; z = 0.1 + (z - 0.1) * 0.86; y = min(y, 2.9); } return [x, y, z]; }, ao: under ? 0.72 : 1 });
+  M.piece(shape(head, lod ? 1 : 0), { reg: (r) => (r === 4 ? R.HAIR : r === 5 ? R.EYE : R.SKIN), keep: (r, p) => !under || (r !== 4 && !(p[1] > 2.93 || (p[1] > 2.62 && p[2] < 0.1))), move: (p, r, b) => { let [x, y, z] = p; const t = ss(2.5, 2.2, y), g = 1 + (under ? 0.2 : 0.1) * t + (0.05 + 0.2 * t) * b; x *= g; z = 0.13 + (z - 0.13) * (1 + (g - 1) * 0.8); if (y < 2.34) { const q = ss(2.34, 2.15, y); y -= 0.2 * q; z -= 0.05 * q; }      // (its ragged end well down inside the collar)
+    if (cap && r === 4 && y > 2.72) { x *= 0.86; z = 0.1 + (z - 0.1) * 0.86; y = min(y, 2.9); } return [x, y, z]; }, ao: under ? 0.72 : 1 });
 }
 // (the visor is glass: drawn apart)
 export const visor = () => lazy('v', () => { const M = new Made(); M.sheet(16, 5, (u, v) => { const a = mix(-0.92, 0.92, u), y = mix(2.86, 2.585, v), r = 0.565 + 0.045 * v; return [sin(a) * 0.45, y, HC[2] + 0.02 + cos(a) * r]; }, { reg: R.VISOR, w: one(4), stiff: true, nrm: (n) => (n[2] < 0 ? n.map((x) => -x) : n) }); return M.done(); });
