@@ -18,7 +18,7 @@ const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // Sixteen coats, shirts and dresses, as many of each as there were (tones by eye):
 const TOPS = [
   // gold, white and navy above all, with whatever else was in the wardrobe (cm_4ccc 2008, cm_0584 2007, cm_35f7 2018, cm_d6dc 2025)
-  [2003, ['#c9a660', '#d9c698', '#bfa470', '#e3d6b2', '#3a4460', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1c2742', '#222c46', '#151c2e', '#26272c', '#85888e', '#93a6b6', '#6b4a46']],
+  [2003, ['#c9a660', '#d9c698', '#bfa470', '#e3d6b2', '#3a4460', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1a2238', '#20283c', '#151c2e', '#26272c', '#85888e', '#8e9aa2', '#6b4a46']],
   [1985, ['#c8a254', '#bf9d66', '#dcc79a', '#e2e0d8', '#e6e4dc', '#d8d6ce', '#dcd6c2', '#cdd6de', '#1f2a46', '#283553', '#1a2338', '#8c9096', '#6f87a2', '#94453e', '#4f6152', '#2b2a2c']],
   [1968, ['#c6a25a', '#d0b888', '#ae8f58', '#e0dcce', '#e4e0d4', '#d6d2c4', '#dcd8cc', '#b8c6d2', '#8c6f54', '#5e4a3a', '#2a3346', '#23272f', '#8e4a3e', '#5d6e58', '#768ba4', '#7d7a74']],
   // light shirts and coats, dark suits among them (AJC negatives 14020 and 14085, 1962; Lane Brothers 1858, 1947)
@@ -41,7 +41,7 @@ const BLOCKS = {
   // Georgia, in red: the south-east corner, the south end of the west deck, and scattered over the rest (cm_3254, cm_0584)
   2007: [[60, 50, 128, 82, 14, 60, '#a8242c', 0.72], [195, 60, 262, 130, -2, 60, '#a8242c', 0.6], [120, 88, 195, 130, -2, 30, '#a8242c', 0.3], [60, -130, 320, 160, -2, 60, '#a8242c', 0.07]],
   // Clemson, in orange, 22 September: the north deck, most of all its east end, and the east stand; the lower north stand in white and gold (cm_35f7)
-  2018: [[176, -140, 240, -62, 14, 60, '#d9622a', 0.68], [120, -140, 176, -62, 14, 60, '#d9622a', 0.4], [205, -60, 262, 60, -2, 14, '#d9622a', 0.4], [168, -100, 186, -50, -2, 11, '#e9e7e0', 0.85], [60, -130, 320, 160, -2, 60, '#d9622a', 0.08]],
+  2018: [[176, -140, 240, -62, 14, 60, '#cf6430', 0.52], [120, -140, 176, -62, 14, 60, '#cf6430', 0.3], [205, -60, 262, 60, -2, 14, '#cf6430', 0.32], [168, -100, 186, -50, -2, 11, '#e9e7e0', 0.85], [60, -130, 320, 160, -2, 60, '#cf6430', 0.08]],
   // the white-out of 24 October (evidence/grant-field/game-day.md)
   2015: [[60, -140, 320, 160, -2, 60, '#e6e4de', 0.62]],
   // Virginia Tech, in maroon, round the south-east corner from where the picture was taken (cm_d6dc)
@@ -169,7 +169,7 @@ const HAND = (sex, pose, out) => upright(handIn(sex, pose, 'R', out));
 // each of thousands can be given clothes, a skin and a light of its own. [metres high, the foot of the picture under the hips]
 const FRAMES = [[1.62, -0.70], [1.62, -0.70], [1.98, -0.98], [2.42, -1.0], [2.42, -1.0]], LIFTS = [0.09, 0.61], COLS = 32, ROWS = 25;
 class Shots {
-  constructor(renderer, tile) { this.r = renderer; this.w = tile; this.key = -1; this.rt = new THREE.WebGLRenderTarget(COLS * tile, ROWS * tile * 1.5, { count: 2, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true }); for (const t of this.rt.textures) t.anisotropy = 1; }
+  constructor(renderer, tile) { this.r = renderer; this.w = tile; this.key = -1; this.rt = new THREE.WebGLRenderTarget(COLS * tile, ROWS * tile * 1.5, { count: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true }); for (const t of this.rt.textures) t.anisotropy = 1; }
   make(year) {
     const at = CAST.findIndex(([from]) => year >= from); if (this.key === at) return; this.key = at;
     const d = peopleData(), group = new THREE.Group(), pools = new Pools(group, false), mat = maskMaterial(), M = new THREE.Matrix4(), T = new THREE.Matrix4(), H = new THREE.Matrix4(), early = CAST[at][0] < 1960 ? 4 : 0, held = new Map();
@@ -239,7 +239,7 @@ function cardMaterial(shots) {
         vec2 nn = B.xy * 2.0 - 1.0; cN = normalize(nn.x * vR + nn.y * vU + sqrt(max(0.05, 1.0 - dot(nn, nn))) * vF);`)
       .replace('#include <normal_fragment_maps>', 'normal = cN;')
       // (packed together they keep the light from each other's laps and legs)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.28, 1.0, vFA); reflectedLight.directDiffuse *= mix(0.36, 1.0, vFA);');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.38, 1.12, vFA); reflectedLight.directDiffuse *= mix(0.45, 1.08, vFA);');
   };
   m.customProgramCacheKey = () => 'gt-fan-card-2';
   return m;
@@ -305,7 +305,9 @@ export class Crowd {
   update(eye, year, on = true) {
     CROWD.uFill.value = occupancy[Math.floor(year)] ?? 0.92;
     const F = CROWD.uFan.value, [R0, R2] = this.reach;
-    if (!on || !CROWD.uCrowd.value) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, this.level(year)); return; }
+    // (while the years run, paint: the house would have to be seated afresh for each)
+    this.rest = Math.abs(year - (this.then ?? year)) < 1e-4 ? (this.rest ?? 9) + 1 : 0; this.then = year;
+    if (!on || !CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, this.level(year)); return; }
     dress(year, this.level(year));
     const box = this.box ??= new THREE.Box3();
     let waits = false, any = false; const live = [];
