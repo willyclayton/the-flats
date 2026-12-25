@@ -280,11 +280,12 @@ export function* working(plays, at, set) {
     else if (before && d < 1.45 && !m.blk && !(m.grab > t)) { m.grab = t + 0.7; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.45 }); m.sp = Math.min(m.sp, hyp(c.vx, c.vy) * 0.8); }
     else if (before && d < near + 0.6) { const v = hyp(c.vx, c.vy); m.sp = Math.min(m.sp, v * 0.9); }
   }
+  function s1(m) { return m.st === 'sit' || m.st === 'crouch'; }
   // up off the grass: on hands and knees, on one knee, and away
   function rise(m, t) {
     const d = m.down, u = t - d.t, v = hyp(m.vx, m.vy), f = Math.max(0, v - 9 * DT) / (v || 1); m.vx *= f; m.vy *= f; m.heavy = v > 0.5; m.locked = t;
-    if (m.st === 'dive' && u > 0.24) set2(m, 'prone', t); const up = t - d.up; if (up < 0) return; const s = m.st === 'supine' || m.st === 'sit';
-    if (up < 0.5) set2(m, s ? 'sit' : 'crawl', t); else if (up < 1.0) set2(m, 'knee', t); else { set2(m, t < whistle ? 'ready' : 'stand', t); if (up > 1.35) { m.down = null; m.lag = 0; m.cool = t + 0.5; } }
+    if (m.st === 'dive' && u > 0.24) set2(m, 'prone', t); const up = t - d.up; if (up < 0) return; if (m.hlp && !m.near && t < m.wait && t > whistle) { d.up = t + DT; return; } const s = m.st === 'supine' || s1(m);
+    if (up < 0.5) set2(m, s ? 'sit' : 'crawl', t); else if (up < 1.0) set2(m, s1(m) ? 'crouch' : 'knee', t); else { set2(m, t < whistle ? 'ready' : 'stand', t); if (up > 1.35) { m.down = null; m.lag = 0; m.cool = t + 0.5; } }
   }
   // the officials: round the ball, a little late, out of the way
   function crew(m, t, c, live1) {
@@ -294,7 +295,17 @@ export function* working(plays, at, set) {
   function after(t) {
     const u = t - whistle, O = owner(1e9); dead ??= last(whistle).slice(0, 2); if (cheerFor === null) { const f = play.form === 'kick' && pl.score && !O; cheerFor = play.score || pl.score ? { side: O ? O.side : f ? 0 : 0, m: O && !O.down ? O : f ? by('K') : O } : 0; if (O && !O.down) { O.hero = true; } }
     const cy = nx.los * r - pl.los, cx = r * (nx.x ?? 0) - px;
+    // a man on the grass: one of his own comes over and gives him a hand up
+    if (u > 0.5) for (const d of men) if (d.down && d.side < 2 && !d.hlp && d.hlp !== null && t < d.down.up + 0.4) {
+      let b1 = null, bd = 9; if (rnd(d.i + 77) < 0.85) for (const o of men) if (o.side === d.side && !o.down && !o.helps && o !== O && o.a === undefined && !low(o)) { const q = hyp(o.x - d.x, o.y - d.y); if (q > 0.7 && q < bd) { bd = q; b1 = o; } }
+      d.hlp = b1; if (b1) { b1.helps = d; const a = Math.atan2(b1.x - d.x, b1.y - d.y); d.from = [Math.sin(a), Math.cos(a)]; d.wait = Math.max(d.down.up, t + 0.4) + 1.7; }
+    }
     for (const m of men) {
+      if (m.helps) {
+        const d = m.helps, gx = d.x + d.from[0] * 1.0, gy = d.y + d.from[1] * 1.0, l = hyp(gx - m.x, gy - m.y); m.t2 = t + 0.4 + rnd(m.i + 6);
+        if (!d.down) { m.helps = null; if (m.hand) m.hand.t1 = t - 0.25; set2(m, rnd(m.i + 5) < 0.5 ? 'clap' : 'stand', t); }
+        else { go(m, gx, gy, l > 2 ? 4.2 : 2, l < 2.2 ? Math.atan2(d.x - m.x, d.y - m.y) : null); if (l < 0.6) { set2(m, 'help', t); if (!d.near) { d.near = t; d.down.up = Math.min(d.down.up, t + 0.35); } if (!m.hand && t > d.down.up - 0.1) held.push(m.hand = { kind: 'help', a: m, b: d, t0: t, t1: t + 1.6 }); } else if (l > 2) set2(m, 'stand', t); continue; }
+      }
       if (m.down) { rise(m, t); m.t2 = t + 0.2 + rnd(m.i); continue; } if (pile && (m === pile.c || pile.top.includes(m)) && m.locked >= t - DT * 1.5 && !m.down) { if (m.locked === undefined) continue; }
       if (m.side === 2) { ref(m, t, u, cx, cy); continue; }
       const glad = cheerFor && m.side === cheerFor.side && m.st !== 'prone', H = glad && cheerFor.m, dh = H ? hyp(H.x - m.x, H.y - m.y) : 99, party = glad && u < 5 + rnd(m.i) * 0.8;
@@ -312,20 +323,29 @@ export function* working(plays, at, set) {
           const i = m.i, gx = H.x + Math.sin(m.a) * m.ar, gy = H.y + Math.cos(m.a) * m.ar, d = hyp(gx - m.x, gy - m.y);
           go(m, gx, gy, u < 0.4 ? 3 : 6.2, d < 3 ? Math.atan2(H.x - m.x, H.y - m.y) : null); set2(m, d > 5 ? (rnd(m.i + 2) < 0.4 ? 'cheer' : 'stand') : d > 1.4 ? (i % 2 ? 'cheer' : 'pump') : ['cheer', 'hug', 'pump', 'clap', 'cheer'][i % 5], t);
         } else if (glad) { if (m.st !== 'prone') set2(m, m === H ? (u > 0.8 ? 'pump' : 'stand') : ['cheer', 'pump', 'clap'][m.i % 3], t); slow(m, m === H ? 6.5 : 4.5); if (m === H && u > 0.7) m.face1 = Math.atan2(-m.x, -8 - m.y); }
-        else { slow(m, hyp(m.x - dead[0], m.y - dead[1]) < 5 ? 9.5 : m.way ? 5 : 6); if (hyp(m.vx, m.vy) < 1.5 && u > 0.5) set2(m, rnd(m.i + 11) < 0.55 ? 'hips' : rnd(m.i + 12) < 0.3 ? 'handsOnKnees' : 'stand', t); else if (m.st === 'block' || m.st === 'reach') set2(m, 'stand', t); }
+        else { slow(m, hyp(m.x - dead[0], m.y - dead[1]) < 5 ? 9.5 : m.way ? 5 : 6); if (hyp(m.vx, m.vy) < 1.5 && u > 0.5) set2(m, m.rest1 && t < m.restT ? m.rest1 : rests(m, t), t); else if (m.st === 'block' || m.st === 'reach') set2(m, 'stand', t); }
         continue;
       }
       // away: to his own bench when others come on for him, and they from it; then to the huddle
       const last1 = m.off ? 7.5 : 6.5, [ex, ey, eh, est] = m.end, dl = m.lead ??= Math.max(t + 5.5, t + (hyp(ex - m.x, ey - m.y) + (m.off ? hyp(m.off[0] - m.x, m.off[1] - m.y) * 1.1 : 0)) / 5.6);
       let gx = ex, gy = ey; if (m.off && !m.swap) { gx = m.off[0]; gy = m.off[1]; if (hyp(gx - m.x, gy - m.y) < 1.1) m.swap = t; }
       const d = hyp(gx - m.x, gy - m.y) + (m.off && !m.swap ? hyp(ex - gx, ey - gy) : 0), v = clamp(d / Math.max(0.8, dl - t) * 1.1, 1.7, m.off ? 7 : last1); if (d < 0.04 && hyp(m.vx, m.vy) < 0.12) m.home = true;
-      [gx, gy] = round2(m, gx, gy); go(m, gx, gy, v, d < 1.0 ? eh : null, !(m.off && !m.swap)); set2(m, d < 0.6 && (!m.off || m.swap) ? est : 'stand', t);
+      [gx, gy] = round2(m, gx, gy); go(m, gx, gy, v, d < 1.0 ? eh : null, !(m.off && !m.swap)); set2(m, d < 0.6 && (!m.off || m.swap) ? est : d < 2 ? 'stand' : m.rest1 && t < m.restT ? m.rest1 : v < 4.5 && rnd(Math.floor(t * 1.3) * 7 + m.i) < 0.12 ? (m.restT = t + 1.6, m.rest1 = ['strap', 'clap', 'hips', 'hips'][Math.floor(rnd(t + m.i) * 4)]) : 'stand', t);
     }
+  }
+  // hands on hips, bent over, at the chin strap, a clap: something none of those near him is at
+  function rests(m, t) {
+    const l = ['hips', 'handsOnKnees', 'strap', 'stand', 'clap', 'hips', 'fold', 'point', 'handsOnKnees'], k = m.kk = (m.kk ?? Math.floor(rnd(m.i + at * 5 + 11) * 9)) + 1, by1 = men.filter((o) => o !== m && hyp(o.x - m.x, o.y - m.y) < 5).map((o) => o.st);
+    let s = 'stand'; for (let i = 0; i < l.length; i++) { s = l[(k + i * 2) % l.length]; if (!by1.includes(s) && (s !== 'point' || m.part === 'QB' || m.part === 'LB' || m.part === 'C')) break; } m.restT = t + (s === 'clap' || s === 'point' ? 1.3 : 2.4) + rnd(m.i + k) * 1.8; return m.rest1 = s;
   }
   function slow(m, a) { const v = hyp(m.vx, m.vy), w = Math.max(0, v - a * DT) / (v || 1); m.vx *= w; m.vy *= w; m.sp = -1; }
   // an official after the whistle: the umpire takes the ball to where it is next put down; two arms up for a score
   function ref(m, t, u, cx, cy) {
-    const O = owner(1e9), score = pl.score && m.j < 4; m.blow ??= t; const [ex, ey, eh, est] = m.end; m.t2 ??= t + (score ? 3.6 : m === spotter ? 0.3 : 1 + rnd(m.i) * 0.8);
+    const O = owner(1e9), score = set.signals && pl.score && m.j < 4, gain = dead[1], turned = O && O.side === 1 && !pl.score, first = set.signals && m.j === 0 && !pl.score && (turned || (O && O.side === 0 && play.kind !== 'kick' && gain >= 10));
+    // (a first down: his arm out the way they are going, who now have it)
+    if (first && u > 1.1 && u < 3.1) { slow(m, 6); m.face1 = (turned ? -1 : 1) * Math.PI / 2; set2(m, u > 1.35 ? 'first' : 'stand', t); return; }
+    // (the linesmen come in level with where he was stopped, a foot on the spot)
+    if ((m.j === 2 || m.j === 3) && !pl.score && u > 0.3 && u < 3.4 && Math.abs(gain - m.y) < 22 && m.blow !== undefined) { const d1 = Math.abs(gain - m.y); go(m, clamp(m.x0 * 0.9, -26.4 - px, 26.4 - px), gain, clamp(d1 * 1.6, 1.4, 6), d1 < 3 ? (m.x0 < 0 ? Math.PI / 2 : -Math.PI / 2) : null); set2(m, u < 1.3 && m.j === 2 ? 'whistle' : 'stand', t); return; } m.blow ??= t; const [ex, ey, eh, est] = m.end; m.t2 ??= t + (score ? 3.6 : m === spotter ? 0.3 : 1 + rnd(m.i) * 0.8);
     if (score && u < 3.4) { slow(m, 6); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); set2(m, u > 0.35 + m.j * 0.12 ? 'signal' : 'stand', t); if (m !== spotter || u < 2.2) return; }
     else if (u < 0.9 && m !== spotter) { slow(m, 6); set2(m, m.j === 2 || m.j === 0 ? 'whistle' : 'stand', t); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); return; }
     if (m === spotter && set.crew) {
@@ -581,16 +601,16 @@ export function scene(W, f, now, V, A, ball) {
   return t;
 }
 function force(v, o, p, w) { if (v[o] < 0.01) { v[o + 1] = p.x; v[o + 2] = p.y; v[o + 3] = p.z; v[o] = w; } else { v[o + 1] += (p.x - v[o + 1]) * w; v[o + 2] += (p.y - v[o + 2]) * w; v[o + 3] += (p.z - v[o + 3]) * w; v[o] = Math.max(v[o], w); } }
-// how a year's men are drawn up. The huddle was not yet general before 1922, and men played both ways but for the years about
+// how a year's men are drawn up. The officials' signals were made one set in 1929 (general knowledge too). The huddle was not yet general before 1922, and men played both ways but for the years about
 // the war, until free substitution came back in 1965 (general knowledge of the game, not of this field)
 export function setOf(year) {
-  return { year, crew: year < 1955 ? 4 : year < 1978 ? 6 : year < 2013 ? 7 : 8, huddle: year >= 1922 && year < 2019, both: year < 1965 && !(year > 1944 && year < 1953), tall: (team, j, big) => (team === 2 ? 5.9 : 5.95 + (big > 0.5 ? 0.3 : 0.1) + rnd(j + team * 11 + 5) * 0.3) };
+  return { year, crew: year < 1955 ? 4 : year < 1978 ? 6 : year < 2013 ? 7 : 8, huddle: year >= 1922 && year < 2019, signals: year >= 1929, both: year < 1965 && !(year > 1944 && year < 1953), tall: (team, j, big) => (team === 2 ? 5.9 : 5.95 + (big > 0.5 ? 0.3 : 0.1) + rnd(j + team * 11 + 5) * 0.3) };
 }
 
 // ----------------------------------------------------------- the sidelines --
 // The men who are not in: each has a place of his own by the side; he shifts, turns, claps, goes a few steps along with the
 // play and back, and steps away when it comes at him. Worked out with the round, as the players are.
-const EASY = ['stand', 'hips', 'stand', 'fold', 'hips', 'handsOnKnees', 'clap', 'stand', 'crouch', 'point'], BOSS = ['hips', 'fold', 'stand', 'clap', 'point', 'hips', 'handsOnKnees', 'point'];
+const EASY = ['stand', 'hips', 'stand', 'fold', 'hips', 'handsOnKnees', 'clap', 'stand', 'crouch', 'point', 'drink', 'strap', 'drink'], BOSS = ['hips', 'call', 'fold', 'clap', 'point', 'call', 'handsOnKnees', 'hips'];
 export function bench(W, team, i, count, { boss = false, tall = 6, big = 0, glad = false, from = 1.5 } = {}) {
   const { n, T0, pl, whistle } = W, D = pl.dir ?? 1, px = pl.x ?? 0, q = i * 3 + team * 311 + (boss ? 900 : 0), R = (k) => rnd(q + k * 17.3), sd = (team ? 1 : -1), home = (((i + 0.5 + (R(1) - 0.5) * 1.3) / count - 0.5) * 42), row = boss ? 27.6 + R(2) * 0.7 : i % 3 === 0 && R(3) < 0.8 ? 28.4 + R(2) * 0.6 : 29.3 + R(2) * 2.4;
   const m = { X: new Array(n + 1), Y: new Array(n + 1), H: new Array(n + 1), i: 60 + q, side: 3, team, part: boss ? 'coach' : 'bench', tall, big, seg: [], style: { arms: 0.85, lean: 0, bob: 1, wide: 0.05 } }; m.s = tall / 5.85; m.k = 3 / (m.s * (1 + 0.03 * big));
@@ -600,8 +620,8 @@ export function bench(W, team, i, count, { boss = false, tall = 6, big = 0, glad
   h = Math.atan2(bx(0) - x, by(0) - y);
   for (let f = 0; f <= n; f++) {
     const t = T0 + f * DT, end = W.end - t, z = clamp(D * (by(f) + pl.los), -30, 30), side = Math.abs(bx(f) - x) < 5.5 && Math.abs(by(f) - y) < 7;
-    if (t >= nextAt) { nextAt = t + 3 + R(20 + k) * 7; if (end < 2) nextAt = 1e9; const s = end < 2 ? 'stand' : list[Math.floor(R(40 + k) * list.length)]; k++; if (t > hold) set(f === 0 ? 'stand' : s === 'crouch' && !boss && R(9) < 0.5 ? 'stand' : s, t);
-      const w = t > -1 && t < whistle + 1 && end > 9 ? follow : 0, drift = (R(60 + k) - 0.5) * 2.4; gy = end < 9 ? y0 : ly(clamp(home + (z - home) * w + drift, -28, 28)); gx = end < 9 ? x0 : lx(row + (R(80 + k) - 0.5) * 0.7); }
+    if (t >= nextAt) { nextAt = t + (boss ? 2 : 3) + R(20 + k) * (boss ? 4 : 7); if (end < 2) nextAt = 1e9; const s = end < 2 ? 'stand' : list[Math.floor(R(40 + k) * list.length)]; k++; if (t > hold) set(f === 0 ? 'stand' : s === 'crouch' && !boss && R(9) < 0.5 ? 'stand' : s, t);
+      const w = t > -1 && t < whistle + 1 && end > 9 ? follow : 0, drift = (R(60 + k) - 0.5) * (boss ? 7 : 2.4); gy = end < 9 ? y0 : ly(clamp(home + (z - home) * w + drift, -28, 28)); gx = end < 9 ? x0 : lx(row + (R(80 + k) - 0.5) * 0.7); }
     if (end < 9 && nextAt < 1e9) { gx = x0; gy = y0; }
     if (glad && t > whistle - from && t < whistle + 4 + R(10) * 1.5 && t > whistle - from + R(11) * 0.8) { set(R(12) < 0.55 ? 'cheer' : R(12) < 0.8 ? 'pump' : 'clap', t); hold = t + 0.5; nextAt = Math.max(nextAt, hold + R(13)); }
     let ex = gx, sp = 1.5; if (side && t > 0 && t < whistle + 1) { ex = lx(row + 2.4); sp = 3.4; if (st !== 'cheer') set('stand', t); }
