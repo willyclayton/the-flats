@@ -204,6 +204,7 @@ export function* working(plays, at, set) {
         // (he works round him; the blocker keeps his hips in the way)
         const cr = (nx1 * uy - ny1 * ux) / (nl * ul), tx = -ny1 / nl, ty = nx1 / nl, drive = (run1 && !(drops && t < passAt) ? 1.15 * p.push : -0.95 * p.push) * (0.6 + 0.4 * Math.sin((t + p.push * 9) * 3.1)), wob = 0.5 * Math.sin(t * 2.3 + b.i * 2.1), ex = -nx1 / nl * drive + tx * wob, ey = -ny1 / nl * drive + ty * wob, gap = (1.08 - nl) * 5;
         b.vx += (ex + tx * clamp(cr * 3, -1.5, 1.5) + nx1 / nl * gap * 0.5 - b.vx) * 0.22; b.vy += (ey + ty * clamp(cr * 3, -1.5, 1.5) + ny1 / nl * gap * 0.5 - b.vy) * 0.22; d.vx += (ex - nx1 / nl * gap * 0.5 - d.vx) * 0.22; d.vy += (ey - ny1 / nl * gap * 0.5 - d.vy) * 0.22;
+        if (nl < 0.88) { const q = (0.88 - nl) / DT * 0.2; b.px = (b.px || 0) + nx1 / nl * q; b.py = (b.py || 0) + ny1 / nl * q; d.px = (d.px || 0) - nx1 / nl * q; d.py = (d.py || 0) - ny1 / nl * q; }
         for (const m of [b, d]) { m.locked = t; m.heavy = false; m.face1 = Math.atan2((m === b ? d : b).x - m.x, (m === b ? d : b).y - m.y); set2(m, 'block', t); }
       }
       for (const m of men) {
@@ -211,7 +212,7 @@ export function* working(plays, at, set) {
         if (m.down) { rise(m, t); continue; }
         if (m.side === 2) { crew(m, t, C, true); continue; }
         if (m.way && t < m.free && !(m.hitAt <= t)) {
-          if (t < m.from) continue; m.way(t + DT, o2); m.vx = (o2[0] - m.x) / DT; m.vy = (o2[1] - m.y) / DT; m.heavy = true; if (!m.act && !(m.passer && t < passAt)) set2(m, m === C && t < (m.dodge ?? -1) && (m.arm > 0) === (tuckOf(m) === 'tuckL') ? (m.arm > 0 ? 'stiffR' : 'stiff') : 'ready', t); continue;
+          if (t < m.from) continue; m.way(t + DT, o2); { const x = (o2[0] - m.x) / DT, y = (o2[1] - m.y) / DT, v = hyp(x, y), z = m === C ? 1 : Math.min(1, 10.4 / (v || 1)); m.vx = x * z; m.vy = y * z; } m.heavy = true; if (!m.act && !(m.passer && t < passAt)) set2(m, m === C && t < (m.dodge ?? -1) && (m.arm > 0) === (tuckOf(m) === 'tuckL') ? (m.arm > 0 ? 'stiffR' : 'stiff') : 'ready', t); continue;
         }
         if (t < m.lag) continue;
         if (m.passer || (m.part === 'QB' && !m.way)) { set2(m, 'ready', t); continue; }
@@ -264,7 +265,8 @@ export function* working(plays, at, set) {
     if (!sees && m.part === 'LB' && drops) go(m, m.x0 * 1.3, m.y0 + 4, 4, Math.PI);
     if (passing) { if (d < 3.4) { m.sp = Math.min(m.sp, Math.max(0, (d - 1.9) * 2.2)); m.face1 = Math.atan2(c.x - m.x, c.y - m.y); if (t > passAt - 0.32 && d < 4.5) set2(m, 'reach', t); } return; }
     // (how the play ends is known: nobody else brings him down before it. He throws himself at him, and misses)
-    const before = t < (tk?.t ?? 1e9) - 0.3; if (before && sees && d < near * 0.5 + 0.75 && fell.filter((f) => t - f < 1.2).length < 1 && fell.length < 4 && hyp(c.vx, c.vy) > 3.5 && hyp(m.vx, m.vy) > 2.5 && !men.some((o) => o !== m && o !== c && hyp(o.x - (m.x + c.x) / 2, o.y - (m.y + c.y) / 2) < 1.1)) { const a = Math.atan2(c.x + c.vx * 0.12 - m.x, c.y + c.vy * 0.12 - m.y); const q = [Math.sin(a) * 6.2 - m.vx, Math.cos(a) * 6.2 - m.vy], w = Math.min(1, 1.6 / hyp(...q)); m.vx += q[0] * w; m.vy += q[1] * w; m.face1 = a; set2(m, 'dive', t); m.down = { t, up: t + 1.0 }; fell.push(t); c.dodge = t + 0.42; c.arm = near0(a + Math.PI - c.h) > 0 ? 1 : -1; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.32 }); }
+    const before = t < (tk?.t ?? 1e9) - 0.3, v1 = hyp(c.vx, c.vy); if (before && v1 > 3) { const ux = c.vx / v1, uy = c.vy / v1, on = (m.x - c.x) * ux + (m.y - c.y) * uy, lat = (m.x - c.x) * uy - (m.y - c.y) * ux; if (on > 0.3 && on < 6 && Math.abs(lat) < 1.25) { const q = lat < 0 ? -1.5 : 1.5, l1 = on / (v1 + 3); go(m, c.x + ux * (v1 * l1) + uy * q, c.y + uy * (v1 * l1) - ux * q, m.fast * 0.8, Math.atan2(c.x - m.x, c.y - m.y), false); m.sharp = true; } }
+    if (before && sees && d < near * 0.5 + 0.75 && fell.filter((f) => t - f < 1.2).length < 1 && fell.length < 4 && hyp(c.vx, c.vy) > 3.5 && hyp(m.vx, m.vy) > 2.5 && !men.some((o) => o !== m && o !== c && hyp(o.x - (m.x + c.x) / 2, o.y - (m.y + c.y) / 2) < 1.1)) { const a = Math.atan2(c.x + c.vx * 0.12 - m.x, c.y + c.vy * 0.12 - m.y); const q = [Math.sin(a) * 6.2 - m.vx, Math.cos(a) * 6.2 - m.vy], w = Math.min(1, 1.6 / hyp(...q)); m.vx += q[0] * w; m.vy += q[1] * w; m.face1 = a; set2(m, 'dive', t); m.down = { t, up: t + 1.0 }; fell.push(t); c.dodge = t + 0.42; c.arm = near0(a + Math.PI - c.h) > 0 ? 1 : -1; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.32 }); }
     else if (before && d < 1.45 && !m.blk && !(m.grab > t)) { m.grab = t + 0.7; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.45 }); m.sp = Math.min(m.sp, hyp(c.vx, c.vy) * 0.8); }
     else if (before && d < near + 0.6) { const v = hyp(c.vx, c.vy); m.sp = Math.min(m.sp, v * 0.9); }
   }
@@ -287,6 +289,7 @@ export function* working(plays, at, set) {
       if (m.side === 2) { ref(m, t, u, cx, cy); continue; }
       const glad = cheerFor && m.side === cheerFor.side && m.st !== 'prone', H = glad && cheerFor.m, dh = H ? hyp(H.x - m.x, H.y - m.y) : 99, party = glad && u < 5 + rnd(m.i) * 0.8;
       if (m.blow === undefined) { m.blow = t; m.t2 = Math.max(m.t2 ?? 0, t + 0.9 + rnd(m.i + 60) * 1.1 + (glad ? 4.4 : 0)); }
+      if (m === O && !spot.got && set.crew && u < 13.5 && t >= m.t2 - 0.1) m.t2 = t + 0.2;      // (he has the ball still: he waits for the man who comes for it)
       if (t < m.t2) {
         if (party && m !== H && dh < 34 && H) {
           // to the man who did it, round him, up and down
@@ -317,7 +320,7 @@ export function* working(plays, at, set) {
     else if (u < 0.9 && m !== spotter) { slow(m, 6); set2(m, m.j === 2 || m.j === 0 ? 'whistle' : 'stand', t); m.face1 = Math.atan2(dead[0] - m.x, dead[1] - m.y); return; }
     if (m === spotter && set.crew) {
       const B = O ? [O.x, O.y] : dead, far = hyp(B[0] - m.x, B[1] - m.y);
-      if (!spot.got) { const q = pile && pile.c.down ? 1.75 : 1.25; go(m, B[0] + (m.x - B[0]) / (far || 1) * q * 0.7, B[1] + (m.y - B[1]) / (far || 1) * q * 0.7, clamp(far * 1.6, 1.6, 6.8), far < 3 ? Math.atan2(B[0] - m.x, B[1] - m.y) : null); set2(m, far < 1.8 && !(O && O.st !== 'prone') ? 'scoop' : 'stand', t); if ((far < q + 0.15 && u > 1.5 && (!pile || t > whistle + 2.1)) || u > 14) { spot.got = t; spot.from = O; } return; }
+      if (!spot.got) { const q = pile && pile.c.down ? 1.75 : 1.25; go(m, B[0] + (m.x - B[0]) / (far || 1) * q * 0.7, B[1] + (m.y - B[1]) / (far || 1) * q * 0.7, clamp(far * 1.6, 1.6, 6.8), far < 3 ? Math.atan2(B[0] - m.x, B[1] - m.y) : null); set2(m, far < 1.8 && !(O && O.st !== 'prone') ? 'scoop' : 'stand', t); if ((far < q + 0.15 && u > 1.5 && (!pile || t > whistle + 2.1)) || u > 14) { spot.got = t; spot.far = far; } return; }
       if (!spot.set) { let gx = cx, gy = cy - r * 0.55; const d = hyp(gx - m.x, gy - m.y); if (t - spot.got < 0.35) return; [gx, gy] = round2(m, gx, gy); go(m, gx, gy, clamp(d * 1.4, 1.3, 7.2), d < 1.6 ? (r < 0 ? Math.PI : 0) : null); set2(m, d < 0.35 ? 'scoop' : 'stand', t); if (d < 0.3 && hyp(m.vx, m.vy) < 0.4) { spot.near ??= t; if (t - spot.near > 0.45) spot.set = t; } return; }
       if (t - spot.set < 0.3) return;
     }
@@ -335,14 +338,14 @@ export function* working(plays, at, set) {
     // no two in one place: they turn aside before it, and if they meet, give way
     for (let i = 0; i < all; i++) for (let j = i + 1; j < all; j++) {
       const a = men[i], b = men[j]; let dx = b.x - a.x, dy = b.y - a.y; if (dx > 2.4 || dx < -2.4 || dy > 2.4 || dy < -2.4) continue; for (const [q, g] of [[a, 1], [b, -1]]) if (FLAT.has(q.st)) { const x = Math.sin(q.h), y = Math.cos(q.h), u = clamp((dx * x + dy * y) * g, -0.85, 0.85); dx -= x * u * g; dy -= y * u * g; } const d = hyp(dx, dy) || 0.01; if (t < whistle && (a.blk?.b === b || b.blk?.b === a)) continue; if (pile && t > pile.t - 0.35 && t < whistle + 2.6 && ((a === pile.c && pile.top.includes(b)) || (b === pile.c && pile.top.includes(a)))) continue;
-      const lo = low(a) || low(b), hugs = a.a !== undefined && b.a !== undefined, nigh = t > whistle && (hyp(a.x - a.end[0], a.y - a.end[1]) < 1.3 || hyp(b.x - b.end[0], b.y - b.end[1]) < 1.3), r0 = hugs ? 0.78 : lo ? 1.0 : 0.9, r1 = nigh ? Math.min(r0, hyp(a.end[0] - b.end[0], a.end[1] - b.end[1]) * 0.95) : r0, wa = a === lead1 ? 0 : b === lead1 ? 1 : b.side === 2 && a.side < 2 ? 0 : low(a) || (a.heavy && !b.heavy) ? 0 : a.side === 2 && b.side < 2 ? 1 : !a.heavy && (b.heavy || low(b)) ? 1 : 0.5, wb = low(b) || b === lead1 ? 0 : a === lead1 ? 1 : 1 - wa;
+      const lo = low(a) || low(b), hugs = a.a !== undefined && b.a !== undefined, nigh = t > whistle && (hyp(a.x - a.end[0], a.y - a.end[1]) < 1.3 || hyp(b.x - b.end[0], b.y - b.end[1]) < 1.3), r0 = hugs ? 0.78 : a.side === 2 || b.side === 2 ? 1.25 : lo ? 1.0 : 0.9, r1 = nigh ? Math.min(r0, hyp(a.end[0] - b.end[0], a.end[1] - b.end[1]) * 0.95) : r0, wa = a === lead1 ? 0 : b === lead1 ? 1 : b.side === 2 && a.side < 2 ? 0 : low(a) || (a.heavy && !b.heavy) ? 0 : a.side === 2 && b.side < 2 ? 1 : !a.heavy && (b.heavy || low(b)) ? 1 : 0.5, wb = low(b) || b === lead1 ? 0 : a === lead1 ? 1 : 1 - wa;
       const slip = a.slip > t || b.slip > t, rvx = b.vx - a.vx, rvy = b.vy - a.vy, close = -(dx * rvx + dy * rvy) / d; dx /= d; dy /= d;
       if (close > 0.4 && d < 2.3 && !hugs && !slip) { const cr = dx * rvy - dy * rvx, sd = Math.abs(cr) < 0.05 ? 1 : Math.sign(cr), f = Math.min(7, close * 2.2) * (2.3 - d) / 1.4 * DT; if (wa && !a.locked1) { a.vx += dy * sd * f * wa; a.vy -= dx * sd * f * wa; } if (wb && !b.locked1) { b.vx -= dy * sd * f * wb; b.vy += dx * sd * f * wb; } }
-      if (d < (slip ? Math.min(r1, 0.5) : r1)) { if (close > 0 && !hugs) { const c1 = close * 0.6, f = wa + wb || 1; a.vx -= dx * c1 * wa / f; a.vy -= dy * c1 * wa / f; b.vx += dx * c1 * wb / f; b.vy += dy * c1 * wb / f; } const k = ((slip ? Math.min(r1, 0.5) : r1) - d) / DT * 0.4; a.px = (a.px || 0) - dx * k * wa; a.py = (a.py || 0) - dy * k * wa; b.px = (b.px || 0) + dx * k * wb; b.py = (b.py || 0) + dy * k * wb; }
+      if (d < (slip ? Math.min(r1, 0.58) : r1)) { if (close > 0 && !hugs) { const c1 = close * 0.6, f = wa + wb || 1; a.vx -= dx * c1 * wa / f; a.vy -= dy * c1 * wa / f; b.vx += dx * c1 * wb / f; b.vy += dy * c1 * wb / f; } const k = ((slip ? Math.min(r1, 0.58) : r1) - d) / DT * (d < 0.5 ? 0.8 : 0.4); a.px = (a.px || 0) - dx * k * wa; a.py = (a.py || 0) - dy * k * wa; b.px = (b.px || 0) + dx * k * wb; b.py = (b.py || 0) + dy * k * wb; }
     }
     for (const m of men) {
-      if (!m.heavy) { const ax = m.vx - m.pvx, ay = m.vy - m.pvy, a = hyp(ax, ay), mx = (m.locked === t ? 26 : 12.5) * DT; if (a > mx) { m.vx = m.pvx + ax / a * mx; m.vy = m.pvy + ay / a * mx; } const v = hyp(m.vx, m.vy); if (v > 9.8) { m.vx *= 9.8 / v; m.vy *= 9.8 / v; } }
-      if (m.px || m.py) { const p = hyp(m.px, m.py), q = Math.min(p, 5) / p; m.x += m.px * q * DT; m.y += m.py * q * DT; m.px = m.py = 0; }
+      if (!m.heavy || m.down) { const ax = m.vx - m.pvx, ay = m.vy - m.pvy, a = hyp(ax, ay), mx = (m.locked === t ? 26 : 12.5) * DT; if (a > mx) { m.vx = m.pvx + ax / a * mx; m.vy = m.pvy + ay / a * mx; } const v = hyp(m.vx, m.vy); if (v > 9.8) { m.vx *= 9.8 / v; m.vy *= 9.8 / v; } }
+      if (m.px || m.py) { const p = hyp(m.px, m.py), q = Math.min(p, 6.5) / p; let wx = m.vx + m.px * q, wy = m.vy + m.py * q; const w = hyp(wx, wy), z = Math.max(9.6, hyp(m.vx, m.vy)); if (w > z) { wx *= z / w; wy *= z / w; } m.x += (wx - m.vx) * DT; m.y += (wy - m.vy) * DT; m.px = m.py = 0; }
       const sx = m.side === 2 ? 31 : 40; m.x = clamp(m.x + m.vx * DT, -sx - px, sx - px); m.y = clamp(m.y + m.vy * DT, -66 - pl.los, 66 - pl.los);
       const v = hyp(m.vx, m.vy); let w = m.face1; const a = m.act;
       if (a?.face !== undefined) w = a.face; else if (a?.look && v > 1) { const f = hold.find((b) => b.air && t < b.t + b.over + 0.2 && t > b.t - 0.5), src = f?.x0 ?? ahead(by(hold.findLast((q) => q.to && q.t < (f?.t ?? 0))?.to ?? 'QB') ?? men[0], t), mv = Math.atan2(m.vx, m.vy); w = mv + clamp(near0(Math.atan2(src[0] - m.x, src[1] - m.y) - mv), -1.15, 1.15); }
@@ -430,7 +433,7 @@ function ballWay(W) {
     }
   }
   // then to the official who sets it down for the next
-  const S = W.spot; if (S.got) { B.push({ t: S.got, who: W.spotter, hold: 'carry', take: 0.35 }); if (S.set) B.push({ t: S.set - 0.3, who: W.spotter, hold: 'low', take: 0.3 }, { t: S.set, lie: [W.next[0], 0.29, W.next[1]], take: 0.2 }); }
+  const S = W.spot; if (S.got) { B.push({ t: S.got, who: W.spotter, hold: 'carry', take: 0.35 + Math.max(0, S.far - 2) * 0.07 }); if (S.set) B.push({ t: S.set - 0.3, who: W.spotter, hold: 'low', take: 0.3 }, { t: S.set, lie: [W.next[0], 0.29, W.next[1]], take: 0.2 }); }
   B.sort((a, b) => a.t - b.t);
 }
 function spotOf(H, W) { const q = W.pl.play.tee ?? [0, -7.1]; return [q[0], 0.46, q[1]]; }
