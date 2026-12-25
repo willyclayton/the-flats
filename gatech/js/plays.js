@@ -117,7 +117,7 @@ export function* working(plays, at, set) {
     m.to = m.side === 2 ? next[22 + m.j] : next.find((o) => o.side < 2 && o.team === m.team && o.j === m.j); const n = m.to, other = m.side < 2 && !set.both && unitOf(pl, m.side) !== unitOf(nx, n.side);
     m.end = there(n.hud); if (other) m.off = [(m.team ? -1 : 1) * 27.6 / D * 1 - px, clamp(pl.los * D + 0, -22, 22) / D - pl.los + (m.j - 5) * 1.5];
     m.vx = m.vy = 0; [m.x0, m.y0] = [m.x, m.y]; [m.x, m.y, m.h] = m.hud; m.seg = []; m.st = null; m.lag = (play.lag ?? 0.1) + rnd(m.i + 40) * 0.14; m.tall = set.tall(m.team, m.j, m.big);
-    m.s = m.tall / 5.85; m.k = 3 / (m.s * (1 + 0.16 * m.big)); m.style = { arms: 0.86 + 0.3 * rnd(m.i + m.team * 31), lean: (rnd(m.i * 3 + 2) - 0.5) * 0.1, bob: 0.75 + 0.5 * rnd(m.i * 5), wide: rnd(m.i * 7 + 1) * 0.12 + (m.big > 0.5 ? 0.1 : 0) };
+    m.s = m.tall / 5.85; m.k = 3 / (m.s * (1 + 0.03 * m.big)); m.style = { arms: 0.86 + 0.3 * rnd(m.i + m.team * 31), lean: (rnd(m.i * 3 + 2) - 0.5) * 0.1, bob: 0.75 + 0.5 * rnd(m.i * 5), wide: rnd(m.i * 7 + 1) * 0.12 + (m.big > 0.5 ? 0.1 : 0) };
     m.X = []; m.Y = []; m.H = [];
   }
   for (const m of men) if (m.side === 2) for (const h of [m.hud, m.end]) for (let k = 0; k < 6; k++) { const o = men.find((q) => q.side < 2 && hyp((h === m.hud ? q.hud : q.end)[0] - h[0], (h === m.hud ? q.hud : q.end)[1] - h[1]) < 1.2); if (!o) break; h[1] += 1.25 * (h === m.hud ? 1 : r); }
@@ -505,7 +505,7 @@ export function setOf(year) {
 const EASY = ['stand', 'hips', 'stand', 'fold', 'hips', 'handsOnKnees', 'clap', 'stand', 'crouch', 'point'], BOSS = ['hips', 'fold', 'stand', 'clap', 'point', 'hips', 'handsOnKnees', 'point'];
 export function bench(W, team, i, count, { boss = false, tall = 6, big = 0, glad = false, from = 1.5 } = {}) {
   const { n, T0, pl, whistle } = W, D = pl.dir ?? 1, px = pl.x ?? 0, q = i * 3 + team * 311 + (boss ? 900 : 0), R = (k) => rnd(q + k * 17.3), sd = (team ? 1 : -1), home = (((i + 0.5 + (R(1) - 0.5) * 1.3) / count - 0.5) * 42), row = boss ? 27.6 + R(2) * 0.7 : i % 3 === 0 && R(3) < 0.8 ? 28.4 + R(2) * 0.6 : 29.3 + R(2) * 2.4;
-  const m = { X: new Array(n + 1), Y: new Array(n + 1), H: new Array(n + 1), i: 60 + q, side: 3, team, part: boss ? 'coach' : 'bench', tall, big, seg: [], style: { arms: 0.85, lean: 0, bob: 1, wide: 0.05 } }; m.s = tall / 5.85; m.k = 3 / (m.s * (1 + 0.16 * big));
+  const m = { X: new Array(n + 1), Y: new Array(n + 1), H: new Array(n + 1), i: 60 + q, side: 3, team, part: boss ? 'coach' : 'bench', tall, big, seg: [], style: { arms: 0.85, lean: 0, bob: 1, wide: 0.05 } }; m.s = tall / 5.85; m.k = 3 / (m.s * (1 + 0.03 * big));
   // (world: along the field and out from its middle; here x and y of the play)
   const lx = (o) => -sd * o / D - px, ly = (z) => D * z - pl.los, B = W.men.find((o) => o === W.star) ?? W.men[2], follow = boss ? 0.5 + 0.4 * R(4) : R(4) < 0.55 ? 0.15 + 0.4 * R(5) : 0, bx = (f) => B.X[f], by = (f) => B.Y[f];
   let x = lx(row), y = ly(home), h = 0, vx = 0, vy = 0, st = null, nextAt = T0, k = 0, hold = 0; const set = (s, t) => { if (s !== st) { st = s; m.seg.push([(t - T0) * RATE, ID[s]]); } }, list = boss ? BOSS : EASY; let gx = x, gy = y; const x0 = x, y0 = y; 

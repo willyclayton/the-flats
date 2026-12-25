@@ -8,6 +8,7 @@ import { work, working, setOf, bench, scene, figure, state, STATES, RATE } from 
 import { playsOf } from './data/plays.js';
 import { kitsOf, OFFICIALS, VENDOR, COACH, CHEER } from './data/kits.js';
 import { CROWD } from './stadium.js';
+import { buildSideline } from './sideline.js';
 
 const YD = 0.9144, FT = 0.3048, S0 = 2.6, REST = 3.2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const rnd = (i) => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
@@ -26,7 +27,7 @@ function ballMesh(year) {
 export class GameDay {
   constructor(app) { this.app = app; this.on = false; this.t = 0; this.group = new THREE.Group(); this.group.name = 'game'; app.scene.add(this.group); this.key = ''; this.sides = {}; this.small = !!app.coarse; this.now = 0; this.v1 = new THREE.Vector3(); this.q1 = new THREE.Quaternion(); this.cast = !app.coarse && app.quality === 'high'; this.spots(); }
   start() { this.on = true; loadHumans(this.small); this.noise ??= new Noise(); this.noise.on(!this.app.STILL); }
-  stop() { this.on = false; this.group.visible = false; this.noise?.on(false); CROWD.uJoy.value = 0; }
+  stop() { this.on = false; this.sideline?.show(0, false); this.group.visible = false; this.noise?.on(false); CROWD.uJoy.value = 0; }
   clear() { for (const k in this.sides) this.sides[k].dispose(); this.sides = {}; if (this.ball) { this.group.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.dispose(); this.ball = null; } }
   // the year's plays, and those who play them
   setUp(year) {
@@ -96,15 +97,16 @@ export class GameDay {
     const { app } = this, year = app.clock.whole; if (!this.on) return;
     if (!peopleData()) { this.group.visible = false; return; }
     // (while the years run nobody is on the field)
-    if (app.clock.anim) { this.group.visible = false; this.key = ''; return; }
+    if (app.clock.anim) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
     if (this.key !== String(year)) { this.key = String(year); this.setUp(year); if (this.plays[0].note) app.explore.note(this.plays[0].note); }
-    this.group.visible = true; this.t += dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
+    this.group.visible = true; (this.sideline ??= buildSideline(app)).show(year, true); this.t += dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
   }
   // the state at a moment of the round: set, the play, the end of it, and the walk back
   draw() {
     const pl = this.plays[this.i], W = this.film(this.i); if (this.t - S0 > W.end) { this.t -= W.end; this.i = (this.i + 1) % this.plays.length; this.t += this.film(this.i).T0; return this.draw(); }
     const { app } = this, now = this.now, t = Math.max(this.t - S0, W.T0), eye = app.camera.position, D = pl.dir ?? 1, [mx, mz] = this.mid, gy = this.ground + 0.02, back = t - W.T - REST;
     const wx = (x) => mx - D * (x + (pl.x ?? 0)) * YD, wz = (y) => mz + D * (pl.los + y) * YD, yaw = (h) => Math.atan2(-D * Math.sin(h), D * Math.cos(h)), f = (t - W.T0) * RATE, ball = this.ball, b = this.hot ??= { pos: new THREE.Vector3(), ax: new THREE.Vector3() };
+    this.sideline?.spot(mz + D * pl.los * YD, D);
     // the men, the officials and the ball
     scene(W, f, now, W.V, W.A, b);
     W.men.forEach((m, i) => {
