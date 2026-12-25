@@ -20,7 +20,8 @@ const NAVY = '#0b2a4a', WHITE = '#faf9f2';
 export const FIELD = [
   { y: 1913, lime: 1, worn: 0.8 },
   { y: 1933, hash: 9.144, ticks: 'cross', lime: 1, worn: 0.7 },
-  { y: 1938, hash: 13.716, ticks: 'cross', lime: 0.9, worn: 0.65 },
+  { y: 1936, hash: 9.144, ticks: 'cross', ends: 'diamonds', lime: 0.95, worn: 0.7 },                        // aerial of 1934-36
+  { y: 1938, hash: 13.716, ticks: 'cross', ends: 'diamonds', lime: 0.9, worn: 0.65 },
   { y: 1945, hash: 13.716, ticks: 'cross', numbers: 'plain', ends: 'diamonds', lime: 0.8, worn: 0.65 },     // aerial of 1 December 1945
   { y: 1947, hash: 16.256, ticks: 'cross', ends: 'diamonds', lime: 0.8, worn: 0.6 },                       // The Blue Print 1952
   { y: 1953, hash: 16.256, ticks: 'cross', lime: 0.7, worn: 0.6 },
