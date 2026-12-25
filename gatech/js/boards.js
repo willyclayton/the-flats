@@ -85,3 +85,5 @@ export const endPads = (len, h) => face(len, h, 22, (c, w) => {
   const m = Math.max(2, Math.round(w / 9));
   for (let i = 0; i < m; i++) { const x = (i + 0.5) * w / m; if (i % 2 === 0) { monogram(c, x, h / 2, h * 1.05, GOLD, '#ffffff'); continue; } c.fillStyle = PALE; c.beginPath(); c.ellipse(x, h / 2, h * 0.8, h * 0.42, 0, 0, 7); c.fill(); c.fillStyle = NAVY; c.font = `800 ${h * 0.4}px Arial`; say(c, 'TECH', x, h / 2, h * 0.3, NAVY); }
 });
+// a gate's board: two lines, white on dark brown in a white edge (Gates 8, 9 and 10, photographs of 2012 and 2013)
+export const plate = (a, b, w, h) => face(w, h, 160, (c) => { c.fillStyle = '#e8e4d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#8c4a2c'; c.fillRect(w * 0.05, w * 0.05, w * 0.9, h - w * 0.1); say(c, a, w / 2, h * 0.27, h * 0.2, '#f1ede2', w * 0.66); say(c, b, w / 2, h * 0.64, h * 0.36, '#f1ede2', b.length > 1 ? w * 0.5 : w * 0.26); });

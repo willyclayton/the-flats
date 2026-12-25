@@ -283,7 +283,7 @@ export const BY_NAME = {
   'Environmental Science, Health, and Safety': { lv: 2, look: 'shed' },
   'Capital Assets Accounting Staging': { lv: 1, look: 'shed' },
   'Ken Byers Tennis Complex': { h: 12, look: 'shed' },
-  'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
+  'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', hide: true, nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
   'Hayes and Gray Houses': { lv: 3, look: 'brick' },
   'Glenn-Towers Connector': { lv: 2, look: 'modern' },
   'Alpha Phi': GREEK,   // (Phi Mu has a building number: BY_NUM['362'])
@@ -393,7 +393,7 @@ export const TRACED = [
     src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
     note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
   // (its outline and height are not published: it is said to stand on the Edge-Rice building's ground)
-  { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, lv: 4, look: 'glass', roof: 'flat',
+  { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, hide: true, lv: 4, look: 'glass', roof: 'flat',
     ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
     src: 'Georgia Tech Athletics (topped out 7 March 2025, opened 14 May 2026, four storeys)',
     note: 'Opened on 14 May 2026 on the ground of the Edge Center, which came down from April 2024. No plan of it was found: it is placed on the older building’s outline, at four storeys.' },
@@ -1006,16 +1006,16 @@ export const STADIUM = {
     // of 2018 and 2022: the survey's grid is cut at x 200 there. A cross-aisle 1.7 m wide at z -83.4 to -81.7 and
     // above it four mouths 4.2 m wide at x 136.2, 161.3, 189.2 and 204.7 and one on the wing (photograph of 2018).
     // Rows are not measured: 36 and the aisle fill the depth
-    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 36, y0: 16.56, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
+    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 36, y0: 16.56, parapet: 0.2, frame: { own: true }, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
       walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2, 189.2, 204.2].map((x) => [x, -75.9]),
       voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [189.2, -75.9], [204.7, -75.9], [117, -66.4]] },
       line: [[218, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
-    // NE removal for Fanning. Keep the west end fixed. Width inferred from two
-    // sections plus part of a third, not a post-construction survey.
-    { side: 'N2', y: 2024, how: 'placed', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 36, y0: 16.56, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
-      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2].map((x) => [x, -75.9]),
-      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [117, -66.4]] },
-      line: [[186, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
+    // NE removal for Fanning. Keep the west end fixed. Its end at x 196
+    // (to 1 m) through the camera of a photograph of 2025.
+    { side: 'N2', y: 2024, how: 'measured', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 36, y0: 16.56, parapet: 0.2, frame: { own: true }, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
+      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2, 189.2].map((x) => [x, -75.9]),
+      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [189.2, -75.9], [117, -66.4]] },
+      line: [[196, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
   ],
 };
 

@@ -372,7 +372,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // keeps the parts (a dome lidar cannot trace)
     // (the same test as for `lid` below: a building whose height or roof the table gives keeps its parts)
     if (b.partsOf.length && (LID[b.id] || PIT[b.id]) && !H?.h && !H?.roof && !H?.parts) b.partsOf = [];
-    if (b.partsOf.length) {
+    if (b.partsOf.length && !H?.hide) {
       // draw the parts, with the building's dates; the outline is hidden by them
       const rec = push(b, H, b.polys, { hidden: true });
       // its parts give its shape: no lidar roofs on top of them (an outline the parts leave
@@ -497,7 +497,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
       seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
-      cx, cz, area: Math.abs(ringArea(ring)), base: 0, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
+      cx, cz, area: Math.abs(ringArea(ring)), base: 0, hidden: !!T.hide, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
     out.push(rec);
     (T.parts || []).forEach((p, k) => {

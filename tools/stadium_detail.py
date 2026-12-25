@@ -173,17 +173,7 @@ for s in [-1,1]:
     for i in range(-10,11):
         box('white',s*26.35,i*2.05,.065,.09,1.12,.015)
 
-# The sideline walls: red brick under a pale coping (photographs of 2006, 2008, 2012 and 2019).
-# In front of the stands' first rows as the county's photograph of 2018 has them: east x 210.4 (the lower
-# stand of 2002), west x 140.6 (the stand of 1947, z -50 to 77.5).
-for name,year,x,mid,length,turn in [('wall-east',2002,33.21,.25,119,.154),('wall-west',2003,-36.41,.7,127,0)]:
-    kit(name,year,reach=165,**({'turn':turn} if turn else {}))
-    s=1 if x>0 else -1
-    n=round(length/2)
-    for j in range(n):
-        box('brick',x,mid+(j-(n-1)/2)*length/n,.5,.15,length/n,1.12)
-    box('cream',x+s*.02,mid,1.1,.26,length,.12)
-    rail((x+s*.07,mid-length/2+2),(x+s*.07,mid+length/2-2),1.15,2.6,.69)
+# (the sideline walls: gatech/js/fronts.js)
 
 # Benches on the rows of a stand, along its front line (kit coordinates: east, north), as stadium.js
 # sweeps it: the rows' depths and heights from the same numbers (data/stadium.js, STADIUM in
@@ -322,7 +312,7 @@ row_kit('south',2002,99999,[0,3,-67],.154,[(-31.9,-59.35),(33.3,-59.35)],(0,0),.
 row_kit('north',2002,99999,[0,6,73],.154,[(33.3,59.85),(-36.3,59.85)],(0,0),.9,
         rows_of(28,.9,.28,0,.9,{20:1.7},steeper=(17,.5)),mit=(1,1),aisles=KX(-50,[150.9,164.6,178.6,191.6,202.5]),
         mouths=[(K(150.6,-50),20,6,4.2),(K(178.4,-50),20,6,4.2),(K(204.8,-50),0,8,3.7)])
-for start,end,east in [(2003,2024,218),(2024,99999,186)]:
+for start,end,east in [(2003,2024,218),(2024,99999,196)]:
     row_kit('north-'+str(start),start,end,[-10,25,106],.154,[K(east,-75.9),K(136,-75.9),K(119.6,-67.75),K(116.9,-66.4)],(0,0),.82,
             rows_of(36,.82,.48,16.56,1.1,{7:1.7}),mit=(0,.33),aisles=KX(-75.9,[x for x in (136,148.6,161.2,175.2,189.2,204.2) if x<east-3]),
             mouths=[(K(x,-75.9),7,4,4.2) for x in (136.2,161.3,189.2,204.7) if x<east-3]+[(K(117,-66.4),7,4,4.2)],
@@ -382,47 +372,7 @@ def arch(x,y,z,r,w,d,m,angle=0,segments=18):
         a,b=pi*i/segments,pi*(i+1)/segments
         beam(m,point(r*cos(a),r*sin(a)),point(r*cos(b),r*sin(b)),w,d)
 
-kit('street-east',2003,reach=104,focus=[69,8,0],turn=.154)
-for j in range(16):
-    y=-.55+(j-7.5)*7.9375
-    for sign in [-1,1]:
-        t=y+sign*3.38
-        box('brick',71.6,t,6.2,.82,1.12,16.9)
-        for h in [4.25,13.6,14.55]:
-            box('cream',71.68,t,h,.83,1.24,.21)
-        beam('cream',(72.66,y,15),(72.66,y+sign*4,22),.18,.19)
-        box('steel',71.34,y+sign*1.21,6.67,.16,.09,6)
-    for h in [5.6,8.65,9.7]:
-        box('steel',71.35,y,h,.18,5,.12)
-    box('brick',71.36,y,2.03,.35,5.63,4.42)
-    box('cream',71.49,y,13.4,.6,6,.33)
-    box('cream',71.49,y,14.65,.62,6,.27)
-kit('street-beech',2012,reach=74,focus=[69,7,46],turn=.154)
-for y in [-50,-46,-42]:
-    box('cream',72.26,y,8.23,.46,4,7.2)
-    box('dark',72.52,y,6.51,.12,3.47,3.7)
-    for i in range(-8,9):
-        h=math.sqrt(1.71**2-(i*.2)**2)
-        box('glass',72.54,y+i*.2,8.35+h/2,.15,.21,h)
-    arch(72.65,y,8.35,1.75,.15,.17,'cream',pi/2)
-    for i in [-1.7,-.57,.57,1.7]:
-        box('cream',72.68,y+i,8.96,.13,.054,1.25 if abs(i)<1 else .21)
-        box('steel',72.65,y+i,6.55,.19,.108,3.63)
-    box('cream',72.65,y,8.35,.32,3.7,.13)
-    box('cream',72.74,y,11.75,2.7,4,.21)
-    box('light',73.35,y,11.59,.31,.38,.12)
-
-kit('street-anclien',2013,reach=80,focus=[32,6,80],turn=.154)
-for i in range(7):
-    x=22+i*4
-    box('brick',x,-80,5.1,.82,.82,6.2)
-    box('cream',x,-80,8.25,.95,.95,.16)
-    if i==6: break
-    for k in range(18):
-        box('steel',x+.47+.18*k,-80,6.31,.043,.065,3.43)
-    for h in [4.82,5.24,7.45,7.9]:
-        box('steel',x+2,-80,h,3.2,.11,.075)
-
+# (Techwood Drive's front, the Beech and Anclien gates and the north deck's underside: gatech/js/fronts.js, concourse.js)
 kit('street-north',2003,reach=110,focus=[0,10,-89],turn=.154)
 for i in range(15):
     x=(i-7)*8-1.5
@@ -436,24 +386,6 @@ for i in range(15):
             box('steel',x,89.09,h+.42*k,7.2,.26,.11)
         for t in [-2,0,2]:
             box('steel',x+t,89.24,h+1.8,.097,.18,4)
-# Under the north upper deck's straight run (x 136 to 218, to 186 from 2024): its front edge at 90.35 m
-# north of midfield, the underside from 15.9 m there to 31.5 m at the back, 34 m behind.
-for year,end,bays in [(2003,2024,10),(2024,99999,6)]:
-    kit('street-soffit-'+str(year),year,end,110,focus=[-20,12,-106],turn=.154)
-    for b in range(bays):
-        x=-37+8.2*b
-        for j in range(12):
-            y=91+j*3
-            z=15.6+(y-90.35)*15.6/34
-            box('steel',x,y,z,8.05,.17,.55)
-            box('silver',x,y,z-.27,8.05,.33,.058)
-            if j%4==2:
-                box('light',x,y,z-.39,2,.27,.12)
-        for y,h in [(102.9,21),(121.3,29.4)]:
-            beam('steel',(x-4,y,h-4),(x,y,h),.23,.18)
-            beam('steel',(x+4,y,h-4),(x,y,h),.23,.18)
-            box('steel',x,y,h,8.2,.45,.58)
-
 # North Avenue. The spring and parapet refer to different terrain datums.
 front=[[153,136.6],[202.5,136.6]]
 kit('avenue-portals',1925,1985.95,113,focus=[0,7,112],sill=front)

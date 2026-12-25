@@ -12,6 +12,7 @@ import { LOD } from './cells.js';
 import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
 import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
+import { wardlaw, anclien, northDeck, portal, obelisk, fanning, namesBand, fieldside, techwoodNames } from './fronts.js';
 import { LOOK, LOOKS } from './crowd.js';
 import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -720,6 +721,7 @@ export function lightTower(h, { bankW = 4.5, bankH = 2.6, mat, lampMat }) {
 // grow)` puts an object on the clock (landmarks.js); `terrain.heightAt` gives the ground.
 // Returns { outlines, lit }: outlines for the plan ([{ ring, hole, from, to, kind, id }]), and the
 // lamps' materials (lit at night).
+const FRONTS = { wardlaw, anclien, northDeck, portal, obelisk, fanning, names: (ox, oz, _, o) => namesBand(ox, oz, o), field: (ox, oz, _, o) => fieldside(ox, oz, o), techwoodNames };
 export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const [ox, gy, oz] = origin;
   CROWD.uField.value = gy;
@@ -869,6 +871,9 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(techwoodFront(ox, oz, groundAt, p.look), p);
     } else if (p.kind === 'callaway') {
       hold(callaway(ox, oz, groundAt, p.first), p, 0.3);
+    } else if (p.kind === 'front') {
+      // (the outsides since 1988, fronts.js)
+      hold(FRONTS[p.what](ox, oz, groundAt, p.look), p);
     } else if (p.kind === 'festival') {
       hold(festival(p.at.map(rel), groundAt), p);
     } else if (p.kind === 'signs') {

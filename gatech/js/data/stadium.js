@@ -376,8 +376,9 @@ export const GRANT_FIELD = {
     { id: 'concourseE02', kind: 'wall', y: 2002, how: 'placed', src: ['fulton'], line: [[237.6, 78.5], [237.6, -48.5]], w: 5.2, h: 9.2, look: BACK.wall, bay: 7.9375, plan: false },
     // the front on Techwood Drive: "New East concourse" under 1992 in the football guides of 2002 and 2003, the works under way on
     // 10 April 1992 (The Technique); drawn from the photograph of 14 March 2013, its bays off the aerial of 2018. No street
-    // photograph of 1992-2002 was found. Where along it the Beech gate's three arches stand is not known: drawn at the middle
+    // photograph of 1992-2002 was found
     { id: 'techwood92', kind: 'techwood', y: 1992, how: 'measured', src: ['cm_413de98ab089', 'cm_582aa4e6f6b4', 'fulton'], look: {} },
+    { id: 'techwoodNames12', kind: 'front', what: 'techwoodNames', y: 2012, how: 'read', src: ['cm_582aa4e6f6b4'] },
     { id: 'canopy03', kind: 'techwood', y: 2003, g: 2008, how: 'measured', src: ['hsr', 'fulton'], look: { only: 'canopy' } },
     // the west concourse of 1992, the Richards Festival: its posts' form from one photograph, their places not recorded
     { id: 'festival92', kind: 'festival', y: 1992, how: 'placed', src: ['guide2003'], at: [-39.4, -28.1, -16.8, -5.5, 5.8, 17.1, 28.4, 39.7, 51, 62.3].map((z) => [96.2, z]) },
@@ -386,6 +387,24 @@ export const GRANT_FIELD = {
     { id: 'callaway03', kind: 'callaway', y: 2003, how: 'measured', src: ['fulton', 'hsr'] },
     // Gate 4 West's board across the north end of the drive (the report's photograph of early 2020)
     { id: 'gate4w', kind: 'signs', y: 2020, how: 'counted', src: ['hsr'], at: [['GATE 4 WEST', 96.2, -51.4, 13, 5.2, 0.5, 180]] },
+    // Outsides since 1988 (fronts.js; what each is read from, and what is placed: evidence/grant-field/concourse.md)
+    { id: 'wardlaw88', kind: 'front', what: 'wardlaw', y: 1988, how: 'measured', src: ['lidar', 'fulton', 'fl9211348449', 'cm-anclien'] },
+    { id: 'anclien13', kind: 'front', what: 'anclien', y: 2013, how: 'measured', src: ['fulton', 'cm-anclien'] },
+    { id: 'northFrame03', kind: 'front', what: 'northDeck', y: 2003, g: 2024, how: 'counted', src: ['cm-north-2012'], look: { east: 218 } },
+    { id: 'northFrame24', kind: 'front', what: 'northDeck', y: 2024, how: 'counted', src: ['cm-north-2012', 'cm_ca1d69153914'], look: { east: 196 } },
+    { id: 'gate8', kind: 'front', what: 'portal', y: 2012, g: 2024, how: 'placed', src: ['cm-north-2012'], look: { at: [247.6, -48], turn: 90, w: 7, h: 4.6, tone: 'navy', gate: '8', sign: 'STAMPS FAMILY GATE', bays: 3 } },
+    { id: 'gate2', kind: 'front', what: 'portal', y: 2019, how: 'placed', src: ['cm-knoll'], look: { at: [99, 99], turn: 0, w: 6.4, h: 4.2, tone: 'bronze', gate: '2', sign: 'KNOLL FAMILY GATE', bays: 3 } },
+    { id: 'gate4', kind: 'front', what: 'portal', y: 2020, how: 'counted', src: ['hsr'], look: { at: [96.5, -74], turn: 180, w: 7.4, h: 4.8, tone: 'white', gate: '4', sign: 'GATE 4 WEST', bays: 3 } },
+    { id: 'obelisk19', kind: 'front', what: 'obelisk', y: 2019, how: 'placed', src: ['cm-obelisk-2019'], look: [178, -101.5] },
+    { id: 'wallE02', kind: 'front', what: 'field', y: 2002, how: 'measured', src: ['fulton', 'cm_c5a04808d222'], look: 'east' },
+    { id: 'wallW03', kind: 'front', what: 'field', y: 2003, how: 'measured', src: ['fulton', 'cm_c5a04808d222'], look: 'west' },
+    { id: 'clubE03', kind: 'front', what: 'field', y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], look: 'club' },
+    // the names along the east deck's front: each look from the first year it was seen to the first year of the next
+    { id: 'names06', kind: 'front', what: 'names', y: 2006, g: 2010, how: 'read', src: ['photo-survey'], look: { tone: 0xddd8c8 } },
+    { id: 'names10', kind: 'front', what: 'names', y: 2010, g: 2019, how: 'read', src: ['photo-survey'], look: { tone: 0xb89a55 } },
+    { id: 'names19', kind: 'front', what: 'names', y: 2019, g: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0xcfcfca, ink: '#23344f', names: ['GARDNER', 'DODD', 'MORRIS', 'GASTON', 'BECK', 'RHINO', 'SWILLING'] } },
+    { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', every: 14, names: ['GT COLLEGE HALL OF FAME', 'WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
+    { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'placed', src: ['cm-fanning-aug-2025'] },
     // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
     // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
     // the south-west an opening at the field's level between the west and south stands
@@ -406,7 +425,8 @@ export const GRANT_FIELD = {
       rows: 16, tread: 0.82, riser: 0.44, y0: 10.9, front: 0.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6.5 },
     // Under the deck's front it is closed: a dark glazed band 12.1 to 15.5 m above the field along x 140 to 200 and a
     // fascia to 17.2 m (the same camera; 13.9 to 18.2 through that of 2008, so good to 1.5 m)
-    { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[140, -76.6], [200, -76.6]], w: 1.2, y0: 12.1, h: 17.2, look: BACK.pressbox, bay: 4 },
+    { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[136, -76.6], [184, -76.6]], w: 1.2, y0: 14.2, h: 17.3, look: BACK.pressbox, bay: 4 },
+    { id: 'sillN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], line: [[136, -76.5], [184, -76.5]], w: 1.4, y0: 11.8, h: 14.2, look: BACK.wall, bay: 8 },
     { id: 'groundSW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
       ring: [[140.8, 77.5], [125, 77.5], [125, 93], [140.8, 93]] },
     // the paved way onto the field between the west stand and the south stand's slanted end (photograph of 2018)
