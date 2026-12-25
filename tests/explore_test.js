@@ -81,6 +81,7 @@ const server = http.createServer((q, r) => {
   if (part === 0 || part === 2) {
   await press('#night'); ok(await until(() => app.sky.hours > 20 && document.body.classList.contains('night')), 'night');
   await press('#crowd'); ok(await get(() => document.getElementById('crowd').getAttribute('aria-pressed') === 'true'), 'the crowd');
+  ok(await get(async () => { for (let i = 0; i < 80 && !app.game?.group.visible; i++) await new Promise((r) => setTimeout(r, 250)); return app.game?.group.visible && app.game.sides[0].n === 11 && app.game.sides[1].n === 11; }), 'game day puts two teams on the field');
   await get(() => app.clock.set(1905)); await press('[data-at=stands]');
   ok(await until(() => /No stands/.test(document.getElementById('note').textContent) && app.explore.where === 'outside'), 'no seat where no stands are drawn, and the page says why');
   await press('#compare');

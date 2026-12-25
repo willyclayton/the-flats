@@ -31,7 +31,7 @@ The [Athletics stadium history](https://ramblinwreck.com/facilities/bobby-dodd-s
 
 ## Clothing and equipment
 
-Photograph years below are publication dates. A yearbook often covers the previous autumn. The scene’s crowd palettes are estimates. Player uniforms are reference observations for future player models.
+Photograph years below are publication dates. A yearbook often covers the previous autumn. The scene’s crowd palettes are estimates. Player uniforms are in "What was worn", below.
 
 | Reference | What to look for |
 |---|---|
@@ -40,6 +40,127 @@ Photograph years below are publication dates. A yearbook often covers the previo
 | 1958–67 | The 1958 Grant Field pictures show a much lighter crowd. [The 1967 Blue Print athletics section, p. 15](https://repository.gatech.edu/handle/1853/34549), shows number 74 in a light jersey with sleeve stripes and dark pants. [Uniform history](https://en.wikipedia.org/wiki/Georgia_Tech_Yellow_Jackets_football#Logos_and_uniforms) dates the interlocking helmet decal to summer 1967. |
 | [1971 Blue Print, Sports p. 41](https://repository.gatech.edu/handle/1853/36253) | Number 37 wears a gold jersey with light numerals, pale striped trousers and high socks. Fans in the 1972 archive include casual caps and sunglasses. |
 | 2008 onward | The uniform history records successive redesigns from 2008 and a move from Russell to Adidas in 2018. Helmets, home whites and alternate kits need game-specific photographs. The crowd renderer uses a mixture of gold, navy and white with caps. |
+
+## The game (the "Game day" button)
+
+Two teams, officials, benches, cheerleaders and vendors: `gatech/js/gameday.js` (who is where), `plays.js` (a play worked out from its data), `motion.js` (how a man moves), `players.js` (how he looks), `data/plays.js` and `data/kits.js` (the plays and the dress).
+
+**What is known and what is made up.** In the years below, a real play is shown: who carried, from where to where, how it ended and any number given are from the source. No source gives a formation, a line-up, the paths of the other men, the weather, or (but for 1999 and probably 2015) which goal was attacked; those are made up. In every other year the plays are ordinary ones of their time and nobody's in particular. The players' faces and builds are nobody's.
+
+| Year | Play | Source |
+|---|---|---|
+| 1916 | Cumberland fumbles, Marshall Guill runs in 10 yards | Wikipedia, 1916 Cumberland v. Georgia Tech; no path given |
+| 1917 | Strupper round right end, 70 yards (67 on another page) | *Technique*, 9 October 1917, pp. 1, 4 |
+| 1928 | Lumpkin intercepts Notre Dame, some thirty yards to the 3; Randolph plunges over | *Technique*, 26 October 1928, p. 4 |
+| 1952 | Pretz, nine-yard touchdown against Alabama | *Technique*, 18 November 1952, pp. 3-4 |
+| 1962 | McNames intercepts Alabama at its 40, returns to the 16 (14 elsewhere), scores from the 9 | *Technique*, 30 November 1962, p. 16 |
+| 1976 | Drew Hill's end around, 46 yards to the Notre Dame 18; Lanier keeps for 8 | *Technique*, 12 November 1976, pp. 27-28 |
+| 1990 | Tisdel (21) returns Clemson's kickoff 87 yards; Edwards (39) scores from the 5 | *Technique*, 19 October 1990, pp. 34-35 |
+| 1999 | Overtime at the south goal: Georgia blocks the kick, Godsey recovers, the second is good | *Technique*, 3 December 1999, pp. 29, 31; the end inferred from Tech defending the south goal |
+| 2008 | Taylor knocks the ball from Florida State's runner, Reid falls on it in the end zone | *Technique*, 7 November 2008, p. 7; Wikipedia |
+| 2009 | Clemson's pooch punt, Tarrant (37, inferred from the photograph) 85 yards; the fake kick, Blair to Thomas, 34 yards | *Technique*, 18 September 2009, pp. 3, 5; Thomas's 8 from a search summary only |
+| 2015 | Florida State's kick blocked, Lance Austin (17) 78 yards; Milton takes out the holder (38) at the 30, the kicker flies past at the 18 | *Technique*, 30 October 2015, pp. 20, 24; north end and west sideline probable; the kicker's 19 from a search summary only |
+| 2023 | Dontae Smith 70 yards through the middle against North Carolina | *Technique*, 3 November 2023 |
+| 2024 | Height strips Miami's passer, van den Berg recovers | *Technique*, 15 November 2024 |
+
+*Technique* issues are at repository.gatech.edu.
+
+**Vendors.** No picture or word of a vendor in these stands was found in any year. Those shown wear plain clothes and carry a tray: a stand-in, put in because the owner asked for them.
+
+**Players before 1970.** All white, as Tech's teams were until 1970; no visiting team's make-up was looked into.
+
+## What was worn
+
+Years are seasons (a yearbook shows the autumn before). YB is `gatech/img/yb/`; GSU is Georgia State University's digital collections. Colours are as photographed, not the dye.
+
+### Tech
+
+| Season(s) photographed | Helmet | Jersey | Pants / socks / shoes | Source, mark, confidence |
+|---|---|---|---|---|
+| 1912 | close leather cap, ear flaps, no mask | dark, long sleeves, no number | loose padded knee pants, mid tone; long socks, some hooped; high black boots | YB1913/bp1913_society_p33 SEEN; teams not named, M |
+| 1916 | leather, many bareheaded | dark, long sleeve; one runner has light hoops round the sleeves; no numbers | light canvas pants; dark socks with 2-3 light hoops | YB1917/bp1917_vol_p112 SEEN; which side is Tech not captioned, M |
+| 1917 | leather | dark crew neck, some with light V or friction patches | tan-type pants; light long socks | YB1918/p98; Commons 1917 team photo SEEN, H |
+| 1923-24 | leather | dark; pale leather friction panels on chest and forearms (portrait) ; BACK NUMBERS seen 1924 (25, 57), first seen | "Gold and White Stockings" READ in caption | YB1924/bp1924_vol_p109, YB1924/alum50982_p10 SEEN; which team bears the numbers unclear, M |
+| 1925 | leather | dark, plain | canvas pants, white long socks or dark over white | YB1926/bp1926_vol_p131 SEEN, H |
+| 1928-29 | leather, no mask | dark; white back numbers 1929 | light socks | YB1929/p123, YB1930/p7 SEEN, side unnamed M |
+| 1932 | leather | WHITE, dark numbers on chest, dark neck band and cuff | DARK tight pants, dark shoes | YB1933/bp1933_athletics_p9 portraits SEEN, H for the look; worn at which games unknown |
+| 1938 | leather, tan/dark | GOLD-TAN, white numbers (#815538 mid, #a67a59 light: faded, orange-cast) | gold pants; opponent also gold pants (#b08251/#daae6b); white socks | YB1939/bp1939_athletics_p3 colour SEEN; Tech = gold side INFERRED M |
+| 1945 | dark leather | mid tone, white numbers = GOLD | same-tone pants | GSU oneal 8486 (Georgia, 1 Dec 1945) + colour YB1946/bp1946_athletics194_p2 (#806650 mid, #ac8872 light; tiny) SEEN; M |
+| 1946 | dark, no mask | one side WHITE, dark numbers, sleeve stripes | mid pants | GSU oneal 8477 v VMI; Tech = white side INFERRED L |
+| 1949 | hard shell, plain, no mask | WHITE, black/dark chest numbers, 3 dark sleeve bands | mid-tone pants, dark-light-dark side stripe | YB1950/bp1950_9athletics_p12 named portraits SEEN, H |
+| 1950 | plain metallic shell | DARK with light numbers v Georgia; white also exists (GSU ajc 10139, bench 16 & 18) | same striped pants | YB1951/alum51077_p18 (Tech side by pants INFERRED M); ajc10139 SEEN H |
+| 1952 (Dallas, away) | plain | white | striped pants | YB1953/p9 SEEN H |
+| 1954-57 | plain metallic shell, no decal, centre ridge; no mask 1954, mostly none 1956 | WHITE AT HOME: dark numbers chest, back, and SHOULDER/sleeve top (first clearly seen 1956); 3 dark sleeve bands | metallic gold pants (#a19169/#baad7e, 1956 colour), dark-white-dark stripe; white socks; black shoes | YB1955/p12, YB1956/alum51090, YB1957/p13 ("Auburn at Grant Field"), YB1957/bp1957_fallfeatures_p35 colour SEEN H |
+| 1959-61 | same, with WHITE single or double bar | white, dark numbers, 3 bands | gold, dark-white-dark; white socks; black shoes with white laces | YB1960/p43,p47; YB1962/p1 SEEN H |
+| 1960 or so | light helmets | DARK jersey with 2 light sleeve stripes (one picture) | | YB1961/bp1961_athletics_p11 SEEN; ground not named, M |
+| 1963-64 | plain metallic gold (#766755 mid, #8d7f67 light; print dull), white-ish single/double bar | white, black numbers, 3 bands (outer dark, inner gold tone) | gold, dark-white-dark | YB1964/p21; YB1965/p15 colour SEEN H |
+| 1964 ALTERNATE | same | MID-TONE (gold) with dark numbers OUTLINED WHITE, white-edged sleeve stripes | WHITE pants, dark-gold-dark stripe | YB1965/bp1965_lafemmeandsp_p27 SEEN; colour INFERRED M |
+| 1965-66 | WHITE shell, two dark centre stripes, NO decal; white two-bar | white, 3 sleeve bands; also mid-tone jersey, dark number (#41) | gold, striped; white socks; black shoes | YB1966/alum51137_p6 (Auburn 1965), YB1966/p18, YB1967/p19 SEEN H |
+| 1967-68 | metallic gold, dark-white-dark centre stripe, white GT decal; cage/two-bar | white, dark chest/back/shoulder numbers, sleeve bands (3 in 1967; fewer in 1968 freshmen) | gold, striped | YB1968/p4,p15; YB1969/p15 SEEN H; decal dated summer 1967 READ Wikipedia |
+| 1969 | striped | mid-tone (gold), dark numbers outlined light | white pants, dark side stripe | YB1970/bp1970_campuslife_p2 SEEN, home; colour INFERRED M |
+| 1970 | WHITE shell, black-gold-black centre stripes, gold GT; light cage | OLD GOLD, WHITE numbers thinly outlined dark, chest/back/shoulder. #9e865e mid, #baa67f light, portrait #c29c6b | WHITE pants, black-GOLD-black stripe; white socks; black shoes with white stripes | YB1971/bp1971_sports_p41 & p28 colour SEEN H |
+| 1971 | as 1970 | mid-tone, white numbers | white pants, broad stripe; hooped socks | YB1972/bp1972_sports_p17,p19 SEEN H |
+| 1972 | darker metallic, striped, GT | WHITE, dark numbers, sleeve bands | gold-tone striped | YB1973/alum51119; Commons 1972 game SEEN H; grounds unnamed |
+| 1973-77 | NOT PHOTOGRAPHED | | | |
+| 1978-81 | metallic, GT decal, no centre stripe, dark cage | white, dark numbers, sleeve stripes | gold | GSU ajc 10249, 10267, 10286, 10223 SEEN; home not proved, M |
+| 1982-88 | metallic gold, white GT, cage | DARK AT HOME, white numbers with lighter/gold outline, sleeve stripes | gold pants, dark-white-dark stripe; white socks; white shoes | GSU ajc 10222, 10228 (1982), 10251, 10285, 7384 (1984), 10281 (1985), 10247 (1986) SEEN. Hue not visible: navy or black UNKNOWN |
+| 1984-85 "Black Watch" | elite defenders: black centre stripe and black GT | | | READ Wikipedia |
+| 1989-93 | metallic gold (#c1985a mid, #e0bf88 light), white GT with navy edge, "TECH" on the front bumper, NAVY cage | NAVY AT HOME (#342a55 / #1d2d4e; working #1c2748), white numbers outlined gold; names on back | WHITE pants, navy-gold-navy stripe (gold #d9a640); white socks; black shoes. 1993 pale gold pants | GSU ajc 9050, 9059, 9043, 9062 (1990), 8115 (25 Nov 1993) SEEN H. Road 1990: white jersey, navy numbers outlined gold (9053) |
+| 1996 | metallic pale gold (#aba073) | PALE GOLD (#c0b77e / #ccc692), navy numbers outlined white, navy cuffs | WHITE, navy-gold-navy | GSU ajc 12462, 12469 (Wake Forest, 14 Sep 1996) SEEN H |
+| 1999 | same, dark cage | WHITE AT HOME, GOLD numbers outlined navy | GOLD (#cec78b lit), navy-white-navy stripe; black or white shoes | GSU ajc 12460, 12466, 12472 (18 Sep, 27 Nov 1999) SEEN H |
+| 2006 | metallic, GT, dark cage | pale gold (#817c5f in shade), navy numbers | white, navy side stripe | YB2006/cm_49c875aa682f v Samford SEEN H |
+| 2006 throwback | WHITE striped | MUSTARD (#867434 / #a89456), white numbers | white | YB2006/cm_9f43248f84fb SEEN; Carson-era throwback READ Wikipedia, H |
+| 2009-13 | metallic gold (#c6b78a / #eaddb0), GT, dark cage | WHITE AT HOME, navy numbers (#222937), gold shoulder piping, "GEORGIA TECH" on chest; shoulder numbers 2009-10 | GOLD (#d5bf7c / #efd793), navy piping; WHITE pants with broad gold side panel v Clemson 2009; v Virginia Tech 2013 yellower gold pants with navy-white-navy stripe | YB2009, 2010, 2012, 2013 SEEN H; READ separate home whites after 2008 |
+| 2018-21 | adidas; white and gold helmets | 2019 spring game: gold (#a89a72 / #baac87) with white numbers v white with gold-outline numbers | gold | YB2019/cm_84765e40a6ef SEEN, H for spring game only |
+| 2022-24 | WHITE | GOLD, navy numbers | WHITE, dark side stripe | YB2023/cm_52ba85d251c8 SEEN M; "more classic look" 2022 READ |
+| 2025 | not shown | white w/ gold numbers edged navy; gold w/ white numbers edged navy; dark grey w/ gold numbers edged white; two contrasting sleeve bands | gold #d0b868, white, grey #606060, NO stripe | Commons 2025gtuniforms.jpg (drawing) SEEN H |
+| 2026 | not shown | Under Armour: white w/ dark-gold numbers edged navy; gold (#c8a868) w/ white numbers edged navy | gold or white, plain | Commons 2026GTUniforms.jpg SEEN H |
+
+White at home, proved: 1954-57 (1956 captioned), 1959, 1961, 1965, 1967, 1999, 2009, 2010, 2012, 2013. Not white: 1964 alternate, 1969-71 gold, 1982-93 dark/navy, 1996 and 2006 gold, 2023 gold.
+READ: early teams lacking gold cloth wore yellow jerseys (Wikipedia, Buzz). It conflicts with the dark jerseys in every print from 1912.
+READ: "according to Tech lore" Dodd matched helmet and uniform to the Wreck's Lincoln gold (1961) (Wikipedia, Ramblin' Wreck).
+
+### Visitors
+
+| Opponent | Look | Source |
+|---|---|---|
+| Georgia 1945 | light helmet, dark jersey, white numbers, light pants (hue unknown) | oneal 8486 SEEN M |
+| Georgia 1957 | light helmet with one dark centre stripe, dark jersey, white numbers, light striped pants, dark-topped socks | YB1958/bp1958_sports_p19 SEEN H |
+| Georgia 1993 | red helmet (#7b1923 mid, #842632 light, from ajc 9070 (1993, headshot)), black G in white oval, WHITE jersey, silver-grey pants with red/black stripes, black shoes | ajc 8115 SEEN H |
+| Georgia 1999, 2013 | red helmet, RED jersey (#a2162d / #db3754 in 2013), white numbers, silver pants black/red stripe | ajc 12465; Commons 2013 Tackle SEEN H |
+| Alabama 1942 | dark jerseys on both sides, cannot be separated | lane 1847 SEEN L |
+| Alabama 1984 | white jersey, light helmet with dark centre stripe | ajc 10285 SEEN H (colour INFERRED crimson) |
+| Auburn 1937 | WHITE jersey, dark numbers, dark sleeve bars, dark pants | YB1938/p13 captioned SEEN H |
+| Auburn 1954 | white helmet one dark stripe, DARK jersey, white numbers, WHITE pants | YB1955/p12 ("Tigers", James) SEEN M |
+| Auburn 1956, 1965 | light helmet with THREE dark stripes, dark jersey, white numbers | YB1957/p13; YB1966/alum51137 SEEN H |
+| Auburn 1971 | white helmet AU decal, white jersey, broad pants stripe | YB1972/p19 SEEN M |
+| Auburn 1985 | white jersey | ajc 10255 SEEN H |
+| Florida State 1971 | DARK jersey, light striped helmet (lower photo, "FSU's Huff") | YB1972/bp1972_sports_p17 SEEN M |
+| Virginia Tech 1990 | white side in ajc 9076, not separable with certainty | SEEN L |
+| Virginia Tech 2013 | SILVER-GREY helmet, MAROON jersey (#371d26, lit #4c2934) and MAROON pants, white numbers, orange and white shoulder stripes, dark socks | Commons Kickoff return, 26 Sep 2013 SEEN H |
+| Clemson 1990 | ORANGE helmet (#bf5942) white paw, WHITE jersey orange numbers, white pants orange-dark-orange stripe | ajc 9050 SEEN H |
+| Clemson 2009 | orange helmet, PURPLE jersey, white numbers, PURPLE pants with orange-white-orange stripe | YB2009/cm_6f833f1745a6 SEEN M |
+| Notre Dame 1938 | GREEN jersey (#384231, dull print), white numbers, gold pants (#d7a55a) | YB1939/p3 colour SEEN; opponent INFERRED M (p11 in the same section captions the Notre Dame game) |
+| North Carolina 2009, 2012 | light blue jersey and helmet (#769fd8), white pants | YB SEEN H |
+| Cumberland 1916 | NOT FOUND, no picture or text of its dress | - |
+| Rice 1961 (Wreck's debut, 30 Sep 1961, 24-0) | not found | READ event only |
+Unknown opponent: green jersey, gold pants, gold helmet with dark stripe, 1964 (YB1965/p15 colour).
+
+### Officials
+
+- 1929-39: white long-sleeved shirt, white knickers, black belt, dark cap or bareheaded, dark socks (hooped by 1939), black shoes. YB1930/p7, lane 1689 SEEN H.
+- 1944: black/white vertical stripes, white knickers, hooped socks, dark cap: lane 11340 SEEN H.
+- 1950-1999: striped shirt, WHITE knickers, black socks (hooped 1999), white cap 1956. YB1951, 1957; ajc 10246 (1989), 12466 (1999) SEEN H.
+- 2012-13: striped shirt with position letter on back, BLACK long trousers, black cap: YB2013/cm_967b94f8fddc SEEN H. The change between 2000 and 2011 is not dated.
+- 1999 chain crew: white shirt and trousers, blue ACC vest (ajc 12466) SEEN H.
+
+### Round the field
+
+- Vendors: NO picture and no text of a vendor in the stands, any era. Only: Coca-Cola scoreboards from about 1912 (repo audit), REFRESHMENTS boards under the north stand 1962-66 (repo concourse.md). The cup in YB1972/bp1972_studentlifep_p8 is a charity collection cup. Do not dress vendors from this file.
+- Cheerleaders: 1935 five men, light sweaters with a T, white trousers, megaphones with a T (YB1936/p112); 1950 three men, light shirts and trousers, tall megaphones "T" (ajc 10124, red-cast negative); 1959 women in light tops with T and skirts, riding an antique car (ajc 11845); 1962 one man, one woman in light pleated dress (ajc 13792); 1990 navy top, gold band "Georgia Tech", white skirt with navy/gold hem, yellow and navy pompoms (ajc 9043); 2006 white cropped top with "TECH", white skirt, gold pompoms. All SEEN H.
+- Band: 1968 dark uniforms, white-topped caps, bass drum GEORGIA on a T (YB1969/p48); 2007-12 white (contact sheet, distance). SEEN M.
+- Ramblin' Wreck: 1930 Ford Model A, led the team first 30 Sep 1961 (READ). 1990, 2006: gold body (#8c7753 / #a9926d, blurred), white wings and roof, white-wall tyres, white GT on door, "To Hell With Georgia" pennants (ajc 9062) SEEN H. Before 1961: other cars.
+- Buzz: home-made costume 1972; 1979-80 costume, named by 1980 (READ Wikipedia). 1999: orange-yellow head, navy/black body with gold GT, black legs, black canvas shoes (ajc 12472) SEEN H. None before 1972.
 
 ## Attendance and reproducibility
 
