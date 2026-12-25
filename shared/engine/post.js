@@ -90,7 +90,7 @@ export class Post {
         float seen = exp(texture2D(eyeT, vec2(0.5)).r), want = mix(0.42, 0.13, night);
         c *= mix(1.0, clamp(pow(want / max(seen, 0.002), 0.42), 0.88, mix(1.9, 1.7, night)), eyeK);
         // a little more contrast about middle grey
-        float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(c, 0.0); c *= pow(max(l, 1e-4) / 0.45, 0.045);
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(c, 0.0); c *= pow(max(l, 1e-4) / 0.42, 0.11);
         // a film's grade, lightly: the shade a little cooler, the lights a little warmer, the colours fuller
         l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float hi = l / (l + 0.35);
         c = max(mix(vec3(l), c, 1.08), 0.0) * mix(vec3(0.955, 0.995, 1.05), vec3(1.03, 1.0, 0.955), hi);

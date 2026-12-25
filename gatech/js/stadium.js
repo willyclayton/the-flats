@@ -14,7 +14,7 @@ import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoo
 import { LOOK } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
-export const CROWD = { uField: { value: 0 }, uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 },
+export const CROWD = { uField: { value: 0 }, uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 }, uJoy: { value: 0 },
   uFan: { value: new THREE.Vector3() } };   // (crowd.js: metres from the eye to the real bodies' end, the lighter figures', all figures'; beyond, the paint)
 
 // seat tones (aLook.x): 0 aluminium benches (today), 1 concrete tiers with plank benches,
@@ -1213,6 +1213,33 @@ function latticeTower(h, mat, lampMat) {
   return lightGroup(B, lens, mat, lampMat, 'Twenty-four floodlights');
 }
 
+// Artificial turf: the pile lies one way and then the other in the rolls it is laid in (15 ft, across the field), so it is lighter
+// looked at along the lie; tufts, and the dark fill between them, close by. Since 2020 it runs from wall to wall (photographs
+// of 2020 and 2025: darker beyond the lines in the one, a broad white border in the other).
+function carpet(era) {
+  const m = new THREE.MeshStandardMaterial({ color: era.synthetic, roughness: 0.94 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vT; varying vec3 vTE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = position.xz; vTE = transpose(mat3(modelMatrix)) * (cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vT; varying vec3 vTE; float tz(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float tn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(tz(i), tz(i + vec2(1.0, 0.0)), f.x), mix(tz(i + vec2(0.0, 1.0)), tz(i + 1.0), f.x), f.y); }`)
+      .replace('#include <map_fragment>', `
+        vec2 w = fwidth(vT); float px = max(w.x, w.y), far = length(vTE);
+        float roll = floor(vT.x / 4.572), lie = mod(roll, 2.0) * 2.0 - 1.0, along = normalize(vTE).z * lie;
+        float worn = tn(vT * 0.11) * 0.6 + tn(vT * 0.47 + 9.0) * 0.4;
+        diffuseColor.rgb *= 0.88 + 0.2 * worn + 0.035 * along + 0.03 * (tz(vec2(roll, 3.0)) - 0.5);
+        // tufts: long in the lie of the pile, gone where a pixel is wider than they are
+        float a = 1.0 - smoothstep(0.004, 0.022, px), b = 1.0 - smoothstep(0.03, 0.16, px);
+        float tuft = tn(vec2(vT.x * 190.0, vT.y * 62.0 + 11.0 * tn(vT * 40.0))), clump = tn(vT * vec2(23.0, 11.0));
+        diffuseColor.rgb *= mix(1.0, 0.45 + 1.1 * tuft, a) * mix(1.0, 0.84 + 0.32 * clump, b);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.038, 0.03), a * 0.55 * smoothstep(0.42, 0.18, tuft));
+        ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}
+        ${era.wall === 2 ? 'float outside = max(abs(vT.x) - 54.86, abs(vT.y) - 24.38); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.63, 0.6) * (0.8 + 0.2 * mix(1.0, tuft, a)), smoothstep(0.0, 0.02 + px, outside) * (1.0 - smoothstep(1.83, 1.85 + px, outside)));' : ''}`);
+  };
+  m.customProgramCacheKey = () => 'gt-carpet-' + (era.wall || 0);
+  return m;
+}
+
 // Local x runs along a row. At the north end positive x points west.
 // Keep the same field rotation as the paint, independent of OSM ring winding.
 const BOARD_X = -4.05, BOARD_X0 = -1.8, WARDLAW_X = -3.6;   // (east is -x here)
@@ -1225,11 +1252,10 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
   // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
   for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#6f8f5c',all:true},
-    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#6f8f5c'}, {y:2020,g:2025,synthetic:'#3c5c2b'}, {y:2025,synthetic:'#43692f'}]) {
+    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#6f8f5c'}, {y:2020,g:2025,synthetic:'#4d5f33',wall:1}, {y:2025,synthetic:'#54693a',wall:2}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
     const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
-    const turf = new THREE.Mesh(era.all ? infield() : new THREE.PlaneGeometry(109.7,48.8).rotateX(-Math.PI/2),
-      new THREE.MeshStandardMaterial({color:era.synthetic,roughness:0.84}));
+    const turf = new THREE.Mesh(era.all ? infield() : (era.wall ? new THREE.PlaneGeometry(120.4,73.2) : new THREE.PlaneGeometry(109.7,48.8)).rotateX(-Math.PI/2), carpet(era));
     turf.name = 'Synthetic turf '+era.y;
     turf.userData.field = true;
     turf.position.y = 0.35;

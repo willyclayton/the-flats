@@ -96,7 +96,7 @@ function makeSky(env) {
       retColor = min( retColor, vec3( 4.0 ) );
       retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
       retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
-      gl_FragColor = vec4( retColor, 1.0 );` : 'retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+      gl_FragColor = vec4( retColor, 1.0 );` : '{ float k = smoothstep( 0.0, 0.5, vSunDirection.y ), up = smoothstep( -0.02, 0.45, direction.y ); float g = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ); retColor = max( mix( vec3( g ), retColor, 1.0 + 0.5 * k ), 0.0 ) * mix( 1.0, mix( 0.84, 0.58, up ), k ); }\n retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
   return s;
 }
 
@@ -158,7 +158,7 @@ export class SkySystem {
 
     this.interior = 0;           // 0 outdoors .. 1 deep inside (eye adaptation)
     this.exposureBase = 0.62;
-    this.envDay = 0.8;       // (0.46 until 11 December 2026: shade under a clear sky was near black)
+    this.envDay = 0.62;       // (0.46 until 11 December 2026: shade under a clear sky was near black)
     this.date = new Date();
     this.hours = 15.5;
     this.updateOffset();
@@ -213,7 +213,7 @@ export class SkySystem {
     // sun colour: warm near the horizon (Mie + Rayleigh extinction)
     const c = new THREE.Color().setRGB(1.0, lerp(0.95, 0.55, low), lerp(0.88, 0.32, low));
     this.sun.color.copy(c);
-    this.sunIntensity = 4.2 * day * lerp(1, 0.86, low * low);
+    this.sunIntensity = 4.7 * day * lerp(1, 0.86, low * low);
     this.sun.intensity = this.sunIntensity * (1 - this.interior);
     // the sky dome itself comes from the environment map; the hemisphere light
     // only adds warm light bounced off the sand (upward-facing surfaces get none)

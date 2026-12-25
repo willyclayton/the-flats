@@ -14,6 +14,7 @@ import { buildClouds } from './clouds.js';
 import { HDR, SKYVIS } from '../../shared/engine/light.js';
 import { Humans, loadHumans } from './humans.js';
 import { Crowd } from './crowd.js';
+import { GameDay } from './gameday.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { FloodGlow } from './floodglow.js';
@@ -445,7 +446,7 @@ class TheFlats extends SpotApp {
   // the model stands before a plain backdrop: the eye does not adapt to it, and it lets no sunbeams through
   drawOptions() { return this.cut?.k < 0.5 ? { eye: 0, shafts: 0 } : null; }
 
-  applyToggle(name, on) { if (name === 'gameday') CROWD.uCrowd.value = on ? 1 : 0; }
+  applyToggle(name, on) { if (name === 'gameday') { CROWD.uCrowd.value = on ? 1 : 0; if (on) (this.game ??= new GameDay(this)).start(); else this.game?.stop(); } }
   // is this building drawn in this year
   shown(r, y) { return standing(r, y) && !(this.cut?.model && this.cutOff(r)); }
   // beyond the edge of the model, or across it
@@ -469,6 +470,7 @@ class TheFlats extends SpotApp {
     let k = this.clock?.year ?? 0;
     k += (this._modelN || 0) * 1e4;
     // (the people near by walk, and their shadows with them: a computer's only)
+    if (this.game?.group.visible && this.game.cast) k += this.game.now * 1e-2;
     if (this.fine && this.humans?.count) k += MOVE.uTime.value * 1e-3;
     return k;
   }
@@ -479,7 +481,7 @@ class TheFlats extends SpotApp {
   skyCasters() {
     const out = [], no = new Set([this.trees, this.people, this.traffic, this.cars, this.lampPosts]);
     const go = (o) => {
-      if (no.has(o) || /tree|car|crowd|fan|wreck|scooter|buzz|grass/i.test(o.name)) return;
+      if (no.has(o) || /tree|car|crowd|fan|wreck|scooter|buzz|grass|^game$/i.test(o.name)) return;
       if (o.isMesh && o.castShadow && !o.isInstancedMesh) {
         const m = Array.isArray(o.material) ? null : o.material;
         if (m && !m.transparent && !(m.alphaTest > 0)) out.push(o);
@@ -545,6 +547,7 @@ class TheFlats extends SpotApp {
     this.cut.night = BUILD.uNight.value;
     this.syncLighting();
     this.explore?.update(dt);
+    this.game?.update(dt);
   }
 
   // a view of ?bench (shared/app/fps.js): the clock stopped in the view's year, today's unless it names one

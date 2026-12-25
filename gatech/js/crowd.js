@@ -98,10 +98,10 @@ function midFigure(d, i) {
 function fanMaterial(form, hat = new THREE.Vector3(), stand = false) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.92 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uHatC: { value: hat } });
+    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uHatC: { value: hat } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec4 aP, aSeat, aHash; uniform float uYear, uT; uniform vec3 uEye, uFan, uHatC; varying vec3 vFC; varying float vFA;${LOOK}`)
+        attribute vec4 aP, aSeat, aHash; uniform float uYear, uT, uJoy; uniform vec3 uEye, uFan, uHatC; varying vec3 vFC; varying float vFA;${LOOK}`)
       .replace('#include <beginnormal_vertex>', 'float fc = cos(aSeat.w), fs = sin(aSeat.w); vec3 objectNormal = vec3(fc * normal.x + fs * normal.z, normal.y, fc * normal.z - fs * normal.x);')
       .replace('#include <begin_vertex>', `
         float fd = distance(uEye, aSeat.xyz + vec3(0.0, 0.8, 0.0)), r = aP.w; vec3 p = aP.xyz;
@@ -111,6 +111,8 @@ function fanMaterial(form, hat = new THREE.Vector3(), stand = false) {
         float high = max(p.y + ${stand ? '0.6' : '0.45'}, 0.0);
         p.x += 0.03 * smoothstep(0.4, 1.1, high) * sin(aHash.y * 31.0 + uT * (1.1 + aHash.x));
         p.y += up ? 0.05 * abs(sin(uT * (3.0 + aHash.x) + aHash.z * 20.0)) : 0.0;
+        // (when a play breaks most of them are up out of their seats)
+        float leap = up ? 0.0 : smoothstep(0.0, 0.25, uJoy - 0.12 - aHash.z * 0.55); p.y += leap * (0.3 + 0.14 * abs(sin(uT * (5.0 + 2.0 * aHash.x) + aHash.w * 20.0)));
         p *= 0.95 + 0.1 * aHash.z;
         vec3 transformed = there ? vec3(fc * p.x + fs * p.z, p.y + ${stand ? '2.93 * ' + FT.toFixed(4) : '0.45'}, fc * p.z - fs * p.x) + aSeat.xyz : vec3(0.0, -1e4, 0.0);
         vFC = r < 0.5 ? fanTop(aHash) : r < 1.5 ? fanSkin(aHash) : r < 2.5 ? fanCap(aHash) : r < 3.5 ? fanLegs(aHash) : r < 4.5 ? (${form === 'far' ? 'cap ? fanCap(aHash) : ' : ''}fanHair(aHash)) : vec3(0.05);
@@ -207,7 +209,7 @@ export class Crowd {
       if (c.far) c.far.visible = f;
     }
     // the real bodies: chosen again only when the camera has moved (their own movement is the shader's)
-    const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (waits ? Math.random() : '');
+    const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (CROWD.uJoy.value > 0.3 ? 'j' : '') + (waits ? Math.random() : '');
     if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.seat(eye, Math.floor(year / 5) * 5, live); }
     F.set(d && any ? this.near ?? 0 : 0, r1, waits ? 0 : R2);
   }
@@ -221,7 +223,7 @@ export class Crowd {
     this.bodies.begin();
     for (const [D, c, i] of at) {
       if (D < 0.5) continue;                       // (the seat one looks from)
-      const S = c.seat, h = [0, 1, 2, 3].map((k) => c.own[i * 4 + k] / 255), fig = i < c.at[1] ? 0 : i < c.at[2] ? 1 : i < c.at[3] ? 2 : 3, up = fig === STAND;
+      const S = c.seat, h = [0, 1, 2, 3].map((k) => c.own[i * 4 + k] / 255), fig = i < c.at[1] ? 0 : i < c.at[2] ? 1 : i < c.at[3] ? 2 : 3, up = fig === STAND || (CROWD.uJoy.value > 0.3 && h[2] < 0.8);
       const f = fig === 1, sex = f ? 'f' : 'm', g = 0.85 + 0.25 * h[3], cloth = choose(era(TOPS, y), h[0]).map((v) => v * g), suit = y < 1946 && h[0] > 0.22;
       const capped = h[3] < hatted(y), kh = h[3] / hatted(y), dark = h[1] >= 0.6, z = fr(h[2] * 7.3 + h[0] * 3.1);
       const hat = capped ? (y < 1960 ? (kh < 0.35 ? 'boater' : 'fedora') : 'cap') : null;

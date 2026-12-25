@@ -50,7 +50,7 @@ export function loadHumans(small = false) {
 
 // ---- shapes
 const shapes = new Map();
-function shape(piece, lod) {
+export function shape(piece, lod) {
   const key = piece + '|' + lod, hit = shapes.get(key); if (hit) return hit;
   const d = data, L = d.head.pieces[piece][lod], at = (o) => d.base + o, P = new Uint16Array(d.buf, at(L.pos), L.v * 3), pos = new Float32Array(L.v * 3);
   for (let i = 0; i < pos.length; i++) pos[i] = P[i] / 65535 * 16 - 8;
