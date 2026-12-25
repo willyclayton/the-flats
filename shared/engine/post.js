@@ -137,7 +137,8 @@ export class Post {
   layers(r, scene, camera, keep, live) {
     const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, back = () => { for (const o of off) o.visible = true; off.length = 0; };
     if (keep === 'take') {
-      live.forEach(hide);
+      // (of a moving thing, the children marked `still` are kept as well)
+      for (const o of live) { const part = o.children.filter((c) => c.userData.still); if (part.length) o.children.forEach((c) => { if (!c.userData.still) hide(c); }); else hide(o); }
       this.rt.resolveDepthBuffer = true; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
       back(); this.kept = true;
       if (this.sees === undefined) this.sees = this.depthReads(r);
@@ -150,6 +151,7 @@ export class Post {
     r.setRenderTarget(this.over); r.clear();
     this.mLay.uniforms.t.value = this.rt.texture; this.mLay.uniforms.d.value = this.rt.depthTexture; this.draw(r, this.mLay, this.over);
     for (const o of scene.children) if (!set.has(o)) hide(o);
+    for (const o of live) for (const c of o.children) if (c.userData.still) hide(c);
     for (const o of live) if (o.visible) o.updateMatrixWorld();
     scene.matrixWorldAutoUpdate = false;
     r.render(scene, camera);

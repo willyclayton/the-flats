@@ -543,8 +543,13 @@ class TheFlats extends SpotApp {
   // On a phone a picture that stands still is kept, and only what moves is drawn over it (post.js, layers): the owner's iPhone
   // slows itself to a third some 15 s into any drawing, however little, and all of the picture then took 83 ms. While it is
   // turned on a phone so slowed, it is drawn smaller; sharp again as soon as it stands. ?stills=0 turns both off
-  // (from the field and the stands the walkers on the streets are behind the stands: kept with what stands still)
-  movers() { const w = this.explore?.where; return [w === 'field' || w === 'stands' ? null : this.people, w === 'field' ? null : this.traffic, this.humans?.group, this.crowd?.group, this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group].filter(Boolean); }
+  // (from the field and the stands the walkers on the streets are behind the stands: kept with what stands still; the cars too, but
+  // from high in the stands. So are the people in the seats more than 22 m off: crowd.js, stay)
+  movers() {
+    const w = this.explore?.where, inside = w === 'field' || w === 'stands', eye = this.camera.position;
+    this.crowd?.stay(eye, 22);
+    return [inside ? null : this.people, inside && eye.y < this.explore.gy + 16 ? null : this.traffic, this.humans?.group, this.crowd?.group, w === 'stands' ? null : this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group].filter(Boolean);
+  }
   keepStill() {
     if (!this.coarse || !this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
     const K = this._keep ??= { cam: new Float64Array(32), key: '', same: 0, last: 0, taken: 0, n: 0, sum: 0, slow: 0 }, now = performance.now(), gap = now - K.last, c = this.camera;

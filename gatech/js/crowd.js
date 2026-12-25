@@ -352,6 +352,8 @@ export class Crowd {
     const m = new THREE.Mesh(g, this.paper); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = () => {}; m.name = 'crowd';
     this.group.add(m); return m;
   }
+  // which of the pictures of people are far enough to be kept with what stands still (post.js, layers)
+  stay(eye, r) { for (const s of this.stands) for (const c of s.chunks || []) if (c.far) c.far.userData.still = c.sphere.center.distanceTo(eye) - c.sphere.radius > r; }
   update(eye, year, on = true) {
     CROWD.uFill.value = occupancy[Math.floor(year)] ?? 0.92;
     const F = CROWD.uFan.value, [R0, R2] = this.reach;
