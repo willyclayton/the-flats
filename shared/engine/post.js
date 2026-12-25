@@ -16,13 +16,18 @@ const V = (v) => ({ value: v });
 
 export class Post {
   // ao: contact shading (it needs the depth as a texture); mips: how many halvings the glow has
-  constructor({ ao = true, samples = 4, mips = 6 } = {}) {
+  // stills: a picture that stands still can be kept and only what moves drawn over it (`keep`, below)
+  constructor({ ao = true, samples = 4, mips = 6, stills = false } = {}) {
+    this.stills = stills; this.scale = 1;     // (scale: the scene drawn smaller than the screen)
     this.ao = ao; this.samples = samples; this.nMips = mips;
     this.glow = 0.045; this.night = 0; this.warm = 0;
     this.w = this.h = 0;
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
+    this.mLay = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'varying vec2 uv0; uniform sampler2D t; uniform highp sampler2D d; void main() { gl_FragColor = texture2D(t, uv0); gl_FragDepth = texture2D(d, uv0).r; }',
+      uniforms: { t: V(null), d: V(null) }, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+    this.mSee = pass('varying vec2 uv0; uniform highp sampler2D d; void main() { float q = texture2D(d, vec2(uv0.x, 0.3)).r; gl_FragColor = vec4(q > 0.0 && q < 1.0 ? 1.0 : 0.0); }', { d: V(null) });
     this.eye = [half(1, 1), half(1, 1)]; this.eyeI = 0; this.fresh = true;
     this.mAO = pass(/* glsl */`
       varying vec2 uv0; uniform highp sampler2D depthT; uniform vec4 proj; uniform vec2 px, nf; uniform float radius;
@@ -108,10 +113,11 @@ export class Post {
   }
 
   setSize(w, h) {
+    w = Math.round(w * this.scale); h = Math.round(h * this.scale);
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
-    this.rt?.depthTexture?.dispose(); this.rt?.dispose();
-    const depthTexture = this.ao ? new THREE.DepthTexture(w, h, THREE.UnsignedIntType) : null;
+    this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.over?.dispose(); this.over = null; this.kept = false;
+    const depthTexture = this.ao || this.stills ? new THREE.DepthTexture(w, h, THREE.UnsignedIntType) : null;
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, depthTexture, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     if (this.ao) {
       this.aoA ??= half(1, 1); this.aoB ??= half(1, 1);
@@ -128,12 +134,47 @@ export class Post {
   cut() { this.fresh = true; }
   draw(r, m, to) { this.quad.material = m; r.setRenderTarget(to); r.render(this.scene, quadCam); }
 
+  layers(r, scene, camera, keep, live) {
+    const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, back = () => { for (const o of off) o.visible = true; off.length = 0; };
+    if (keep === 'take') {
+      live.forEach(hide);
+      this.rt.resolveDepthBuffer = true; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
+      back(); this.kept = true;
+      if (this.sees === undefined) this.sees = this.depthReads(r);
+      // (a card that does not give the depth back: all of it drawn each time, as before)
+      if (!this.sees) { this.stills = this.kept = false; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); return this.rt; }
+    }
+    this.over ??= new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, samples: this.samples, depthBuffer: true, resolveDepthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const auto = r.autoClear, need = r.shadowMap.needsUpdate, set = new Set(live), mw = scene.matrixWorldAutoUpdate;
+    r.autoClear = false; r.shadowMap.needsUpdate = false;
+    r.setRenderTarget(this.over); r.clear();
+    this.mLay.uniforms.t.value = this.rt.texture; this.mLay.uniforms.d.value = this.rt.depthTexture; this.draw(r, this.mLay, this.over);
+    for (const o of scene.children) if (!set.has(o)) hide(o);
+    for (const o of live) if (o.visible) o.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    r.render(scene, camera);
+    scene.matrixWorldAutoUpdate = mw; back();
+    r.autoClear = auto; r.shadowMap.needsUpdate = need;
+    return this.over;
+  }
+  // whether the depth kept can be read: some of a row across the picture must be neither nothing nor everything
+  depthReads(r) {
+    const t = new THREE.WebGLRenderTarget(16, 1, { depthBuffer: false }), px = new Uint8Array(64);
+    this.mSee.uniforms.d.value = this.rt.depthTexture; this.draw(r, this.mSee, t); r.readRenderTargetPixels(t, 0, 0, 16, 1, px); t.dispose();
+    return px.some((v) => v > 128);
+  }
+
   // dt: seconds since the last picture (0: the eye adjusts at once); hold: keep the brightness the
   // last one settled on (the second half of a comparison); eye: 0 leaves the eye out
-  render(r, scene, camera, { dt = 0, hold = false, eye = 1 } = {}) {
+  // keep: 'take' draws all and keeps what does not move (`live`: the scene's own children that do), 'use' draws the live ones
+  // over what was kept
+  render(r, scene, camera, { dt = 0, hold = false, eye = 1, keep = null, live = [] } = {}) {
     const size = this._s ??= new THREE.Vector2(); r.getDrawingBufferSize(size);
     this.setSize(size.x, size.y);
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
+    if (keep && !this.stills) keep = null;
+    if (keep === 'use' && !this.kept) keep = 'take';
+    const main = keep ? this.layers(r, scene, camera, keep, live) : this.rt;
+    if (!keep) { this.kept = false; this.rt.resolveDepthBuffer = this.ao; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); }
     const I = r.info, calls = I.render.calls, tris = I.render.triangles, need = r.shadowMap.needsUpdate, auto = r.autoClear;
     r.shadowMap.needsUpdate = false; r.autoClear = false;
     if (this.ao) {
@@ -144,7 +185,7 @@ export class Post {
       b.t.value = this.aoA.texture; b.step1.value.set(1 / this.aoA.width, 0); this.draw(r, this.mBlur, this.aoB);
       b.t.value = this.aoB.texture; b.step1.value.set(0, 1 / this.aoA.height); this.draw(r, this.mBlur, this.aoA);
     }
-    let src = this.rt;
+    let src = main;
     this.mips.forEach((m, i) => { const u = this.mDown.uniforms; u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); u.first.value = i ? 0 : 1; this.draw(r, this.mDown, m); src = m; });
     const old = this.eye[this.eyeI]; let now = old;
     if (!hold) {
@@ -154,7 +195,7 @@ export class Post {
     }
     for (let i = this.nMips - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); u.big.value = this.mips[i].texture; this.draw(r, this.mUp, this.ups[i]); src = this.ups[i]; }
     const u = this.mEnd.uniforms;
-    u.t.value = this.rt.texture; u.aoT.value = this.ao ? this.aoA.texture : this.white; u.aoK.value = this.ao ? 0.9 : 0;
+    u.t.value = main.texture; u.aoT.value = this.ao ? this.aoA.texture : this.white; u.aoK.value = this.ao ? 0.9 : 0;
     u.glowT.value = src.texture; u.eyeT.value = now.texture; u.eyeK.value = eye;
     u.farT.value = this.mips[Math.min(1, this.nMips - 1)].texture;
     { // (sun: the direction to it and its strength, set by the page; none by night, or behind the camera)

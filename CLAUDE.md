@@ -73,5 +73,6 @@ but much of it is about the campus and is no longer here.
 - Frame rates on a real device: `gatech/?bench` (six views, a table to copy), `?bench=parts`, `?fps=1` (`shared/app/fps.js`).
 - Graphics memory on a phone is the limit (an iPhone lost the picture at about 440 MB, 25 December 2026; now about 310): the ground's maps cover 2,550 m,
   far buildings carry no trim (`fineOf`), some textures are halved. A lost picture loads again by itself (`onLost`, `shell.js`).
-- The owner's iPhone slows its graphics to a third after some half a minute of full work (27 ms a frame to 100, 25 December 2026; guidebook 8.9): a phone draws
-  30 frames a second at rest, at 1.75 pixels and 2 samples. That was not enough (it slowed after 15 s, the script too, and a 20 s rest cured it: a limit on sustained work, not heat): `?bench=hold` finds what it keeps up.
+- The owner's iPhone slows itself to a third after 10-25 s of any drawing, however little (27 ms a frame to 85-100, 25 December 2026). So on a phone a picture
+  that stands still is kept and only what moves is drawn over it (`keepStill`, `movers` in `main.js`; `layers` in `post.js`): anything new that moves goes in `movers()`,
+  anything that changes the rest in `keepStill`'s key. At rest 30 a second; turned while slowed, drawn smaller. `?stills=0` turns it off; `?bench=hold` tests it.

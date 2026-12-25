@@ -279,7 +279,7 @@ class TheFlats extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ breeze: CROWD.uBreeze, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ breeze: CROWD.uSway, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
@@ -526,7 +526,8 @@ class TheFlats extends SpotApp {
     // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
     if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar);
     MOVE.uTime.value += dt;
-    if (!this.reducedMotion.matches) CROWD.uBreeze.value += dt;
+    // (uSway: the breeze of what is kept while the picture stands still, keepStill: it waits with it)
+    if (!this.reducedMotion.matches) { CROWD.uBreeze.value += dt; if (!this.keeping) CROWD.uSway.value += dt; }
     if (this.people?.visible) this.humans?.update(MOVE.uTime.value, this.clock?.year ?? 2026, LOD.uEye.value);
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.govern();
@@ -537,6 +538,34 @@ class TheFlats extends SpotApp {
     this.syncLighting();
     this.explore?.update(dt);
     this.game?.update(dt);
+  }
+
+  // On a phone a picture that stands still is kept, and only what moves is drawn over it (post.js, layers): the owner's iPhone
+  // slows itself to a third some 15 s into any drawing, however little, and all of the picture then took 83 ms. While it is
+  // turned on a phone so slowed, it is drawn smaller; sharp again as soon as it stands. ?stills=0 turns both off
+  // (from the field and the stands the walkers on the streets are behind the stands: kept with what stands still)
+  movers() { const w = this.explore?.where; return [w === 'field' || w === 'stands' ? null : this.people, w === 'field' ? null : this.traffic, this.humans?.group, this.crowd?.group, this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group].filter(Boolean); }
+  keepStill() {
+    if (!this.coarse || !this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
+    const K = this._keep ??= { cam: new Float64Array(32), key: '', same: 0, last: 0, taken: 0, n: 0, sum: 0, slow: 0 }, now = performance.now(), gap = now - K.last, c = this.camera;
+    K.last = now; c.updateMatrixWorld();
+    const far = this.state.mode === 'orbit' ? c.position.distanceTo(this.controls.target) : 1, was = K.cam, S = this.sky, h = S.horizon;
+    const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, h?.r, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
+    let calm = !this.fly;
+    for (let i = 0; i < 16 && calm; i++) calm = Math.abs(c.matrixWorld.elements[i] - was[i]) < (i > 11 ? 1e-4 * far : 1e-4) && Math.abs(c.projectionMatrix.elements[i] - was[16 + i]) < 1e-4;
+    const same = calm && key === K.key && !this.busy() && !(this.skyvis?.step >= 0);
+    K.calm = calm ? (K.calm || 0) + 1 : 0;
+    if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
+    if (K.same < 6) {
+      if (this.post.scale === 1 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
+      this.post.scale = now < K.slow && K.calm < 3 ? 0.62 : 1;
+      return null;
+    }
+    this.post.scale = 1; K.n = K.sum = 0;
+    // (the crowd painted on the far stands rises and sits: once each, not six pictures)
+    const joy = Math.round(CROWD.uJoy.value * 3);
+    if (K.same === 6 || now - K.taken > (joy !== K.joy ? 500 : 8000)) { K.taken = now; K.joy = joy; return 'take'; }
+    return 'use';
   }
 
   // the address says where one is, before the page loads again (shell.js, onLost)
@@ -590,7 +619,7 @@ class TheFlats extends SpotApp {
     if (G.t < 3) return;
     const fps = G.n / G.t;
     G.t = 0; G.n = 0;
-    if (fps < 18 && G.level < 4) {
+    if (fps < (this.coarse ? 12 : 18) && G.level < 4) {
       this.lighten(G);
       try { sessionStorage.setItem('flats-gov', String(G.level)); } catch (e) { /* ignore */ }
     }

@@ -7,8 +7,8 @@
 //             seconds and is measured for five; then a table to copy. ?bench=3 measures only the
 //             third. While it runs the page does not lighten itself, so two runs compare.
 //   ?bench=foot   the same as ?bench=parts, on foot alone
-//   ?bench=hold   how much work the device keeps up: the first view drawn in several lighter ways, each
-//             held for 35 s or until the device slows itself, with a rest between.
+//   ?bench=hold   how much work the device keeps up: three views left alone and one turning, 40 s
+//             each with a rest between; held: never under 24 pictures a second.
 //   ?bench=parts  what each part of the picture costs: two views timed whole and with one part
 //             left out at a time (the site's benchParts).
 //
@@ -183,32 +183,25 @@ async function soak(app) {
 }
 
 async function hold(app) {
-  const v = app.cfg.bench?.[0], el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
-  const all = app.benchParts?.() || [], part = (...names) => all.filter((p) => names.includes(p.name)), lines = [], rows = [];
-  const trials = [
-    { name: '30 a second, as it is', cap: 29 },
-    { name: '20 a second', cap: 46 },
-    { name: '15 a second', cap: 62 },
-    { name: '30, no shadows, soft picture', cap: 29, off: part('shadows', 'two thirds of the pixels', 'smooth edges') },
-    { name: '30, few things round it', cap: 29, off: part('trees', 'parked cars', 'lamp posts', 'traffic', 'players and people', 'buildings') },
-    { name: '30, being turned by hand', cap: 29, hand: true },
+  const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
+  const lines = [], rows = [];
+  const views = app.cfg.bench, trials = [
+    { name: 'Opening view, left alone', v: views[0] }, { name: 'Opening view, turning', v: views[0], turn: true },
+    { name: 'On the field, left alone', v: views[1] }, { name: 'A seat, left alone', v: views[2] },
   ];
-  await wait(1500); await setView(app, v);
+  await wait(1500);
   for (const [i, t] of trials.entries()) {
-    if (i) { app.rest = true; for (let s = 15; s > 0; s--) { el.textContent = `Test ${i + 1} of ${trials.length} in ${s} s${t.hand ? ': then keep turning the stadium slowly with a finger' : ''}`; await wait(1000); } app.rest = false; }
-    for (const p of t.off || []) p.set(true);
-    app.capMs = t.cap;
-    await wait(1500);
-    let first = 0, slow = 0; const got = [];
-    for (let s = 0; s < 35 && slow < 2 && !app.lost; s += 5) {
-      el.textContent = `Test ${i + 1} of ${trials.length}: ${t.name}${t.hand ? '. Keep turning it slowly with a finger' : ''} … ${s} of 35 s`;
-      const r = await record(app, 5000, 4);
-      first ||= r.js; got.push(r); slow = r.js > first * 1.7 || r.fps < 0.7 * 1000 / (t.cap + 4) ? slow + 1 : 0;
-    }
-    for (const p of t.off || []) p.set(false);
-    app.capMs = 29;
-    rows.push({ name: t.name, held: !slow, got });
-    lines.push(`${t.name.padEnd(29)} ${slow ? 'SLOWED' : 'held  '} · each 5 s: ${got.map((r) => `${r.fps.toFixed(0)}/${ms(r.js)}`).join('  ')}`);
+    if (i) { app.rest = true; for (let s = 10; s > 0; s--) { el.textContent = `Test ${i + 1} of ${trials.length} in ${s} s`; await wait(1000); } app.rest = false; }
+    await setView(app, t.v); await wait(1500);
+    let on = !!t.turn, last = performance.now(); const up = new THREE.Vector3(0, 1, 0);
+    const turn = () => { if (!on) return; const now = performance.now(), T = app.controls.target; app.camera.position.sub(T).applyAxisAngle(up, (now - last) * 1e-4).add(T); last = now; requestAnimationFrame(turn); };
+    turn();
+    const got = [];
+    for (let s = 0; s < 40 && !app.lost; s += 5) { el.textContent = `Test ${i + 1} of ${trials.length}: ${t.name} … ${s} of 40 s`; got.push(await record(app, 5000, 4)); }
+    on = false;
+    const low = Math.min(...got.map((r) => r.fps)), held = low >= 24;
+    rows.push({ name: t.name, held, got });
+    lines.push(`${t.name.padEnd(25)} ${held ? 'held  ' : 'SLOWED'} · each 5 s: ${got.map((r) => `${r.fps.toFixed(0)}/${ms(r.js)}`).join('  ')}`);
     if (app.lost) { lines.push('the browser took the graphics back here'); break; }
   }
   el.remove();
