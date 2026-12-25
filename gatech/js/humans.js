@@ -68,11 +68,13 @@ export function shape(piece, lod) {
 
 // ---- drawing
 const uT = { value: 0 };
+// what those who watch (a 2 among a figure's flags) have their eyes on: a place, and how much (0: nothing)
+export const WATCH = { value: new THREE.Vector4(0, 0, 0, 0) };
 let mats = null;
 function vertexHead() {
   const d = data, id = (k) => d.pose[k], jm = d.head.sexes.m.joints, jf = d.head.sexes.f.joints, f = (x) => x.toFixed(4);
   return `
-uniform highp sampler2D uBones; uniform float uT;
+uniform highp sampler2D uBones; uniform float uT; uniform vec4 uWatch;
 attribute vec4 aBone, aWgt, iPose; attribute vec3 iGait;
 vec4 hA, hB, hC;
 void row(float r, float k) {
@@ -91,6 +93,13 @@ void human(inout vec3 p, inout vec3 n) {
   if (reg > ${HAIR - 0.5} && reg < ${HAIR + 0.5} && mod(fl, 2.0) > 0.5) { float over = max(smoothstep(-0.03, 0.10, p.y - J.z + 0.12 * (0.1 - p.z)), smoothstep(0.12, 0.2, p.z) * smoothstep(-0.32, -0.2, p.y - J.z)); vec3 c = vec3(0.0, J.z - 0.05, ${f(jm.hat[1])}); p = mix(p, c + (p - c) * vec3(0.80, 0.72, 0.80), over); }
   float hw = 0.0; for (int i = 0; i < 3; i++) { float b = aBone[i]; hw += b > 3.5 && b < 4.5 ? aWgt[i] : b > 2.5 && b < 3.5 ? aWgt[i] * 0.4 : 0.0; }
   float yaw = 0.34 * (s2 - 0.5) + 0.22 * sin(uT * (0.23 + 0.2 * s2) + sd * 6.2831853), nod = 0.05 + 0.10 * (s3 - 0.3) + 0.03 * sin(uT * 0.9 + s3 * 20.0) * (1.0 - iGait.y);
+  #ifdef USE_INSTANCING
+  if (mod(floor(fl / 2.0), 2.0) > 0.5 && uWatch.w > 0.0) {
+    // (now and then one turns to a neighbour instead)
+    vec3 to = uWatch.xyz - instanceMatrix[3].xyz, fx = instanceMatrix[2].xyz, sx = instanceMatrix[0].xyz; float talk = smoothstep(0.55, 0.75, sin(uT * (0.11 + 0.1 * s3) + s2 * 40.0));
+    yaw = mix(clamp(atan(dot(to, sx), dot(to, fx)), -0.95, 0.95) * uWatch.w + (s2 - 0.5) * 0.25, s3 < 0.5 ? -1.0 : 1.0, talk * step(0.45, s2)); nod = mix(0.16, 0.05, s3) + 0.05 * sin(uT * 0.7 + s3 * 20.0);
+  }
+  #endif
   if (hw > 0.0) {
     float a = yaw * hw, c = cos(a), s = sin(a), b = nod * hw, cb = cos(b), sb = sin(b); vec3 q = p - vec3(0.0, J.x, J.y);
     q.yz = vec2(cb * q.y - sb * q.z, sb * q.y + cb * q.z); n.yz = vec2(cb * n.y - sb * n.z, sb * n.y + cb * n.z);
@@ -99,11 +108,11 @@ void human(inout vec3 p, inout vec3 n) {
   // walking (iGait: how far through a stride, 1; ${d.ride} on: through a turn of the pedals), or one of two
   // poses, shifted between (iGait.z below nothing: quickly, a clap or a cheer, by fits)
   float o = base * ${d.each}.0, w = iGait.y, fr = fract(iGait.x) * 16.0, a0 = floor(fr), a1 = mod(a0 + 1.0, 16.0), k = fr - a0;
-  float kAB = iPose.y == iPose.x ? 0.0 : iGait.z < -0.5 ? smoothstep(-0.5, 0.5, sin(-iGait.z * (0.9 + 0.2 * sd) * uT + sd * 40.0)) * smoothstep(-0.3, 0.1, sin(0.5 * uT + sd * 17.0)) : smoothstep(0.35, 0.8, sin(0.42 * uT + sd * 6.2831853));
+  float kAB = iPose.y == iPose.x ? 0.0 : iGait.z > 0.5 && w < 0.5 ? clamp(iGait.z - 1.0, 0.0, 1.0) : iGait.z < -0.5 ? smoothstep(-0.5, 0.5, sin(-iGait.z * (0.9 + 0.2 * sd) * uT + sd * 40.0)) * smoothstep(-0.3, 0.1, sin(0.5 * uT + sd * 17.0)) : smoothstep(0.35, 0.8, sin(0.42 * uT + sd * 6.2831853));
   if (w > 0.5) o += iGait.z;
   row(o + ${id('walk00')}.0 + a0, w * (1.0 - k)); row(o + ${id('walk00')}.0 + a1, w * k);
   row(o + iPose.x, (1.0 - w) * (1.0 - kAB)); row(o + iPose.y, (1.0 - w) * kAB);
-  if (reg > ${CUP - 0.5} && reg < ${CUP + 0.5}) { hA = hB = hC = vec4(0.0); }
+  if (reg > ${CUP - 0.5} && reg < ${CUP + 0.5} && abs(iPose.x - ${id('drink')}.0) > 0.5 && abs(iPose.x - ${id('standDrink')}.0) > 0.5) { hA = hB = hC = vec4(0.0); }
   n = vec3(dot(hA.xyz, n), dot(hB.xyz, n), dot(hC.xyz, n)); vec4 v = vec4(p, 1.0); p = vec3(dot(hA, v), dot(hB, v), dot(hC, v));
   float up = clamp((p.y + 2.93) / 5.0, 0.0, 1.0) * (1.0 - w); p.x += up * 0.05 * sin(uT * (0.5 + 0.4 * sd) + sd * 6.2831853);
 }
@@ -111,12 +120,12 @@ void human(inout vec3 p, inout vec3 n) {
 }
 function materials() {
   if (mats) return mats;
-  const d = data, vh = vertexHead(), uni = (sh) => { sh.uniforms.uBones = { value: d.bones }; sh.uniforms.uT = uT; };
+  const d = data, vh = vertexHead(), uni = (sh) => { sh.uniforms.uBones = { value: d.bones }; sh.uniforms.uT = uT; sh.uniforms.uWatch = WATCH; };
   const look = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, map: d.color, normalMap: d.normal, side: THREE.DoubleSide, alphaTest: 0.42, normalScale: new THREE.Vector2(0.9, 0.9) });
   look.onBeforeCompile = (sh) => {
     uni(sh);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu;\n' + vh)
+      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;\n' + vh)
       .replace('#include <beginnormal_vertex>', `
         vec3 hp = position, objectNormal = normal; float reg = aBone.w, fl0 = mod(iPose.z, 8.0), sd0 = iPose.w;
         human(hp, objectNormal);
@@ -126,22 +135,51 @@ function materials() {
         float early = floor(fl0 / 4.0), sh1 = fract(sd0 * 31.7);
         vec3 shoe = early > 0.5 ? mix(vec3(0.030, 0.018, 0.012), vec3(0.11, 0.045, 0.02), sh1) : sh1 < 0.42 ? vec3(0.55, 0.55, 0.53) : sh1 < 0.66 ? vec3(0.035) : sh1 < 0.86 ? vec3(0.16, 0.17, 0.19) : vec3(0.09, 0.05, 0.03);
         vTint = reg < 0.5 ? vec4(iA * 2.0, 0.93) : reg < 1.5 ? vec4(skin * 2.0, 0.56) : reg < 2.5 ? vec4(iA * 2.0, 0.9) : reg < 3.5 ? vec4(iC * 2.0, 0.92) : reg < 4.5 ? vec4(iA * 2.0, 0.5) : reg < 5.5 ? vec4(vec3(1.0), 0.6) : reg < 6.5 ? vec4(1.0) : reg < 7.5 ? vec4(shoe * 2.0, 0.5) : vec4(vec3(0.05, 0.05, 0.07), 0.6);
-        vHu = vec4(aWgt.w, reg, 0.0, 0.0);`)
+        vHu = vec4(aWgt.w, reg, 0.0, 0.0);
+        // a spectator's own (crowd.js, by iGait.x): the pattern of the cloth, a beard, dark glasses; placed on the resting figure
+        bool her = iPose.z > 7.5; vWear = mod(floor(fl0 / 2.0), 2.0) > 0.5 && iGait.y < 0.5 ? vec3(mod(iGait.x, 10.0), floor(iGait.x / 10.0), sd0) : vec3(0.0);
+        vRest = vec3(position.x, reg > 0.5 && reg < 1.5 || reg > 4.5 && reg < 5.5 ? position.y - (her ? ${(d.head.sexes.f.joints.head[1] + 0.10).toFixed(4)} : ${(d.head.sexes.m.joints.head[1] + 0.131).toFixed(4)}) : her ? (position.y - ${d.head.sexes.f.joints.chest[1].toFixed(4)}) * 1.163 : position.y - ${d.head.sexes.m.joints.chest[1].toFixed(4)}, position.z);`)
       .replace('#include <begin_vertex>', 'vec3 transformed = hp;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTint; varying vec4 vHu;')
-      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a : 1.0);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vTint.w;')
+      .replace('#include <common>', `#include <common>
+varying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;
+float hBit(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233 + vWear.z * 91.7) * 43758.5453); }
+void wear(inout vec3 c, inout float r) {
+  float reg = vHu.y; vec3 q = vRest;
+  if (reg < 0.5) {
+    float k = vWear.x; if (k < 0.5) return;
+    vec3 on = dot(vTint.rgb, vec3(0.33)) > 0.42 ? (vWear.z < 0.6 ? vec3(0.02, 0.035, 0.09) : vWear.z < 0.8 ? vec3(0.42, 0.30, 0.10) : vec3(0.3, 0.03, 0.04)) : vWear.z < 0.5 ? vec3(0.62) : vec3(0.52, 0.38, 0.14);
+    if (k < 1.5) {
+      // lettering across the chest or the back, no word of it to be read
+      float line = floor((q.y - 0.36) / 0.17), v = fract((q.y - 0.36) / 0.17), wide = 0.36 - 0.1 * line * vWear.z;
+      if (line > -0.5 && line < (vWear.z < 0.5 ? 1.5 : 0.5) && v < 0.72 && abs(q.x) < wide && (q.z > 0.1 || vWear.z > 0.72)) { float u = q.x * 13.0; if (fract(u) < 0.74 && !(fract(u) > 0.24 && fract(u) < 0.5 && hBit(floor(u), line + floor(v * 3.0)) > 0.45)) c = mix(c, on, 0.9); }
+    } else if (k < 2.5) c = mix(c, on, 0.85 * step(0.62, fract(q.y * (3.2 + 3.0 * vWear.z))));
+    else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); vec3 o2 = dot(vTint.rgb, vec3(0.33)) > 0.42 ? c * vec3(0.42, 0.45, 0.55) : c * 1.7 + 0.015; c = mix(c, o2, 0.3 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
+    else c = mix(c, c * 1.5 + 0.02, step(0.86, fract(q.x * 9.0)) * 0.6);
+  } else if ((reg < 1.5 || reg > 4.5 && reg < 5.5) && q.y > -0.36 && q.z > 0.0) {
+    if (vWear.y > 1.5) {
+      // dark glasses, or a pair of rims
+      vec2 e = vec2((abs(q.x) - 0.124) / 0.082, (q.y + 0.012) / 0.05); float l = dot(e * e, e * e); bool rim = q.y > 0.004 && q.y < 0.018;
+      if (q.z > 0.25 && (l < 1.0 || abs(q.x) < 0.05 && rim)) { bool dark = vWear.z > 0.3; if (dark || l > 0.42 && l < 1.0) { c = dark ? mix(vec3(0.03, 0.028, 0.03), c, 0.06) : c * 0.25; r = 0.12; } } else if (rim && abs(q.x) > 0.2) c *= 0.3;
+    }
+    if (mod(vWear.y, 2.0) > 0.5 && reg < 1.5) {
+      float b = smoothstep(-0.09, -0.15, q.y - 0.55 * max(0.0, 0.42 - q.z)) * smoothstep(0.02, 0.12, q.z); b *= 1.0 - 0.8 * smoothstep(0.115, 0.07, abs(q.x)) * smoothstep(0.045, 0.02, abs(q.y + 0.232));
+      c = mix(c, c * vec3(0.3, 0.25, 0.22), b * (0.55 + 0.45 * fract(vWear.z * 7.7)));
+    }
+  }
+}`)
+      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a * 1.4 : 1.0); float worn = vTint.w; wear(diffuseColor.rgb, worn);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = worn;')
       // (hair is shaded as one rounded mass from either side; skin and hair have no cloth folds)
       .replace('#include <normal_fragment_maps>', `if (vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5}) normal = normalize(vNormal); else if (vHu.y < 0.5 || (vHu.y > 1.5 && vHu.y < 3.5)) {\n#include <normal_fragment_maps>\n}`)
       // how much sky the spot sees past the rest of the figure: under the chin, the arms, a hat's brim
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-2';
+  look.customProgramCacheKey = () => 'gt-human-5';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
-  depth.customProgramCacheKey = () => 'gt-human-depth-2';
+  depth.customProgramCacheKey = () => 'gt-human-depth-3';
   // a rucksack, its pocket and straps: worn, so placed with its bearer (metres)
   const bag = new THREE.MeshStandardMaterial({ roughness: 0.9 });
   // the soft dark under each one, where no shadow map shows it (a phone's comes twice a second)
@@ -152,6 +190,39 @@ function materials() {
   };
   blob.customProgramCacheKey = () => 'gt-human-blob-1';
   return (mats = { look, depth, bag, blob });
+}
+// The same figures as masks, for the crowd's small pictures (crowd.js): how much of each spot is cloth, skin and trousers, and
+// how much is covered at all; then which way it faces, its detail and shade, and what is white or painted. The rest is hair or hat.
+let mask = null;
+export function maskMaterial() {
+  const d = data;
+  return mask ??= new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, side: THREE.DoubleSide, toneMapped: false, uniforms: { uBones: { value: d.bones }, uT: { value: 0 }, uWatch: { value: new THREE.Vector4() }, map: { value: d.color }, uProp: { value: 0 } },
+    vertexShader: vertexHead() + `
+      attribute vec3 iB; varying vec2 vUv; varying vec3 vN; varying vec2 vHu; varying vec2 vBox;
+      void main() { vec3 p = position, n = normal; human(p, n); vUv = uv; vHu = vec2(aWgt.w, aBone.w); mat4 m = instanceMatrix; vN = mat3(m) * n; vec4 at = m * vec4(p, 1.0); vBox = at.xy - iB.xy; gl_Position = projectionMatrix * modelViewMatrix * at; }`,
+    fragmentShader: `
+      layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; varying vec2 vUv; varying vec3 vN; varying vec2 vHu; varying vec2 vBox; uniform sampler2D map;
+      void main() {
+        if (vBox.x < 0.02 || vBox.x > 0.98 || vBox.y < 0.02 || vBox.y > 1.48) discard;   // (its own picture only)
+        vec4 tx = texture2D(map, vUv); float r = vHu.y; if (r > 3.5 && r < 4.5 && tx.a < 0.42) discard;
+        vec3 n = normalize(vN); if (n.z < 0.0) n = -n;
+        float l = dot(tx.rgb, vec3(0.2126, 0.7152, 0.0722)), ao = clamp(vHu.x * 1.12, 0.0, 1.0);
+        vec3 w = r < 0.5 ? vec3(1.0, 0.0, 0.0) : r < 1.5 ? vec3(0.0, 1.0, 0.0) : r < 2.5 ? vec3(0.0) : r < 3.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0);
+        float white = r > 4.5 && r < 6.5 ? 1.0 : r > 6.5 ? 1.0 : 0.0; if (r > 6.5) l = r > 7.5 ? 0.03 : 0.06;
+        o0 = vec4(w, 1.0); o1 = vec4(n.xy * 0.5 + 0.5, clamp(l * (white > 0.5 ? 0.5 : 1.0) * mix(0.4, 1.0, ao), 0.0, 1.0), white);
+      }` });
+}
+/** Where a hand is in a pose (in the figure's feet, its hips at nothing): a matrix that carries the resting hand there. */
+export function handIn(sex, pose, side, out = new THREE.Matrix4()) {
+  const d = data, W = d.head.bones.length * 3, px = d.bones.image.data, b = d.head.bones.findIndex((q) => (q.name || q) === 'hand' + side), o = ((sex === 'f' ? d.each : 0) + d.pose[pose]) * W * 4 + b * 12, e = (i) => px[o + i];
+  const J = d.head.sexes[sex].joints, p = J['p' + side];
+  return out.set(e(0), e(1), e(2), e(3), e(4), e(5), e(6), e(7), e(8), e(9), e(10), e(11), 0, 0, 0, 1).multiply(new THREE.Matrix4().makeTranslation(p[0], p[1], p[2]));
+}
+/** How far a figure has gone over to its second pose just now (the shader's kAB for a quick shift, `g` as its iGait.z). */
+export function shifted(sd, g) {
+  const t = uT.value, st = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  return g < -0.5 ? st(-0.5, 0.5, Math.sin(-g * (0.9 + 0.2 * sd) * t + sd * 40)) * st(-0.3, 0.1, Math.sin(0.5 * t + sd * 17)) : st(0.35, 0.8, Math.sin(0.42 * t + sd * 6.2831853));
 }
 function bagGeometry() {
   // a rounded box: a sphere's points pushed out to a box's faces

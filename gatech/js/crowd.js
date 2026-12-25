@@ -1,47 +1,90 @@
 // The crowd in the stands on game day (guidebook 5.37). One spectator to a seat, for every stand
 // there has been: the seats are read off the stand's own steps (stadium.js: aRow, aAlong, aPlan), by
 // the rule its shader paints them with, so a figure and the painted one it stands for are the same.
-// By distance from the camera: real bodies (humans.js), the same bodies cut down to 500 triangles
-// (data/people/more.bin), a figure of 56, and beyond those the paint. What they wear goes by the
-// year, by rule: suits and hats before the war, white shirts and jackets after it, the school's
-// gold, white and navy since. Reported Grant Field crowds scale the default fill where available.
+// Near the camera real bodies (humans.js), full and then cut down; beyond them, as far as one sees, a small
+// picture each of those same bodies, taken from eight sides and two heights when game day begins (Shots, below) and
+// lit and dressed one by one as they are drawn; paint only until the figures' files are in, or if they never are.
+// What they wear goes by the year, by rule, in tones judged from the photographs named beside them. The
+// share of seats taken is the reported crowds' (data/grantAttendance.js). What they hold is of the time, and generic:
+// no picture was followed for any one of them.
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
 import { occupancy } from './data/grantAttendance.js';
 import { CROWD } from './stadium.js';
-import { Pools, peopleData, loadHumans, FT } from './humans.js';
+import { Pools, peopleData, loadHumans, maskMaterial, handIn, shifted, WATCH, FT } from './humans.js';
 
-const V = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };   // (linear)
-// [share, colour], the shares running up to 1
+const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+// Sixteen coats, shirts and dresses, as many of each as there were (tones by eye):
 const TOPS = [
-  [1970, [[0.42, '#b09c5c'], [0.68, '#dcdad2'], [0.88, '#12284a'], [0.95, '#6f7378'], [1, '#4f7fa6']]],
-  [1946, [[0.40, '#dcd9cd'], [0.55, '#5a5f68'], [0.70, '#6e5842'], [0.82, '#26324a'], [0.91, '#b09c5c'], [1, '#a9bccf']]],
-  [0, [[0.22, '#dad5c6'], [0.42, '#3e4149'], [0.60, '#55422f'], [0.76, '#28324a'], [0.90, '#77736a'], [1, '#8f7d60']]],
+  // gold, white and navy above all, with whatever else was in the wardrobe (cm_4ccc 2008, cm_0584 2007, cm_35f7 2018, cm_d6dc 2025)
+  [2003, ['#c9a660', '#d9c698', '#bfa470', '#e3d6b2', '#3a4460', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1a2238', '#20283c', '#151c2e', '#26272c', '#85888e', '#8e9aa2', '#6b4a46']],
+  [1985, ['#c8a254', '#bf9d66', '#dcc79a', '#e2e0d8', '#e6e4dc', '#d8d6ce', '#dcd6c2', '#cdd6de', '#1f2a46', '#283553', '#1a2338', '#8c9096', '#6f87a2', '#94453e', '#4f6152', '#2b2a2c']],
+  [1968, ['#c6a25a', '#d0b888', '#ae8f58', '#e0dcce', '#e4e0d4', '#d6d2c4', '#dcd8cc', '#b8c6d2', '#8c6f54', '#5e4a3a', '#2a3346', '#23272f', '#8e4a3e', '#5d6e58', '#768ba4', '#7d7a74']],
+  // light shirts and coats, dark suits among them (AJC negatives 14020 and 14085, 1962; Lane Brothers 1858, 1947)
+  [1946, ['#dedbd0', '#e4e1d6', '#d6d2c4', '#dcd8ca', '#cfcaba', '#c0ccd6', '#d8c9a0', '#2c3038', '#383c44', '#22283a', '#54432f', '#5e6068', '#8a7c66', '#74695a', '#8a3a34', '#4c5a50']],
+  // overcoats and suits, near black in the prints, a white shirt here and there (AJC 12661 and 12670, 1939; Lane 1853, 1945)
+  [1920, ['#25272d', '#2c2f36', '#33363e', '#20222a', '#2a2622', '#3b3026', '#4a3b2c', '#1e2538', '#252e46', '#4c5058', '#5e6066', '#6c5d48', '#857658', '#d8d4c6', '#dedacc', '#cfc9b8']],
+  // (light shirts among the dark coats: VA479 and VA481, about 1914)
+  [0, ['#26272c', '#2f3036', '#1f2026', '#2c2722', '#3e3226', '#4c3d2e', '#22283a', '#54565c', '#6a5c48', '#857658', '#dcd8ca', '#e0dcce', '#d4cfbe', '#dad5c6', '#cfc9b8', '#b8b09c']],
 ];
-const LEGS = [[1970, [[0.5, '#2c3d58'], [0.8, '#9c8a66'], [1, '#22242a']]], [0, [[0.4, '#3e4149'], [0.7, '#5d4b38'], [1, '#26324a']]]];
-const SKINS = [[0.3, '#c99c7c'], [0.6, '#ab7a5a'], [0.8, '#7a5038'], [1, '#54362a']];
-const HAIR = [[0.34, '#241a14'], [0.62, '#4a3220'], [0.84, '#16120f'], [0.93, '#8a7048'], [1, '#8c8a86']];
-const CAPS = [[0.45, '#b09c5c'], [0.8, '#12284a'], [1, '#dcdad2']], FELTS = [[0.35, '#b59a62'], [0.7, '#42444a'], [1, '#4a3322']];
-const choose = (list, h) => V((list.find(([s]) => h < s) || list[list.length - 1])[1]);
+const LEGS = [[2003, ['#26334d', '#3a4a66', '#a08e68', '#8f7d5c', '#22242a', '#55585e', '#b8ab8c', '#1c2436']], [1968, ['#33486a', '#2c3d58', '#4a6184', '#9c8a66', '#7d6b4c', '#22242a', '#5a5248', '#c4bca6']], [1946, ['#3e4149', '#55585f', '#5d4b38', '#8c7d62', '#26324a', '#2a2c32', '#a3977c', '#6e6a62']], [0, ['#2c2e34', '#3a3c42', '#26282e', '#4a3d2e', '#26304a', '#33302c', '#55524c', '#6a5e4a']]];
+// (before 1963 the photographs of these stands show next to nobody of the last tones)
+const SKINS = ['#d2a586', '#c99c7c', '#bd8c6a', '#c69a7e', '#b58260', '#a4714f', '#7a5038', '#54362a'], SKINS0 = ['#d2a586', '#c99c7c', '#bd8c6a', '#c69a7e', '#cda084', '#c4957a', '#b98a6c', '#d0a68c'];
+const HAIR = ['#241a14', '#2e2018', '#4a3220', '#5a3e28', '#16120f', '#1c1613', '#8a7048', '#96938e'];
+const FELTS = ['#b59a62', '#c0a878', '#42444a', '#35373c', '#4a3322', '#5c4632', '#6e6a62', '#2a2b30'], CAPS = ['#c09a55', '#cba968', '#12284a', '#16264a', '#e0ded6', '#d8d6ce', '#24262c', '#8c3a34'];
 const era = (sets, y) => sets.find(([from]) => y >= from)[1];
-const hatted = (y) => (y < 1946 ? 0.78 : y < 1960 ? 0.3 : y < 1975 ? 0.06 : 0.24);
-const glPick = (list, h) => list.slice(0, -1).map(([s, c]) => `${h} < ${s.toFixed(3)} ? vec3(${V(c).map((v) => v.toFixed(4))}) : `).join('') + `vec3(${V(list[list.length - 1][1]).map((v) => v.toFixed(4))})`;
-const glEra = (sets, h) => sets.slice(0, -1).map(([from, l]) => `uYear >= ${from}.0 ? (${glPick(l, h)}) : `).join('') + `(${glPick(sets[sets.length - 1][1], h)})`;
-// (the same look for the painted figures, stadium.js, and those here; h: four numbers of the seat's own)
+const hatted = (y) => (y < 1946 ? 0.72 : y < 1960 ? 0.34 : y < 1975 ? 0.12 : 0.34);
+// Blocks of one colour, only where a photograph taken here in that year shows them: [x0, z0, x1, z1], heights over the field, colour,
+// the share of the seats there that wear it, thinning out at the edges. (the last of a year: those scattered through the rest)
+const BLOCKS = {
+  // Georgia, in red: the south-east corner, the south end of the west deck, and scattered over the rest (cm_3254, cm_0584)
+  2007: [[60, 50, 128, 82, 14, 60, '#a8242c', 0.72], [195, 60, 262, 130, -2, 60, '#a8242c', 0.6], [120, 88, 195, 130, -2, 30, '#a8242c', 0.3], [60, -130, 320, 160, -2, 60, '#a8242c', 0.07]],
+  // Clemson, in orange, 22 September: the north deck, most of all its east end, and the east stand; the lower north stand in white and gold (cm_35f7)
+  2018: [[176, -140, 240, -62, 14, 60, '#cf6430', 0.52], [120, -140, 176, -62, 14, 60, '#cf6430', 0.3], [205, -60, 262, 60, -2, 14, '#cf6430', 0.32], [168, -100, 186, -50, -2, 11, '#e9e7e0', 0.85], [60, -130, 320, 160, -2, 60, '#cf6430', 0.08]],
+  // the white-out of 24 October (evidence/grant-field/game-day.md)
+  2015: [[60, -140, 320, 160, -2, 60, '#e6e4de', 0.62]],
+  // Virginia Tech, in maroon, round the south-east corner from where the picture was taken (cm_d6dc)
+  2025: [[196, 56, 262, 130, -2, 13, '#5c1c30', 0.55], [60, -130, 320, 160, -2, 60, '#5c1c30', 0.05]],
+};
+const NB = 5, arr = (n) => ({ value: Array.from({ length: n }, () => new THREE.Vector3()) });
+// what the painted figures (stadium.js) and those here are dressed by; filled for the year by `dress`
+export const LOOKS = { uTop: arr(16), uLeg: arr(8), uSkinC: arr(8), uHairC: arr(8), uHatC: arr(8), uHatK: { value: 0 }, uBlock: { value: Array.from({ length: NB }, () => new THREE.Vector4()) }, uBlockY: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, uBlockC: arr(NB) };
+let dressed = null;
+function dress(year, gy) {
+  const y = Math.floor(year); if (dressed === y + ':' + gy) return; dressed = y + ':' + gy;
+  const put = (u, l) => l.forEach((h, i) => u.value[i].set(...lin(h)));
+  put(LOOKS.uTop, era(TOPS, y)); put(LOOKS.uLeg, era(LEGS, y)); put(LOOKS.uSkinC, y < 1963 ? SKINS0 : SKINS); put(LOOKS.uHairC, HAIR); put(LOOKS.uHatC, y < 1960 ? FELTS : CAPS); LOOKS.uHatK.value = hatted(y);
+  for (let i = 0; i < NB; i++) { const b = BLOCKS[y]?.[i]; LOOKS.uBlockY.value[i].set(b ? gy + b[4] : 0, b ? gy + b[5] : 0, b ? b[7] : 0); if (b) { LOOKS.uBlock.value[i].set(b[0], b[1], b[2], b[3]); LOOKS.uBlockC.value[i].set(...lin(b[6])); } }
+}
+// (h: four numbers of the seat's own, p: where it is)
 export const LOOK = /* glsl */`
-  float fanHat() { return uYear < 1946.0 ? 0.78 : uYear < 1960.0 ? 0.3 : uYear < 1975.0 ? 0.06 : 0.24; }
-  vec3 fanTop(vec4 h) { return (${glEra(TOPS, 'h.x')}) * (0.85 + 0.25 * h.w); }
-  vec3 fanLegs(vec4 h) { return uYear < 1946.0 && h.x > 0.22 ? fanTop(h) : (${glEra(LEGS, 'h.y')}); }
-  vec3 fanSkin(vec4 h) { return ${glPick(SKINS, 'h.y')}; }
-  vec3 fanHair(vec4 h) { return ${glPick(HAIR, 'h.z')}; }
-  vec3 fanCap(vec4 h) { float k = h.w / fanHat(); return uYear < 1960.0 ? (${glPick(FELTS, 'k')}) : (${glPick(CAPS, 'k')}); }`;
+  uniform vec3 uTop[16], uLeg[8], uSkinC[8], uHairC[8], uHatC[8], uBlockY[${NB}], uBlockC[${NB}]; uniform vec4 uBlock[${NB}]; uniform float uHatK;
+  float fanHat() { return uHatK; }
+  vec3 fanTop(vec4 h, vec3 p) {
+    vec3 c = uTop[int(min(h.x * 16.0, 15.0))]; float own = fract(h.x * 13.7 + h.w * 5.1 + h.y * 3.3);
+    for (int i = 0; i < ${NB}; i++) if (uBlockY[i].z > 0.0 && p.y > uBlockY[i].x && p.y < uBlockY[i].y) { vec2 e = min(p.xz - uBlock[i].xy, uBlock[i].zw - p.xz); if (own < uBlockY[i].z * smoothstep(-4.0, 9.0, min(e.x, e.y))) { c = uBlockC[i]; break; } }
+    return c * (0.78 + 0.4 * h.w);
+  }
+  vec3 fanLegs(vec4 h, vec3 top) { return uYear < 1946.0 && h.x < 0.7 ? top : uLeg[int(min(h.y * 7.99, 7.0))]; }
+  vec3 fanSkin(vec4 h) { return uSkinC[int(min(h.y * 8.0, 7.0))]; }
+  vec3 fanHair(vec4 h) { return uHairC[h.y > 0.7 && uYear >= 1963.0 ? 4 : int(min(h.z * 8.0, 7.0))]; }
+  vec3 fanCap(vec4 h) { return uHatC[int(min(h.w / max(uHatK, 0.01) * 8.0, 7.0))]; }`;
+// (the same for a real body)
+const pick = (l, h) => { const v = l[Math.min(l.length - 1, Math.floor(h * l.length))].value ?? l[Math.min(l.length - 1, Math.floor(h * l.length))]; return [v.x, v.y, v.z]; };
+function topOf(h, x, y, z) {
+  let c = pick(LOOKS.uTop.value, h[0]); const own = fr(h[0] * 13.7 + h[3] * 5.1 + h[1] * 3.3);
+  for (let i = 0; i < NB; i++) { const b = LOOKS.uBlock.value[i], q = LOOKS.uBlockY.value[i]; if (q.z > 0 && y > q.x && y < q.y && own < q.z * soft((Math.min(x - b.x, z - b.y, b.z - x, b.w - z) + 4) / 13)) { c = LOOKS.uBlockC.value[i].toArray(); break; } }
+  const k = 0.78 + 0.4 * h[3]; return [c[0] * k, c[1] * k, c[2] * k];
+}
 
 const fr = (x) => x - Math.floor(x), hash = (a, b) => fr(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
-const CHUNK = 14, STAND = 3;                      // (the fourth figure stands and cheers)
+const CHUNK = 14, UP = 100;                       // (added to the heading of one who stands all through)
+// who has come: singly, in twos and threes, and by the block, so that a thin house is thin in patches (stadium.js paints by the same rule)
+const taken = (row, k, fill) => hash(row, k) < fill + Math.min(fill, 1 - fill) * 0.85 * (hash(row + 3, Math.floor(k / 3)) + hash(Math.floor(row / 5) + 91, Math.floor(k / 13)) - 1);
 
-// a stand's seats: [x, y, z, heading, four numbers of its own, the figure]
-export function seatsOf(mesh, fill) {
+// a stand's seats: [x, y, z, heading, four numbers of its own]; `aisle`: filled with the places on the aisles' steps
+export function seatsOf(mesh, fill, aisle) {
   const g = mesh.geometry, P = g.attributes.position.array, R = g.attributes.aRow.array, A = g.attributes.aAlong.array, N = g.attributes.aPlan.array, out = [], v = new THREE.Vector3(), f = new THREE.Vector3(), M = mesh.matrixWorld;
   const T = 0.7;                                   // (how far back on the step one sits)
   for (let q = 0; q + 6 <= R.length / 2; q += 6) {
@@ -55,87 +98,169 @@ export function seatsOf(mesh, fill) {
     f.set(P[a * 3] - P[c * 3], 0, P[a * 3 + 2] - P[c * 3 + 2]).transformDirection(M);
     const yaw = Math.atan2(f.x, f.z);
     for (let k = Math.floor(lo / 0.5); k * 0.5 < hi; k++) {
-      const al = (k + 0.5) * 0.5;
+      const al = (k + 0.5) * 0.5; let way = false;
       if (al < lo || al >= hi) continue;
-      if (ks > 0.5) { const kc = k0 + (k1 - k0) * (al - al0) / (al1 - al0); if (Math.abs(fr(kc + 0.5) - 0.5) * ks < 0.75) continue; }   // an aisle, measured
-      else if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.5 / every) continue;                            // an aisle
+      if (ks > 0.5) { const kc = k0 + (k1 - k0) * (al - al0) / (al1 - al0); if (Math.abs(fr(kc + 0.5) - 0.5) * ks < 0.62) way = true; }   // an aisle, measured
+      else if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.24 / every) way = true;                            // an aisle
       if (ve > 0.5 && row >= vr && row < vr + vn && Math.abs(fr(al / ve + 0.5) - 0.5) * ve < 1.75) continue;    // a tunnel's mouth
-      if (hash(row, k) > fill) continue;
+      if (way ? !aisle || hash(row, k) > 0.12 : !taken(row, k, fill)) continue;
       const t = (al - al0) / (al1 - al0), at = (i) => { const p = P[a * 3 + i] + (P[b * 3 + i] - P[a * 3 + i]) * t, s = P[c * 3 + i] + (P[d * 3 + i] - P[c * 3 + i]) * t; return p + (s - p) * T; };
       v.set(at(0), at(1), at(2)).applyMatrix4(M);
-      const n = hash(row + 71, k + 71);
-      out.push([v.x, v.y, v.z, yaw + (hash(row + 5, k) - 0.5) * 0.5, hash(row + 17, k + 17), hash(row + 31, k + 31), hash(row + 53, k + 53), hash(row + 67, k + 67), n < 0.40 ? 0 : n < 0.72 ? 1 : n < 0.86 ? 2 : STAND]);
+      (way ? aisle : out).push([v.x, v.y, v.z, yaw + (way ? (hash(row + 5, k) < 0.5 ? Math.PI : 0) : (hash(row + 5, k) - 0.5) * 0.7), hash(row + 17, k + 17), hash(row + 31, k + 31), hash(row + 53, k + 53), hash(row + 67, k + 67)]);
     }
   }
   return out;
 }
 
-// ---- the two lighter figures. Regions: 0 cloth, 1 skin, 2 a hat, 3 legs, 4 hair, 7 shoes
-function farFigure() {
-  const pos = [], nrm = [], reg = [], idx = [];
-  const section = (y0, z0, w0, d0, y1, z1, w1, d1, r) => {
-    const b = pos.length / 4;
-    for (const [y, z, w, d] of [[y0, z0, w0, d0], [y1, z1, w1, d1]]) for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4 + 0.3; pos.push(w * Math.cos(a), y, z + d * Math.sin(a), r); nrm.push(Math.cos(a), 0.35, Math.sin(a)); }
-    for (let i = 0; i < 5; i++) { const p = b + i, q = b + (i + 1) % 5; idx.push(p, p + 5, q, q, p + 5, q + 5); }
-    for (let i = 1; i < 4; i++) idx.push(b + 5, b + 6 + i, b + 5 + i);
-  };
-  // (the origin is the seat, 0.45 m over the step; it faces +z)
-  section(-0.42, 0.44, 0.15, 0.09, 0.08, 0.40, 0.17, 0.1, 3); section(-0.04, 0.2, 0.17, 0.26, 0.13, 0.2, 0.18, 0.26, 3);
-  section(0.0, 0.02, 0.18, 0.14, 0.55, 0.06, 0.225, 0.13, 0); section(0.55, 0.07, 0.07, 0.08, 0.76, 0.1, 0.085, 0.1, 1); section(0.72, 0.09, 0.092, 0.11, 0.82, 0.09, 0.05, 0.06, 4);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('aP', new THREE.Float32BufferAttribute(pos, 4)); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 4 * 3), 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setIndex(idx);
-  return g;
+// ---- who sits there: ten to a time, five bareheaded and five in hats, each [sex, outfit, head, hat, how they sit, how
+// they stand, how they cheer, what they hold: sitting, cheering]
+const CAST = [
+  [1968, [
+    ['m', 'mTee', 'm0', null, ['lap', 'lean'], 'stand', ['cheer', 'cheer1'], 0, 0], ['f', 'fTee', 'f0', null, ['crossed', 'clap'], 'foldarms', ['applaud', 'cheer'], 0, 'shaker'],
+    ['m', 'mBig', 'm6', null, ['lean', 'chin'], 'pockets', ['applaud', 'applaud'], 0, 0], ['f', 'fBig', 'f3', null, ['legover', 'lap2'], 'stand', ['cheer1', 'cheer'], 0, 0],
+    ['m', 'mShirt', 'm3', null, ['lap2', 'clap'], 'foldarms', ['cheer', 'applaud'], 0, 0],
+    ['m', 'mTee', 'm1', 'cap', ['drink', 'sip'], 'standDrink', ['cheer', 'cheer1'], 0, 0], ['m', 'mShirt', 'm5', 'cap', ['lean', 'lap'], 'pockets', ['applaud', 'cheer'], 0, 0],
+    ['f', 'fTee', 'f5', 'cap', ['lap', 'clap2'], 'stand', ['cheer1', 'cheer'], 0, 0], ['m', 'mBig', 'm2', 'cap', ['legover', 'lean'], 'foldarms', ['cheer', 'cheer1'], 0, 0],
+    ['m', 'mTee', 'm4', 'cap', ['chin', 'lap2'], 'stand', ['applaud', 'cheer1'], 0, 0]]],
+  [1946, [
+    ['m', 'mShirt', 'm0', null, ['lap', 'lean'], 'stand', ['cheer', 'cheer1'], 'paper', 0], ['f', 'fSkirt', 'f1', null, ['crossed', 'lap2'], 'stand', ['applaud', 'applaud'], 0, 0],
+    ['m', 'mSuit', 'm1', null, ['lean', 'chin'], 'pockets', ['applaud', 'cheer'], 0, 0], ['f', 'fDay', 'f4', null, ['lap2', 'clap'], 'foldarms', ['cheer1', 'applaud'], 0, 0],
+    ['m', 'mShirt', 'm5', null, ['legover', 'clap'], 'foldarms', ['cheer', 'applaud'], 0, 0],
+    ['m', 'mSuit', 'm2', 'fedora', ['lap2', 'lean'], 'stand', ['applaud', 'cheer'], 'paper', 0], ['m', 'mSuit', 'm1', 'fedora', ['legover', 'chin'], 'pockets', ['applaud', 'applaud'], 0, 0],
+    ['f', 'fDay', 'f3', 'fedora', ['crossed', 'lap'], 'stand', ['applaud', 'applaud'], 0, 0], ['m', 'mShirt', 'm0', 'boater', ['lean', 'clap2'], 'stand', ['cheer', 'cheer1'], 0, 0],
+    ['m', 'mSuit', 'm5', 'fedora', ['lap', 'lap2'], 'foldarms', ['cheer1', 'cheer'], 0, 0]]],
+  [0, [
+    ['m', 'mSuit', 'm0', null, ['lap', 'lean'], 'stand', ['cheer', 'cheer1'], 'paper', 0], ['f', 'fDay', 'f1', null, ['crossed', 'lap2'], 'stand', ['applaud', 'applaud'], 0, 0],
+    ['m', 'mSuit', 'm1', null, ['lean', 'chin'], 'pockets', ['applaud', 'cheer'], 0, 0], ['m', 'mShirt', 'm5', null, ['legover', 'clap'], 'foldarms', ['cheer1', 'cheer'], 0, 0],
+    ['m', 'mSuit', 'm5', null, ['lap2', 'clap'], 'foldarms', ['cheer', 'applaud'], 0, 0],
+    ['m', 'mSuit', 'm2', 'fedora', ['lap2', 'lean'], 'stand', ['applaud', 'cheer'], 'paper', 0], ['m', 'mSuit', 'm1', 'fedora', ['legover', 'chin'], 'pockets', ['applaud', 'applaud'], 0, 0],
+    ['f', 'fDay', 'f3', 'fedora', ['crossed', 'lap'], 'stand', ['applaud', 'applaud'], 0, 0], ['m', 'mSuit', 'm0', 'boater', ['lean', 'clap2'], 'stand', ['cheer', 'cheer1'], 0, 0],
+    ['m', 'mSuit', 'm5', 'fedora', ['lap', 'lap2'], 'foldarms', ['cheer1', 'cheer'], 0, 'pennant']]],
+];
+const castOf = (h, hats) => Math.min(4, Math.floor(fr(h[0] * 5.7 + h[1] * 3.3 + h[2] * 1.9) * 5)) + (h[3] < hats ? 5 : 0);
+const STANDS = 2.93 * FT, SITS = 0.45;             // (the hips over the step)
+
+// ---- what they hold (feet, about the hand), in one colour
+const things = {};
+function thing(k) {
+  if (things[k]) return things[k];
+  let g;
+  if (k === 'shaker') {
+    // a paper or foil shaker: strips flying from a handle
+    const p = [], n = [], ix = [];
+    for (let i = 0; i < 34; i++) { const a = i * 2.399963, y = 0.15 + 0.85 * ((i * 0.618) % 1), r = Math.sqrt(1 - y * y), d = new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), s = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(0.035), L = 0.75 + 0.3 * ((i * 0.37) % 1), e = d.clone().multiplyScalar(L); e.y -= 0.25 * r * L; const b = p.length / 3; p.push(s.x, s.y, s.z, -s.x, -s.y, -s.z, e.x + s.x, e.y, e.z + s.z, e.x - s.x, e.y, e.z - s.z); for (let q = 0; q < 4; q++) n.push(d.x, d.y, d.z); ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix);
+  } else if (k === 'finger') g = new THREE.CapsuleGeometry(0.16, 1.0, 3, 8).scale(1, 1, 0.45).translate(0, 0.75, 0);
+  else if (k === 'phone') g = new THREE.BoxGeometry(0.25, 0.5, 0.03).translate(0, 0.15, 0.08);
+  else if (k === 'paper') {
+    // a programme, open: two leaves
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.42, 0.16, -0.25, 0.08, 0, -0.25, -0.42, 0.42, 0.3, 0.08, 0.26, 0.3, 0.08, 0, -0.25, 0.58, 0.16, -0.25, 0.08, 0.26, 0.3, 0.58, 0.42, 0.3], 3)); g.setIndex([0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7]); g.computeVertexNormals();
+  }
+  else {
+    // a felt pennant on its stick
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.02, -0.3, 0, 0.02, -0.3, 0, -0.02, 1.1, 0, 0.02, 1.1, 0, 0.02, 1.1, 0, 0.02, 0.62, 0, 1.05, 0.8, 0.12], 3)); g.setIndex([0, 1, 2, 1, 3, 2, 4, 5, 6]); g.computeVertexNormals();
+  }
+  return (things[k] = g);
 }
-function midFigure(d, i) {
-  const m = d.more, L = m.head.fans[i], g = new THREE.BufferGeometry(), at = (o) => m.base + o, q = new Uint16Array(m.buf, at(L.pos), L.v * 4), p = new Float32Array(L.v * 4);
-  for (let k = 0; k < L.v; k++) { for (let c = 0; c < 3; c++) p[k * 4 + c] = (q[k * 4 + c] / 65535 * 16 - 8) * FT; p[k * 4 + 3] = q[k * 4 + 3]; }
-  g.setAttribute('aP', new THREE.BufferAttribute(p, 4)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(L.v * 3), 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(m.buf.slice(at(L.nrm), at(L.nrm) + L.v * 4)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(m.buf.slice(at(L.idx), at(L.idx) + L.t * 6)), 1));
-  g.userData.hat = new THREE.Vector3(...L.hat).multiplyScalar(FT); g.userData.stand = L.stand;
-  return g;
+const upright = (m) => { const e = m.elements, x = e[12], y = e[13], z = e[14]; return m.identity().setPosition(x, y, z); };   // (held up straight, however the wrist is turned)
+const HAND = (sex, pose, out) => upright(handIn(sex, pose, 'R', out));
+
+// ---- the small pictures: ten people, five poses each, from eight sides and two heights, as masks (humans.js), so that
+// each of thousands can be given clothes, a skin and a light of its own. [metres high, the foot of the picture under the hips]
+const FRAMES = [[1.62, -0.70], [1.62, -0.70], [1.98, -0.98], [2.42, -1.0], [2.42, -1.0]], LIFTS = [0.09, 0.61], COLS = 32, ROWS = 25;
+class Shots {
+  constructor(renderer, tile) { this.r = renderer; this.w = tile; this.key = -1; this.rt = new THREE.WebGLRenderTarget(COLS * tile, ROWS * tile * 1.5, { count: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true }); for (const t of this.rt.textures) t.anisotropy = 1; }
+  make(year) {
+    const at = CAST.findIndex(([from]) => year >= from); if (this.key === at) return; this.key = at;
+    const d = peopleData(), group = new THREE.Group(), pools = new Pools(group, false), mat = maskMaterial(), M = new THREE.Matrix4(), T = new THREE.Matrix4(), H = new THREE.Matrix4(), early = CAST[at][0] < 1960 ? 4 : 0, held = new Map();
+    pools.begin();
+    CAST[at][1].forEach(([sex, body, head, hat, sit, up, joy, a, b], i) => [...sit, up, ...joy].forEach((pose, f) => {
+      const run = i * 5 + f, [high, foot] = FRAMES[f], k = 1.5 / high, item = f < 2 ? a : f === 3 ? b : 0;
+      for (let e = 0; e < 2; e++) for (let s = 0; s < 8; s++) {
+        const X = (run % 2) * 16 + e * 8 + s, Y = Math.floor(run / 2) * 1.5;
+        M.makeRotationX(LIFTS[e]).multiply(T.makeRotationY(-s * Math.PI / 4)).premultiply(T.makeScale(k * FT, k * FT, k * FT)).setPosition(X + 0.5, Y - foot * k, 0);
+        const P = { skin: [X, Y, 0], pants: [0, 0, 0] }, ps = [d.pose[pose], d.pose[pose], (hat ? 1 : 0) + early + (sex === 'f' ? 8 : 0), fr(i * 0.37 + 0.11)];
+        pools.put('body.' + body, 0, M.elements, P.pants, P, ps, [0, 0, 0]); pools.put('head.' + head, 1, M.elements, P.pants, P, ps, [0, 0, 0]); if (hat) pools.put(`hat.${sex}.${hat}`, 1, M.elements, P.pants, P, ps, [0, 0, 0]);
+        if (item) (held.get(item) || held.set(item, []).get(item)).push([M.clone().multiply(HAND(sex, pose, H)), X, Y]);
+      }
+    }));
+    pools.end();
+    for (const p of pools.pools.values()) p.mesh.material = mat;
+    const white = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'attribute vec2 aBox; varying vec2 vBox; varying vec3 vN; void main() { vBox = (instanceMatrix * vec4(position, 1.0)).xy - aBox; vN = mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; varying vec2 vBox; varying vec3 vN; void main() { if (vBox.x < 0.02 || vBox.x > 0.98 || vBox.y < 0.02 || vBox.y > 1.48) discard; vec3 n = normalize(vN); if (n.z < 0.0) n = -n; o0 = vec4(0.0, 0.0, 0.0, 1.0); o1 = vec4(n.xy * 0.5 + 0.5, 0.36, 1.0); }' });
+    const rid = []; for (const [k, l] of held) { const m = new THREE.InstancedMesh(thing(k).clone(), white, l.length); m.frustumCulled = false; m.geometry.setAttribute('aBox', new THREE.InstancedBufferAttribute(new Float32Array(l.flatMap((q) => [q[1], q[2]])), 2)); l.forEach((q, i) => m.setMatrixAt(i, q[0])); group.add(m); rid.push(m); }
+    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, COLS, ROWS * 1.5, 0, -5, 5), r = this.r; scene.add(group);
+    const keep = { rt: r.getRenderTarget(), c: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), auto: r.autoClear, sh: r.shadowMap.enabled, su: r.shadowMap.autoUpdate };
+    r.autoClear = true; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.render(scene, cam);
+    r.setRenderTarget(keep.rt); r.setClearColor(keep.c, keep.a); r.autoClear = keep.auto; r.shadowMap.autoUpdate = keep.su;
+    for (const p of pools.pools.values()) { p.mesh.dispose(); for (const q of ['position', 'normal', 'uv', 'aBone', 'aWgt']) p.g.deleteAttribute(q); p.g.setIndex(null); p.g.dispose(); }
+    white.dispose(); for (const m of rid) { m.geometry.dispose(); m.dispose(); }
+  }
 }
-function fanMaterial(form, hat = new THREE.Vector3(), stand = false) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.92 });
+const card = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, -0.5, 1, 0, 0.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); return g; };
+function cardMaterial(shots) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.92, transparent: true });   // (their edges are blended, drawn from the far rows forward)
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uHatC: { value: hat } });
+    Object.assign(sh.uniforms, LOOKS, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uBall: WATCH, uA: { value: shots.rt.textures[0] }, uB: { value: shots.rt.textures[1] } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec4 aP, aSeat, aHash; uniform float uYear, uT, uJoy; uniform vec3 uEye, uFan, uHatC; varying vec3 vFC; varying float vFA;${LOOK}`)
-      .replace('#include <beginnormal_vertex>', 'float fc = cos(aSeat.w), fs = sin(aSeat.w); vec3 objectNormal = vec3(fc * normal.x + fs * normal.z, normal.y, fc * normal.z - fs * normal.x);')
+        attribute vec4 aSeat, aHash; uniform float uYear, uT, uJoy; uniform vec3 uEye, uFan; uniform vec4 uBall;
+        varying vec3 vTop, vLeg, vSkin, vHair, vR, vU, vF; varying vec2 vQ; varying float vHigh; flat varying vec3 vTile;${LOOK}
+        vec3 cR, cU, cF;`)
+      .replace('#include <beginnormal_vertex>', `
+        vec3 S = aSeat.xyz, to = uEye - S - vec3(0.0, 0.8, 0.0); float fd = length(to), h5 = fract(aHash.x * 7.7 + aHash.w * 3.1), h6 = fract(aHash.y * 9.1 + aHash.z * 4.3);
+        bool all_ = aSeat.w > 50.0; float yaw = all_ ? aSeat.w - ${UP}.0 : aSeat.w;
+        if (uBall.w > 0.0) { vec2 b = uBall.xz - S.xz; float a = atan(b.x, b.y) - yaw; a -= 6.2831853 * floor(a / 6.2831853 + 0.5); yaw += clamp(a, -1.0, 1.0) * 0.45 * uBall.w; }
+        float rel = atan(to.x, to.z) - yaw, side = floor(rel / 0.78539816 + 0.5), lift = atan(to.y, length(to.xz)) > 0.33 ? 1.0 : 0.0, tip = lift > 0.5 ? ${LIFTS[1]} : ${LIFTS[0]};
+        vec2 f2 = normalize(to.xz); cF = vec3(f2.x * cos(tip), sin(tip), f2.y * cos(tip)); cR = vec3(f2.y, 0.0, -f2.x); cU = cross(cF, cR);
+        vec3 objectNormal = cF;`)
       .replace('#include <begin_vertex>', `
-        float fd = distance(uEye, aSeat.xyz + vec3(0.0, 0.8, 0.0)), r = aP.w; vec3 p = aP.xyz;
-        bool there = ${form === 'mid' ? 'fd > uFan.x && fd <= uFan.y' : 'fd > uFan.y && fd <= uFan.z'};
-        bool cap = aHash.w < fanHat(), up = ${form === 'mid' ? (stand ? 'true' : 'false') : 'aHash.x < -1.0'};
-        if (r > 1.5 && r < 2.5 && !cap) p = uHatC;
-        float high = max(p.y + ${stand ? '0.6' : '0.45'}, 0.0);
-        p.x += 0.03 * smoothstep(0.4, 1.1, high) * sin(aHash.y * 31.0 + uT * (1.1 + aHash.x));
-        p.y += up ? 0.05 * abs(sin(uT * (3.0 + aHash.x) + aHash.z * 20.0)) : 0.0;
-        // (when a play breaks most of them are up out of their seats)
-        float leap = up ? 0.0 : smoothstep(0.0, 0.25, uJoy - 0.12 - aHash.z * 0.55); p.y += leap * (0.3 + 0.14 * abs(sin(uT * (5.0 + 2.0 * aHash.x) + aHash.w * 20.0)));
-        p *= 0.95 + 0.1 * aHash.z;
-        vec3 transformed = there ? vec3(fc * p.x + fs * p.z, p.y + ${stand ? '2.93 * ' + FT.toFixed(4) : '0.45'}, fc * p.z - fs * p.x) + aSeat.xyz : vec3(0.0, -1e4, 0.0);
-        vFC = r < 0.5 ? fanTop(aHash) : r < 1.5 ? fanSkin(aHash) : r < 2.5 ? fanCap(aHash) : r < 3.5 ? fanLegs(aHash) : r < 4.5 ? (${form === 'far' ? 'cap ? fanCap(aHash) : ' : ''}fanHair(aHash)) : vec3(0.05);
-        // (packed together they keep the light from each other's legs)
-        vFA = mix(0.35, 1.0, smoothstep(0.1, 1.0, high));`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFC; varying float vFA;')
-      .replace('#include <map_fragment>', 'diffuseColor.rgb = vFC;')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vFA; reflectedLight.directDiffuse *= mix(0.6, 1.0, vFA);');
+        // up when the play breaks, each in his own time, and down again
+        float up = smoothstep(0.0, 0.09, uJoy - 0.11 - aHash.z * 0.62), beat = uT * (4.6 + 2.6 * h5) + aHash.w * 40.0; bool stood = all_ || up > 0.5;
+        float slow = step(0.62, fract(uT * (0.045 + 0.05 * h5) + h6)), frame = up > 0.5 ? 3.0 + step(0.0, sin(beat)) : all_ ? 2.0 : slow;
+        float who = min(floor(fract(aHash.x * 5.7 + aHash.y * 3.3 + aHash.z * 1.9) * 5.0), 4.0) + (aHash.w < fanHat() ? 5.0 : 0.0), run = who * 5.0 + frame, flip = h6 < 0.5 ? -1.0 : 1.0;
+        vec2 size = frame < 1.5 ? vec2(1.62, -0.70) : frame < 2.5 ? vec2(1.98, -0.98) : vec2(2.42, -1.0); float grown = 0.93 + 0.13 * h5;
+        vTile = vec3(mod(run, 2.0) * 16.0 + lift * 8.0 + mod(flip * side, 8.0), floor(run * 0.5), flip);
+        float hips = stood ? ${STANDS.toFixed(4)} * grown : ${SITS}, y = (size.y + position.y * size.x) * grown;
+        hips += stood ? (all_ ? 0.0 : -0.42 * (1.0 - smoothstep(0.5, 1.0, up))) + (frame > 2.5 ? 0.06 * max(0.0, sin(beat)) : 0.0) : 0.42 * smoothstep(0.0, 0.5, up);
+        vHigh = max(hips + y, 0.0);
+        float x = position.x * size.x * 0.6666667 * grown * (0.95 + 0.14 * h6) + vHigh * (0.10 * (aHash.x - 0.5) + 0.028 * sin(uT * (0.5 + 0.9 * h6) + h5 * 40.0));
+        vec3 transformed = fd > uFan.x && fd <= uFan.z ? S + vec3(0.0, hips, 0.0) + cR * x + cU * y + cF * 0.12 : vec3(0.0, -1e4, 0.0);
+        vQ = vec2(position.x + 0.5, position.y); if (flip < 0.0) vQ.x = 1.0 - vQ.x;
+        vTop = fanTop(aHash, S); vLeg = fanLegs(aHash, vTop); vSkin = fanSkin(aHash); vHair = aHash.w < fanHat() ? fanCap(aHash) : fanHair(aHash);
+        vR = normalize(mat3(viewMatrix) * cR) * flip; vU = normalize(mat3(viewMatrix) * cU); vF = normalize(mat3(viewMatrix) * cF);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTop, vLeg, vSkin, vHair, vR, vU, vF; varying vec2 vQ; varying float vHigh; flat varying vec3 vTile; uniform sampler2D uA, uB; vec3 cN;')
+      .replace('#include <map_fragment>', `
+        vec2 cuv = (vTile.xy + clamp(vQ, 0.01, 0.99)) / vec2(${COLS}.0, ${ROWS}.0); vec4 A = texture2D(uA, cuv), B = texture2D(uB, cuv);
+        float cov = A.a; if (cov < 0.08) discard;
+        B /= cov; vec4 W = vec4(A.rgb / cov, 0.0); W.w = clamp(1.0 - W.x - W.y - W.z - B.w, 0.0, 1.0);
+        cov = clamp((cov - 0.42) / max(fwidth(A.a), 0.12) + 0.5, 0.0, 1.0); if (cov < 0.2) discard;
+        diffuseColor.rgb = (W.x * vTop + W.y * vSkin * vec3(0.86, 0.82, 0.79) + W.z * vLeg + W.w * vHair + vec3(B.w)) * B.z * 2.0; diffuseColor.a = cov;
+        vec2 nn = B.xy * 2.0 - 1.0; cN = normalize(nn.x * vR + nn.y * vU + sqrt(max(0.05, 1.0 - dot(nn, nn))) * vF);`)
+      .replace('#include <normal_fragment_maps>', 'normal = cN;')
+      // (packed together they keep the light from each other's laps and legs)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.36, 1.0, vFA); reflectedLight.directDiffuse *= mix(0.42, 0.98, vFA);');
   };
-  m.customProgramCacheKey = () => 'gt-fan-' + form + stand;
+  m.customProgramCacheKey = () => 'gt-fan-card-3';
   return m;
 }
 
-const SIT = [['lap', 'lap2'], ['lean', 'lean'], ['crossed', 'crossed'], ['legover', 'legover'], ['chin', 'lean'], ['lap2', 'lap']], CLAP = [['clap', 'clap2']], UP = [['cheer', 'cheer1'], ['cheer1', 'cheer'], ['applaud', 'applaud'], ['cheer', 'cheer']];
+const SIT = [['lap', 'lap2'], ['lean', 'lean'], ['crossed', 'crossed'], ['legover', 'legover'], ['chin', 'lean'], ['lap2', 'lap'], ['clap', 'clap2'], ['drink', 'sip'], ['lap', 'chin'], ['lean', 'lap']], IDLE = [['stand', 'pockets'], ['foldarms', 'foldarms'], ['stand', 'foldarms'], ['pockets', 'stand']], GLAD = [['cheer', 'cheer1'], ['applaud', 'applaud'], ['cheer1', 'cheer'], ['cheer', 'applaud'], ['applaud', 'cheer1']];
+const HEADS = { m: ['m0', 'm1', 'm2', 'm5', 'm6'], f: ['f0', 'f1', 'f3', 'f5'] };
+const FACE = (v) => Math.min(1, Math.max(0, v)), soft = (x) => { x = FACE(x); return x * x * (3 - 2 * x); };
 
 export class Crowd {
-  // `seats`: the painted materials of the stands (landmarks.js); `reach`: metres for the real bodies, the 500
-  // triangles and the 56, and how many real bodies at most
+  // `seats`: the painted materials of the stands (landmarks.js); `reach` and `cap` say what the machine is up to (main.js)
   constructor(root, seats, { reach, cap, shadow, small }) {
-    Object.assign(this, { root, seats: new Set(seats), reach, cap, small });
+    Object.assign(this, { root, seats: new Set(seats), small, shadow });
+    // metres for the real bodies and for the pictures; how many bodies, and how many of them full; a picture's width in the sheet
+    Object.assign(this, small || reach[0] < 10 ? { reach: [9, 420], cap: 70, close: 8, tile: 40 } : reach[0] < 15 ? { reach: [13, 520], cap: 260, close: 24, tile: 48 } : { reach: [17, 600], cap: 640, close: 60, tile: 64 });
     this.group = new THREE.Group(); this.group.name = 'crowd'; this.group.visible = false;
     this.bodies = new Pools(this.group, shadow);
-    this.stands = null; this.last = new THREE.Vector3(1e9, 0, 0); this.key = ''; this.M = new Float32Array(16);
+    this.stands = null; this.last = new THREE.Vector3(1e9, 0, 0); this.key = ''; this.M = new Float32Array(16); this.folk = []; this.was = 0;
+    // (the renderer, for taking the pictures with: caught at the first drawing)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+    const m = this.hook = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.frustumCulled = false; m.raycast = () => {}; m.name = 'crowd'; m.onBeforeRender = (r) => { this.renderer = r; this.group.remove(m); g.dispose(); }; this.group.add(m);
   }
   // the stands' meshes, each with its seats once it is near and wholly up
   list() {
@@ -149,28 +274,41 @@ export class Crowd {
     const g = s.mesh.geometry, cells = new Map(); s.chunks = [];
     if (!g.attributes.aRow?.array || !g.attributes.position.array) return;
     s.mesh.updateWorldMatrix(true, false);
-    for (const q of seatsOf(s.mesh,s.fill)) { const k = Math.floor(q[0] / CHUNK) + ':' + Math.floor(q[2] / CHUNK); (cells.get(k) || cells.set(k, []).get(k)).push(q); }
+    const aisle = [], seats = seatsOf(s.mesh, s.fill, aisle);
+    for (const q of aisle) { q[3] += UP; seats.push(q); }
+    let last = null;
+    for (const q of seats) {
+      // (those who came together are often dressed alike)
+      if (last && Math.hypot(q[0] - last[0], q[2] - last[2]) < 0.75 && fr(q[5] * 41.3 + q[6] * 17.7) < 0.26) last = [q[0], 0, q[2], 0, q[4], q[4] = last[4]]; else last = [q[0], 0, q[2], 0, q[4]];
+      // (nobody sits dead in the middle, or as far back as the next)
+      const a = q[3], x = (fr(q[4] * 9.7 + q[6] * 5.3) - 0.5) * 0.16, z = (fr(q[5] * 7.9 + q[7] * 3.7) - 0.6) * 0.2; q[0] += Math.cos(a) * x + Math.sin(a) * z; q[2] += Math.cos(a) * z - Math.sin(a) * x;
+      // (some are on their feet all through: more in a full house)
+      if (q[3] < UP / 2 && fr(q[4] * 23.3 + q[7] * 11.9) < 0.07) q[3] += UP;
+      const k = Math.floor(q[0] / CHUNK) + ':' + Math.floor(q[2] / CHUNK); (cells.get(k) || cells.set(k, []).get(k)).push(q);
+    }
     for (const list of cells.values()) {
-      list.sort((a, b) => a[8] - b[8]);
-      const seat = new Float32Array(list.length * 4), own = new Uint8Array(list.length * 4), at = [0, 0, 0, 0, list.length], box = new THREE.Box3(), v = new THREE.Vector3();
+      list.sort((a, b) => b[1] - a[1]);            // (the upper rows first: seen from the field or across it, each over those behind)
+      const seat = new Float32Array(list.length * 4), own = new Uint8Array(list.length * 4), box = new THREE.Box3(), v = new THREE.Vector3();
       list.forEach((q, i) => { seat.set(q.slice(0, 4), i * 4); for (let c = 0; c < 4; c++) own[i * 4 + c] = q[4 + c] * 255; box.expandByPoint(v.set(q[0], q[1], q[2])); });
-      for (let k = 1; k < 4; k++) { const i = list.findIndex((q) => q[8] >= k); at[k] = i < 0 ? list.length : i; }
       const sphere = box.getBoundingSphere(new THREE.Sphere()); sphere.center.y += 0.8; sphere.radius += 1.8;
-      s.chunks.push({ seat, own, at, sphere, mid: null, far: null });
+      s.chunks.push({ seat, own, sphere, far: null, up: null });
     }
   }
-  mesh(src, mat, c, from, to) {
-    const g = new THREE.InstancedBufferGeometry();
+  mesh(c) {
+    const g = new THREE.InstancedBufferGeometry(), src = this.card ??= card();
     for (const k in src.attributes) g.setAttribute(k, src.attributes[k]);
-    g.setIndex(src.index); g.instanceCount = to - from; g.boundingSphere = c.sphere;
-    g.setAttribute('aSeat', new THREE.InstancedBufferAttribute(c.seat.subarray(from * 4, to * 4), 4)); g.setAttribute('aHash', new THREE.InstancedBufferAttribute(c.own.subarray(from * 4, to * 4), 4, true));
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = () => {}; m.name = 'crowd';
+    g.setIndex(src.index); g.instanceCount = c.seat.length / 4; g.boundingSphere = c.sphere;
+    g.setAttribute('aSeat', new THREE.InstancedBufferAttribute(c.seat, 4)); g.setAttribute('aHash', new THREE.InstancedBufferAttribute(c.own, 4, true));
+    const m = new THREE.Mesh(g, this.paper); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = () => {}; m.name = 'crowd';
     this.group.add(m); return m;
   }
   update(eye, year, on = true) {
     CROWD.uFill.value = occupancy[Math.floor(year)] ?? 0.92;
-    const F = CROWD.uFan.value, [R0, R1, R2] = this.reach;
-    if (!on || !CROWD.uCrowd.value) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; return; }
+    const F = CROWD.uFan.value, [R0, R2] = this.reach;
+    // (while the years run, paint: the house would have to be seated afresh for each)
+    this.rest = Math.abs(year - (this.then ?? year)) < 1e-4 ? (this.rest ?? 9) + 1 : 0; this.then = year;
+    if (!on || !CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, this.level(year)); return; }
+    dress(year, this.level(year));
     const box = this.box ??= new THREE.Box3();
     let waits = false, any = false; const live = [];
     for (const s of this.list()) {
@@ -183,9 +321,7 @@ export class Crowd {
       any = true;
       const fill = s.mesh.material.userData.grantField ? CROWD.uFill.value : 0.92;
       if (s.fill !== fill) {
-        for (const c of s.chunks || []) for (const m of [...(c.mid || []),c.far]) {
-          if (m) { this.group.remove(m); m.geometry.dispose(); }
-        }
+        for (const c of s.chunks || []) if (c.far) { this.group.remove(c.far); c.far.geometry.dispose(); }
         s.fill = fill;
         s.chunks = null;
         this.key = '';
@@ -195,49 +331,92 @@ export class Crowd {
     }
     this.group.visible = any;
     if (any && !peopleData()) loadHumans(this.small);
-    const d = peopleData()?.more ? peopleData() : null;
-    if (any && !this.far) this.far = [farFigure(), fanMaterial('far')];
-    if (d && any && !this.mid) this.mid = d.more.head.fans.map((_, i) => { const g = midFigure(d, i); return [g, fanMaterial('mid', g.userData.hat, g.userData.stand)]; });
-    const r1 = this.mid ? R1 : 0;
+    const d = peopleData();
+    if (d && any && this.renderer) { if (!this.shots) { this.shots = new Shots(this.renderer, this.tile); this.paper = cardMaterial(this.shots); } this.shots.make(Math.floor(year)); }
     const have = new Set(live);
     for (const s of this.stands) for (const c of s.chunks || []) {
-      const D = have.has(s) ? c.sphere.center.distanceTo(eye) : 1e9, near = D - c.sphere.radius;
-      const m = this.mid && near < r1, f = near < R2 && D + c.sphere.radius > r1;
-      if (m && !c.mid) c.mid = this.mid.map(([g, mt], i) => (c.at[i + 1] > c.at[i] ? this.mesh(g, mt, c, c.at[i], c.at[i + 1]) : null)).filter(Boolean);
-      if (f && !c.far) c.far = this.mesh(...this.far, c, 0, c.at[4]);
-      if (c.mid) for (const q of c.mid) q.visible = m;
-      if (c.far) c.far.visible = f;
+      const f = this.shots && have.has(s) && c.sphere.center.distanceTo(eye) - c.sphere.radius < R2;
+      if (f && !c.far) c.far = this.mesh(c);
+      if (c.far) { c.far.visible = !!f; c.far.renderOrder = -0.001 * c.sphere.center.distanceTo(eye); }
     }
+    // what they have their eyes on: the ball, where there is one
+    const ball = this.ball?.parent ? this.ball : (this.ball = this.group.parent?.getObjectByName('ball')), W = WATCH.value;
+    if (ball) W.set(ball.position.x, ball.position.y, ball.position.z, 0.85); else W.w = 0;
     // the real bodies: chosen again only when the camera has moved (their own movement is the shader's)
-    const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (CROWD.uJoy.value > 0.3 ? 'j' : '') + (waits ? Math.random() : '');
-    if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.seat(eye, Math.floor(year / 5) * 5, live); }
-    F.set(d && any ? this.near ?? 0 : 0, r1, waits ? 0 : R2);
+    const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (waits ? Math.random() : '');
+    if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.choose(eye, Math.floor(year), live); this.stir = true; }
+    if (d && any) this.move(Math.floor(year));
+    F.set(d && any ? this.near ?? 0 : 0, d && any ? this.near ?? 0 : 0, waits || !this.shots ? 0 : R2);
   }
-  seat(eye, y, live) {
-    const at = [], d = peopleData(), M = this.M; let R = this.reach[0];
+  // (the field's own height: the lowest seat's, near enough, the blocks' heights being generous)
+  level() { return this.floor ??= -17.8; }
+  // the nearest, and what each wears
+  choose(eye, y, live) {
+    const at = []; let R = this.reach[0];
     for (const s of live) for (const c of s.chunks || []) {
       if (c.sphere.center.distanceTo(eye) - c.sphere.radius > R) continue;
       for (let i = 0; i < c.seat.length / 4; i++) { const D = Math.hypot(c.seat[i * 4] - eye.x, c.seat[i * 4 + 1] + 0.8 - eye.y, c.seat[i * 4 + 2] - eye.z); if (D < R) at.push([D, c, i]); }
     }
-    if (at.length > this.cap) { at.sort((a, b) => a[0] - b[0]); R = at[this.cap][0]; at.length = this.cap; }
-    this.bodies.begin();
-    for (const [D, c, i] of at) {
-      if (D < 0.5) continue;                       // (the seat one looks from)
-      const S = c.seat, h = [0, 1, 2, 3].map((k) => c.own[i * 4 + k] / 255), fig = i < c.at[1] ? 0 : i < c.at[2] ? 1 : i < c.at[3] ? 2 : 3, up = fig === STAND || (CROWD.uJoy.value > 0.3 && h[2] < 0.8);
-      const f = fig === 1, sex = f ? 'f' : 'm', g = 0.85 + 0.25 * h[3], cloth = choose(era(TOPS, y), h[0]).map((v) => v * g), suit = y < 1946 && h[0] > 0.22;
-      const capped = h[3] < hatted(y), kh = h[3] / hatted(y), dark = h[1] >= 0.6, z = fr(h[2] * 7.3 + h[0] * 3.1);
-      const hat = capped ? (y < 1960 ? (kh < 0.35 ? 'boater' : 'fedora') : 'cap') : null;
-      const body = f ? (y < 1946 ? 'fDay' : y < 1970 ? 'fSkirt' : z < 0.6 ? 'fTee' : z < 0.8 ? 'fBig' : 'fShorts') : suit ? 'mSuit' : y < 1970 ? 'mShirt' : z < 0.5 ? 'mTee' : z < 0.72 ? 'mShirt' : z < 0.86 ? 'mShorts' : 'mBig';
-      const head = f ? (dark ? (y < 1964 || z < 0.6 ? 'f2' : 'f6') : hat ? (z < 0.5 ? 'f5' : 'f3') : y < 1970 ? 'f1' : ['f0', 'f1', 'f3', 'f5'][Math.floor(z * 3.99)]) : dark ? (y < 1966 || z < 0.6 ? 'm3' : 'm4') : ['m0', 'm1', 'm2', 'm5'][Math.floor(z * 3.99)];
-      const P = { skin: choose(SKINS, h[1]), pants: suit ? cloth : choose(era(LEGS, y), h[1]) };
-      const s = FT * (0.95 + 0.1 * h[2]), yaw = S[i * 4 + 3], fx = Math.sin(yaw), fz = Math.cos(yaw), set = up ? UP : fig === 2 ? CLAP : SIT, [a, b] = set[Math.floor(h[2] * 0.999 * set.length)];
-      M.set([fz * s, 0, -fx * s, 0, 0, s, 0, 0, fx * s, 0, fz * s, 0, S[i * 4], S[i * 4 + 1] + (up ? 2.93 * s : 0.45), S[i * 4 + 2], 1]);
-      const pose = [d.pose[a], d.pose[b], (hat ? 1 : 0) + (y < 1966 ? 4 : 0) + (f ? 8 : 0), fr(h[0] * 5.7 + h[1] * 3.3 + h[2])], gait = [0, 0, fig === 2 ? -8 : up ? -2.2 : 0], lod = D < this.reach[0] * 0.4 ? 0 : 1;
-      this.bodies.put('body.' + body, ['mShorts', 'fShorts', 'fSkirt', 'fDress', 'fDay'].includes(body) ? 0 : lod, M, cloth, P, pose, gait);
-      this.bodies.put('head.' + head, lod, M, choose(HAIR, h[2]), P, pose, gait);
-      if (hat) this.bodies.put(`hat.${sex}.${hat}`, lod, M, choose(y < 1960 ? FELTS : CAPS, kh), P, pose, gait);
-    }
-    this.bodies.end();
+    at.sort((a, b) => a[0] - b[0]);
+    if (at.length > this.cap) { R = at[this.cap][0]; at.length = this.cap; }
+    this.folk = at.filter(([D]) => D > 0.5).map(([, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; return p; });   // (but the seat one looks from)
     return R;
+  }
+  // the cloth's pattern, a beard, glasses: one number for the shader (humans.js), by the time's habit and not by count
+  own(y, sex, body, r) {
+    const a = r(9), b = r(10), c = r(11), suit = body === 'mSuit' || body === 'fDay';
+    const k = suit ? (a < 0.25 ? 4 : a < 0.33 ? 3 : 0) : y < 1968 ? (a < 0.2 ? 3 : a < 0.26 ? 2 : a < 0.34 ? 4 : 0) : body === 'mShirt' ? (a < 0.25 ? 3 : a < 0.4 ? 4 : a < 0.46 ? 2 : 0) : a < (y < 1980 ? 0.2 : 0.5) ? 1 : a > 0.93 ? 2 : 0;
+    return k + 10 * ((sex === 'm' && b < (y < 1966 ? 0.02 : y < 1985 ? 0.2 : 0.3) ? 1 : 0) + (c < (y < 1935 ? 0.05 : y < 1975 ? 0.13 : 0.2) ? 2 : 0));
+  }
+  person(c, i, y) {
+    const all = c.who ??= new Map(), hit = all.get(i); if (hit && hit.y === y) return hit;
+    const S = c.seat, h = [0, 1, 2, 3].map((k) => c.own[i * 4 + k] / 255), hats = LOOKS.uHatK.value, cast = CAST.find(([from]) => y >= from)[1][castOf(h, hats)], [sex, body, head0, hat] = cast, early = y < 1960;
+    const x = S[i * 4], sy = S[i * 4 + 1], z = S[i * 4 + 2], w = S[i * 4 + 3], stands = w > UP / 2, yaw = stands ? w - UP : w, r = (k) => fr(h[0] * (7.7 + k * 2.9) + h[1] * (3.1 + k) + h[2] * 5.9 + h[3] * 1.7);
+    const dark = y >= 1963 && h[1] > 0.7, top = topOf(h, x, sy, z), suit = y < 1946 && h[0] < 0.7, legs = suit ? top : pick(LOOKS.uLeg.value, Math.min(0.99, h[1]));
+    // (a body of the same kind as the picture's, with a face, a build and a way of sitting of its own)
+    const other = y >= 1968 ? { mTee: ['mTee', 'mShirt', 'mTee', 'mShorts'], mShirt: ['mShirt', 'mTee', 'mShirt'], mBig: ['mBig', 'mBig', 'mShirt'], fTee: ['fTee', 'fShorts', 'fTee'], fBig: ['fBig', 'fTee', 'fBig'] }[body] : null;
+    const l = HEADS[sex], head = dark ? (sex === 'f' ? (r(1) < 0.6 ? 'f2' : 'f6') : r(1) < 0.6 || y < 1966 ? 'm3' : 'm4') : y < 1960 && sex === 'm' ? ['m0', 'm1', 'm2', 'm5'][Math.floor(r(1) * 4)] : hat && sex === 'f' ? head0 : l[Math.floor(r(1) * l.length)];
+    const wide = 0.95 + 0.16 * r(4), tall = FT * (0.94 + 0.1 * r(5)) * (sex === 'f' ? 0.985 : 1), holds = r(6), rest = stands ? IDLE[Math.floor(r(2) * IDLE.length)] : SIT[Math.floor(r(2) * SIT.length)], glad = GLAD[Math.floor(r(3) * GLAD.length)];
+    const p = { y, x, yy: sy, z, yaw, h, sex, body: other ? other[Math.floor(r(7) * other.length)] : body, head, hat, early, top, w: { skin: pick(LOOKS.uSkinC.value, Math.min(0.99, h[1])), pants: legs }, hair: pick(LOOKS.uHairC.value, dark ? 0.55 : Math.min(0.99, h[2])), hatC: pick(LOOKS.uHatC.value, Math.min(0.99, h[3] / Math.max(hats, 0.01))), wide, tall, rest, glad, stands, seed: r(8), up: null, lag: 0.11 + h[2] * 0.62, has: null, hasUp: null };
+    p.own = this.own(y, sex, p.body, r);
+    // (what is in a hand: a programme on the knees; a shaker, a foam finger or, before them, a pennant when they are glad; a telephone held up since 2010)
+    if (!stands && holds < 0.1 && rest[0].startsWith('lap')) { p.has = 'paper'; p.rest = [rest[0], rest[0]]; p.hasC = [0.72, 0.7, 0.64]; }
+    if (y >= 1960 && holds > 0.9) { p.hasUp = y >= 1985 && holds > 0.985 ? 'finger' : 'shaker'; p.upC = holds > 0.95 ? [0.62, 0.42, 0.08] : [0.75, 0.74, 0.7]; } else if (y < 1960 && holds > 0.96) { p.hasUp = 'pennant'; p.upC = holds > 0.98 ? [0.55, 0.38, 0.1] : [0.7, 0.68, 0.62]; }
+    if (y >= 2010 && holds > 0.6 && holds < 0.72) { p.hasUp = 'phone'; p.glad = ['sip', 'sip']; p.upC = [0.02, 0.02, 0.025]; }
+    if (all.size > 900) all.clear();
+    all.set(i, p); return p;
+  }
+  // up when they are glad and down again, each in their own time; only then is anything written afresh, but for what is in their hands
+  move(y) {
+    const d = peopleData(), joy = CROWD.uJoy.value, now = CROWD.uBreeze.value, dt = Math.min(0.1, Math.max(0, now - (this.now ?? now))) || 0; this.now = now;
+    let stir = this.stir; this.stir = false;
+    for (const p of this.folk) { const to = joy > p.lag ? 1 : 0; if (p.up === null || Math.abs(p.up - to) > 1 || !dt) { if (p.up !== to) { p.up = to; stir = true; } } else if (p.up !== to) { p.up = to ? Math.min(1, p.up + dt * 2.1) : Math.max(0, p.up - dt * 1.3); stir = true; } }
+    if (stir) {
+      this.bodies.begin();
+      for (const p of this.folk) {
+        const u = soft(p.up), [a, b] = u === 0 ? p.rest : u === 1 ? p.glad : [p.rest[0], p.glad[0]], hips = (p.stands ? 1 : u) * (2.93 * p.tall - SITS) + SITS, s = p.tall, w = s * p.wide, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), M = this.M;
+        M.set([fz * w, 0, -fx * w, 0, 0, s, 0, 0, fx * w, 0, fz * w, 0, p.x, p.yy + hips, p.z, 1]);
+        const pose = [d.pose[a], d.pose[b], (p.hat ? 1 : 0) + 2 + (p.early ? 4 : 0) + (p.sex === 'f' ? 8 : 0), p.seed], gait = [p.own, 0, u === 0 ? (a === 'clap' ? -7 : 0) : u === 1 ? -2.4 : 1 + u];
+        this.bodies.put('body.' + p.body, ['mShorts', 'fShorts', 'fSkirt', 'fDress', 'fDay'].includes(p.body) ? 0 : p.lod, M, p.top, p.w, pose, gait);
+        this.bodies.put('head.' + p.head, p.lod, M, p.hair, p.w, pose, gait);
+        if (p.hat) this.bodies.put(`hat.${p.sex}.${p.hat}`, p.lod, M, p.hatC, p.w, pose, gait);
+      }
+      this.bodies.end();
+      if (this.shadow) for (const [k, q] of this.bodies.pools) q.mesh.castShadow = k.endsWith('|0');   // (the nearest alone cast shadows)
+    }
+    this.hold(d);
+  }
+  hold() {
+    const on = this.held ??= new Map(), n = {}, M = this.m4 ??= new THREE.Matrix4(), A = this.mA ??= new THREE.Matrix4(), B = this.mB ??= new THREE.Matrix4(), c = this.c3 ??= new THREE.Color();
+    for (const p of this.folk) {
+      const up = p.up > 0.5, k = up ? p.hasUp : p.up === 0 ? p.has : null; if (!k) continue;
+      let m = on.get(k); if (!m) { on.set(k, m = new THREE.InstancedMesh(thing(k), new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide }), 90)); m.setColorAt(0, c.set(1, 1, 1)); m.frustumCulled = false; m.raycast = () => {}; m.receiveShadow = true; m.name = 'crowd'; m.matrixAutoUpdate = false; this.group.add(m); }
+      const i = n[k] ??= 0; if (i >= 90) continue; n[k]++;
+      const [a, b] = up ? p.glad : p.rest, u = soft(p.up), hips = (p.stands ? 1 : u) * (2.93 * p.tall - SITS) + SITS; HAND(p.sex, a, A); if (a !== b) { HAND(p.sex, b, B); const q = shifted(p.seed, -2.4); for (let e = 12; e < 15; e++) A.elements[e] += (B.elements[e] - A.elements[e]) * q; }
+      if (k === 'shaker' || k === 'pennant') { const w = Math.sin(CROWD.uBreeze.value * (5 + 3 * p.seed) + p.seed * 20); A.multiply(this.mR ??= new THREE.Matrix4()); A.multiply(B.makeRotationZ(w * 0.7)); }
+      const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), s = p.tall, w = s * p.wide; M.set(fz * w, 0, fx * w, p.x, 0, s, 0, p.yy + hips, -fx * w, 0, fz * w, p.z, 0, 0, 0, 1).multiply(A);
+      m.setMatrixAt(i, M); m.setColorAt(i, c.setRGB(...(up ? p.upC : p.hasC)));
+    }
+    for (const [k, m] of on) { m.count = n[k] ?? 0; m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
   }
 }
