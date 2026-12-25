@@ -304,19 +304,13 @@ export function obelisk(ox, oz, ground, [x, z]) {
 }
 
 // The Fanning Center on the Edge Center's ground, from the photographs of December 2024 to August 2025: no plan is published, so its
-// depths and the number of its bays are by eye. frame: the steel alone, as it stood that winter; and the navy ramp tower beside it
-export function fanning(ox, oz, ground, frame) {
-  const kit = new Kit(), rust = std(0x5b3a30, 0.8, 0.2), x0 = 222.5 - ox, x1 = 247.5 - ox, z0 = -123 - oz, z1 = -58 - oz, low = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1)) - 0.5, B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2, (y0 + y1) / 2, (c + d) / 2, Math.abs(b - a), Math.abs(y1 - y0), Math.abs(d - c));
-  const floors = [low, 6, 11.4, 16.8, 22.4], n = 9, w = (z1 - z0) / n;
+// depths and the number of its bays are by eye. With the navy ramp tower beside it
+export function fanning(ox, oz, ground) {
+  const kit = new Kit(), x0 = 222.5 - ox, x1 = 247.5 - ox, z0 = -123 - oz, z1 = -58 - oz, low = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1)) - 0.5, B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2, (y0 + y1) / 2, (c + d) / 2, Math.abs(b - a), Math.abs(y1 - y0), Math.abs(d - c));
   // (the way up to the deck's cut end)
   const RX = 231 - ox, RZ = -52.6 - oz, rg = ground(RX, RZ);
   for (const a of [-3, 3]) for (const b of [-1.5, 1.5]) kit.box(steel, RX + a, (rg + 13) / 2, RZ + b, 0.3, 13 - rg + 0.4, 0.3);
   for (let y = rg + 2.6, k = 0; y < 13; y += 2.6, k++) { kit.box(steel, RX, y, RZ, 6.2, 0.25, 3.2); for (const h of [0.5, 1]) for (const b of [-1.5, 1.5]) kit.box(steel, RX, y + h, RZ + b, 6, 0.05, 0.05); bar(kit, steel, V(RX + (k % 2 ? 2.8 : -2.8), y - 2.5, RZ), V(RX + (k % 2 ? -2.8 : 2.8), y, RZ), 1.4, 0.14); }
-  if (frame) {
-    for (let i = 0; i <= n; i++) for (const x of [x0, (x0 + x1) / 2, x1]) kit.box(rust, x, (low + 22.4) / 2, z0 + w * i, 0.32, 22.4 - low, 0.32);
-    for (const y of floors.slice(1)) { for (const x of [x0, (x0 + x1) / 2, x1]) B(rust, x - 0.12, y - 0.5, z0, x + 0.12, y, z1); for (let i = 0; i <= n; i++) B(rust, x0, y - 0.45, z0 + w * i - 0.1, x1, y, z0 + w * i + 0.1); if (y < 20) B(roofing, x0, y, z0, x1, y + 0.12, z1); }
-    return kit.group('Fanning Center, the frame');
-  }
   // brick bays along a front: M sets it (u along, out +z); a ground storey, then tall windows of four lights between piers up to y1
   const wall = (L, y0, y1, M, { bay = 5.4, w = 2.3, sill = 6.4, head = y1 - 2.6, ground: gf = true } = {}) => {
     const bx = (mat, u, a, v, uu, b, t) => kit.box(mat, u, (a + b) / 2, v, uu, b - a, t, M), m = Math.max(1, Math.round(L / bay)), q = L / m;

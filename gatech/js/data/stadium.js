@@ -380,8 +380,7 @@ export const GRANT_FIELD = {
     { id: 'names10', kind: 'front', what: 'names', y: 2010, g: 2019, how: 'read', src: ['photo-survey'], look: { tone: 0xb89a55 } },
     { id: 'names19', kind: 'front', what: 'names', y: 2019, g: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0xcfcfca, ink: '#23344f', names: ['GARDNER', 'DODD', 'MORRIS', 'GASTON', 'BECK', 'RHINO', 'SWILLING'] } },
     { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', every: 14, names: ['GT COLLEGE HALL OF FAME', 'WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
-    { id: 'fanningSteel', kind: 'front', what: 'fanning', y: 2024.9, g: 2025.5, how: 'placed', src: ['cm-fanning-feb-2025'], look: true },
-    { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025.5, how: 'placed', src: ['cm-fanning-aug-2025'], look: false },
+    { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'placed', src: ['cm-fanning-aug-2025'] },
     // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
     // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
     // the south-west an opening at the field's level between the west and south stands

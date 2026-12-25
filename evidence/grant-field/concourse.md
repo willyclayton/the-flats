@@ -32,7 +32,7 @@ says it was there, but not exactly where or how big.
 | 2002- | Brick walls along both sidelines, pale coping, 1.3 m | Photographs of 2006-20; aerial of 2018 | |
 | 2003- | Glazed club under the east deck's front, z -36 to 78 | Photograph of 2018 through its camera | |
 | 2006- | Band of names on the east deck's front | Seen white 2006, gold 2010-13, pale with dark names 2019, navy with white names 2025; the ten names that can be read | The years it changed: each look is kept until the next is seen. The names' exact places |
-| 2024- | Fanning Center: steel frame (winter 2024-25), then brick, tall windows, bowed south front and timber roof; navy ramp tower | Photographs of December 2024 to August 2025 | No plan was found: its masses are placed on the Edge Center's ground, heights to about 2 m; finished brick on the street side is inferred from the field side |
+| 2025- | Fanning Center: brick, tall windows, bowed south front and timber roof; navy ramp tower | Photographs of December 2024 to August 2025 | Its steel stood in the winter of 2024-25 and is not drawn. No plan was found: its masses are placed on the Edge Center's ground, heights to about 2 m; finished brick on the street side is inferred from the field side |
 
 ## Corrected on the way
 
