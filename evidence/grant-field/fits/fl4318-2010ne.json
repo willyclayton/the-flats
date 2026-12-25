@@ -1,0 +1,302 @@
+{
+ "image": "img/2010_fl4318015854.jpg",
+ "size": [
+  1024,
+  685
+ ],
+ "year": 2010,
+ "model_year": 2010,
+ "points": [
+  {
+   "px": [
+    131.6,
+    627.9
+   ],
+   "xz": [
+    152.72,
+    -40.41
+   ],
+   "h": 0,
+   "what": "NW corner of the end zone",
+   "y": -17.84,
+   "err_px": 1.7,
+   "miss_px": [
+    0.5,
+    1.7
+   ]
+  },
+  {
+   "px": [
+    578.9,
+    554.2
+   ],
+   "xz": [
+    201.48,
+    -40.41
+   ],
+   "h": 0,
+   "what": "NE corner of the end zone",
+   "y": -17.84,
+   "err_px": 11.1,
+   "miss_px": [
+    -11.0,
+    -1.5
+   ]
+  },
+  {
+   "px": [
+    626.3,
+    566.8
+   ],
+   "xz": [
+    201.48,
+    -31.27
+   ],
+   "h": 0,
+   "what": "north goal line at the east sideline",
+   "y": -17.84,
+   "err_px": 3.8,
+   "miss_px": [
+    -0.4,
+    -3.8
+   ]
+  },
+  {
+   "px": [
+    344.7,
+    560.5
+   ],
+   "xz": [
+    174.28,
+    -40.41
+   ],
+   "h": 3.05,
+   "what": "north crossbar, west end",
+   "y": -14.79,
+   "err_px": 3.9,
+   "miss_px": [
+    3.6,
+    -1.3
+   ]
+  },
+  {
+   "px": [
+    398.4,
+    554.2
+   ],
+   "xz": [
+    179.92,
+    -40.41
+   ],
+   "h": 3.05,
+   "what": "north crossbar, east end",
+   "y": -14.79,
+   "err_px": 2.9,
+   "miss_px": [
+    -0.2,
+    -2.9
+   ]
+  },
+  {
+   "px": [
+    343.2,
+    462.6
+   ],
+   "xz": [
+    174.28,
+    -40.41
+   ],
+   "h": 12.32,
+   "what": "west upright, top",
+   "y": -5.52,
+   "err_px": 1.6,
+   "miss_px": [
+    1.4,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    396.3,
+    456.8
+   ],
+   "xz": [
+    179.92,
+    -40.41
+   ],
+   "h": 12.32,
+   "what": "east upright, top",
+   "y": -5.52,
+   "err_px": 1.7,
+   "miss_px": [
+    -1.7,
+    -0.4
+   ]
+  },
+  {
+   "px": [
+    698.9,
+    412.1
+   ],
+   "xz": [
+    230.9,
+    -48.5
+   ],
+   "h": 11.6,
+   "what": "east deck front edge, north end",
+   "y": -6.24,
+   "err_px": 9.6,
+   "miss_px": [
+    3.4,
+    9.0
+   ]
+  },
+  {
+   "px": [
+    801.1,
+    300.0
+   ],
+   "xz": [
+    251,
+    -48.5
+   ],
+   "h": 24.2,
+   "what": "east deck rim, north end",
+   "check": true,
+   "y": 6.36,
+   "err_px": 16.1,
+   "miss_px": [
+    3.6,
+    15.7
+   ]
+  },
+  {
+   "px": [
+    638.4,
+    360.5
+   ],
+   "xz": [
+    227.4,
+    -54.8
+   ],
+   "h": 20,
+   "what": "NE pole axis (seen on the line through x 227.4, z -54.8 and x 224.5, z -51.3)",
+   "check": true,
+   "only": "u",
+   "y": 2.16,
+   "err_px": 6.4,
+   "miss_px": [
+    6.4,
+    -0.0
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "px": [
+    [
+     131.6,
+     627.9
+    ],
+    [
+     268.4,
+     684.7
+    ]
+   ],
+   "h": 0,
+   "axis": "x",
+   "at": 152.72,
+   "what": "west sideline",
+   "found": [
+    [
+     152.95,
+     -41.06
+    ],
+    [
+     152.67,
+     -15.82
+    ]
+   ]
+  },
+  {
+   "px": [
+    [
+     578.9,
+     554.2
+    ],
+    [
+     789.5,
+     593.2
+    ],
+    [
+     1023.7,
+     632.6
+    ]
+   ],
+   "h": 0,
+   "axis": "x",
+   "at": 201.48,
+   "what": "east sideline",
+   "found": [
+    [
+     201.65,
+     -38.8
+    ],
+    [
+     201.08,
+     -9.41
+    ],
+    [
+     201.74,
+     13.14
+    ]
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   107.43,
+   7.78,
+   71.73
+  ],
+  "R": [
+   [
+    0.787545,
+    -0.035435,
+    0.615237
+   ],
+   [
+    -0.040071,
+    -0.999177,
+    -0.006254
+   ],
+   [
+    0.614953,
+    -0.019728,
+    -0.788317
+   ]
+  ],
+  "fx": 1368.71,
+  "fy": 1368.71,
+  "cx": 512.0,
+  "cy": 342.5,
+  "fov_v_deg": 28.1,
+  "height_above_field": 25.62,
+  "looking_az_deg": 38.0,
+  "looking_down_deg": 1.1,
+  "residual_px": {
+   "median": 3.4,
+   "max": 11.14
+  },
+  "check_px": {
+   "median": 11.25,
+   "max": 16.15,
+   "points": 2
+  },
+  "points_used": 8,
+  "free_centre": false,
+  "solver": "C/py/ls.py (points, and straight lines known to run along x or z)"
+ },
+ "source": "Hector Alejandro; CC BY 2.0; https://www.flickr.com/photos/hectoralejandro/4318015854",
+ "note": "rough: check points 6 and 16 px"
+}

@@ -1,0 +1,463 @@
+{
+ "image": "img/2013_fl9208611802.jpg",
+ "size": [
+  1024,
+  682
+ ],
+ "year": 2013,
+ "model_year": 2013,
+ "points": [
+  {
+   "px": [
+    200.8,
+    448.1
+   ],
+   "xz": [
+    179.92,
+    69.31
+   ],
+   "h": 3.05,
+   "what": "south crossbar, east end",
+   "y": -14.79,
+   "err_px": 7.1,
+   "miss_px": [
+    3.0,
+    6.4
+   ]
+  },
+  {
+   "px": [
+    256.2,
+    455.1
+   ],
+   "xz": [
+    174.28,
+    69.31
+   ],
+   "h": 3.05,
+   "what": "south crossbar, west end",
+   "y": -14.79,
+   "err_px": 7.8,
+   "miss_px": [
+    -2.8,
+    7.3
+   ]
+  },
+  {
+   "px": [
+    206,
+    303.8
+   ],
+   "xz": [
+    179.92,
+    69.31
+   ],
+   "h": 12.32,
+   "what": "east upright, top (30 ft over the bar)",
+   "y": -5.52,
+   "err_px": 9.7,
+   "miss_px": [
+    -1.8,
+    9.6
+   ]
+  },
+  {
+   "px": [
+    260.3,
+    302.2
+   ],
+   "xz": [
+    174.28,
+    69.31
+   ],
+   "h": 12.32,
+   "what": "west upright, top",
+   "y": -5.52,
+   "err_px": 12.7,
+   "miss_px": [
+    -6.3,
+    11.1
+   ]
+  },
+  {
+   "px": [
+    380.5,
+    104.8
+   ],
+   "xz": [
+    190.1,
+    90.85
+   ],
+   "h": 31.3,
+   "what": "board screen, upper east corner (cmc5a0-2020)",
+   "y": 13.46,
+   "err_px": 21.1,
+   "miss_px": [
+    -19.6,
+    -8.0
+   ],
+   "check": true
+  },
+  {
+   "px": [
+    377,
+    244.9
+   ],
+   "xz": [
+    190.1,
+    90.85
+   ],
+   "h": 20.5,
+   "what": "board screen, lower east corner",
+   "y": 2.66,
+   "err_px": 28.3,
+   "miss_px": [
+    -16.8,
+    -22.8
+   ],
+   "check": true
+  },
+  {
+   "px": [
+    543,
+    236.8
+   ],
+   "xz": [
+    172.2,
+    90.85
+   ],
+   "h": 20.5,
+   "what": "board screen, lower west corner",
+   "y": 2.66,
+   "err_px": 41.1,
+   "miss_px": [
+    -29.6,
+    -28.5
+   ],
+   "check": true
+  },
+  {
+   "px": [
+    697.1,
+    569.7
+   ],
+   "xz": [
+    145.2,
+    74.5
+   ],
+   "h": 0,
+   "what": "south stand front wall, west end, foot (county vertical 2018)",
+   "y": -17.84,
+   "err_px": 3.0,
+   "miss_px": [
+    1.3,
+    2.7
+   ]
+  },
+  {
+   "px": [
+    131,
+    104.9
+   ],
+   "xz": [
+    233.8,
+    93.0
+   ],
+   "h": 31.0,
+   "what": "SE pole, axis",
+   "only": "u",
+   "y": 13.16,
+   "err_px": 0.6,
+   "miss_px": [
+    -0.6,
+    0.0
+   ]
+  },
+  {
+   "px": [
+    51.4,
+    450.3
+   ],
+   "xz": [
+    210,
+    74.5
+   ],
+   "h": 0,
+   "what": "SE corner, pads meet the brick",
+   "y": -17.84,
+   "err_px": 17.9,
+   "miss_px": [
+    17.4,
+    4.3
+   ],
+   "check": true
+  },
+  {
+   "px": [
+    596.8,
+    81
+   ],
+   "xz": [
+    168.5,
+    90.85
+   ],
+   "h": 31.3,
+   "what": "board frame, upper west edge (county 2012)",
+   "check": true,
+   "only": "u",
+   "y": 13.46,
+   "err_px": 44.8,
+   "miss_px": [
+    -44.8,
+    -0.0
+   ]
+  },
+  {
+   "px": [
+    950,
+    417
+   ],
+   "xz": [
+    139.5,
+    88.9
+   ],
+   "h": 5.2,
+   "what": "south stand rear, west end (county vertical 2018)",
+   "check": true,
+   "only": "u",
+   "y": -12.64,
+   "err_px": 14.1,
+   "miss_px": [
+    -14.1,
+    0.0
+   ]
+  },
+  {
+   "px": [
+    697.1,
+    532.7
+   ],
+   "xz": [
+    145.2,
+    74.5
+   ],
+   "h": 1.95,
+   "what": "south pads, top at the west end (h unknown)",
+   "y": -15.89,
+   "err_px": 2.0,
+   "miss_px": [
+    1.7,
+    -1.1
+   ],
+   "weight": 0.5
+  },
+  {
+   "px": [
+    251.4,
+    498.9
+   ],
+   "xz": [
+    177.1,
+    71.2
+   ],
+   "h": 0,
+   "what": "foot of the goalpost",
+   "check": true,
+   "y": -17.84,
+   "err_px": 3.9,
+   "miss_px": [
+    1.4,
+    3.6
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   117.21,
+   -6.09,
+   30.47
+  ],
+  "R": [
+   [
+    -0.738995,
+    0.007649,
+    0.673668
+   ],
+   [
+    -0.015943,
+    -0.999854,
+    -0.006136
+   ],
+   [
+    0.673523,
+    -0.015275,
+    0.739009
+   ]
+  ],
+  "fx": 1082.01,
+  "fy": 1082.01,
+  "cx": 512.0,
+  "cy": 341.0,
+  "fov_v_deg": 34.98,
+  "height_above_field": 11.75,
+  "looking_az_deg": 137.7,
+  "looking_down_deg": 0.9,
+  "residual_px": {
+   "median": 7.08,
+   "max": 12.74
+  },
+  "check_px": {
+   "median": 21.15,
+   "max": 44.75,
+   "points": 7
+  },
+  "points_used": 7,
+  "free_centre": false,
+  "solver": "C/py/ls.py (points, and straight lines known to run along x or z)"
+ },
+ "lines": [
+  {
+   "px": [
+    [
+     349,
+     681
+    ],
+    [
+     450,
+     650.5
+    ],
+    [
+     550,
+     620
+    ],
+    [
+     650,
+     591
+    ]
+   ],
+   "h": 1.2,
+   "axis": "x",
+   "what": "west field wall, top inner edge (its x not assumed)",
+   "found": [
+    [
+     142.09,
+     50.75
+    ],
+    [
+     142.07,
+     54.9
+    ],
+    [
+     142.08,
+     59.9
+    ],
+    [
+     141.95,
+     65.88
+    ]
+   ]
+  },
+  {
+   "px": [
+    [
+     200,
+     678
+    ],
+    [
+     350,
+     634
+    ],
+    [
+     500,
+     590
+    ]
+   ],
+   "h": 0,
+   "axis": "x",
+   "what": "edge of the grass (x not assumed)",
+   "found": [
+    [
+     148.7,
+     49.86
+    ],
+    [
+     149.11,
+     56.51
+    ],
+    [
+     149.66,
+     65.42
+    ]
+   ]
+  },
+  {
+   "px": [
+    [
+     51.4,
+     450.3
+    ],
+    [
+     100,
+     460.5
+    ],
+    [
+     200,
+     482.7
+    ],
+    [
+     300,
+     499.2
+    ],
+    [
+     400,
+     518.6
+    ],
+    [
+     500,
+     535.7
+    ],
+    [
+     697,
+     569.7
+    ]
+   ],
+   "h": 0,
+   "axis": "z",
+   "at": 74.5,
+   "what": "foot of the south pads",
+   "weight": 1,
+   "found": [
+    [
+     214.16,
+     74.86
+    ],
+    [
+     204.27,
+     74.48
+    ],
+    [
+     187.22,
+     73.52
+    ],
+    [
+     176.03,
+     74.16
+    ],
+    [
+     165.94,
+     74.04
+    ],
+    [
+     158.04,
+     74.41
+    ],
+    [
+     145.56,
+     74.94
+    ]
+   ]
+  }
+ ],
+ "source": "Wally Gobetz; CC BY-NC-ND 2.0; https://www.flickr.com/photos/wallyg/9208611802",
+ "note": "accepted for x along the south wall to about 2 m and heights to about 1 m; the misses of the board points are the correction itself (the model puts the board higher than it stood), the honest checks are the goalpost foot (4 px), the stand rear (14 px) and the SE corner (18 px)"
+}

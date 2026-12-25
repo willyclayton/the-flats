@@ -1,0 +1,203 @@
+{
+ "image": "../img/1926_bp1927-p12b.jpg",
+ "size": [
+  2092,
+  1398
+ ],
+ "year": 1926,
+ "model_year": 1926,
+ "points": [
+  {
+   "px": [
+    335.6,
+    471.1
+   ],
+   "xz": [
+    231.5,
+    47
+   ],
+   "y": -12.17,
+   "what": "east mouth z 47, middle at the walk",
+   "err_px": 0.4,
+   "err_m": 1.2,
+   "miss_px": [
+    -0.0,
+    0.4
+   ]
+  },
+  {
+   "px": [
+    557.8,
+    461.1
+   ],
+   "xz": [
+    231.5,
+    66.5
+   ],
+   "y": -12.17,
+   "what": "east mouth z 66.5, middle at the walk",
+   "err_px": 0.3,
+   "err_m": 1.0,
+   "miss_px": [
+    0.2,
+    -0.3
+   ]
+  },
+  {
+   "px": [
+    72.8,
+    484.4
+   ],
+   "xz": [
+    231.5,
+    28.6
+   ],
+   "y": -12.17,
+   "what": "east mouth z 27.5, south wall",
+   "err_px": 0.2,
+   "err_m": 0.5,
+   "miss_px": [
+    -0.1,
+    -0.2
+   ]
+  },
+  {
+   "px": [
+    1231.1,
+    303.9
+   ],
+   "xz": [
+    216.1,
+    134
+   ],
+   "y": 2.16,
+   "what": "east tower, gable apex",
+   "only": "u",
+   "skip": true
+  },
+  {
+   "px": [
+    1923.9,
+    263.3
+   ],
+   "xz": [
+    150,
+    134
+   ],
+   "y": 2.16,
+   "what": "west tower, gable apex",
+   "only": "u",
+   "err_px": 0.0,
+   "err_m": 34.7,
+   "miss_px": [
+    -0.0,
+    -23.6
+   ]
+  },
+  {
+   "px": [
+    1870.0,
+    551.1
+   ],
+   "xz": [
+    140.6,
+    79.5
+   ],
+   "y": -17.84,
+   "what": "south-west wing, front corner, foot",
+   "err_px": 4.4,
+   "err_m": 1.8,
+   "miss_px": [
+    3.7,
+    -2.4
+   ]
+  },
+  {
+   "px": [
+    1878.3,
+    518.9
+   ],
+   "xz": [
+    140.6,
+    79.5
+   ],
+   "y": -16.34,
+   "what": "south-west wing, front corner, top",
+   "err_px": 4.4,
+   "err_m": 2.2,
+   "miss_px": [
+    -3.7,
+    2.5
+   ]
+  },
+  {
+   "px": [
+    197.8,
+    359.4
+   ],
+   "xz": [
+    243.5,
+    41.5
+   ],
+   "y": -3.84,
+   "what": "press box, south end of the eave",
+   "only": "u",
+   "skip": true
+  },
+  {
+   "px": [
+    2077.2,
+    540.0
+   ],
+   "xz": [
+    131.5,
+    62
+   ],
+   "y": -16.64,
+   "what": "check: west stand coping line",
+   "skip": true
+  }
+ ],
+ "note": "control: three mouths of the east stand, the west tower and the front corner of the south-west wing; held out: the east tower (misses by 37 px, 3.4 m) and the west stand coping",
+ "camera": {
+  "C": [
+   113.94,
+   -8.82,
+   -38.27
+  ],
+  "R": [
+   [
+    -0.820581,
+    -0.024402,
+    0.57101
+   ],
+   [
+    -0.062385,
+    -0.989294,
+    -0.131929
+   ],
+   [
+    0.568116,
+    -0.143881,
+    0.810273
+   ]
+  ],
+  "fx": 2030.93,
+  "fy": 2030.93,
+  "cx": 1046.0,
+  "cy": 699.0,
+  "fov_v_deg": 37.98,
+  "looking_az_deg": 145.0,
+  "looking_down_deg": 8.3,
+  "residual_px": {
+   "median": 0.38,
+   "max": 4.44
+  },
+  "residual_m": {
+   "median": 1.51,
+   "max": 34.7
+  },
+  "points_used": 6,
+  "free_centre": false
+ }
+}

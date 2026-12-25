@@ -1,0 +1,40 @@
+{
+ "image": "../work/bp1923-p117a-ne.jpg",
+ "size": [
+  2400,
+  1000
+ ],
+ "year": 1922,
+ "model_year": 1922,
+ "note": "perspective view cut from the swing-lens panorama 1922_bp1923-p117a.jpg (cylinder solved on goal line, 5-yard line, end line, sideline and goalpost feet)",
+ "points": [],
+ "camera": {
+  "C": [
+   155.53419613652775,
+   -14.825333916404807,
+   78.92708000655591
+  ],
+  "R": [
+   [
+    0.8191520442889918,
+    0,
+    0.573576436351046
+   ],
+   [
+    0,
+    -1,
+    0
+   ],
+   [
+    0.573576436351046,
+    0,
+    -0.8191520442889918
+   ]
+  ],
+  "fx": 1150,
+  "fy": 1150,
+  "cx": 1200.0,
+  "cy": 600,
+  "points_used": 17
+ }
+}

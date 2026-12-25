@@ -1,0 +1,171 @@
+{
+ "image": "img/2013_cm-robert-a-anclien-gate.jpg",
+ "size": [
+  1920,
+  1148
+ ],
+ "year": 2013,
+ "model_year": 2013,
+ "points": [
+  {
+   "px": [
+    538,
+    142
+   ],
+   "xz": [
+    110.2,
+    101.8
+   ],
+   "h": 43.3,
+   "what": "SW pole, top of the lamps"
+  },
+  {
+   "px": [
+    1306,
+    278.5
+   ],
+   "xz": [
+    223.6,
+    110.2
+   ],
+   "h": 19.3,
+   "what": "Wardlaw SE corner, coping",
+   "only": "u"
+  },
+  {
+   "px": [
+    1628,
+    230
+   ],
+   "xz": [
+    217.7,
+    91.5
+   ],
+   "h": 23.3,
+   "what": "Wardlaw NE corner, parapet"
+  },
+  {
+   "px": [
+    852.5,
+    159
+   ],
+   "xz": [
+    181.7,
+    104
+   ],
+   "h": 28,
+   "what": "tower SE corner",
+   "only": "u",
+   "check": true
+  },
+  {
+   "px": [
+    775,
+    200
+   ],
+   "xz": [
+    171.3,
+    104
+   ],
+   "h": 28,
+   "what": "tower SW corner",
+   "only": "u",
+   "check": true
+  },
+  {
+   "px": [
+    985,
+    174
+   ],
+   "xz": [
+    181.7,
+    97
+   ],
+   "h": 28,
+   "what": "tower NE corner",
+   "only": "u",
+   "check": true
+  },
+  {
+   "px": [
+    1670,
+    300
+   ],
+   "xz": [
+    96.5,
+    57.5
+   ],
+   "h": 40,
+   "what": "south gantry",
+   "only": "u",
+   "check": true
+  },
+  {
+   "px": [
+    356,
+    560
+   ],
+   "xz": [
+    225,
+    129
+   ],
+   "h": 9,
+   "what": "gate pier 1",
+   "only": "u"
+  },
+  {
+   "px": [
+    502,
+    560
+   ],
+   "xz": [
+    229,
+    127.2
+   ],
+   "h": 9,
+   "what": "gate pier 2",
+   "only": "u"
+  },
+  {
+   "px": [
+    702,
+    560
+   ],
+   "xz": [
+    233.2,
+    125.4
+   ],
+   "h": 9,
+   "what": "gate pier 3",
+   "only": "u"
+  },
+  {
+   "px": [
+    917,
+    560
+   ],
+   "xz": [
+    237.1,
+    123.3
+   ],
+   "h": 9,
+   "what": "gate pier 4",
+   "only": "u"
+  },
+  {
+   "px": [
+    1185,
+    560
+   ],
+   "xz": [
+    241.1,
+    121.4
+   ],
+   "h": 9,
+   "what": "gate pier 6",
+   "only": "u",
+   "check": true
+  }
+ ],
+ "lines": []
+}
