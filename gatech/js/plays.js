@@ -43,6 +43,7 @@ const ID = Object.fromEntries(STATES.map((k, i) => [k, i]));
 const INTO = { three: 0.7, four: 0.7, two: 0.6, under: 0.5, snap: 0.6, handsOnKnees: 0.6, huddle: 0.6, hips: 0.6, stand: 0.5, fold: 0.7, cock: 0.26, release: 0.11, through: 0.16, drop: 0.25, dive: 0.24, hit: 0.18, buckle: 0.2, rock: 0.18, fall: 0.26, fallback: 0.28, prone: 0.24, supine: 0.24, crawl: 0.5, sit: 0.5, knee: 0.5, crouch: 0.45, block: 0.2, reach: 0.24, basket: 0.3, pocket: 0.2, stiff: 0.16, stiffR: 0.16, plant: 0.2, kick: 0.1, follow: 0.16, scoop: 0.3, clap: 0.25, cheer: 0.3, pump: 0.25, hug: 0.4 };
 const KEEP = { block: [0.15, 0], hit: [0.2, 0], drop: [0.3, 0], cock: [0.1, 0], release: [0, 0], through: [0.1, 0], reach: [0.6, 0], basket: [0.6, 0], pocket: [0.5, 0], stiff: [0.85, 0], stiffR: [0.85, 0], scoop: [0.1, 0], cheer: [0.7, 0], pump: [0.7, 0], hug: [0.3, 0], clap: [0.8, 0], signal: [0.8, 0], whistle: [0.8, 0.3], buckle: [0.3, 0], rock: [0.1, 0], under: [0.4, 0], plant: [0, 0], kick: [0, 0], follow: [0, 0], point: [0.8, 0], drink: [0.8, 0], three: [1, 1] };
 const LOW = new Set(['dive', 'fall', 'fallback', 'prone', 'supine', 'crawl', 'sit']);
+const FLAT = new Set(['prone', 'supine', 'fall', 'fallback', 'dive']);
 const LOWI = new Set([...LOW].map((k) => ID[k])), BUSY = new Set([...LOW, 'hit', 'buckle', 'rock', 'crouch', 'knee', 'scoop', 'cock', 'release', 'through', 'plant', 'kick', 'follow', 'hold']);
 
 // where the ball is held, in the chest's own frame, its long axis, and which hands are on it
@@ -123,7 +124,7 @@ export function work(plays, at, set) {
   for (const m of men) set2(m, m.hud[3], -PRE);
   // the ways given
   const lastTo = hold.findLast((b) => b.to);
-  for (const [id, p] of Object.entries(play.routes || {})) { const m = by(id); m.K = timed(p, m.x0, m.y0, Math.max(0.04, m.lag - 0.08), m.fast); m.way = way(m.K); m.from = m.K[0][0]; }
+  for (const [id, p0] of Object.entries(play.routes || {})) { const m = by(id), th = hold.find((b) => b.how === 'pass'), e = p0.at(-1); let p = p0; if (th && e.stop && e.t < th.t - 0.3 && m.id === hold.findLast((b) => b.to && b.t < th.t)?.to) p = [...p0.slice(0, -1), { ...e, stop: false }, { x: e.x, y: e.y + 0.15, t: th.t - 0.5 }, { x: e.x + (th.air[0] - e.x) * 0.03, y: e.y + 1.0, t: th.t + 0.22, stop: true }]; m.K = timed(p, m.x0, m.y0, Math.max(0.04, m.lag - 0.08), m.fast); m.way = way(m.K); m.from = m.K[0][0]; }
   const o2 = [0, 0]; let now = -PRE; const ahead = (m, t) => { if (m.way && t < Math.min(m.free ?? 1e9, m.hitAt ?? 1e9)) return m.way(t, o2); o2[0] = m.x + m.vx * Math.min(t - now, 1); o2[1] = m.y + m.vy * Math.min(t - now, 1); return o2; };
   const owner = (t) => { let o = null; for (const b of hold) if ((b.to || (b.air && b.how !== 'snap')) && b.t <= t) o = b; return o?.to ? by(o.to) : null; }, flight = (t) => hold.find((b) => b.air && b.how !== 'snap' && t >= b.t && t < b.t + b.over);
   // how it ends: he is brought down at a yard line (going on a little as he falls), or is over the goal line, or out at the side
@@ -209,14 +210,14 @@ export function work(plays, at, set) {
         const own = !C.spot && m.side === C.side || (C.spot && m.side === C.side);
         if (tk?.picked && tk.by.includes(m)) {
           const O = by(lastTo.to);
-          // to where he will be, to get there as he does
-          ahead(O, tk.t); const l = Math.max(0.05, tk.t - t), i = tk.by.indexOf(m); let dx = m.x - o2[0], dy = m.y - o2[1]; const d = hyp(dx, dy) || 1, q = (i ? 0.95 : 0.8) + clamp(l - 0.12, 0, 0.8) * 4 * tk.ease * clamp((7.5 - d / l) / 3, 0, 1); if (i) { const f = tk.by[0], g = Math.atan2(f.x - o2[0], f.y - o2[1]), e = near0(Math.atan2(dx, dy) - g), w = g + (Math.abs(e) < 1.1 * i ? (e < 0 ? -1.1 : 1.1) * i : e); dx = Math.sin(w) * d; dy = Math.cos(w) * d; } go(m, o2[0] + dx / d * q, o2[1] + dy / d * q, Math.min(9.6, Math.abs(d - q) / l * 1.12 + (l < 0.4 ? 2 : l > 0.9 ? 1 : 0.4)), l < 0.5 ? Math.atan2(O.x - m.x, O.y - m.y) : null, false); m.sharp = true; if (l < 0.22 && d < 2.4) set2(m, 'hit', t); else set2(m, 'ready', t);
+          // to where he will be, a little on, to get there as he does
+          ahead(O, tk.t + (tk.by[0] === m ? 0.09 : 0.03)); const l = Math.max(0.05, tk.t - t), i = tk.by.indexOf(m); let dx = m.x - o2[0], dy = m.y - o2[1]; const d = hyp(dx, dy) || 1, q = (i ? 0.95 : 0.8) + clamp(l - 0.12, 0, 0.8) * 4 * tk.ease * clamp((7.5 - d / l) / 3, 0, 1); if (i) { const f = tk.by[0], g = Math.atan2(f.x - o2[0], f.y - o2[1]), e = near0(Math.atan2(dx, dy) - g), w = g + (Math.abs(e) < 1.1 * i ? (e < 0 ? -1.1 : 1.1) * i : e); dx = Math.sin(w) * d; dy = Math.cos(w) * d; } go(m, o2[0] + dx / d * q, o2[1] + dy / d * q, Math.min(9.6, Math.abs(d - q) / l * 1.12 + (l < 0.4 ? 2 : l > 0.9 ? 1 : 0.4)), l < 0.5 ? Math.atan2(O.x - m.x, O.y - m.y) : null, false); m.sharp = true; if (l < 0.22 && d < 2.4) set2(m, 'hit', t); else set2(m, 'ready', t);
         } else if (own) block1(m, t, C); else chase(m, t, C, O);
       }
     } else after(t);
     // the pile: they go on the way they were going, and down
     if (pile) {
-      const u = t - pile.t, k = Math.max(0, 1 - u / 0.62), O1 = pile.c; if (!O1.fallen) { O1.vx = pile.vx * k; O1.vy = pile.vy * k; O1.heavy = true; O1.locked = t; if (u > 0.2) set2(O1, pile.back ? 'fallback' : 'fall', t); if (u > 0.46) { set2(O1, pile.back ? 'supine' : 'prone', t); O1.fallen = true; O1.down = { t, up: whistle + 1.5 + pile.top.length * 0.3 }; dead ??= [O1.x + O1.vx * 0.05, O1.y + O1.vy * 0.05]; } }
+      const u = t - pile.t, k = Math.max(0, 1 - u / 0.55), O1 = pile.c; if (!O1.fallen) { O1.vx = pile.vx * k; O1.vy = pile.vy * k; O1.heavy = true; O1.locked = t; if (u > 0.2) set2(O1, pile.back ? 'fallback' : 'fall', t); if (u > 0.46) { set2(O1, pile.back ? 'supine' : 'prone', t); O1.fallen = true; O1.down = { t, up: whistle + 1.5 + pile.top.length * 0.3 }; dead ??= [O1.x + O1.vx * 0.05, O1.y + O1.vy * 0.05]; } }
       pile.top.forEach((m, i) => { if (m.lay) return; const r2 = m.tie[2] + (0.62 + i * 0.12 - m.tie[2]) * ss(u / 0.35), gx = O1.x + m.tie[0] * r2, gy = O1.y + m.tie[1] * r2; m.vx += ((gx - m.x) / DT * 0.35 - m.vx) * 0.6; m.vy += ((gy - m.y) / DT * 0.35 - m.vy) * 0.6; const v = hyp(m.vx, m.vy); if (v > 9) { m.vx *= 9 / v; m.vy *= 9 / v; } m.locked = t; m.face1 = Math.atan2(O1.x - m.x, O1.y - m.y); if (u < 0.24 + i * 0.12) set2(m, 'hit', t); else if (u < 0.52 + i * 0.12) set2(m, 'fall', t); else { set2(m, 'prone', t); m.down = { t, up: whistle + 0.35 + (pile.top.length - 1 - i) * 0.35 }; m.lay = [t, m.down.up, 0.42 + 0.12 * i]; } });
     }
     move(t);
@@ -233,7 +234,7 @@ export function work(plays, at, set) {
       const l = 0.25, dx = c.x - d.x - d.vx * l, dy = c.y - d.y - d.vy * l, q = hyp(dx, dy) || 1, k = scr ? 1.25 : 1.0, D1 = hyp(d.x - m.x, d.y - m.y); let gx = d.x + d.vx * l + dx / q * k, gy = d.y + d.vy * l + dy / q * k; if (scr) { gy = Math.min(gy, m.y0 - 0.3); }
       go(m, gx, gy, scr ? 3.4 : m.fast * 0.92, scr || D1 < 3 ? Math.atan2(d.x - m.x, d.y - m.y) : null, scr); m.sharp = true;
       if (D1 < 1.35 && !d.blk && !(d.cool > t) && !d.way) { const p = { b: m, d, t0: t, push: 0.7 + rnd(m.i + s0(t)) * 0.6, shed: t + (scr ? Math.max(passAt - t + 0.15, 1.2) + rnd(d.i) * 0.8 : 1.3 + rnd(d.i + 5) * 1.8) }; d.blk = p; m.on = d; blocks.push(p); held.push(p); }
-    } else { const w = (m.j - 5) * 0.9, v = hyp(c.vx, c.vy), q = v < 2 ? [0, 0] : [c.vx / v, c.vy / v]; if (c.spot || LOW.has(c.st)) { round(m, c, 1.8, m.fast * 0.8); return; } go(m, c.x + q[0] * 3 + q[1] * w, c.y + q[1] * 3 - q[0] * w, Math.min(m.fast * 0.9, v + 2.5), null); }
+    } else { const w = (m.j - 5) * 0.9, v = hyp(c.vx, c.vy), q = v < 2 ? [0, 0] : [c.vx / v, c.vy / v]; if (c.spot || LOW.has(c.st) || pile) { round(m, c, 2.5, m.fast * 0.8); return; } go(m, c.x + q[0] * 3 + q[1] * w, c.y + q[1] * 3 - q[0] * w, Math.min(m.fast * 0.9, v + 2.5), null); }
   }
   function s0(t) { return Math.floor(t * 7); }
   function chase(m, t, c, O) {
@@ -245,14 +246,14 @@ export function work(plays, at, set) {
       const f = flight(t), man = f?.how === 'pass' && m.part !== 'DL' && men.filter((o) => o.side === 0 && o.way && !o.passer).sort((a, b) => hyp(a.x - m.x, a.y - m.y) - hyp(b.x - m.x, b.y - m.y))[0];
       if (man && hyp(man.x - m.x, man.y - m.y) < 8) shadow(m, man, man.x > m.x ? -0.9 : 0.9, -0.5, null); else round(m, c, f?.how === 'pass' ? 2 : 1.4, m.part === 'DL' && drops ? 3 : m.fast * (sees ? 1 : 0.7)); return;
     }
-    if (O && low(O)) { round(m, c, 1.3, m.fast * 0.7); return; }
+    if (O && (low(O) || pile)) { round(m, c, 2.3, m.fast * 0.7); return; }
     // where he will be when he can be there
     let l = 0; for (let i = 0; i < 3; i++) { ahead(c, t + l); l = Math.min(2.2, hyp(o2[0] - m.x, o2[1] - m.y) / m.fast); } ahead(c, t + l * 0.9);
     const d = hyp(c.x - m.x, c.y - m.y), passing = drops && t < passAt + 0.1 && c.passer; go(m, o2[0], o2[1], m.fast * (sees || m.part === 'DL' ? 1 : 0.4), !sees && m.part !== 'DL' ? Math.PI : null, false); m.sharp = d < 4;
     if (!sees && m.part === 'LB' && drops) go(m, m.x0 * 1.3, m.y0 + 4, 4, Math.PI);
     if (passing) { if (d < 3.4) { m.sp = Math.min(m.sp, Math.max(0, (d - 1.9) * 2.2)); m.face1 = Math.atan2(c.x - m.x, c.y - m.y); if (t > passAt - 0.32 && d < 4.5) set2(m, 'reach', t); } return; }
     // (how the play ends is known: nobody else brings him down before it. He throws himself at him, and misses)
-    const before = t < (tk?.t ?? 1e9) - 0.3; if (before && sees && d < near * 0.5 + 0.75 && fell.filter((f) => t - f < 1.2).length < 1 && fell.length < 4 && hyp(c.vx, c.vy) > 3.5) { const a = Math.atan2(c.x + c.vx * 0.12 - m.x, c.y + c.vy * 0.12 - m.y); m.vx = Math.sin(a) * 6.2; m.vy = Math.cos(a) * 6.2; m.face1 = a; set2(m, 'dive', t); m.down = { t, up: t + 1.0 }; fell.push(t); c.dodge = t + 0.42; c.arm = near0(a + Math.PI - c.h) > 0 ? 1 : -1; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.32 }); }
+    const before = t < (tk?.t ?? 1e9) - 0.3; if (before && sees && d < near * 0.5 + 0.75 && fell.filter((f) => t - f < 1.2).length < 1 && fell.length < 4 && hyp(c.vx, c.vy) > 3.5 && hyp(m.vx, m.vy) > 2.5 && !men.some((o) => o !== m && o !== c && hyp(o.x - (m.x + c.x) / 2, o.y - (m.y + c.y) / 2) < 1.1)) { const a = Math.atan2(c.x + c.vx * 0.12 - m.x, c.y + c.vy * 0.12 - m.y); const q = [Math.sin(a) * 6.2 - m.vx, Math.cos(a) * 6.2 - m.vy], w = Math.min(1, 1.6 / hyp(...q)); m.vx += q[0] * w; m.vy += q[1] * w; m.face1 = a; set2(m, 'dive', t); m.down = { t, up: t + 1.0 }; fell.push(t); c.dodge = t + 0.42; c.arm = near0(a + Math.PI - c.h) > 0 ? 1 : -1; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.32 }); }
     else if (before && d < 1.45 && !m.blk && !(m.grab > t)) { m.grab = t + 0.7; held.push({ kind: 'grab', a: m, b: c, t0: t, t1: t + 0.45 }); m.sp = Math.min(m.sp, hyp(c.vx, c.vy) * 0.8); }
     else if (before && d < near + 0.6) { const v = hyp(c.vx, c.vy); m.sp = Math.min(m.sp, v * 0.9); }
   }
@@ -286,8 +287,8 @@ export function work(plays, at, set) {
           if (m.a === undefined) { m.a = Math.atan2(m.x - H.x, m.y - H.y) + 0.26; m.ar = 2.95; }
           const i = m.i, gx = H.x + Math.sin(m.a) * m.ar, gy = H.y + Math.cos(m.a) * m.ar, d = hyp(gx - m.x, gy - m.y);
           go(m, gx, gy, u < 0.4 ? 3 : 6.2, d < 3 ? Math.atan2(H.x - m.x, H.y - m.y) : null); set2(m, d > 5 ? (rnd(m.i + 2) < 0.4 ? 'cheer' : 'stand') : d > 1.4 ? (i % 2 ? 'cheer' : 'pump') : ['cheer', 'hug', 'pump', 'clap', 'cheer'][i % 5], t);
-        } else if (glad) { if (m.st !== 'prone') set2(m, m === H ? (u > 0.8 ? 'pump' : 'stand') : ['cheer', 'pump', 'clap'][m.i % 3], t); slow(m, m === H ? 6.5 : 4.5); }
-        else { slow(m, m.way ? 5 : 6); if (hyp(m.vx, m.vy) < 1.5 && u > 0.5) set2(m, rnd(m.i + 11) < 0.55 ? 'hips' : rnd(m.i + 12) < 0.3 ? 'handsOnKnees' : 'stand', t); else if (m.st === 'block' || m.st === 'reach') set2(m, 'stand', t); }
+        } else if (glad) { if (m.st !== 'prone') set2(m, m === H ? (u > 0.8 ? 'pump' : 'stand') : ['cheer', 'pump', 'clap'][m.i % 3], t); slow(m, m === H ? 6.5 : 4.5); if (m === H && u > 0.7) m.face1 = Math.atan2(-m.x, -8 - m.y); }
+        else { slow(m, hyp(m.x - dead[0], m.y - dead[1]) < 5 ? 9.5 : m.way ? 5 : 6); if (hyp(m.vx, m.vy) < 1.5 && u > 0.5) set2(m, rnd(m.i + 11) < 0.55 ? 'hips' : rnd(m.i + 12) < 0.3 ? 'handsOnKnees' : 'stand', t); else if (m.st === 'block' || m.st === 'reach') set2(m, 'stand', t); }
         continue;
       }
       // away: to his own bench when others come on for him, and they from it; then to the huddle
@@ -312,7 +313,7 @@ export function work(plays, at, set) {
     if (t < m.t2) return; const d = hyp(ex - m.x, ey - m.y); if (d < 0.04 && hyp(m.vx, m.vy) < 0.12) m.home = true; go(m, ...round2(m, ex, ey), clamp(d * 0.8, 1.6, 6.8), d < 2 ? eh : null); set2(m, d < 0.8 ? est : 'stand', t);
   }
   function move(t) {
-    const all = men.length;
+    const all = men.length, lead1 = t >= 0 && t < whistle ? owner(t) : null;
     for (const m of men) {
       m.pvx = m.vx; m.pvy = m.vy; if (t > whistle && m.sp > 0 && hyp(m.gx - m.x, m.gy - m.y) > 0.4 && hyp(m.vx, m.vy) < 0.5) { m.stuck = (m.stuck ?? 0) + DT; if (m.stuck > 0.7) { m.slip = t + 1.2; m.stuck = 0; } } else m.stuck = 0;
       if (m.act) { const a = m.act; if (a.pose && !m.fallen && !(m.down && a.pose !== 'prone' && a.pose !== 'supine') && !(pile && pile.c === m)) { if (a.pose === 'dive' || a.pose === 'fall') m.locked = t; set2(m, a.pose, t); if (a.pose === 'prone' || a.pose === 'supine') { m.fallen = true; m.down ??= { t, up: whistle + 1.2 + rnd(m.i) }; } } if (a.still && !(m.fallen && !m.down)) slow(m, 9); }
@@ -322,8 +323,8 @@ export function work(plays, at, set) {
     }
     // no two in one place: they turn aside before it, and if they meet, give way
     for (let i = 0; i < all; i++) for (let j = i + 1; j < all; j++) {
-      const a = men[i], b = men[j]; let dx = b.x - a.x, dy = b.y - a.y; if (dx > 2.4 || dx < -2.4 || dy > 2.4 || dy < -2.4) continue; const d = hyp(dx, dy) || 0.01; if (t < whistle && (a.blk?.b === b || b.blk?.b === a)) continue; if (pile && t > pile.t - 0.35 && t < whistle + 2.6 && ((a === pile.c && pile.top.includes(b)) || (b === pile.c && pile.top.includes(a)))) continue;
-      const lo = low(a) || low(b), hugs = a.a !== undefined && b.a !== undefined, nigh = t > whistle && (hyp(a.x - a.end[0], a.y - a.end[1]) < 1.3 || hyp(b.x - b.end[0], b.y - b.end[1]) < 1.3), r0 = hugs ? 0.78 : lo ? 1.0 : 0.9, r1 = nigh ? Math.min(r0, hyp(a.end[0] - b.end[0], a.end[1] - b.end[1]) * 0.95) : r0, wa = b.side === 2 && a.side < 2 ? 0 : low(a) || (a.heavy && !b.heavy) ? 0 : a.side === 2 && b.side < 2 ? 1 : !a.heavy && (b.heavy || low(b)) ? 1 : 0.5, wb = low(b) ? 0 : 1 - wa;
+      const a = men[i], b = men[j]; let dx = b.x - a.x, dy = b.y - a.y; if (dx > 2.4 || dx < -2.4 || dy > 2.4 || dy < -2.4) continue; for (const [q, g] of [[a, 1], [b, -1]]) if (FLAT.has(q.st)) { const x = Math.sin(q.h), y = Math.cos(q.h), u = clamp((dx * x + dy * y) * g, -0.85, 0.85); dx -= x * u * g; dy -= y * u * g; } const d = hyp(dx, dy) || 0.01; if (t < whistle && (a.blk?.b === b || b.blk?.b === a)) continue; if (pile && t > pile.t - 0.35 && t < whistle + 2.6 && ((a === pile.c && pile.top.includes(b)) || (b === pile.c && pile.top.includes(a)))) continue;
+      const lo = low(a) || low(b), hugs = a.a !== undefined && b.a !== undefined, nigh = t > whistle && (hyp(a.x - a.end[0], a.y - a.end[1]) < 1.3 || hyp(b.x - b.end[0], b.y - b.end[1]) < 1.3), r0 = hugs ? 0.78 : lo ? 1.0 : 0.9, r1 = nigh ? Math.min(r0, hyp(a.end[0] - b.end[0], a.end[1] - b.end[1]) * 0.95) : r0, wa = a === lead1 ? 0 : b === lead1 ? 1 : b.side === 2 && a.side < 2 ? 0 : low(a) || (a.heavy && !b.heavy) ? 0 : a.side === 2 && b.side < 2 ? 1 : !a.heavy && (b.heavy || low(b)) ? 1 : 0.5, wb = low(b) || b === lead1 ? 0 : a === lead1 ? 1 : 1 - wa;
       const slip = a.slip > t || b.slip > t, rvx = b.vx - a.vx, rvy = b.vy - a.vy, close = -(dx * rvx + dy * rvy) / d; dx /= d; dy /= d;
       if (close > 0.4 && d < 2.3 && !hugs && !slip) { const cr = dx * rvy - dy * rvx, sd = Math.abs(cr) < 0.05 ? 1 : Math.sign(cr), f = Math.min(7, close * 2.2) * (2.3 - d) / 1.4 * DT; if (wa && !a.locked1) { a.vx += dy * sd * f * wa; a.vy -= dx * sd * f * wa; } if (wb && !b.locked1) { b.vx -= dy * sd * f * wb; b.vy += dx * sd * f * wb; } }
       if (d < (slip ? Math.min(r1, 0.5) : r1)) { if (close > 0 && !hugs) { const c1 = close * 0.6, f = wa + wb || 1; a.vx -= dx * c1 * wa / f; a.vy -= dy * c1 * wa / f; b.vx += dx * c1 * wb / f; b.vy += dy * c1 * wb / f; } const k = ((slip ? Math.min(r1, 0.5) : r1) - d) / DT * 0.4; a.px = (a.px || 0) - dx * k * wa; a.py = (a.py || 0) - dy * k * wa; b.px = (b.px || 0) + dx * k * wb; b.py = (b.py || 0) + dy * k * wb; }

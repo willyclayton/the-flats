@@ -34,6 +34,7 @@ for (const year of YEARS) {
           if (down && q0 && q0[1] === k) { const d = hyp(q.x - q0[0].x, q.z - q0[0].z) * 0.9144 / (STEP / 30); all.slip += d; all.slips += d > 0.25 ? 1 : 0; all.n++; slip.push(d); if (d > 0.4) slipBy.set(whoN(m), (slipBy.get(whoN(m)) || []).concat([[+t.toFixed(2), +d.toFixed(2)]])); }
           was[i][s] = down ? [q, k] : null;
         }
+        if (up(i)) { all.up = (all.up || 0) + 1; const h = V[i][M.P.hy]; if (h < 2.0) all.deep = (all.deep || 0) + 1; if (h < 1.6) { all.sunk = (all.sunk || 0) + 1; if (args.includes('-d') && all.sunk % 12 === 1) console.log('  sunk', tag, whoN(m), t.toFixed(2), h.toFixed(2), L.STATES[m.seg.findLast((g) => g[0] <= f)[1]]); } }
         const v = [L.lerp(m.VX, f, W.n), L.lerp(m.VY, f, W.n)], sp = hyp(...v) * 0.9144, a = hyp(L.lerp(m.AX, f, W.n), L.lerp(m.AY, f, W.n)) * 0.9144; if (sp > all.v) { all.v = sp; all.vAt = tag + ' ' + whoN(m) + ' ' + t.toFixed(1); } if (a > all.a) { all.a = a; all.aAt = tag + ' ' + whoN(m) + ' ' + t.toFixed(1); }
         if (sp > 10.2) fail(`${tag} ${whoN(m)} runs ${sp.toFixed(1)} m/s at ${t.toFixed(1)}`); if (a > 11.5 && f % 5 === 0) jumps.push(`${whoN(m)} ${a.toFixed(1)}@${t.toFixed(1)}${L.STATES[m.seg.findLast((g) => g[0] <= f)[1]]}`);
         // a pose that snaps: the chest or a hand moved a long way against the body in a sixtieth
@@ -52,5 +53,5 @@ for (const year of YEARS) {
   });
 }
 console.log(`\nslip mean ${(all.slip / all.n * 100).toFixed(2)} cm/s over ${all.n} samples, ${(all.slips / all.n * 100).toFixed(2)}% above 25 cm/s; fastest ${all.v.toFixed(1)} m/s (${all.vAt}); hardest ${all.a.toFixed(1)} m/s2 (${all.aAt}); ball ${all.jump.toFixed(0)} m/s (${all.jumpAt})`);
-console.log(`a frame of the field men costs ${(cpu / frames).toFixed(2)} ms; a round takes at most ${bake.toFixed(0)} ms to work out`);
+console.log(`hips under 2 ft ${(100 * all.deep / all.up).toFixed(2)}%, under 1.6 ft ${(100 * (all.sunk || 0) / all.up).toFixed(3)}% of men on their feet`); console.log(`a frame of the field men costs ${(cpu / frames).toFixed(2)} ms; a round takes at most ${bake.toFixed(0)} ms to work out`);
 console.log(bad ? bad + ' failed' : 'plays checked'); process.exitCode = bad ? 1 : 0;

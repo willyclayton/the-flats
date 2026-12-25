@@ -135,9 +135,17 @@ export function run(out, f, v, { carry = 0, back = false } = {}) {
 }
 // the hips no higher than the legs reach to feet that are down
 export function settle(out) {
-  let h = out[P.hy]; const c = Math.cos(out[P.py]), s = Math.sin(out[P.py]);
-  for (const o of [P.fl, P.fr]) { const x = out[P.hx] + (o === P.fl ? 0.3634 : -0.3634) * c, z = out[P.hz] - (o === P.fl ? 0.3634 : -0.3634) * s, d2 = (out[o] - x) ** 2 + (out[o + 2] - z) ** 2, w = o === P.fl ? out[P.wl] : out[P.wr]; if (w < 0.5 && out[o + 1] < 1.0) { const m = out[o + 1] + Math.sqrt(Math.max(0.6, 7.86 - d2)); if (h > m - 0.12) { const t = Math.max(0, (m + 0.12 - h) / 0.24); h = t > 0 && h < m + 0.12 ? Math.min(h, m - 0.06 * t * t) : m; } } }
-  out[P.hy] = Math.min(out[P.hy], h);
+  const h0 = out[P.hy], c = Math.cos(out[P.py]) * 0.3634, s = Math.sin(out[P.py]) * 0.3634; let h = h0;
+  for (let n = 0; n < 4; n++) {
+    h = h0; let far = 0, fx = 0, fz = 0;
+    for (const o of [P.fl, P.fr]) {
+      const w = o === P.fl ? out[P.wl] : out[P.wr]; if (w >= 0.5 || out[o + 1] >= 1.0) continue; const q = o === P.fl ? 1 : -1, x = out[o] - out[P.hx] - q * c, z = out[o + 2] - out[P.hz] + q * s, d2 = x * x + z * z, m = out[o + 1] + Math.sqrt(Math.max(0.6, 7.86 - d2));
+      if (h > m - 0.12) { const t = Math.max(0, (m + 0.12 - h) / 0.24); h = t > 0 && h < m + 0.12 ? Math.min(h, m - 0.06 * t * t) : m; } if (d2 > far) { far = d2; fx = x; fz = z; }
+    }
+    // (sooner than sink he goes over the foot he is stretched to)
+    const low = h0 - 0.3 - h; if (n === 3 || low <= 0) break; const k = Math.min(0.2, low * 0.35) / Math.sqrt(far); out[P.hx] += fx * k; out[P.hz] += fz * k;
+  }
+  out[P.hy] = Math.min(h0, h);
 }
 
 // --------------------------------------------------------------- the steps --
