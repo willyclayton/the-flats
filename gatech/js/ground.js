@@ -20,7 +20,9 @@ export const MAPPED = { x0: -2100, x1: 1800, z0: -2300, z1: 2800 };
 // the ground's own mesh (the elevation model reaches a little further); beyond it the far ring
 export const GRID = { x0: -2900, x1: 2600, z0: -2500, z1: 3000 };
 // the land-cover maps cover it (square)
-export const LAND = { x0: -2100, z0: -2300, size: 5100 };
+// (it was 5,100 m, the whole campus's, and three such maps took 64 MB of a phone's graphics memory; past its edge the shader
+// draws yards, lost in the haze. The same metres to the pixel as before)
+export const LAND = { x0: 180 - 1275, z0: 25 - 1275, size: 2550 };
 // the campus and the streets round it, where street life is drawn in full (outside it, thinner)
 export const CORE = { x0: -1450, x1: 1050, z0: -1450, z1: 650 };
 export const inCore = (x, z) => x > CORE.x0 && x < CORE.x1 && z > CORE.z0 && z < CORE.z1;
@@ -336,8 +338,8 @@ export class Terrain {
   // from: { streets, ground }: boxes ([x0, z0, x1, z1], y) inside which today's streets, or
   // today's paving, are known not to have been there before the year y (data/history.js)
   paint(osm, quality = 'high', nearYear = () => 1945, from = {}) {
-    // (three of these maps: 4096 px only on 'high' (desktops); phones crash with the memory)
-    const N = quality === 'high' ? 4096 : 2048;
+    // (three of these maps: 2048 px only on 'high' (desktops); phones lose the picture with the memory)
+    const N = quality === 'high' ? 2048 : 1024;
     const k = N / LAND.size, S = osm.scale;
     const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); return [c, g]; };
     const [c1, g1] = mk(), [c2, g2] = mk(), [c3, g3] = mk();
@@ -467,7 +469,7 @@ export class Terrain {
       g3.stroke();
     }
     g3.globalCompositeOperation = 'source-over';
-    const tex = (c) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+    const tex = (c) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.onUpdate = () => { c.width = c.height = 0; t.onUpdate = null; }; return t; };   // (once on the card the canvas is let go)
     this.land1 = tex(c1); this.land2 = tex(c2); this.land3 = tex(c3);
     return { land1: this.land1, land2: this.land2 };
   }

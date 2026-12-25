@@ -14,12 +14,17 @@ export const TEX = {};
 // changed file is fetched at once, an unchanged one stays cached
 export const stamped = (u) => (window.__dataV?.[u] ? `${u}?v=${window.__dataV[u]}` : u);
 
-export function loadTextures(defs, manager, renderer, base = 'textures/') {
+// `small`: the keys to load at half their size, on a phone (a quarter of the memory)
+export function loadTextures(defs, manager, renderer, base = 'textures/', small = []) {
   const loader = new THREE.TextureLoader(manager);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const ps = [];
   for (const [key, [alb, nrm]] of Object.entries(defs)) {
     const setup = (t, srgb) => {
+      if (small.includes(key)) {
+        const c = document.createElement('canvas'), i = t.image; c.width = i.width / 2; c.height = i.height / 2;
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); t.image = c;
+      }
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = aniso;
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;

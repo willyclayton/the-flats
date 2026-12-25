@@ -71,3 +71,5 @@ but much of it is about the campus and is no longer here.
 - After changing plays or how players move: `node tests/plays_test.mjs`. Games' weather and hours: `data/skies.js`.
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.
 - Frame rates on a real device: `gatech/?bench` (six views, a table to copy), `?bench=parts`, `?fps=1` (`shared/app/fps.js`).
+- Graphics memory on a phone is the limit (an iPhone lost the picture at about 440 MB, 25 December 2026; now about 310): the ground's maps cover 2,550 m,
+  far buildings carry no trim (`fineOf`), some textures are halved. A lost picture loads again by itself (`onLost`, `shell.js`).

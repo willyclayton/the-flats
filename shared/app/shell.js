@@ -50,6 +50,7 @@ export class SpotApp {
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
+    renderer.domElement.addEventListener('webglcontextlost', () => this.onLost());
     this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5 }) : null;
 
     const scene = this.scene = new THREE.Scene();
@@ -181,6 +182,24 @@ export class SpotApp {
     this.startLoop();
     // (how smoothly it runs, on the device itself: ?fps=1 a read-out, ?bench the fixed views; fps.js)
     if (params.has('fps') || params.has('bench')) startMeter(this, params);
+  }
+
+  // The browser took the graphics back (a phone short of memory, or another app's turn): what was on the card is gone, and the
+  // page keeps no copy of most of it. So it loads again, in the year and place it was in (`keepPlace`), with fewer pixels; twice within a
+  // minute it asks first, so that it cannot go round and round.
+  onLost() {
+    this.lost = true;
+    this.renderer.setAnimationLoop(null);
+    if (this.STILL || this.params.has('bench')) return;     // (?bench says so in its table)
+    this.keepPlace?.();
+    let last = 0;
+    try { last = +sessionStorage.getItem('flats-lost') || 0; sessionStorage.setItem('flats-lost', String(Date.now())); sessionStorage.setItem('flats-gov', String(Math.max(1, +sessionStorage.getItem('flats-gov') || 0))); } catch (e) { last = Date.now(); }
+    const again = Date.now() - last < 60000;
+    $('loadMsg').textContent = again ? 'The picture was lost. Tap to load it again.' : 'Loading the picture again';
+    $('loading').classList.remove('done');
+    if (again) return void $('loading').addEventListener('click', () => location.reload(), { once: true });
+    const go = () => { if (!document.hidden) location.reload(); };
+    if (document.hidden) document.addEventListener('visibilitychange', go); else setTimeout(go, 400);
   }
 
   // ------------------------------------------------------------- modes --

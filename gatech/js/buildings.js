@@ -429,7 +429,8 @@ function facTexel(f, style, h, storey0) {
     (HEADS[f.top] || 0) + 4 * (HEADS[f.topUp ?? f.top] || 0) + 16 * (style + 1) + 1024 * Math.round(base * (st || storey0) * 100)];
 }
 
-export function buildBuildings(records, terrain = null) {
+// `fineOf(r)`: whether a record is ever near enough to be drawn with its fine parts (buildingDetail); else they are not kept
+export function buildBuildings(records, terrain = null, fineOf = () => true) {
   const B = new Buf(terrain ? (x, z) => terrain.heightAt(x, z) : null);
   const ranges = [];
   const idxOf = new Map(records.map((r, i) => [r.id, i]));
@@ -487,6 +488,7 @@ export function buildBuildings(records, terrain = null) {
     if (!last || last.cell !== t.cell) { if (last) flush(); cellSpans.push({ cell: t.cell, start: B.count }); }
     const s = B.count, f = S.n;
     addRecord(B, t.r, t.i, t.look);
+    if (!fineOf(t.r)) S.n = f;
     ranges.push({ start: s, end: B.count, rec: t.i });
     if (S.n > f) fineRuns.push({ start: f, end: S.n, rec: t.i });
   }

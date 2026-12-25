@@ -35,18 +35,19 @@ function box(css) {
 // gaps between frames for `time` ms (at least `least` frames, at most `most` ms), with the
 // triangles and draw calls of each frame
 async function record(app, time, least = 10, most = 40000) {
-  const gaps = [], tris = [], calls = [];
+  const gaps = [], tris = [], calls = [], js = [];
   const t0 = performance.now();
   let last = await frame();
   for (;;) {
     const now = await frame();
+    if (app.lost) return { n: gaps.length, median: 0, worst: 0, triangles: 0, calls: 0, js: 0, lost: true };
     gaps.push(now - last); last = now;
-    tris.push(app.renderer.info.render.triangles); calls.push(app.renderer.info.render.calls);
+    tris.push(app.renderer.info.render.triangles); calls.push(app.renderer.info.render.calls); js.push(app.loopMs || 0);
     const el = now - t0;
     if ((el >= time && gaps.length >= least) || el >= most) break;
   }
   const mid = (a) => pct([...a].sort((x, y) => x - y), 0.5);
-  return { ...stats(gaps), triangles: mid(tris), calls: mid(calls) };
+  return { ...stats(gaps), triangles: mid(tris), calls: mid(calls), js: mid(js) };
 }
 
 async function setView(app, v) {
@@ -192,12 +193,13 @@ async function bench(app, only) {
     await wait(3000);
     if (window.__benchShot) await window.__benchShot(i + 1);
     rows.push({ view: i + 1, name: v.name, ...(await record(app, 5000)) });
+    if (app.lost) break;
   }
   el.remove();
   if (views[0] && !views[0].walk) await setView(app, views[0]);
   const w = Math.max(...rows.map((r) => r.name.length));
   const text = [...head(app, 'frame times'),
-    ...rows.map((r) => `${r.view} ${r.name.padEnd(w)}  ${ms(r.median).padStart(5)} ms (${Math.round(1000 / r.median)} a second) · worst tenth ${ms(r.worst)} ms · ${big(r.triangles)} triangles · ${r.calls} calls · ${r.n} frames`)].join('\n');
+    ...rows.map((r) => r.lost ? `${r.view} ${r.name.padEnd(w)}  the browser took the graphics back here: nothing more to measure` : `${r.view} ${r.name.padEnd(w)}  ${ms(r.median).padStart(5)} ms (${Math.round(1000 / r.median)} a second) · worst tenth ${ms(r.worst)} ms · the page's own work ${ms(r.js)} ms · ${big(r.triangles)} triangles · ${r.calls} calls`)].join('\n');
   report(text, { rows });
 }
 

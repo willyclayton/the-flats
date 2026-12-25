@@ -15,6 +15,7 @@ import { HDR, SKYVIS } from '../../shared/engine/light.js';
 import { Humans, loadHumans } from './humans.js';
 import { Crowd } from './crowd.js';
 import { GameDay } from './gameday.js';
+import { nearField } from './data/scope.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { FloodGlow } from './floodglow.js';
@@ -70,7 +71,7 @@ class TheFlats extends SpotApp {
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/canopy.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
       opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/ghosts.json'), opt('models/models.json'),
-      loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
+      loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/', quality === 'high' ? [] : ['grass', 'soil', 'cobble']),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
     await loadTextures({ gtbrick: ['brick_albedo.jpg', 'brick_normal.jpg'], lawn: ['lawn_albedo.jpg', 'lawn_normal.jpg'], road: ['road_albedo.jpg', null], concrete: ['concrete_albedo.jpg', null] }, mgr, renderer, 'textures/');
@@ -201,12 +202,15 @@ class TheFlats extends SpotApp {
     if (deckTop) { const m = new THREE.Mesh(deckTop, terrain.material('deck')); m.receiveShadow = true; m.name = 'terrain-deck'; scene.add(m); }
 
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
-    const { mesh, triRec, shown } = buildBuildings(records, terrain);
+    // (how near a building's fine parts are drawn. Two thirds of the geometry was the trim of the far city, never near enough:
+    // 51 MB of a phone's graphics memory)
+    this.fineFar = { low: 250, medium: 400 }[quality] ?? 800;
+    const { mesh, triRec, shown } = buildBuildings(records, terrain, (r) => !r.sky || nearField(r.cx, r.cz, this.fineFar + 250));
     scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
     this.bshown = shown;
     this.bmesh = mesh; this.triRec = triRec;
     // (a strip 2.6 m wide that fades outward: a pixel and a half from 600 m, not drawn beyond; 8.13)
-    scene.add(splitMesh(buildSkirts(records, terrain), 250, 2, freeCell, 600));
+    scene.add(splitMesh(buildSkirts(records.filter((r) => nearField(r.cx, r.cz, 900)), terrain), 250, 2, freeCell, 600));
 
     progress(0.58, 'Paving North Avenue'); await this.nextFrame();
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
@@ -520,7 +524,7 @@ class TheFlats extends SpotApp {
     this.lod = LOD;
     updateCells(this.camera, this.clock?.year ?? 2026);
     // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
-    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
+    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar);
     MOVE.uTime.value += dt;
     if (!this.reducedMotion.matches) CROWD.uBreeze.value += dt;
     if (this.people?.visible) this.humans?.update(MOVE.uTime.value, this.clock?.year ?? 2026, LOD.uEye.value);
@@ -534,6 +538,9 @@ class TheFlats extends SpotApp {
     this.explore?.update(dt);
     this.game?.update(dt);
   }
+
+  // the address says where one is, before the page loads again (shell.js, onLost)
+  keepPlace() { if (this.explore) { this.explore.addrT = 0; this.explore.keepAddress(1); } }
 
   // a view of ?bench (shared/app/fps.js): the clock stopped in the view's year, today's unless it names one
   async benchView(v) {
@@ -551,8 +558,10 @@ class TheFlats extends SpotApp {
     return [
       { name: 'shadows', set: (off) => { sun.castShadow = !off; } },
       { name: 'two thirds of the pixels', set: (off) => R.setPixelRatio(off ? base * 0.58 : base) },
+      { name: 'smooth edges', set: (off) => { const P = this.post; if (P) { P.samples = off ? 0 : 4; P.w = 0; } } },
+      hide('stadium', this.landmarks?.group), { name: 'crowd', set: (off) => { CROWD.uCrowd.value = off ? 0 : 1; } },
       hide('trees', this.trees), hide('parked cars', this.cars), hide('lamp posts', this.lampPosts),
-      hide('traffic', this.traffic), hide('people', this.people, this.humans?.group), hide('grass', this.grass?.mesh),
+      hide('traffic', this.traffic), hide('players and people', this.people, this.humans?.group), hide('grass', this.grass?.mesh),
       hide('buildings', this.scene.getObjectByName('buildings')), hide('streets', this.roads),
       hide('ground', this.groundShown, this.skirt),
     ];
