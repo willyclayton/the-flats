@@ -64,7 +64,7 @@ export const POSE = {
   pump: pose({ h: [0, 2.95, 0], p: [0.05, 0, 0], c: [0.05, 0.1, 0.05], n: [-0.1, 0], a: [0.85, 0.95, 0.75], e: [0.6, 0, -1], b: [-0.95, 2.95, 0.5], f: [-1, 0, 0.3], l: [0.6, 0.3, 0.2, 0], r: [-0.6, 0.3, -0.15, 0] }),
   hug: pose({ h: [0, 2.95, 0], p: [0.05, 0, 0], c: [0.15, 0, 0], n: [0.1, 0.4], a: [0.75, 1.75, 1.3], e: [1, 0, 0.2], b: [-0.6, 2.05, 1.3], f: [-1, 0, 0.2] }),
   clap: pose({ h: [0, 2.98, 0], a: [0.2, 1.45, 1.1], e: [1, -0.5, 0], b: [-0.2, 1.45, 1.1], f: [-1, -0.5, 0], l: [0.5, 0.3, 0.1, 0], r: [-0.5, 0.3, -0.08, 0] }),
-  drink: pose({ h: [0, 2.99, 0], c: [-0.08, 0, 0], n: [-0.4, 0], b: [-0.25, 2.3, 0.95], f: [-1, 0, 0.2] }),
+  drink: pose({ h: [0, 2.99, 0], c: [-0.08, 0, 0], n: [-0.4, 0], b: [-0.2, 2.34, 0.86], f: [-0.75, -0.85, 0.2] }),
   point: pose({ h: [0, 2.98, 0], a: [1.0, 1.95, 1.5], e: [1, -0.3, 0], c: [0.05, -0.25, 0], b: [-0.78, 0.62, 0.05], f: [-1, 0, -0.5] }),
   whistle: pose({ h: [0, 3.0, 0], a: [0.7, 3.3, 0.3], e: [1, 0, 0], b: [-0.12, 2.25, 0.85], f: [-1, -0.2, 0.2] }),
   signal: pose({ a: [0.72, 3.6, 0.1], e: [1, 0, 0], b: [-0.72, 3.6, 0.1], f: [-1, 0, 0] }),
@@ -73,9 +73,20 @@ export const POSE = {
   kick: pose({ h: [0.05, 2.72, 0.05], p: [-0.2, 0.15, 0.14], c: [0.18, 0, 0.12], n: [0.5, 0], l: [0.4, 0.3, 0.2, 0], r: [-0.22, 0.42, 1.0, 0.45], a: [1.65, 1.8, 0.6], b: [-1.3, 0.9, -0.3], w: [0, 1] }),
   follow: pose({ h: [0.05, 2.9, 0.3], p: [-0.35, 0.45, 0.05], c: [0.3, -0.3, 0], n: [0.2, 0], l: [0.3, 0.4, 0.1, 0.35], r: [0.05, 2.5, 2.05, 0.8], a: [0.95, 1.2, 1.1], b: [-1.6, 1.4, -0.4], w: [0, 1] }),
   hold: pose({ h: [0, 1.6, 0], p: [0.35, 0, 0], c: [0.75, 0, 0], n: [0.2, 0], l: [0.55, 0.3, 0.9, 0], r: [-0.4, 0.32, -1.2, 1.2], a: [0.5, 0.05, 1.35], b: [-0.1, 0.35, 1.7], w: [1, 1] }),
+  // between plays: a hand down to a man on the grass; at the chin strap; both hands round the mouth, calling; an arm straight out
+  help: pose({ h: [0, 2.72, -0.15], p: [0.38, 0, 0], c: [0.62, 0.2, 0], n: [0.3, 0], l: [0.5, 0.3, 0.35, 0], r: [-0.55, 0.34, -0.5, 0.2], a: [0.75, 0.75, 0.7], b: [-0.35, 0.75, 1.75], f: [-1, -0.4, 0] }),
+  strap: pose({ h: [0.03, 3.0, 0], c: [0.03, 0, 0], n: [-0.12, 0.12], l: [0.5, 0.3, 0.12, 0], r: [-0.48, 0.3, -0.1, 0], a: [0.34, 2.28, 0.72], e: [1, -0.5, 0.1], b: [-0.3, 2.3, 0.72], f: [-1, -0.5, 0.1], y: [0.25, -0.2] }),
+  call: pose({ h: [0, 2.96, 0.05], p: [0.1, 0, 0], c: [0.16, 0, 0], n: [-0.12, 0], l: [0.5, 0.3, 0.3, 0], r: [-0.5, 0.3, -0.25, 0], a: [0.27, 2.36, 0.88], e: [0.55, -1, 0.25], b: [-0.27, 2.36, 0.88], f: [-0.55, -1, 0.25] }),
+  first: pose({ h: [0, 3.0, 0], a: [2.75, 2.0, 0.12], e: [0, -1, -0.4], n: [0, 0.5], l: [0.45, 0.3, 0.05, 0], r: [-0.45, 0.3, -0.05, 0] }),
   tray: pose({ a: [0.62, 0.62, 1.15], e: [1, -0.2, -0.6], b: [-0.62, 0.62, 1.15], f: [-1, -0.2, -0.6], c: [-0.03, 0, 0] }),
   hawk: pose({ a: [0.62, 0.62, 1.15], e: [1, -0.2, -0.6], b: [-0.75, 3.2, 0.5], f: [-1, 0, 0], c: [-0.05, 0, 0], n: [-0.1, 0.2] }),
 };
+// a pose seen in a mirror: half the men stand, reach, fall and get up on the other hand
+export function flip(v) {
+  const o = v.slice(), swap = (a, b, n, sg) => { for (let i = 0; i < n; i++) { o[a + i] = v[b + i] * sg[i]; o[b + i] = v[a + i] * sg[i]; } };
+  for (const i of [P.hx, P.py, P.pr, P.cy, P.cr, P.ny, P.tr]) o[i] = -v[i];
+  swap(P.fl, P.fr, 4, [-1, 1, 1, 1]); swap(P.al, P.ar, 6, [-1, 1, 1, -1, 1, 1]); swap(P.fyl, P.fyr, 1, [-1]); swap(P.hl, P.hr, 4, [1, -1, 1, 1]); swap(P.wl, P.wr, 1, [1]); return o;
+}
 // the same with the other arm
 POSE.stiffR = (() => { const v = POSE.stiff.slice(), s = POSE.stiff; for (let i = 0; i < 6; i++) { const k = i % 3 ? 1 : -1; v[P.al + i] = s[P.ar + i] * k; v[P.ar + i] = s[P.al + i] * k; } v[P.cy] *= -1; return v; })();
 const TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, sat = (x) => Math.min(1, Math.max(0, x)), ss = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -199,14 +210,14 @@ const seek = (a, w, t) => { let l = 0, h = a.length / w - 1; while (l < h) { con
 export function strideAt(S, t) { const M = S.M, c = M.length / 2; if (!c) return 0; const i = seek(M, 2, t), a = M[i * 2 + 1] * 0.5; if (i >= c - 1 || t < M[0]) return a; const d = M[i * 2 + 2] - M[i * 2], e = M[i * 2 + 3] * 0.5 === a ? 1 : 0.5; return a + Math.min(1, (t - M[i * 2]) / Math.max(d, 1)) * e; }
 // the two feet at t, for a man at x, y facing h: into a pose, as far as his legs are not the pose's own
 const _a = new Float32Array(4);
-export function walk(out, S, t, x, y, h) {
+export function walk(out, S, t, x, y, h, high = 0) {
   const c = Math.cos(h), q = Math.sin(h), k = S.k;
   for (const s of [0, 1]) {
     const w = 1 - out[s ? P.wr : P.wl]; if (w <= 0) continue; const A = S.F[s], i = seek(A, ROW, t), o = i * ROW, up = A[o + 1]; let px, py, yaw, hi = 0, p;
     if (t < up || (i + 1) * ROW >= A.length) { px = A[o + 2]; py = A[o + 3]; yaw = A[o + 4]; const T = Math.min(300, up - A[o]) / 30; p = roll(sat(A[o] < -1e6 ? 1 - (up - t) / 30 / 10 : (t - A[o]) / (up - A[o])), A[o] < -1e6 ? 10 : (up - A[o]) / 30, A[o + 5], A[o + 6], A[o + 7]); }
     else {
       const b = o + ROW, u = sat((t - up) / Math.max(A[b] - up, 0.01)), g = swing(u, Math.max(A[o + 7], A[b + 6]), Math.max(A[o + 5], pushOff(A[o + 7])), A[b + 6] < 1.5 ? A[b + 5] : landing(A[b + 6]));
-      px = A[o + 2] + (A[b + 2] - A[o + 2]) * g[0]; py = A[o + 3] + (A[b + 3] - A[o + 3]) * g[0]; let dy = A[b + 4] - A[o + 4]; dy -= Math.round(dy / TAU) * TAU; yaw = A[o + 4] + dy * g[0]; hi = g[1]; p = g[2];
+      px = A[o + 2] + (A[b + 2] - A[o + 2]) * g[0]; py = A[o + 3] + (A[b + 3] - A[o + 3]) * g[0]; let dy = A[b + 4] - A[o + 4]; dy -= Math.round(dy / TAU) * TAU; yaw = A[o + 4] + dy * g[0]; hi = g[1] * (1 + 0.6 * high); p = g[2];
       // (a foot brought by the other keeps clear of it)
     }
     const dx = (px - x) * k, dy = (py - y) * k; let yw = h - yaw; yw -= Math.round(yw / TAU) * TAU; ankle(_a, 0, -dx * c + dy * q, dx * q + dy * c, hi, yw, p);

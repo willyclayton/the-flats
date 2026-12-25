@@ -25,7 +25,7 @@ function ballMesh(year) {
 }
 
 export class GameDay {
-  constructor(app) { this.app = app; this.on = false; this.t = 0; this.group = new THREE.Group(); this.group.name = 'game'; app.scene.add(this.group); this.key = ''; this.sides = {}; this.small = !!app.coarse; this.now = 0; this.v1 = new THREE.Vector3(); this.q1 = new THREE.Quaternion(); this.cast = !app.coarse && app.quality === 'high'; this.spots(); }
+  constructor(app) { this.app = app; this.on = false; this.t = 0; this.group = new THREE.Group(); this.group.name = 'game'; app.scene.add(this.group); this.key = ''; this.sides = {}; this.small = !!app.coarse; this.now = 0; this.v1 = new THREE.Vector3(); this.q1 = new THREE.Quaternion(); this.cast = !app.coarse && app.quality === 'high'; this.spots(); this.m5 = new THREE.Matrix4(); const c = this.cups = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.036, 0.027, 0.085, 8), new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.8 }), 12); c.count = 0; c.frustumCulled = false; c.raycast = () => {}; this.group.add(c); }
   start() { this.on = true; loadHumans(this.small); this.noise ??= new Noise(); this.noise.on(!this.app.STILL); }
   stop() { this.on = false; this.sideline?.show(0, false); this.group.visible = false; this.noise?.on(false); CROWD.uJoy.value = 0; }
   clear() { for (const k in this.sides) this.sides[k].dispose(); this.sides = {}; if (this.ball) { this.group.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.dispose(); this.ball = null; } }
@@ -64,7 +64,7 @@ export class GameDay {
     const W = i === 0 && this.first ? this.first : yield* working(this.plays, i, this.set), pl = this.plays[i]; W.V = W.men.map(() => new Float32Array(N)); W.A = W.men.map(() => ({}));
     // (Tech's men on one side, the guests' on the other: which had which is not known here)
     const side = [], won = (pl.play.score || (pl.big ?? 0) > 0.7) && W.star ? W.star.team : pl.play.score || pl.score ? (pl.offence === 'guests' ? 1 : 0) : -1;
-    for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; side.push([G, e, bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s })]); yield; } }
+    const near = [[], []]; for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; const b = bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s, by1: near[s] }); near[s].push(b); side.push([G, e, b]); yield; } }
     if (i === 0) this.first = null; W.side = side; this.worked[i] = W;
   }
   // the round after this one, a millisecond or two of it at a time
@@ -116,10 +116,13 @@ export class GameDay {
     ball.position.set(wx(b.pos.x), Math.max(gy + 0.075, gy + b.pos.y * FT), wz(b.pos.z)); ball.quaternion.setFromUnitVectors(ZED, this.v1.set(-D * b.ax.x, b.ax.y, D * b.ax.z).normalize()).multiply(this.q1.setFromAxisAngle(ZED, b.spin));
     // the men along the sides, looking on
     const joy = this.joy(pl, t, W, back);
-    this.ahead(); W.side.forEach(([G, e, m], i) => {
+    let cups = 0; this.ahead(); W.side.forEach(([G, e, m], i) => {
       figure(V, m, f, now, REL); if (V[P.wl] < 0.5) { const dx = b.pos.x - REL.x, dy = b.pos.z - REL.y; let l = REL.h - Math.atan2(dx, dy); l -= Math.round(l / 6.283185) * 6.283185; if (Math.abs(l) < 2.4) V[P.ny] += (clamp(l, V[P.cy] - 1.1, V[P.cy] + 1.1) - V[P.ny]) * 0.85; }
       G.set(e, V, wx(REL.x), gy, wz(REL.y), yaw(REL.h));
+      // (a cup in the hand of one who drinks)
+      if (cups < 12 && m.seg.some(([a, s], k) => s === ID.drink && f > a + 8 && f < (m.seg[k + 1]?.[0] ?? 1e9) + 3)) { const h = G.hands[e][G.hands[e][0].y > G.hands[e][1].y ? 0 : 1]; this.cups.setMatrixAt(cups++, this.m5.makeTranslation(h.x, h.y + 0.015, h.z)); }
     });
+    this.cups.count = cups; this.cups.visible = cups > 0; this.cups.instanceMatrix.needsUpdate = true;
     // those who lead the cheers, before Tech's stand and facing it
     const Y = this.sides.y; if (Y) for (let i = 0; i < Y.n; i++) {
       const c = Math.floor(now / 5.2 + i * 0) % 3, b = now * 5.4, a = Math.sin(b), glad = joy > 0.15; state(V, ID[glad || c === 1 ? 'cheer' : c === 2 ? 'clap' : 'hips'], 0, V, now, glad ? i : 0);
