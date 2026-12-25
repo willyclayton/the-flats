@@ -317,7 +317,7 @@ export const BY_NAME = {
   'Arthur M. Blank Family Youth YMCA': {}, 'Paloma West Midtown (building 2)': {}, 'Paloma West Midtown (Building 1)': {},
   '765 Echo': {}, 'The Rive Atlanta': {}, 'Centergy Parking Deck': {},
   'Cotting Court Midtown': { y: 2001 }, 'Peachtree Lofts': {}, 'Plaza Midtown': {},
-  'Midtown Center': { y: 2001 }, 'Tower Square': { y: 1980 }, 'The Exchange at Tower Square': {},
+  'Midtown Center': { y: 2001 }, 'Tower Square': { y: 1980, look: 'concrete', wall: 'e4e0d6' }, 'The Exchange at Tower Square': {},
   'AT&T Midtown Center II': { y: 2002 }, 'Circa 730': {}, 'Windsor Over Peachtree': { y: 1964 },
   '712 West Peachtree': { y: 2020 }, 'The Connector Apartments': { y: 2021 }, 'Sora at Spring Quarter': { y: 2024 },
   'Midtown Transit Station': {}, 'North Avenue Train Station': { y: 1981 },
