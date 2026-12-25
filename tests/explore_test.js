@@ -67,6 +67,14 @@ const server = http.createServer((q, r) => {
   ok(await until(() => app.state.mode === 'walk' && !app.walk.seated && Math.abs(app.camera.position.x - 180) < 30), 'one can stand on the field');
   await press('[data-at=outside]');
   ok(await until(() => app.cut.k === 0 && app.state.mode === 'orbit'), 'and go back out');
+  // under the stands: the drive behind the west stand, and the street before the arcade, neither through a wall
+  for (const [n, x, z, tx] of [['under the west stand', 97, 20, 125], ['on Techwood Drive', 254, 20, 215]]) {
+    await get(([x, z]) => app.explore.go('round', { x, z }, true), [x, z]);
+    ok(await until(() => app.state.mode === 'walk' && app.explore.where === 'round'), 'one can stand ' + n);
+    ok(await get(([x, z, tx]) => { const W = app.walk.world; let p = { x: app.walk.feet.x, y: app.walk.feet.y, z }; for (let i = 0; i < 400; i++) { const r = W.resolve(p, Math.sign(tx - x) * 0.1, 0); p = { x: r.x ?? p.x, y: r.floor ?? p.y, z: r.z ?? p.z }; } window.stopped = p.x; const d = Math.abs(p.x - x); return d > 1 && d < 15; }, [x, z, tx]), 'and is stopped by its wall');
+  }
+  ok(await get(() => app.explore.pick(-9e3, 0) === null), 'nothing is pointed at off the picture');
+  await page.keyboard.press('Escape'); ok(await until(() => app.cut.k === 0 && app.state.mode === 'orbit'), 'and Escape leads out');
   await get(() => { app.controls.target.set(900, 50, 900); app.camera.position.set(1200, 300, 1200); });
   ok(await until(() => Math.abs(app.controls.target.x - 176) < 75 && Math.abs(app.controls.target.z) < 125), 'the view cannot leave the stadium');
   }

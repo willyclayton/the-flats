@@ -1,0 +1,324 @@
+// The concourses: what one walks past, under and behind the stands. Sources, sizes and what is not known:
+// evidence/grant-field/concourse.md. Heights over the field; ground(x, z) is the terrain's.
+import * as THREE from 'three';
+import { finish, weather } from './grantFinish.js';
+
+export const stucco = finish(new THREE.MeshStandardMaterial({ color: 0xe5dfcf, roughness: 0.93 }));
+const bare = finish(new THREE.MeshStandardMaterial({ color: 0x9d998e, roughness: 0.92 }), false, 0.42);     // (streaked grey: the prints of 1966-67)
+const white = finish(new THREE.MeshStandardMaterial({ color: 0xd3d6d6, roughness: 0.7 }), false, 0.18);      // (painted by 2020)
+const iron = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: 0.6, metalness: 0.4 });
+const louvre = new THREE.MeshStandardMaterial({ color: 0xc9cccb, roughness: 0.6 });
+const inside = new THREE.MeshStandardMaterial({ color: 0x2c2b29, roughness: 1 });
+
+// boxes and other solids into one mesh a material
+class Kit {
+  constructor() { this.by = new Map(); }
+  add(mat, g, m) { g = g.index ? g.toNonIndexed() : g; if (m) g.applyMatrix4(m); if (!this.by.has(mat)) this.by.set(mat, []); this.by.get(mat).push(g); return this; }
+  box(mat, x, y, z, w, h, d, m, rx = 0) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); return this.add(mat, g, m); }
+  group(name) {
+    const out = new THREE.Group(); out.name = name;
+    for (const [mat, list] of this.by) {
+      const g = new THREE.BufferGeometry();
+      for (const k of ['position', 'normal']) { const a = new Float32Array(list.reduce((q, p) => q + p.attributes[k].array.length, 0)); let w = 0; for (const p of list) { a.set(p.attributes[k].array, w); w += p.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); }
+      const mesh = new THREE.Mesh(g, mat); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; out.add(mesh);
+    }
+    return out;
+  }
+}
+const lengths = (pts) => { const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return d; };
+const pointAt = (pts, d, s) => { let i = 1; while (i < d.length - 1 && d[i] < s) i++; const k = (s - d[i - 1]) / (d[i] - d[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; };
+// axes at a, u toward b, +z to the side away from `c`
+function frameOf(a, b, c) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let n = [-t[1], t[0]];
+  if (n[0] * (a[0] - c[0]) + n[1] * (a[1] - c[1]) < 0) n = [-n[0], -n[1]];
+  return { L, n, m: new THREE.Matrix4().makeBasis(new THREE.Vector3(t[0], 0, t[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(n[0], 0, n[1])).setPosition(a[0], 0, a[1]), flip: t[0] * n[1] - t[1] * n[0] < 0 };
+}
+// (a frame of the other hand turns the faces inside out: put them back)
+const seat = (g, f) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(f.m); if (f.flip) for (const k of ['position', 'normal']) { const a = g.attributes[k]; for (let i = 0; i < a.count; i += 3) { const p = [a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)]; a.setXYZ(i + 1, a.getX(i + 2), a.getY(i + 2), a.getZ(i + 2)); a.setXYZ(i + 2, ...p); } } return g; };
+const slab = (sh, depth, seg = 10) => new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: seg });
+function shield(w, h) {
+  const s = new THREE.Shape(); s.moveTo(-w / 2, h / 2); s.lineTo(w / 2, h / 2); s.quadraticCurveTo(w / 2, -h / 4, 0, -h / 2); s.quadraticCurveTo(-w / 2, -h / 4, -w / 2, h / 2);
+  return s;
+}
+// a shield between two swags, on a face at depth z
+function relief(kit, f, x, y, z) {
+  kit.add(stucco, seat(slab(shield(0.62, 0.95), 0.1, 5).translate(x, y, z), f));
+  for (const s of [-1, 1]) { const g = new THREE.TorusGeometry(0.52, 0.075, 5, 8, Math.PI * 0.62); g.rotateZ(s > 0 ? Math.PI * 1.06 : Math.PI * 1.32); g.translate(x + s * 0.62, y + 0.42, z + 0.03); kit.add(stucco, seat(g, f)); }
+}
+
+// A board with lettering, lit by the day: white capitals on black
+export function board(text, w, h, vertical = false) {
+  const g = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), iron); body.castShadow = true; g.add(body); g.name = 'Sign ' + text;
+  if (typeof document === 'undefined') return g;
+  const c = document.createElement('canvas'), H = 128; c.height = vertical ? Math.round(H * h / w) : H; c.width = vertical ? H : Math.round(H * w / h);
+  const q = c.getContext('2d'); q.fillStyle = '#17181a'; q.fillRect(0, 0, c.width, c.height); q.strokeStyle = '#dedbd0'; q.lineWidth = 3; q.strokeRect(5, 5, c.width - 10, c.height - 10);
+  q.fillStyle = '#ece9de'; q.textAlign = 'center'; q.textBaseline = 'middle';
+  if (vertical) { const n = text.length, s = c.height / (n + 0.8); q.font = `bold ${s * 0.86}px Arial, sans-serif`; [...text].forEach((t, i) => q.fillText(t, c.width / 2, s * (i + 0.95))); }
+  else { q.font = `bold ${H * 0.62}px Arial, sans-serif`; q.fillText(text, c.width / 2, H * 0.54, c.width * 0.9); }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.7 });
+  for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.position.z = s * 0.03; if (s < 0) p.rotation.y = Math.PI; g.add(p); }
+  return g;
+}
+
+// The arcade of 1924-25 on the street. The crowns run level, `under` below the coping, and the pavement climbs
+// past them, so the arches are 7 m high at one end and 4 m at the other. o: { bay, w, under, rest: plain
+// wall where the bays do not fill the length, raised: the bays with a stepped parapet and a shield, blind: closed bays, fence }
+export function streetArcade(pts, c, ground, top, o) {
+  if (o.rest && pts[0][1] < pts.at(-1)[1]) pts = pts.slice().reverse();      // (a straight one is counted from its south end)
+  const kit = new Kit(), D = 0.5, d = lengths(pts), len = d.at(-1), n = Math.floor(len / o.bay + 0.02), step = o.rest ? o.bay : len / n;
+  const wall = (s0, s1, i) => {
+    const a = pointAt(pts, d, s0), b = pointAt(pts, d, s1), f = frameOf(a, b, c), L = f.L, m = L / 2;
+    const out = (p) => { let h = -9; for (let k = 0; k < 7; k++) h = Math.max(h, ground(p[0] + f.n[0] * k, p[1] + f.n[1] * k)); return h; };
+    const ga = out(a), gb = out(b), gm = (ga + gb) / 2, foot = Math.min(ga, gb) - 0.6, up = o.raised?.includes(i), r = (up ? o.wRaised ?? o.w : o.w) / 2, crown = top - o.under, spring = crown - r, T = top + (up ? 0.3 : 0);
+    const sh = new THREE.Shape(), arch = i !== null && !o.blind?.includes(i) && crown > gm + 1.2;
+    sh.moveTo(0, foot);
+    if (arch) {
+      const low = Math.max(spring, foot + 0.05), half = spring > foot ? r : Math.sqrt(Math.max(0.1, r * r - (low - spring) ** 2)), a0 = Math.asin(Math.min(1, Math.max(0, (low - spring) / r)));
+      sh.lineTo(m - half, foot); sh.lineTo(m - half, low); sh.absarc(m, spring, r, Math.PI - a0, a0, true); sh.lineTo(m + half, foot);
+    }
+    sh.lineTo(L, foot); sh.lineTo(L, T); sh.lineTo(0, T); sh.closePath();
+    kit.add(stucco, seat(slab(sh, D), f));
+    kit.add(stucco, seat(new THREE.BoxGeometry(L + 0.06, 0.16, D + 0.18).translate(m, T + 0.08, D / 2), f));
+    if (up) {
+      kit.add(stucco, seat(new THREE.BoxGeometry(L * 0.84, 0.3, D + 0.12).translate(m, T + 0.3, D / 2), f));
+      for (const s of [-1, 1]) kit.add(stucco, seat(new THREE.BoxGeometry(0.42, T - foot, 0.12).translate(m + s * (L / 2 - 0.24), (T + foot) / 2, D + 0.05), f));
+      relief(kit, f, m, top - 0.62, D);
+    }
+    // (the curve's stand is lower than its street wall where the wall cuts its rows short: closed behind, over the passage)
+    if (o.lawn) kit.add(inside, seat(new THREE.BoxGeometry(L, top - crown + 2, 0.1).translate(m, (top + crown - 2) / 2, -0.06), f));
+    if (arch && o.fence) {
+      // iron pickets about 2 m high across the foot
+      const y = gm - 0.05, h = Math.min(2, crown - gm - 0.5);
+      for (let u = -r + 0.1; u < r; u += 0.17) kit.add(iron, seat(new THREE.BoxGeometry(0.022, h, 0.022).translate(m + u, y + h / 2, 0.2), f));
+      for (const q of [0.18, h - 0.16]) kit.add(iron, seat(new THREE.BoxGeometry(r * 2, 0.05, 0.05).translate(m, y + q, 0.2), f));
+    }
+  };
+  for (let i = 0; i < n; i++) wall(i * step, Math.min(len, (i + 1) * step), i);
+  if (len - n * step > 0.3) wall(n * step, len, null);
+  return kit.group('Street arcade');
+}
+
+// The North Avenue gates of 1925: eleven square openings, each under a blind half round, the 4th and 8th under a
+// stepped parapet with a shield; two iron leaves in each, a passage behind on square piers. +z to the street
+export function gateFront(len, y0, y1, g0) {
+  const kit = new Kit(), D = 0.55, bay = len / 11, w = 3.2, H = g0 + 3.7, r = 1.62, I = { m: new THREE.Matrix4(), flip: false };
+  for (let i = 0; i < 11; i++) {
+    const x = (i + 0.5) * bay, up = i === 3 || i === 7, T = y1 + (up ? 0.45 : 0), sh = new THREE.Shape(), x0 = i * bay, x1 = x0 + bay;
+    sh.moveTo(x0, y0); sh.lineTo(x - w / 2, y0); sh.lineTo(x - w / 2, H); sh.lineTo(x + w / 2, H); sh.lineTo(x + w / 2, y0); sh.lineTo(x1, y0); sh.lineTo(x1, T); sh.lineTo(x0, T); sh.closePath();
+    const hole = new THREE.Path(); hole.moveTo(x - r, H + 0.12); hole.absarc(x, H + 0.12, r, Math.PI, 0, true); hole.closePath(); sh.holes.push(hole);
+    kit.add(stucco, slab(sh, D, 14));
+    kit.box(stucco, x, H + 0.12 + r / 2, D - 0.32, r * 2 + 0.1, r + 0.1, 0.3);                    // (the half round, set back)
+    kit.box(stucco, x, T + 0.08, D / 2, bay + 0.05, 0.16, D + 0.2);
+    if (up) { kit.box(stucco, x, T + 0.3, D / 2, bay * 0.7, 0.3, D + 0.12); for (const s of [-1, 1]) kit.box(stucco, x + s * (bay / 2 - 0.2), (T + y0) / 2, D + 0.04, 0.36, T - y0, 0.1); relief(kit, I, x, y1 - 0.5, D); }
+    // the leaves, 2.4 m high: pickets between double rails
+    for (const s of [-1, 1]) {
+      for (let u = 0.08; u < w / 2; u += 0.13) kit.box(iron, x + s * u, g0 + 1.2, 0.2, 0.03, 2.35, 0.03);
+      for (const q of [0.12, 0.3, 2.05, 2.25]) kit.box(iron, x + s * w / 4, g0 + q, 0.2, w / 2 - 0.04, 0.05, 0.05);
+    }
+    // the passage: a square pier behind each pier, the beam, the slab
+    kit.box(stucco, x0, (H + y0) / 2 + 0.3, -3.6, 0.6, H - y0 + 0.6, 0.6);
+    kit.box(stucco, x0, H + 0.35, -1.8, 0.4, 0.6, 3.6);
+  }
+  kit.box(stucco, len / 2, H + 0.3, -3.6, len, 0.6, 0.5); kit.box(stucco, len / 2, H + 0.72, -2, len, 0.2, 4.2);
+  kit.box(inside, len / 2, g0 + 0.02, -2, len, 0.06, 4.6);
+  // six flagpoles in pairs, over the piers from above the arches
+  for (const i of [1, 2, 5, 6, 9, 10]) { const g = new THREE.CylinderGeometry(0.035, 0.06, 6.4, 8); g.translate(i * bay, H + 1.9 + 3.2, D + 0.16); kit.add(iron, g); for (const q of [2.1, 3.1]) kit.box(iron, i * bay, H + q, D + 0.08, 0.1, 0.06, 0.2); }
+  return kit.group('North Avenue gates');
+}
+
+// Behind the west stand of 1947: a row of flat-oval columns, white louvres in every bay, and over them the walk,
+// hung out over the drive on tapered beams behind a solid parapet with one pipe rail.
+// a, b: the ends of the column line; y: the walk; over: how far it hangs out; painted: white, as in 2020
+export function openBack(a, b, c, ground, y, { bay = 4.8, over = 2.4, painted = false } = {}) {
+  const kit = new Kit(), f = frameOf(a, b, c), n = Math.round(f.L / bay), w = f.L / n, conc = painted ? white : bare, soffit = y - 0.3;
+  const OUT = 0.62;      // (the row stands clear of the dark behind it)
+  const put = (mat, g) => kit.add(mat, seat(g.translate(0, 0, OUT), f)), at = (u, o) => ground(a[0] + (b[0] - a[0]) * u / f.L + f.n[0] * o, a[1] + (b[1] - a[1]) * u / f.L + f.n[1] * o);
+  const oval = new THREE.Shape(); oval.moveTo(-0.42, -0.2); oval.absarc(0, -0.2, 0.42, Math.PI, 0, false); oval.lineTo(0.42, 0.2); oval.absarc(0, 0.2, 0.42, 0, Math.PI, false); oval.closePath();
+  const beam = new THREE.Shape(); beam.moveTo(-0.4, soffit); beam.lineTo(over - 0.2, soffit); beam.lineTo(over - 0.2, soffit - 0.22); beam.lineTo(0.5, soffit - 0.75); beam.lineTo(-0.4, soffit - 0.75); beam.closePath();
+  for (let i = 0; i <= n; i++) {
+    const u = i * w, g = at(u, 0) - 0.5;
+    put(conc, slab(oval, soffit - g, 8).rotateX(-Math.PI / 2).translate(u, g, 0));
+    put(conc, slab(beam, 0.4).rotateY(-Math.PI / 2).translate(u + 0.2, 0, 0));
+    if (i === n) continue;
+    const g1 = Math.max(at(u, 0), at(u + w, 0)), y0 = g1 + 0.22, y1 = soffit - 0.12, m = u + w / 2;
+    put(conc, new THREE.BoxGeometry(w - 0.8, 0.7, 0.22).translate(m, g1 - 0.13, -0.28));           // (a low kerb)
+    for (let k = 0; k <= 4; k++) put(louvre, new THREE.BoxGeometry(0.07, y1 - y0, 0.1).translate(u + 0.42 + (w - 0.84) * k / 4, (y0 + y1) / 2, -0.34));
+    for (let q = y0 + 0.1; q < y1; q += 0.2) put(louvre, new THREE.BoxGeometry(w - 0.84, 0.095, 0.022).rotateX(0.5).translate(m, q, -0.28));
+    // an enamel shade every other bay
+    if (i % 2 === 0) { put(iron, new THREE.CylinderGeometry(0.012, 0.012, 0.35, 5).translate(m, soffit - 0.17, over * 0.55)); put(painted ? white : louvre, new THREE.CylinderGeometry(0.07, 0.23, 0.17, 12).translate(m, soffit - 0.42, over * 0.55)); }
+  }
+  put(conc, new THREE.BoxGeometry(f.L + 0.8, 0.3, over + 0.6).translate(f.L / 2, y - 0.15, over / 2 - 0.3));
+  put(conc, new THREE.BoxGeometry(f.L + 0.8, 1.95, 0.2).translate(f.L / 2, y + 0.1, over - 0.1));
+  put(louvre, new THREE.CylinderGeometry(0.035, 0.035, f.L + 0.8, 6).rotateZ(Math.PI / 2).translate(f.L / 2, y + 1.24, over - 0.1));
+  return kit.group('West concourse');
+}
+
+// A hairpin ramp of 1947: from the walk down one lane to a half-round landing on a single column, and back beside a
+// thick middle wall down to the ground. +z runs from the stand to the landing; side: which x the upper lane is on
+export function hairpin(w, len, y, gLand, gFoot, { side = 1, painted = false } = {}) {
+  const kit = new Kit(), conc = painted ? white : bare, r = w / 2, run = len - r, land = Math.min(y - 0.6, gLand + 3.1), lane = r - 0.12, P = 1.05, T = 0.3;
+  const flight = (x, ya, yb) => {          // from z 0 (height ya) to z run (yb)
+    const a = Math.atan2(ya - yb, run), L = Math.hypot(run, ya - yb), m = (ya + yb) / 2, out = x + Math.sign(x) * (lane / 2 - 0.1);
+    kit.box(conc, x, m - T / 2, run / 2, lane, T, L, null, a);
+    kit.box(conc, out, m + (P - 0.85) / 2, run / 2, 0.2, P + 0.85, L, null, a);
+    kit.box(louvre, out, m + P + 0.17, run / 2, 0.06, 0.06, L, null, a);
+  };
+  flight(side * r / 2, y, land); flight(-side * r / 2, gFoot + 0.12, land);
+  const mid = new THREE.Shape(); mid.moveTo(0, Math.min(gFoot, gLand) - 0.4); mid.lineTo(run, gLand - 0.4 < land - 1 ? land - 0.5 : gLand); mid.lineTo(run, land + P); mid.lineTo(0, y + P); mid.closePath();
+  kit.add(conc, slab(mid, 0.36).rotateY(-Math.PI / 2).translate(0.18, 0, 0));
+  // the landing: a half round, its parapet, the beams that fan under it, the column
+  const half = new THREE.Shape(); half.absarc(0, 0, r, 0, Math.PI, false); half.closePath();
+  kit.add(conc, slab(half, T, 20).rotateX(Math.PI / 2).translate(0, land, run));
+  for (let k = 0; k < 18; k++) { const t = Math.PI * (k + 0.5) / 18, m = new THREE.Matrix4().makeRotationY(Math.PI / 2 - t).setPosition(Math.cos(t) * (r - 0.1), 0, run + Math.sin(t) * (r - 0.1)); kit.box(conc, 0, land + (P - 0.85) / 2, 0, r * Math.PI / 18 + 0.06, P + 0.85, 0.2, m); kit.box(louvre, 0, land + P + 0.17, 0, r * Math.PI / 18 + 0.03, 0.06, 0.06, m); }
+  for (let k = 0; k <= 6; k++) { const t = Math.PI * k / 6, m = new THREE.Matrix4().makeRotationY(Math.PI / 2 - t).setPosition(0, 0, run + 0.5); kit.box(conc, 0, land - T - 0.2, r / 2 - 0.2, 0.28, 0.45, r - 0.6, m); }
+  kit.add(conc, new THREE.CylinderGeometry(0.58, 0.58, land - T - gLand + 0.5, 20).translate(0, (land - T + gLand - 0.5) / 2, run + 0.7));
+  return kit.group('Hairpin ramp');
+}
+
+// a bank of grass from a wall's foot out to where the ground is reached; free(x, z): where it may lie
+export function lawnOutside(pts, c, ground, foot, free) {
+  const d = lengths(pts), n = Math.ceil(d.at(-1) / 2.5), K = 6, pos = [], idx = [];
+  for (let i = 0; i <= n; i++) {
+    const [x, z] = pointAt(pts, d, d.at(-1) * i / n), [xa, za] = pointAt(pts, d, Math.max(0, d.at(-1) * i / n - 1)), [xb, zb] = pointAt(pts, d, Math.min(d.at(-1), d.at(-1) * i / n + 1));
+    let nx = zb - za, nz = xa - xb; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+    if (nx * (x - c[0]) + nz * (z - c[1]) < 0) { nx = -nx; nz = -nz; }
+    let R = 0; while (R < 17 && free(x + nx * (R + 0.5), z + nz * (R + 0.5))) R += 0.5;
+    const far = Math.max(ground(x + nx * R, z + nz * R), ground(x + nx * (R + 2), z + nz * (R + 2))) + 0.05;
+    for (let k = 0; k <= K; k++) { const o = R * k / K, t = k / K; pos.push(x + nx * o, Math.max(foot + (far - foot) * t * t * (3 - 2 * t), ground(x + nx * o, z + nz * o) + 0.04), z + nz * o); }
+  }
+  for (let i = 0; i < n; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const N = g.attributes.normal; let up = 0; for (let i = 0; i < N.count; i++) up += N.getY(i);
+  if (up < 0) { for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]]; g.setIndex(idx); g.computeVertexNormals(); }
+  return g;
+}
+
+const pier = finish(new THREE.MeshStandardMaterial({ color: 0xbdb4ab, roughness: 0.9 }), false, 0.3);
+const brick = new THREE.MeshStandardMaterial({ color: 0x7f5145, roughness: 0.92 });
+// (courses of 67.7 mm, as measured at the gate, fading before they shimmer)
+brick.customProgramCacheKey = () => 'concourse-brick';
+brick.onBeforeCompile = (sh) => {
+  sh.vertexShader = 'varying vec3 vStone;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvStone = position;');
+  sh.fragmentShader = 'varying vec3 vStone;\n' + weather + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { float up; vec2 q = faceOf(vStone, up); float row = floor(q.y / 0.0677); vec2 b = vec2(q.x / 0.203 + 0.5 * mod(row, 2.0), q.y / 0.0677), f = abs(fract(b) - 0.5);
+      float near = 1.0 - smoothstep(0.012, 0.05, length(fwidth(q))), joint = max(step(0.475, f.x), step(0.43, f.y));
+      diffuseColor.rgb *= 0.86 + 0.28 * mix(0.5, speck(vec2(floor(b.x), row)), near);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.34), joint * near * 0.8) * (1.0 - 0.22 * wear(vStone)); }`);
+};
+const glass = new THREE.MeshStandardMaterial({ color: 0x1b242b, roughness: 0.12, metalness: 0.5 });
+const paint = finish(new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.55 }), false, 0.14, false);
+const cloth = new THREE.MeshStandardMaterial({ color: 0xded4c1, roughness: 0.9, side: THREE.DoubleSide });
+const lightBlock = finish(new THREE.MeshStandardMaterial({ color: 0xb3a69f, roughness: 0.95 }), false, 0.2, false), darkBlock = finish(new THREE.MeshStandardMaterial({ color: 0x847469, roughness: 0.95 }), false, 0.2, false);
+
+// The front on Techwood Drive since the works of 1992: brick and pale piers under a white steel gallery hung over the
+// pavement, 23 bays of 4.93 m with both ends cut at 45 degrees (measured on the aerial of 2018); its look from the photograph of 14
+// March 2013. x, z in the map's frame less the origin; arches: the bays of the Beech gate (17 November 2012)
+export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.93, x = 247.7, out = 251.7, under = 9.7, arches = [10, 11, 12], canopy = false, only = null } = {}) {
+  const kit = new Kit(), X = x - ox, O = out - ox, Z = (i) => z0 + i * bay - oz, B = (mat, x0, y0, za, x1, y1, zb) => kit.box(mat, (x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(zb - za));
+  const floor = under + 0.9, eave = floor + 3.4;
+  if (only === 'canopy') {
+    for (let i = 0; i < bays; i++) { const a = [X - 0.3, eave + 1.5], b = [O + 0.25, eave + 0.05], L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = new THREE.BoxGeometry(L, 0.04, bay - 0.08); g.rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Z(i + 0.5)); kit.add(cloth, g); }
+    return kit.group('Gallery canopy');
+  }
+  for (let i = 0; i < bays; i++) {
+    const a = Z(i), b = Z(i + 1), m = (a + b) / 2, g = ground(X + 4, m), foot = Math.min(ground(X, a), ground(X, b), g) - 0.5;
+    B(pier, X - 0.5, foot, a - 0.33, X + 0.25, under, a + 0.33);
+    if (arches.includes(i)) {
+      // a white arch: glass in the half round, a dark lintel, open leaves, a tan block wall one bay in
+      const r = 1.9, mid = i === arches[1], lin = Math.min(under - 0.5 - r, g + 3.4), sh = new THREE.Shape();
+      sh.moveTo(-bay / 2, foot); sh.lineTo(-r, foot); sh.lineTo(-r, lin + 0.4); sh.absarc(0, lin + 0.4, r, Math.PI, 0, true); sh.lineTo(r, foot); sh.lineTo(bay / 2, foot); sh.lineTo(bay / 2, under); sh.lineTo(-bay / 2, under); sh.closePath();
+      kit.add(paint, slab(sh, 0.45, 16).rotateY(Math.PI / 2).translate(X + (mid ? 0.12 : 0), 0, m));
+      kit.add(glass, slab(new THREE.Shape().absarc(0, 0, r, 0, Math.PI, false), 0.05, 16).rotateY(Math.PI / 2).translate(X + 0.16, lin + 0.4, m));
+      for (const u of [-0.95, 0, 0.95]) B(paint, X + 0.18, lin + 0.4, m + u - 0.03, X + 0.26, lin + 0.4 + Math.sqrt(r * r - u * u), m + u + 0.03);
+      B(iron, X + 0.1, lin - 0.35, m - r, X + 0.4, lin + 0.4, m + r);
+      for (const s of [-1, 1]) { B(iron, X + 0.3, g + 0.1, m + s * (r - 0.06) - 0.03, X + 1.2, g + 2.5, m + s * (r - 0.06) + 0.03); }
+      B(lightBlock, X - 4.2, foot, a, X - 4, under, b); B(inside, X - 4, g - 0.05, a, X, g + 0.03, b);
+      continue;
+    }
+    // brick strips by the piers, a pale band two thirds up, tall dark glass over a pale spandrel, a dark opening below
+    for (const s of [-1, 1]) B(brick, X - 0.4, foot, m + s * (bay / 2 - 0.33), X + 0.05, under, m + s * (bay / 2 - 0.98));
+    const h = under - g, w = bay / 2 - 0.98, band = g + h * 0.64;
+    B(pier, X - 0.4, band, m - bay / 2 + 0.3, X + 0.14, band + 0.42, m + bay / 2 - 0.3);
+    B(glass, X - 0.35, band + 0.42, m - w, X - 0.25, under, m + w); B(paint, X - 0.26, band + 0.42, m - 0.035, X - 0.18, under, m + 0.035);
+    B(glass, X - 0.35, g + 2.35, m - w, X - 0.25, band, m + w);
+    B(pier, X - 0.38, g + 2.05, m - w, X - 0.08, g + 2.35, m + w);
+    B(i % 2 ? inside : iron, X - 0.42, foot, m - w, X - 0.36, g + 2.05, m + w);
+    if (i % 2) for (let u = -w + 0.08; u < w; u += 0.14) B(iron, X - 0.2, g, m + u - 0.012, X - 0.176, g + 2, m + u + 0.012);
+  }
+  B(pier, X - 0.5, ground(X, Z(bays)) - 0.6, Z(bays) - 0.33, X + 0.25, under, Z(bays) + 0.33);
+  // the gallery: beams at each frame, ribbed deck, a deep fascia, posts, bars and rails, an eave tube; double frames at two joints
+  const cut = O - X, za = Z(0), zb = Z(bays);
+  const floorSh = new THREE.Shape(); floorSh.moveTo(X, -(za - cut)); floorSh.lineTo(O, -za); floorSh.lineTo(O, -zb); floorSh.lineTo(X, -(zb + cut)); floorSh.closePath();
+  kit.add(paint, slab(floorSh, 0.25).rotateX(-Math.PI / 2).translate(0, floor - 0.3, 0));
+  const edge = [[X, za - cut], [O, za], [O, zb], [X, zb + cut]];
+  const span = (p, q, n, first) => {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]), M = new THREE.Matrix4().makeRotationY(Math.atan2(q[0] - p[0], q[1] - p[1])).setPosition(p[0], 0, p[1]);
+    kit.box(paint, 0, floor - 0.42, L / 2, 0.16, 0.95, L, M);
+    for (const y of [floor + 1.08, floor + 2.05, eave]) kit.box(paint, 0, y, L / 2, y === eave ? 0.16 : 0.06, y === eave ? 0.16 : 0.06, L, M);
+    for (let i = first ? 0 : 1; i <= n; i++) kit.box(paint, 0, (floor + eave) / 2, L * i / n, 0.13, eave - floor, 0.13, M);
+    for (let i = 0; i < n; i++) for (let k = 1; k < 24; k++) if (k % 6) kit.box(paint, 0, floor + 0.56, L * (i + k / 24) / n, 0.022, 1.02, 0.022, M);
+  };
+  span(edge[0], edge[1], 1, true); span(edge[1], edge[2], bays, false); span(edge[2], edge[3], 1, false);
+  for (let i = 0; i <= bays; i++) for (const e of i === 8 || i === 16 ? [-0.25, 0.25] : [0]) {
+    const z = Z(i) + e;
+    B(paint, X - 0.2, under + 0.05, z - 0.11, O, under + 0.55, z + 0.11);
+    const g = new THREE.BoxGeometry(Math.hypot(cut + 0.3, 1.5), 0.12, 0.12); g.rotateZ(-Math.atan2(1.5, cut + 0.3)); g.translate((X - 0.3 + O) / 2, eave + 0.75, z); kit.add(paint, g);
+    B(paint, X - 0.38, floor, z - 0.08, X - 0.22, eave + 1.5, z + 0.08);
+  }
+  for (let q = za; q < zb; q += 0.62) B(paint, X, floor - 0.38, q, O - 0.1, floor - 0.3, q + 0.3);
+  // the north ramp's wall: ten bands of two-tone block over a plain base, a round-headed niche, the parapet of the flight
+  const n0 = za - 0.4, n1 = za - 19, low = ground(X + 3, za - 9) - 0.6;
+  B(pier, X - 0.5, low, n1, X + 0.12, low + 2.6, n0);
+  for (let k = 0; k < 20; k++) B(k % 2 ? darkBlock : lightBlock, X - 0.5, low + 2.6 + k * 0.27, n1, X + 0.05, low + 2.6 + (k + 1) * 0.27, n0);
+  const ng = ground(X + 3, za - 2), nd = new THREE.Shape(); nd.moveTo(-1.25, ng - 0.3); nd.lineTo(-1.25, ng + 2.6); nd.absarc(0, ng + 2.6, 1.25, Math.PI, 0, true); nd.lineTo(1.25, ng - 0.3); nd.closePath();
+  kit.add(pier, slab(nd, 0.12, 14).rotateY(Math.PI / 2).translate(X + 0.05, 0, za - 2.6));
+  const nd2 = new THREE.Shape(); nd2.moveTo(-0.95, ng); nd2.lineTo(-0.95, ng + 2.6); nd2.absarc(0, ng + 2.6, 0.95, Math.PI, 0, true); nd2.lineTo(0.95, ng); nd2.closePath();
+  kit.add(inside, slab(nd2, 0.06, 14).rotateY(Math.PI / 2).translate(X + 0.13, 0, za - 2.6));
+  const g2 = new THREE.BoxGeometry(0.3, 1.5, 15.5); g2.rotateX(0.2); g2.translate(X + 0.3, low + 7.4, za - 12); kit.add(pier, g2);
+  return kit.group('Techwood Drive front');
+}
+
+// Callaway Plaza. first: as dedicated on 26 April 1996 (slide of May 1996): a tan wall falling both ways from a black
+// granite middle, an obelisk before it and nine flags. Else the paving since 2003, off the county's photograph of 2012
+export function callaway(ox, oz, ground, first) {
+  const kit = new Kit();
+  if (!first) {
+    const dark = pavingDark, rows = [[-136.5, -133.8], [-132.1, -127], [-125.1, -121.5], [-119.9, -114.7]], cols = [[146.5, 153.8], [162.6, 167.3], [169, 173.8], [175.4, 180.2], [189.6, 196.8]];
+    const lay = (mat, x0, x1, z0, z1, up) => { const nx = Math.ceil((x1 - x0) / 2.5), nz = Math.ceil((z1 - z0) / 2.5); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = x0 + (x1 - x0) * i / nx, b = x0 + (x1 - x0) * (i + 1) / nx, c = z0 + (z1 - z0) * j / nz, d = z0 + (z1 - z0) * (j + 1) / nz, P = [[a, c], [a, d], [b, c], [b, c], [a, d], [b, d]].flatMap(([x, z]) => [x - ox, ground(x - ox, z - oz) + up, z - oz]), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); kit.add(mat, g); } };
+    cols.forEach(([x0, x1], i) => rows.forEach(([z0, z1], k) => { const mid = i > 0 && i < 4 && k % 2; if (mid) { lay(redPaving, x0, x1, z0, z1, 0.17); const c = (z0 + z1) / 2; lay(dark, x0 + 0.35, x1 - 0.35, z0 + 0.35, c - 0.15, 0.18); lay(dark, x0 + 0.35, x1 - 0.35, c + 0.15, z1 - 0.35, 0.18); } else lay(dark, x0, x1, z0, z1, 0.17); }));
+    return kit.group('Callaway Plaza');
+  }
+  const X = 170 - ox, Z = -135 - oz, g = ground(X, Z), w = new THREE.Shape(); w.moveTo(-11, g - 0.4); w.lineTo(11, g - 0.4); w.lineTo(11, g + 0.7); w.lineTo(2.3, g + 3); w.lineTo(-2.3, g + 3); w.lineTo(-11, g + 0.7); w.closePath();
+  kit.add(tan, slab(w, 0.45).translate(X, 0, Z)); kit.box(granite, X, g + 1.55, Z - 0.05, 4.4, 2.5, 0.2);
+  kit.box(tan, X, g + 0.3, Z - 4.2, 20, 0.8, 0.4); for (const s of [-1, 1]) kit.box(tan, X + s * 10, g + 0.55, Z - 4.2, 0.9, 1.3, 0.9);
+  const o = new THREE.CylinderGeometry(0.33, 0.62, 3.7, 4); o.rotateY(Math.PI / 4); o.translate(X, g + 2.6, Z - 2.2); kit.add(white, o); const t = new THREE.ConeGeometry(0.33, 0.5, 4); t.rotateY(Math.PI / 4); t.translate(X, g + 4.7, Z - 2.2); kit.add(white, t);
+  kit.add(tan, new THREE.CylinderGeometry(1.5, 1.7, 0.8, 24).translate(X, g + 0.4, Z - 2.2));
+  for (let i = -4; i <= 4; i++) { const h = 8.2 - Math.abs(i) * 0.45; kit.add(iron, new THREE.CylinderGeometry(0.045, 0.075, h, 8).translate(X + i * 2.3, g + h / 2, Z + 1.6)); kit.add(gold, new THREE.SphereGeometry(0.11, 8, 6).translate(X + i * 2.3, g + h + 0.08, Z + 1.6)); }
+  const out = kit.group('Callaway Plaza of 1996'), b = board('CALLAWAY PLAZA', 3.4, 0.42); b.position.set(X, g + 2.1, Z - 0.2); b.rotation.y = Math.PI; out.add(b);
+  return out;
+}
+const pavingDark = finish(new THREE.MeshStandardMaterial({ color: 0x687166, roughness: 0.92, side: THREE.DoubleSide }), true, 0.2), redPaving = new THREE.MeshStandardMaterial({ color: 0x8d5348, roughness: 0.92, side: THREE.DoubleSide });
+const tan = finish(new THREE.MeshStandardMaterial({ color: 0xc2a48a, roughness: 0.85 }), false, 0.15, false), granite = new THREE.MeshStandardMaterial({ color: 0x131018, roughness: 0.18, metalness: 0.2 }), gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.8 });
+
+// The Richards Festival, the west concourse of 1992: pale square posts with quarter-round arms like a station canopy's, a ring in
+// each spandrel, globe lamps, chequered bases, dark banners (the football guide's one photograph). at: [x, z] of each post
+export function festival(at, ground, h = 4.6) {
+  const kit = new Kit();
+  at.forEach(([x, z], i) => {
+    const g = ground(x, z) + 0.37;
+    kit.box(paint, x, g + h / 2, z, 0.26, h, 0.26);
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (const f of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const u = (a - 1.5) * 0.16, y = g + 0.08 + b * 0.16; kit.box((a + b) % 2 ? iron : paint, x + (f[0] ? f[0] * 0.32 : u), y, z + (f[1] ? f[1] * 0.32 : u), f[0] ? 0.02 : 0.16, 0.16, f[1] ? 0.02 : 0.16); }
+    for (let k = 0; k < 4; k++) {
+      const R = new THREE.Matrix4().makeRotationY(k * Math.PI / 2).setPosition(x, 0, z);
+      kit.add(paint, new THREE.TorusGeometry(1.15, 0.045, 6, 12, Math.PI / 2).rotateZ(Math.PI / 2).translate(1.28, g + h - 1.2, 0), R);
+      kit.add(paint, new THREE.TorusGeometry(0.17, 0.028, 5, 12).translate(0.36, g + h - 0.3, 0), R);
+      kit.box(paint, 0.65, g + h - 0.03, 0, 1.3, 0.1, 0.1, R);
+      if (k % 2) kit.add(globe, new THREE.SphereGeometry(0.17, 12, 8).translate(0.75, g + h - 1.15, 0), R), kit.box(iron, 0.75, g + h - 0.6, 0, 0.02, 0.8, 0.02, R);
+    }
+    if (i % 2) kit.box(navy, x + 0.17, g + h - 1.55, z, 0.03, 1.4, 0.8);
+  });
+  return kit.group('Richards Festival');
+}
+export const globe = new THREE.MeshStandardMaterial({ color: 0xf4efe0, roughness: 0.3, emissive: 0xffe2b0, emissiveIntensity: 0.25 });
+const navy = new THREE.MeshStandardMaterial({ color: 0x14243a, roughness: 0.9 });

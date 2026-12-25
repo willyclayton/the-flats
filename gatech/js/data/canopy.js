@@ -19,6 +19,8 @@
 //
 // [x, z, what it is on the photograph]  (the crown's height in the survey after it)
 export const NOT_TREES = [
+  // (the steel gallery over Techwood Drive, 1992, and its ramp: no tree stood on that kerb in the photographs of 2003-08 and 2013)
+  [250.5, -48.5], [252.5, -32.5], [252.5, -23.5], [252.5, -16.5], [252.5, 11.5], [252.5, 22.5], [252.5, 53.5],
   [1333.5, 2495.5, 'bridge'],  // 25.0 m
   [1342.5, 2495.5, 'bridge'],  // 26.0 m
   [1351.5, 2495.5, 'bridge'],  // 27.0 m

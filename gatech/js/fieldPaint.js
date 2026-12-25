@@ -34,8 +34,7 @@ function paint(c, W, H, m, L) {
   const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m;
   const rect = (u0, v0, u1, v1) => c.fillRect(X(u0), Y(v0), (u1 - u0) * m, (v1 - v0) * m);
   c.clearRect(0, 0, W, H);
-  // the mower's stripes, five yards wide
-  for (let k = -12; k < 12; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,30,0,0.06)'; rect(k * 5 * YD, -HW, (k + 1) * 5 * YD, HW); }
+  // (no mown stripes: no photograph of any year shows them; audit/g-field-all-years.md)
   const words = (s, u, v, h, w, rot, layers) => {
     c.save(); c.translate(X(u), Y(v)); c.rotate(rot);
     c.font = `900 ${Math.round(h * m / 0.716)}px Arial, Helvetica, sans-serif`;       // (0.716: a capital's height in Arial)

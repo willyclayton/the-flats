@@ -19,7 +19,8 @@ can also swap in a hand-made `.glb` by year (`gatech/js/models.js`, `gatech/mode
 
 Every year was audited twice on 23-24 December 2026: `evidence/grant-field/audit/README.md` (what was changed, what is open)
 and `evidence/grant-field/accuracy-audit.md` (the stands measured against lidar and aerials; its first note says what is fixed).
-The field's paint by year is `gatech/js/fieldPaint.js`.
+The field's paint by year is `gatech/js/fieldPaint.js`. The concourses, gates and street fronts by year are `gatech/js/concourse.js`
+(`evidence/grant-field/concourse.md`); where one can walk under and round the stands is `gatech/js/ways.js`.
 
 Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
 `gatech/js/data/stadium.js` (each piece and how far to trust its shape), `docs/playbook.md` (the

@@ -1,11 +1,12 @@
 import { finish } from './grantFinish.js';
+import { stucco } from './concourse.js';
 // Detail in stand coordinates (+z away from play). One draw per assembly.
 // Sources and limits of the reconstruction in evidence/grant-field/architecture.md.
 import * as THREE from 'three';
 
 const steel = 0x586067, trim = 0xd6d3c9, glass = 0x263947, shadow = 0x26282b;
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
-finish(material);
+finish(material, false, 0.22, false);
 function assembly(name) {
   const pos = [], colors = [], indices = [];
   const cube = new THREE.BoxGeometry(), v = new THREE.Vector3(), color = new THREE.Color();
@@ -36,11 +37,13 @@ function assembly(name) {
 
 export function deckFrame(p,len,depth,top) {
   const {box,mesh} = assembly('Rakers and guardrails');
+  const F = p.frame || {}, steel = F.tone ?? 0xaab4bb;      // (the decks' steel is pale: the report's figs 18, 25, 38)
   const start = p.y0 - 0.4, rise = top - 2.6 - start;
   const angle = -Math.atan2(rise,depth), length = Math.hypot(depth,rise);
   const bays = Math.max(1,Math.round(len/p.bay));
   // frame: { cols: where the columns stand (fractions of the depth), rear: false, rail: false }
-  const F = p.frame || {}, cols = F.cols || (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91]);
+  const cols = F.cols || (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91]);
+  const low = F.clear ?? 2.5;      // (nothing crosses below this: people and cars pass under)
   for (let i=0; i<=bays; i++) {
     const x = (len-0.5)*(i/bays-0.5);
     // Web and flanges follow the sloping underside of the slab.
@@ -57,18 +60,18 @@ export function deckFrame(p,len,depth,top) {
     // each frame a braced bent: ties between its columns every storey, and one diagonal a storey
     if (F.rear !== false) for (let k=0; k<cols.length-1; k++) {
       const z0 = depth*cols[k], z1 = depth*cols[k+1], top = start+rise*cols[k]-2.2;
-      for (let y=top, n=0; y>2.5; y-=5.8, n++) {
+      for (let y=top, n=0; y>low; y-=5.8, n++) {
         box(x,y,(z0+z1)/2,0.3,0.4,z1-z0,steel);
-        if (y-5.8>2.5 || n===0) { const h = Math.min(5.8,y-0.3); box(x,y-h/2,(z0+z1)/2,0.2,0.2,Math.hypot(z1-z0,h),steel,(n%2?1:-1)*Math.atan2(h,z1-z0)); }
+        if (y-5.8>low || (n===0 && !F.clear)) { const h = Math.min(5.8,y-0.3); box(x,y-h/2,(z0+z1)/2,0.2,0.2,Math.hypot(z1-z0,h),steel,(n%2?1:-1)*Math.atan2(h,z1-z0)); }
       }
     }
   }
   for (const f of (F.cols || [0.37,0.91]))
     box(0,start+rise*f-1.7,depth*f,len,0.68,0.38,steel);
   // Rear stringers and bracing in the outer column line.
-  const rear = depth*0.91, span = (len-0.5)/bays;
-  const height = start+rise*0.91-1.7;
-  for (let y=height-5.8; y>1 && F.rear!==false; y-=5.8) {
+  const rearAt = cols.at(-1), rear = depth*rearAt, span = (len-0.5)/bays;
+  const height = start+rise*rearAt-1.7;
+  for (let y=height-5.8; y>(F.clear ? low : 1) && F.rear!==false; y-=5.8) {
     box(0,y,rear,len,0.37,0.29,steel);
     for (let i=0;i<bays;i++) {
       if (i%3===1) continue;
@@ -205,8 +208,6 @@ export function gateTower(w) {
   return mesh();
 }
 
-const stucco = new THREE.MeshStandardMaterial({color:0xe5dfcf,roughness:0.93});
-finish(stucco);
 export function missionCrown(w) {
   const a = w/2, sh = new THREE.Shape();
   sh.moveTo(-a,0);
@@ -217,52 +218,6 @@ export function missionCrown(w) {
   sh.closePath();
   const g = new THREE.ExtrudeGeometry(sh,{depth:0.32,bevelThickness:0.045,bevelSize:0.045,bevelSegments:2});
   return new THREE.Mesh(g,stucco);
-}
-
-export function arcade(len,h,d) {
-  const sh = new THREE.Shape();
-  sh.moveTo(0,0);
-  for(let i=0;i<11;i++) {
-    const x=(i+0.5)*len/11;
-    sh.lineTo(x-1.85,0);
-    sh.lineTo(x-1.85,3.65);
-    sh.absarc(x,3.65,1.85,Math.PI,0,true);
-    sh.lineTo(x+1.85,0);
-  }
-  sh.lineTo(len,0);
-  sh.lineTo(len,h);
-  sh.lineTo(0,h);
-  sh.closePath();
-  return new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),stucco);
-}
-
-// Steel catwalk above the brick bays along Techwood Drive (2012 east elevation).
-export function eastElevation(len) {
-  const {box,mesh} = assembly('Techwood elevation');
-  const bays = 16, bay = len/bays;
-  for (let i=0;i<bays;i++) {
-    const x = (i+0.5)*bay-len/2;
-    box(x,5,0,bay,20,0.4,0x934d3c);
-    box(x,6,-0.24,bay*0.61,8,0.1,glass);
-    box(x,11.85,-0.24,bay*0.61,2.2,0.1,glass);
-    for (const s of [-1,1]) {
-      box(x+s*bay*0.33,7.5,-0.31,0.33,11.5,0.38,trim);
-      box(x+s*bay*0.1,11.85,-0.34,0.11,2.2,0.16,trim);
-    }
-    box(x,10.42,-0.34,bay*0.71,0.42,0.42,trim);
-    box(x,18.6,-0.8,0.19,7,0.22,trim);
-    for(let j=0;j<5;j++) box(x+bay*(j/5-0.5),16,-2,0.07,1.4,0.07,trim);
-  }
-  for(const y of [15,16,16.65]) box(0,y,-2,len,0.09,0.1,trim);
-  box(0,15,-0.8,len,0.35,2.5,trim);
-  // Return to the top of the brick wall under the outboard lighting banks.
-  box(0,23.28,-1.8,len,0.32,4.9,steel);
-  for (let i=0;i<=bays;i++) {
-    const x=(i-bays/2)*bay;
-    box(x,19.2,-0.3,0.25,8.4,0.24,trim);
-    box(x,21.2,-2,0.18,5.3,0.2,trim,-0.73);
-  }
-  return mesh();
 }
 
 // South board and flanking panels, proportions from the 2012 Senior Day photograph.

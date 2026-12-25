@@ -49,6 +49,13 @@ What makes the picture, and where to change it. The stadium itself is in
 - The eye does not adapt to the backdrop (`drawOptions` in `main.js`), so its colours are fixed: `LIGHT`, `DARK`.
 - Day is 15:36 and night 20:30 on 26 September 2026 (`HOURS` in `explore.js`).
 
+## Worn concrete, steel and grass (25 December 2026)
+
+- `finish()` in `grantFinish.js` gives stone and steel broad stains, uneven gloss and a slight relief from one pattern; board marks are
+  for cast concrete and timber only. Brick is drawn in courses of 67.7 mm that fade out before they shimmer (`concourse.js`).
+- The dark behind the arcade is a shader that draws the passage behind it (`BACK.arcade` in `stadium.js`).
+- The grass colour is matched to photographs of 2005-08.
+
 ## Checking a change
 
 Look at six times: midday, an hour before sunset, sunset, half an hour after it, a night game, and

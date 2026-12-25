@@ -34,4 +34,4 @@ The stands' positions and heights were rebuilt from the 2018 survey and the 1949
 | 1975-83, 1986-2001 | no dated photograph was found |
 | Outside north video board (2018), statues, south wall signs | dates known, positions not |
 | North upper deck's cut of 2024 | width still inferred |
-| 1971 turf colour, 2021-23 end zones, mowing stripes | no source |
+| 1971 turf colour, 2021-23 end zones, mowing stripes (taken out 25 December 2026) | no source |

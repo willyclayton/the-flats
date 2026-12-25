@@ -232,7 +232,7 @@ How to read the catalogue:
 
 | Statement | What the archive pictures say | Entries |
 |---|---|---|
-| Concrete west stand 1913 | Agree with a date by 1914-15 (archive dates); roofed, one bank, brick north end wall. The year 1913 itself is not shown by a picture. | gta-va482, gta-va479, gta-va472 |
+| Concrete west stand 1913 | Agree with a date by 1914-15 (archive dates); roofed, one bank, brick end wall (the south one: concourse.md). The year 1913 itself is not shown by a picture. | gta-va482, gta-va479, gta-va472 |
 | East stand 1915-24 | A wooden roofed stand on the east in 1912-13; a long unroofed bank by 1919-20. Stages not resolved. | gta-vac002-575, gta-va473, gta-va469 |
 | South curve closing a horseshoe, 1925 | No stand at the end in 1917; horseshoe complete by about 1934-36. Nothing found for 1921-33. | ahc-hlee-137, gsu-lane-14009 |
 | West stand rebuilt taller with press box, 1947 | Agree: shallow stand on 1 December 1945; rebuilding and the finished stand in photographs the archives date 1947. | gsu-lane-13743, ahc-wilson-1687, gsu-lane-1910 |

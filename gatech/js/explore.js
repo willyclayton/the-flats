@@ -11,6 +11,7 @@ import { YEAR0, YEAR1, MILESTONES, stadiumName, holds } from './data/site.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { seatsOf } from './crowd.js';
 import { EDGE } from './cutout.js';
+import { Ways } from './ways.js';
 import { bindCompare } from './compare.js';
 import { bindPhotos } from './photos.js';
 import { typing } from '../../shared/engine/util.js';
@@ -36,7 +37,12 @@ export class Explore {
     this.where = 'outside'; this.token = 0; this.playing = 0; this.idle = !params.has('still');
     this.fov = app.camera.fov; this.seats = new WeakMap(); this.gy = app.terrain.heightAt(app.terrain.field.cx, app.terrain.field.cz);
     this.lift = 0; this.hours = app.sky.hours;
-    app.cfg.walkBounds = () => { const [x, z] = this.middle(); return { x0: x - 34, x1: x + 34, z0: z - 66, z1: z + 66 }; };
+    this.ways = new Ways(app);
+    // (round the stadium and under its stands: to the model's edge, but not through its walls)
+    const W = app.walk.world, shut = W.blockedAt;
+    W.blockedAt = (x, z) => shut?.(x, z) || (this.where === 'round' && !this.ways.free(x, z));
+    W.addVolume({ id: 'slabs', inside: null, x0: EDGE.x0, x1: EDGE.x1, z0: EDGE.z0, z1: EDGE.z1, base: 0, range: (x, z) => (this.where === 'round' && !W.blockedAt(x, z) ? [this.ways.floor(x, z), Infinity] : null) });
+    app.cfg.walkBounds = () => { if (this.where === 'round') return { x0: EDGE.x0 + 1, x1: EDGE.x1 - 1, z0: EDGE.z0 + 1, z1: EDGE.z1 - 1 }; const [x, z] = this.middle(); return { x0: x - 34, x1: x + 34, z0: z - 66, z1: z + 66 }; };
     this.buildStops(); this.bindYear(); this.bindTools(); this.bindModel(); this.bindKeys();
     this.compare = bindCompare(app, this); this.photos = bindPhotos(app, this);
     this.onYear(app.clock.year);
@@ -131,7 +137,14 @@ export class Explore {
     if (move && this.where === 'outside' && m) { const f = PARTS[y] ? this.fit(...PARTS[y]) : this.home(); return app.flyTo(f.pos, f.target, 1700, { free: true }); }
     return Promise.resolve();
   }
-  rested() { if (this.where === 'stands') this.reseat = 0; }
+  rested() {
+    if (this.where === 'stands') this.reseat = 0;
+    if (this.where !== 'round') return;
+    // (the year's own walls: out of one, if it has come to stand where one is)
+    this.pickables(); this.ways.reckon(this.meshes, this.app.clock.whole);
+    const f = this.app.walk.feet; if (this.ways.free(f.x, f.z)) return;
+    const p = this.ways.near(f.x, f.z, 12); if (p) { f.x = p[0]; f.z = p[1]; } else this.go('outside');
+  }
   step(d) {
     const y = this.app.clock.anim ? this.app.clock.anim.to : this.app.clock.whole, list = STOPS.map((m) => m.y);
     const to = d > 0 ? list.find((q) => q > y) : [...list].reverse().find((q) => q < y);
@@ -200,6 +213,7 @@ export class Explore {
     return y >= 2002 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c;
   }
   async go(where, at = null, now = false) {
+    if (where === 'round') { this.pickables(); this.ways.reckon(this.meshes, this.app.clock.whole); const p = this.ways.near(at.x, at.z); if (!p) return; at = { x: p[0], z: p[1] }; }
     const { app } = this, { camera, controls } = app, cur = camera.position.clone();
     this.idle = false; this.hint(false); this.tip(null);
     let eye, look;
@@ -216,6 +230,13 @@ export class Explore {
       // (facing the way one looked from outside; else the length of the field)
       const f = at && this.where === 'outside' ? controls.target.clone().sub(cur).setY(0).normalize() : new THREE.Vector3(-0.22, 0, -way).normalize();
       look = eye.clone().addScaledVector(f, 30); look.y += 2.6;
+    }
+    if (where === 'round') {
+      // (along the stands' side one is on, the way one looked)
+      eye = new THREE.Vector3(at.x, this.ways.floor(at.x, at.z) + 1.62, at.z);
+      const f = controls.target.clone().sub(cur), side = eye.x < 112 || eye.x > 242;
+      if (this.app.state.mode === 'walk') app.camera.getWorldDirection(f);
+      look = eye.clone().add(side ? new THREE.Vector3(0, 0, 30 * (Math.sign(f.z) || 1)) : new THREE.Vector3(30 * (Math.sign(f.x) || 1), 0, 0)); look.y += 1.2;
     }
     const me = ++this.token;
     this.where = where;
@@ -262,22 +283,33 @@ export class Explore {
   bestSeat() { const [x, z] = this.middle(); return this.nearestSeat(new THREE.Vector3(x - 50, this.gy + 10, z + 12)); }
 
   // what is under a point of the screen: a seat, or the field
+  pickables() {
+    if (this.meshes) return;
+    this.meshes = [];
+    this.app.landmarks.group.traverseVisible((o) => { if (o.isMesh && o.layers.mask === 1 && o.geometry.attributes.position?.array?.length) this.meshes.push(o); });
+  }
+  // what is pointed at: a seat, the field, or the ground round the stadium and under its stands
   pick(x, y) {
     const { app } = this, r = app.renderer.domElement.getBoundingClientRect(), ray = this._ray ??= new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), app.camera);
-    if (!this.meshes) {
-      this.meshes = [];
-      app.landmarks.group.traverseVisible((o) => { if (o.isMesh && o.layers.mask === 1 && o.geometry.attributes.position?.array?.length) this.meshes.push(o); });
-    }
+    this.pickables();
     const hit = ray.intersectObjects(this.meshes, false)[0], [mx, mz] = this.middle();
     const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -this.gy), new THREE.Vector3());
     const onField = (p) => Math.abs(p.x - mx) < 28 && Math.abs(p.z - mz) < 60;
     if (hit && !(onField(hit.point) && hit.point.y < this.gy + 1)) {
+      const land = app.terrain.heightAt(hit.point.x, hit.point.z);
+      if (hit.point.y < land + 0.6 && this.onGround(hit.point)) return { at: 'round', point: hit.point };
       const s = this.nearestSeat(hit.point, app.crowd.seats.has(hit.object.material) ? 2.5 : 7);
       return s ? { at: 'stands', seat: s } : null;
     }
-    return g && onField(g) ? { at: 'field', point: g } : null;
+    if (g && onField(g)) return { at: 'field', point: g };
+    // the ground: down the line of sight until it is under it
+    const p = new THREE.Vector3(), reach = hit ? hit.distance : 900;
+    for (let d = 1; d < reach; d += Math.max(0.4, d * 0.004)) { ray.ray.at(d, p); if (p.y <= app.terrain.heightAt(p.x, p.z)) return this.onGround(p) ? { at: 'round', point: p } : null; }
+    return null;
   }
+  // (inside the model's edge, off the field, and not in a building)
+  onGround(p) { return p.x > EDGE.x0 + 1.5 && p.x < EDGE.x1 - 1.5 && p.z > EDGE.z0 + 1.5 && p.z < EDGE.z1 - 1.5 && this.app.groundedAt(p.x, p.z) === null; }
   bindModel() {
     const dom = this.app.renderer.domElement;
     let down = null;
@@ -294,7 +326,7 @@ export class Explore {
       if (!d || d.off || e.target !== dom || e.button || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || e.timeStamp - d.t > 600) return;
       const p = this.pick(e.clientX, e.clientY);
       if (!p) return;
-      if (p.at === 'field' && this.where === 'field') { const w = this.app.walk; w.autoWalk([p.point], { speed: clamp(w.feet.distanceTo(p.point) / 5, 2.5, 9) }); return; }
+      if (p.at !== 'stands' && p.at === this.where) { const w = this.app.walk; w.autoWalk([p.point], { speed: clamp(w.feet.distanceTo(p.point) / 5, 2.5, 9) }); return; }
       this.go(p.at, p.seat || p.point);
     });
     if (this.app.coarse) return;
@@ -305,7 +337,7 @@ export class Explore {
       if (now - last < 110) { if (!$('tip').hidden) this.tip($('tip').textContent, e); return; }
       last = now;
       const p = this.pick(e.clientX, e.clientY);
-      this.tip(!p ? null : p.at === 'stands' ? 'Sit here' : this.where === 'field' ? 'Walk here' : 'Stand here', e);
+      this.tip(!p ? null : p.at === 'stands' ? 'Sit here' : p.at === this.where ? 'Walk here' : 'Stand here', e);
     });
     dom.addEventListener('pointerleave', () => this.tip(null));
   }
@@ -345,7 +377,7 @@ export class Explore {
       if (/^[12]$/.test(k)) { e.preventDefault(); this.typeYear(k); }
       else if (k === '[' || k === ',') { this.hold(); this.jump(this.app.clock.whole - 1); }
       else if (k === ']' || k === '.') { this.hold(); this.jump(this.app.clock.whole + 1); }
-      else if ((k === 'ArrowLeft' || k === 'ArrowRight') && this.where !== 'field') { e.preventDefault(); this.hold(); this.step(k === 'ArrowRight' ? 1 : -1); }
+      else if ((k === 'ArrowLeft' || k === 'ArrowRight') && this.where !== 'field' && this.where !== 'round') { e.preventDefault(); this.hold(); this.step(k === 'ArrowRight' ? 1 : -1); }
       else if (k === 'Escape' && this.where !== 'outside') this.go('outside');
       else if (k === ' ' && !document.activeElement?.closest('button, a')) { e.preventDefault(); if (this.playing) this.hold(); else this.play(); }
     });
@@ -387,7 +419,7 @@ export class Explore {
     try {
       const u = new URL(location.href), y = this.app.clock.whole;
       u.searchParams.set('year', y);
-      if (this.where === 'outside') u.searchParams.delete('at'); else u.searchParams.set('at', this.where);
+      if (this.where === 'outside' || this.where === 'round') u.searchParams.delete('at'); else u.searchParams.set('at', this.where);
       if (u.href !== location.href) history.replaceState(history.state, '', u);
     } catch (e) { /* file:// */ }
   }

@@ -120,11 +120,11 @@ export const GRANT_FIELD = {
     // ------------------------------------------------ the horseshoe: east 1924, south 1925
     // east: seventeen rows, a cross-aisle, the vomitories' mouths behind it, twenty rows more (37 counted
     // on the photograph of 1932, bp1933: 16-17 and 20-21). The aerial of 1949 gives the depth (26.2 m),
-    // the walk (x 232.4) and the length (z -48 to 79.5), so the tread is 26 in; the rise is not recorded.
-    // On Techwood Drive an arcade of round arches (about 4.8 m apart, bp52: 22 open and three blind)
+    // the walk (x 232.4) and the length (z -48 to 79.5), so the tread is 26 in; the rise is set by the parapet, about 11 m over the field in the photographs.
+    // On Techwood Drive an arcade of round arches (4.82 m apart, 26 of them, the northernmost blind: evidence/grant-field/concourse.md)
     ...[ [1924,1986,SEAT.dark], [1986,2002,SEAT.aluminium] ].map(([y,g,seat]) => ({
       id: y === 1924 ? 'east24' : 'east86', kind: 'stand', y, g, how: 'measured', src: ['a49', 'bp1933', 'bp52', 'bp61'], line: [[XE, 79.5], [XE, -48]],
-      rows: 37, tread: 0.66, riser: 0.29, y0: 0.3, front: 1.2, walks: [{ after: 17, w: 1.6 }], seat, back: BACK.arcade, endBack: BACK.wall, bay: 4.82,
+      rows: 37, tread: 0.66, riser: 0.245, y0: 0.3, front: 1.2, walks: [{ after: 17, w: 1.6 }], seat, back: BACK.arcade, endBack: BACK.wall, bay: 4.82, arcade: { bay: 4.82, w: 3.7, wRaised: 2.9, under: 1.55, rest: true, raised: [0, 3, 7, 11, 15, 19, 23], blind: [25], fence: true, g: y === 1924 ? undefined : 1992 },
       // (twelve aisles 9.75 m apart and a mouth on every second one, as the aerial of 1949 and the county's
       // photograph of 2000 have them: "13 sections ... about 6 vomitories at every second aisle", bp52)
       aisle: 9.75, aisles: alongZ(XE, [-40.75, -31, -21.25, -11.5, -1.75, 8, 17.75, 27.5, 37.25, 47, 56.75, 66.5, 76.25]),
@@ -135,7 +135,7 @@ export const GRANT_FIELD = {
     // 1.5 m) and by a wall along x 120 at the west, so the stand is 27 m deep at its ends and 20 m at
     // the middle. 21 rows, the cross-aisle, 12 more (counted in 1929); the tread as the east stand's
     { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [[XE, 79.5], { arc: [179.5, 88, 39.8, 90, 270], rz: 23.5 }, [XW, 79.5]], centre: [180, 60],
-      rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.29, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], parapet: 2.8, seat: SEAT.dark, back: BACK.arcade, bay: 4.2,
+      rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.245, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], parapet: 2.8, seat: SEAT.dark, back: BACK.arcade, bay: 4.2, arcade: { bay: 4.2, w: 3.3, under: 1.55, lawn: 3.4 },
       aisle: 12.2, mark: [186.6, 111.5], voms: { row: 21, rows: 5, every: 12.2, h: 2 } },
     // the North Avenue front of the horseshoe (1925): a straight stuccoed wall of round-arched
     // gateways between two Mission-gabled towers (the alumni office in the east one). Plan from
@@ -144,7 +144,10 @@ export const GRANT_FIELD = {
     // 8.5 m, the towers a third higher); eleven gateways. The curved gable profile follows al25.
     // It went with the south stand (the end of the front itself is not recorded)
     { id: 'front25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[153, 136.6], [212.8, 136.6]], ground: true,
-      w: 0.6, h: 8.5, look: BACK.gates, bay: 4.5 },
+      w: 0.6, h: 7.5, look: BACK.gates, bay: 4.5 },
+// its boards on the photograph of 20 July 1955: GATE 7 to 11 from east to west over every second pier, TICKETS on both towers
+    { id: 'signs55', kind: 'signs', y: 1955, g: 1957, how: 'counted', src: ['gsu-lane-11326', 'gsu-ajc-12004'],
+      at: [...[7, 8, 9, 10, 11].map((n, i) => ['GATE ' + n, 212.8 - (1 + i * 2) * 5.436, 137.55, null, 1.5, 0.5, 0]), ['TICKETS', 215.5, 139.3, null, 0.7, 2.4, 0, true], ['TICKETS', 150.4, 138.2, null, 0.7, 2.4, 0, true]] },
     { id: 'towerW25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[147, 134], [153, 134]], ground: true, w: 4, h: 11.5, look: BACK.stucco, bay: 6 },
     { id: 'towerE25', kind: 'wall', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'al25'], line: [[212.8, 133.7], [219.4, 133.7]], ground: true, w: 5.4, h: 11.5, look: BACK.stucco, bay: 6.5 },
     // (the east tower's roof is x 212.8 to 219.4, z 133.7 to 139.1 on the aerial photograph of 1 December 1945 through its
@@ -168,7 +171,7 @@ export const GRANT_FIELD = {
     // z 77.5, two metres short of the aerial of 1949
     ...[[1947, 2000, SEAT.concrete, 79.5], [2000, undefined, SEAT.aluminium, 77.5]].map(([y, g, seat, south]) => ({
       id: y === 1947 ? 'west47' : 'west03', kind: 'stand', y, g, how: 'measured', src: ['a49', 'lidar', 'fulton', 'bp52', 'hsr'], line: [[XW, -50], [XW, south]],
-      rows: 37, tread: 0.76, riser: 0.32, steeper: { from: 25, riser: 0.4 }, y0: 0.1, front: 0.6, walks: [{ after: 25, w: 1.3 }], topWalk: 5.5, seat, back: BACK.wall, bay: 4.8,
+      rows: 37, tread: 0.76, riser: 0.32, steeper: { from: 25, riser: 0.4 }, y0: 0.1, front: 0.6, walks: [{ after: 25, w: 1.3 }], topWalk: 2.6, seat, back: BACK.dark, endBack: BACK.wall, bay: 4.8, back47: { over: 2.3, painted: y !== 1947 },
       // (ten aisles 11.7 m apart, eleven sections; the five mouths 3 m wide and 5 m deep on the cross-aisle
       // at the first, third, fifth, seventh and ninth aisle: the county's photograph of 2018, to 0.3 m)
       aisle: 11.7, aisles: alongZ(XW, [-37.8, -26.1, -14.4, -2.7, 9, 20.7, 32.4, 44.1, 55.8, 67.5]),
@@ -178,8 +181,17 @@ export const GRANT_FIELD = {
     // there in the season of 1956 (its length off the photograph of 1958)
     { id: 'pressdeck56', kind: 'box', open: true, on: 'west47', y: 1956, g: 1966.9, how: 'placed', src: ['alum1958-crowd-b'], from: 0.42, to: 0.67, o0: 27.8, w: 5, y0: 20.2, h: 2.8, bay: 3.5 },
     // (north: a capsule x 101.3 to 106.7, z -71.5 to -52, on the county's photograph of 2000, to 1.5 m)
-    { id: 'rampN47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49', 'fulton'], at: [104, -62], w: 5.4, len: 19.5, top: 13 },
-    { id: 'rampS47', kind: 'ramp', y: 1947, how: 'measured', src: ['a49'], at: [103, 89], w: 10, len: 18, top: 13 },
+    { id: 'rampN47', kind: 'ramp', on: 'west47', y: 1947, how: 'measured', src: ['a49', 'fulton'], at: [104, -62], w: 5.4, len: 19.5, top: 13 },
+// (south: with a second flight up to the press gallery, 10 m wide in all, until the deck of 1967; one hairpin since: the prints of
+    // 5 December 1966 and 19 June 1967)
+    ...[[1947, 1967, 103, 10], [1967, undefined, 104, 5.4]].map(([y, g, x, w]) => ({ id: 'rampS' + (y - 1900), kind: 'ramp', on: 'west47', y, g, how: 'measured', src: ['a49', 'hsr'], at: [x, 89], w, len: 18 })),
+    // the drive behind the stand: jointed concrete slabs (prints of 1949-51 and 1966, photographs of 2020; under the deck
+    // between 1967 and 2020 not seen)
+    { id: 'drive47', kind: 'strip', slab: true, y: 1949, how: 'measured', src: ['gta-va195f', 'gta-va486', 'hsr'], ring: [[92.5, -74], [109, -74], [109, 99], [92.5, 99]] },
+    // the boards hung under the walk: SEC. 1 at the north to SEC. 10-11 at the south, PRESS GATE at each end (5 December 1966, 19
+    // June 1967; not seen after)
+    { id: 'signs66', kind: 'signs', y: 1966, g: 1968, how: 'counted', src: ['gta-va486', 'gta-va493'],
+      at: [['PRESS GATE', 106.6, -48, 12.9, 2, 0.6, 0], ...['SEC. 1', 'SEC. 2', 'SEC. 3', 'SEC. 4', 'SEC. 5', 'SEC. 6', 'SEC. 7', 'SEC. 8', 'SEC. 9', 'SEC. 10-11'].map((t, i) => [t, 106.6, -42 + i * 12.6, 12.9, 1.5, 0.5, 0]), ['PRESS GATE', 106.6, 77, 12.9, 2, 0.6, 0]] },
     // the sprint straight: the track's west side carried on north to Third Street (a49): read at x 142 to 150, a metre
     // and a half off the straight it continues (140.5 to 147.5, read to half a metre), so drawn on that
     { id: 'chute47', kind: 'strip', y: 1947, g: 1958, how: 'measured', src: ['a49'], ring: [[140.5, -131], [147.5, -131], [147.5, -31], [140.5, -31]] },
@@ -253,7 +265,8 @@ export const GRANT_FIELD = {
     // 2018: the front edge at x 230.9, the first row 12.1 m above the field, 0.655 m a metre up to
     // 24.9 m at x 251, from z -48.5 to 78.5. Thirty rows and eight sections (hsr)
     { id: 'east62', kind: 'stand', deck: true, y: 1962, how: 'measured', src: ['lidar', 'hsr', 'bp74'], line: [[230.9, 78.5], [230.9, -48.5]],
-      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 7.9375, aisle: 15.875,
+      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 4.885, aisle: 15.875, frame: { cols: [0.13, 0.33, 0.53, 0.73], clear: 11.6 },
+      // (four rows of columns, the rear one on the arcade's line with one to every arch: 26 bays; the other three rows' places are not recorded)
       // (eight mouths, an aisle through each, not evenly spaced: 14.6, 14.6, 19.6, 13.8, 19.6, 14.6, 14.6 m apart on
       // the county's photographs of 2000, 2010 and 2022 alike; that of 2018 is joined across the deck. Where the whole
       // set lies is good to 1.5 m: a deck 20 m up leans on a photograph)
@@ -273,7 +286,7 @@ export const GRANT_FIELD = {
     // the field, 0.6 m a metre up to 34 m at x 91, a walk behind to x 86, from z -51 to 84.5. Its rows
     // are not recorded: 26 fit the 7,339 seats it added and that depth, at a 24 in tread
     { id: 'west67', kind: 'stand', deck: true, y: 1967, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
-      rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, aisle: 19,
+      rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, frame: { cols: [0.29, 0.75], clear: 16.4 }, aisle: 19,
       // (seven mouths 19 m apart, an aisle through each: the county's photographs of 2010 and 2022 for the spacing.
       // Their place along the deck from two photographs taken from the ground, which do not lean as an aerial does:
       // the camera of the AJC's print of 26 August 1989 solved on the stand (fits/gsu-ajc-9736.json: 7 px with the
@@ -332,7 +345,19 @@ export const GRANT_FIELD = {
     // under the east deck since the lower stand was rebuilt shallower in 2002: the room between its back
     // and the Techwood front (that front is drawn from a photograph). What is inside is not recorded: a
     // plain block, so that the deck does not stand over open grass
-    { id: 'concourseE02', kind: 'wall', y: 2002, how: 'placed', src: ['fulton'], line: [[237.6, 78.5], [237.6, -48.5]], w: 19.6, h: 9.2, look: BACK.wall, bay: 7.9375, plan: false },
+    { id: 'concourseE02', kind: 'wall', y: 2002, how: 'placed', src: ['fulton'], line: [[237.6, 78.5], [237.6, -48.5]], w: 5.2, h: 9.2, look: BACK.wall, bay: 7.9375, plan: false },
+    // the front on Techwood Drive: "New East concourse" under 1992 in the football guides of 2002 and 2003, the works under way on
+    // 10 April 1992 (The Technique); drawn from the photograph of 14 March 2013, its bays off the aerial of 2018. No street
+    // photograph of 1992-2002 was found. Where along it the Beech gate's three arches stand is not known: drawn at the middle
+    { id: 'techwood92', kind: 'techwood', y: 1992, how: 'measured', src: ['cm_413de98ab089', 'cm_582aa4e6f6b4', 'fulton'], look: {} },
+    { id: 'canopy03', kind: 'techwood', y: 2003, g: 2008, how: 'measured', src: ['hsr', 'fulton'], look: { only: 'canopy' } },
+    // the west concourse of 1992, the Richards Festival: its posts' form from one photograph, their places not recorded
+    { id: 'festival92', kind: 'festival', y: 1992, how: 'placed', src: ['guide2003'], at: [-39.4, -28.1, -16.8, -5.5, 5.8, 17.1, 28.4, 39.7, 51, 62.3].map((z) => [96.2, z]) },
+    // Callaway Plaza: dedicated 26 April 1996, last seen on the aerial of 2000, not on that of 2007; and the paving since
+    { id: 'callaway96', kind: 'callaway', first: true, y: 1996, g: 2001, how: 'measured', src: ['gta-vaua316-1169', 'fulton'] },
+    { id: 'callaway03', kind: 'callaway', y: 2003, how: 'measured', src: ['fulton', 'hsr'] },
+    // Gate 4 West's board across the north end of the drive (the report's photograph of early 2020)
+    { id: 'gate4w', kind: 'signs', y: 2020, how: 'counted', src: ['hsr'], at: [['GATE 4 WEST', 96.2, -51.4, 13, 5.2, 0.5, 180]] },
     // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
     // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
     // the south-west an opening at the field's level between the west and south stands
