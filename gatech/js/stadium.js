@@ -1233,12 +1233,12 @@ function carpet(era) {
         diffuseColor.rgb *= 0.88 + 0.2 * worn + 0.035 * along + 0.03 * (tz(vec2(roll, 3.0)) - 0.5);
         // tufts: long in the lie of the pile, gone where a pixel is wider than they are
         float a = 1.0 - smoothstep(0.004, 0.022, px), b = 1.0 - smoothstep(0.03, 0.16, px);
-        float tuft = tn(vec2(vT.x * 190.0, vT.y * 90.0 + 11.0 * tn(vT * 40.0))), clump = tn(vT * 19.0) * 0.6 + tn(vT * 41.0 + 5.0) * 0.4;
-        diffuseColor.rgb *= mix(1.0, 0.45 + 1.1 * tuft, a) * mix(1.0, 0.84 + 0.32 * clump, b);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.038, 0.03), a * 0.55 * smoothstep(0.42, 0.18, tuft));
+        float tuft = 0.5 * tn(mat2(0.8, 0.6, -0.6, 0.8) * vT * vec2(310.0, 150.0)) + 0.5 * tn(mat2(0.77, -0.64, 0.64, 0.77) * vT * vec2(270.0, 130.0) + 31.0), clump = tn(vT * 19.0) * 0.6 + tn(vT * 41.0 + 5.0) * 0.4;
+        diffuseColor.rgb *= mix(1.0, ${era.wall ? '0.35 + 1.3' : '0.66 + 0.68'} * tuft, a) * mix(1.0, 0.84 + 0.32 * clump, b);
+        ${era.wall ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.038, 0.03), a * 0.5 * smoothstep(0.42, 0.2, tuft));' : '/* (the short nylon carpet of 1971-94 had no fill) */'}
         ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}`);
   };
-  m.customProgramCacheKey = () => 'gt-carpet-' + (era.wall || 0);
+  m.customProgramCacheKey = () => 'gt-carpet-2-' + (era.wall || 0);
   return m;
 }
 

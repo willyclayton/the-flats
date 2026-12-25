@@ -5,6 +5,8 @@ import { FT, peopleData } from './humans.js';
 import { P, W, solve } from './motion.js';
 import { R, collarTop, body, headOf, visor, woman } from './gear.js';
 
+export const FLOOD = { value: 0 };   // how much the floodlights give (main.js)
+
 // -------------------------------------------------------------- pictures --
 // Block numerals, the helmet's interlocking GT (its shape after the photographs of 1978 and 1993: a round G, whose bar is the
 // left arm of a lower T) and the word of the plate at the brow. Red: the figure; green: with its edge.
@@ -269,21 +271,23 @@ function clothes(k, small) {
 const DECL = 'uniform vec4 uShell; uniform float uTop, uDip, uPads, uIn, kPolo, kGlass; uniform float kStripe, kDecalOn, kLate, kWord, kHoop, kSockTop, uGrass; uniform vec3 kPlateC, kNavy, kInner;\n';
 // near 0: everything; 1: no weave; 2: colours and shape alone
 function material(U, near, coat) {
-  const uni = (sh) => Object.assign(sh.uniforms, U), m = coat ? new THREE.MeshPhysicalMaterial({ roughness: 0.8, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
+  const uni = (sh) => Object.assign(sh.uniforms, U, { uFlood: FLOOD }), m = coat ? new THREE.MeshPhysicalMaterial({ roughness: 0.8, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
   m.defines = { ...m.defines, NEAR: near };
   m.onBeforeCompile = (sh) => {
     uni(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + DEFS + SKIN).replace('#include <beginnormal_vertex>', 'vec3 hp = position, objectNormal = normal; body(hp, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = hp;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + DEFS + DECL + paint)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFlood;\n' + DEFS + DECL + paint)
       .replace('#include <map_fragment>', 'Put put = dressed(); diffuseColor.rgb = put.c;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(put.rough, 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = put.metal;')
       .replace('#include <normal_fragment_maps>', NEARMAP)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat = put.coat;\n#endif')
       // how open it lies, and the bloom of cloth and skin seen along its surface
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        // (floodlights stand on every side: a back turned to one is lit by the next)
+        { vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; float side = sqrt(max(0.0, 1.0 - pow(dot(normal, up), 2.0))); reflectedLight.directDiffuse += uFlood * diffuseColor.rgb * vec3(0.94, 0.97, 1.0) * side * (0.35 + 0.65 * smoothstep(-0.6, 0.5, dot(normal, up))); }
         float ha = clamp(vPos.w, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.2, 1.08, ha); reflectedLight.directDiffuse *= mix(0.6, 1.0, ha); reflectedLight.indirectSpecular *= ha;
         if (put.coat < 0.1 && put.metal < 0.1) reflectedLight.indirectDiffuse *= 1.0 + 0.55 * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);`);
   };
-  m.customProgramCacheKey = () => 'gt-player-3' + near + coat; return m;
+  m.customProgramCacheKey = () => 'gt-player-4' + near + coat; return m;
 }
 const NEARMAP = /* glsl */`
 #if NEAR < 2
