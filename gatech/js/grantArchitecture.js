@@ -316,19 +316,6 @@ export function southGallery() {
   return mesh();
 }
 
-// Centre marks on the south display, in the same navy and gold as the field.
-export function boardLetters() {
-  const {box,mesh} = assembly('Video board lettering');
-  const gold = 0xb3a369;
-  for (const y of [-3,3]) box(-2.65,y,0,5,0.9,0.15,gold);
-  box(-4.7,0,0,0.9,6,0.15,gold);
-  box(-0.6,-1.5,0,0.9,3,0.15,gold);
-  box(-1.36,0,0,2.43,0.85,0.15,gold);
-  box(3.65,2.9,0,6.3,0.95,0.15,gold);
-  box(3.65,-0.5,0,1,5.9,0.15,gold);
-  return mesh();
-}
-
 // HSR 2020, remnants below the 1947 west stand. A separate solid, with
 // no seat attributes, so game day never populates the buried terraces.
 export function originalWest(rows, buried) {

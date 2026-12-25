@@ -6,10 +6,27 @@ import { tileKit } from './grantFinish.js';
 // model stands in place of the drawn stands. Additive kits use the native seats and field.
 // Distance-gated kits load on first approach and stay available when scrubbing.
 import * as THREE from 'three';
+import { CROWD } from './stadium.js';
+import { LOD } from './cells.js';
+
+// The benches of a stand give way to the crowd painted on its steps, from where the bodies end (crowd.js): they stood on the
+// paint and hid it, and a full stand looked empty from across the field.
+function underCrowd(material) {
+  if (material.userData.under) return; material.userData.under = true;
+  const was = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    was?.call(material, sh, r);
+    Object.assign(sh.uniforms, { uCrowdK: CROWD.uCrowd, uFanK: CROWD.uFan, uEyeK: LOD.uEye });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uCrowdK; uniform vec3 uFanK, uEyeK;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nif (uCrowdK > 0.5 && distance((modelMatrix * instanceMatrix[3]).xyz, uEyeK) > uFanK.z) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#endif');
+  };
+  material.customProgramCacheKey = () => 'kit-under-crowd';
+}
+
 
 // Blender linked duplicates share mesh and material. Collapse them per kit
 // without touching arbitrary replacement scenes (skins, animations etc.).
-function instanceKit(scene) {
+function instanceKit(scene, seats = false) {
   const sets = new Map();
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
@@ -22,6 +39,11 @@ function instanceKit(scene) {
   for (const set of sets.values()) {
     const {geometry,material} = set[0];
     tileKit(material);
+    if (seats) {
+      underCrowd(material);
+      // (the gold chairs, about #c2a15a in sun on the photographs of 2005 and 2020)
+      if (material.name === 'chair') material.color.setRGB(0.82, 0.86, 1.35, THREE.LinearSRGBColorSpace);
+    }
     const mesh = new THREE.InstancedMesh(geometry,material,set.length);
     set.forEach((o,i) => mesh.setMatrixAt(i,o.matrixWorld));
     mesh.name = set[0].name;
@@ -75,7 +97,7 @@ export class Models {
       const path = this.base + m.file;
       const hash = globalThis.__dataV?.[path];
       let { scene } = await new GLTFLoader().loadAsync(hash ? path + "?v=" + hash : path);
-      if (m.mode === 'add') scene = instanceKit(scene);
+      if (m.mode === 'add') scene = instanceKit(scene, /^seats-/.test(m.file));
       scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } if (o.isLight || o.isCamera) o.visible = false; });
       if (m.scale) scene.scale.setScalar(m.scale);
       if (m.turn) scene.rotation.y = -m.turn * Math.PI / 180;       // (degrees clockwise from above)

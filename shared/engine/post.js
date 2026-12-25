@@ -101,6 +101,9 @@ export class Post {
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        // the print: deeper blacks and whites that reach white, as the photographs of 2007-18 have them (their darkest and
+        // brightest fiftieths stand at 6-21 and 236-254 of 255; the curve above left them at 24-36 and 207-235)
+        { vec3 x = gl_FragColor.rgb; x = 1.17 * x - 0.075 * (1.0 - exp(-12.0 * x)); vec3 y = max(x - 0.9, 0.0); gl_FragColor.rgb = clamp(min(x, 0.9) + 0.1 * (1.0 - exp(-10.0 * y)), 0.0, 1.0); }
       }`, { t: V(null), aoT: V(null), glowT: V(null), eyeT: V(null), glow: V(0), warm: V(0), aoK: V(1), night: V(0), aspect: V(1), eyeK: V(1), farT: V(null), sunAt: V(new THREE.Vector4()) }, { toneMapped: true });
   }
 

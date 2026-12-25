@@ -12,10 +12,10 @@ function tuft(blades) {
   let s = 4242;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), pos = [], nrm = [], tip = [];
   for (let b = 0; b < blades; b++) {
-    const a = rnd() * Math.PI * 2, x = (rnd() - 0.5) * 0.32, z = (rnd() - 0.5) * 0.32, w = 0.0035 + rnd() * 0.0025, h = 0.055 * (0.65 + rnd() * 0.6), lean = h * (0.25 + rnd() * 0.75), la = rnd() * Math.PI * 2;
+    const a = rnd() * Math.PI * 2, x = (rnd() - 0.5) * 0.36, z = (rnd() - 0.5) * 0.36, w = 0.0035 + rnd() * 0.0025, h = 0.042 * (0.6 + rnd() * 0.6), lean = h * (0.25 + rnd() * 0.75), la = rnd() * Math.PI * 2;
     const c = Math.cos(a) * w, q = Math.sin(a) * w, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
     pos.push(x - c, 0, z - q, x + c, 0, z + q, x + lx, h, z + lz); tip.push(0, 0, 1);
-    const n = new THREE.Vector3(lx * 6, 0.6, lz * 6).normalize();
+    const n = new THREE.Vector3(lx * 5, 1, lz * 5).normalize();
     for (let k = 0; k < 3; k++) nrm.push(n.x, n.y, n.z);
   }
   const g = new THREE.InstancedBufferGeometry();
@@ -27,13 +27,13 @@ export class Grass {
   // terrain: heightAt; land: the ground's land-cover texture (r road, g grass, b paving) and its frame
   constructor({ breeze, terrain, land, walks, landFrame, quality = 'high' }) {
     this.terrain = terrain;
-    this.R = quality === 'low' ? 14 : quality === 'medium' ? 20 : 26;     // radius (m)
-    this.step = quality === 'low' ? 0.5 : quality === 'medium' ? 0.36 : 0.3;   // spacing (m)
+    this.R = quality === 'low' ? 14 : quality === 'medium' ? 15 : 14;     // radius (m)
+    this.step = quality === 'low' ? 0.5 : quality === 'medium' ? 0.3 : 0.18;   // spacing (m)
     const n = Math.ceil((this.R * 2) / this.step);
     this.n = n;
     const count = n * n;
     this.offs = new Float32Array(count * 4);         // x, y, z, seed
-    const ig = tuft(quality === 'high' ? 9 : 6);
+    const ig = tuft(quality === 'high' ? 14 : 8);
     ig.instanceCount = count;
     this.attr = new THREE.InstancedBufferAttribute(this.offs, 4);
     this.attr.setUsage(THREE.DynamicDrawUsage);
@@ -61,14 +61,14 @@ export class Grass {
           vTip = aTip;
           // the colour is the lawn's own under it (ground.js: its picture, its greener and drier patches)
           vec4 nz = textureLod(uNoiseG, aOff.xz / 300.0, 0.0), nzl = textureLod(uNoiseG, aOff.xz / 17.0 + 0.61, 0.0);
-          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(1.22, 1.02, 0.95) * 1.05 * mix(0.85, 1.05, nz.g)
+          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(0.92, 0.80, 1.34) * 1.12 * mix(0.85, 1.05, nz.g)
             * mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45)
             * mix(vec3(1.0), vec3(1.16, 1.06, 0.78), fract(aOff.w * 17.1) * 0.7);`)
         .replace('#include <beginnormal_vertex>', `float gA = aOff.w * 6.2831, gC = cos(gA), gS = sin(gA);
           vec3 objectNormal = normal; objectNormal.xz = mat2(gC, -gS, gS, gC) * objectNormal.xz; vLean = normalMatrix * objectNormal;`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vTip; flat in vec3 vBlade; flat in vec3 vLean;')
-        .replace('#include <map_fragment>', 'diffuseColor.rgb = vBlade * mix(0.72, 1.4, clamp(vTip, 0.0, 1.0));')
+        .replace('#include <map_fragment>', 'diffuseColor.rgb = vBlade * mix(1.0, 1.75, clamp(vTip, 0.0, 1.0));')
         // (one direction for the whole blade, both faces: on a blade thinner than a pixel anything
         // blended along it can land far outside its ends)
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vLean); vec3 nonPerturbedNormal = normal;');

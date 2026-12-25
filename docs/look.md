@@ -54,7 +54,12 @@ What makes the picture, and where to change it. The stadium itself is in
 - `finish()` in `grantFinish.js` gives stone and steel broad stains, uneven gloss and a slight relief from one pattern; board marks are
   for cast concrete and timber only. Brick is drawn in courses of 67.7 mm that fade out before they shimmer (`concourse.js`).
 - The dark behind the arcade is a shader that draws the passage behind it (`BACK.arcade` in `stadium.js`).
-- The grass colour is matched to photographs of 2005-08.
+- The grass colour is matched to photographs of 2005-08 and 2016-18, through their solved cameras.
+- The picture's own curve (the end of `post.js`) sets black and white where photographs have them; `SKY_SEEN` (`sky.js`) deepens
+  the sky one sees and leaves the light it gives alone; a low sun leaves more of the light to the sky.
+- `tests/photo_match.js` draws through `app.draw()` and hides the page's mist (`#app::after`), which once made every match look milky.
+- The field's lines, wear and borders are worked out in the paint's shader, by year (`FIELD` in `fieldPaint.js`); its canvas holds only letters and marks.
+- `boards.js` is what the boards show from 2009; `sideline.js` the sidelines on a game day, and says which of it is illustrative.
 
 ## Checking a change
 

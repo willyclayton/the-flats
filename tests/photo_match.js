@@ -68,7 +68,7 @@ async function open(year, w, h) {
     if (!cam) throw new Error('no camera in the fit: run tools/photofit.py fit first');
     const [w0, h0] = fit.size, k = Math.min(1, 1600 / Math.max(w0, h0)), w = Math.round(w0 * k), h = Math.round(h0 * k);
     const { browser, page } = await open(year, w, h);
-    await page.addStyleTag({ content: 'body > *:not(#app) { opacity: 0 !important; pointer-events: none !important; }' });
+    await page.addStyleTag({ content: 'body > *:not(#app) { opacity: 0 !important; pointer-events: none !important; } #app::after { display: none !important; }' });   // (and the mist style.css lays over a near model)
     await page.evaluate(async ({ cam, w0, h0, hour }) => {
       const app = window.__app; const THREE = await import('three');
       const C = new THREE.Vector3(...cam.C);
@@ -95,7 +95,7 @@ async function open(year, w, h) {
         0, 0, -(f + n) / (f - n), -2 * f * n / (f - n),
         0, 0, -1, 0);
       c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-      app.renderer.render(app.scene, c);
+      app.post?.cut(); app.draw(c, { dt: 0 });   // (through the page's own picture: shade, eye, print)
     }, { cam, w0, h0, hour: fit.hour });
     await page.waitForTimeout(200);
     await page.locator('canvas').first().screenshot({ path: out, timeout: 150000 });

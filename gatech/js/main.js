@@ -265,7 +265,7 @@ class TheFlats extends SpotApp {
     }
     // Grant Field under its floodlights: one light over the pitch, on only on a game day after
     // dark, in the years the stadium has lights (the first documented trial was in 1929)
-    this.floods = new THREE.PointLight(0xfff6e6, 0, 205, 1.5)   /* (its reach ends about at the stands' backs: no shadow stops it there) */;
+    this.floods = new THREE.PointLight(0xf1f5ff, 0, 205, 1.5)   /* (its reach ends about at the stands' backs: no shadow stops it there) */;
     this.scene.add(this.floods);
 
     progress(0.78, 'Planting the oaks'); await this.nextFrame();

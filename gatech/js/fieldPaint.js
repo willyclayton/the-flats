@@ -1,50 +1,102 @@
-// The football field's paint in any year: lines, hash marks, numerals, end zones, midfield. One
-// canvas, painted again when the year bar crosses into another look (FIELD below). What each look
-// rests on is in evidence/grant-field/audit/g-field-all-years.md. u runs north, v east, in metres
+// The football field's paint in any year. The straight lines, the borders, the wear and how the paint sits on the
+// grass are worked out in the shader, sharp at any distance; the letters, numerals and marks are one canvas, painted
+// again when the year crosses into another look (FIELD below). What each look rests on is in
+// evidence/grant-field/audit/g-field-all-years.md; the letters, the GT and the ACC and ATL marks were traced, and their places
+// measured, on the field of the photographs of 2007, 2008, 2016 and 2020 laid flat through their cameras (fits/cm*.json). u runs north, v east, in metres
 // from the middle of the field.
 import * as THREE from 'three';
 
 const YD = 0.9144, HW = 24.384, HL = 54.864, EZ = 9.144;
-const GOLD = '#c4a85a', NAVY = '#0b2a4a', WHITE = '#faf9f2';
+const NAVY = '#0b2a4a', WHITE = '#faf9f2';
+
 
 // hash: distance in from each sideline; ticks: 'cross' (where the 5-yard lines meet the hash) or
 // 'yard' (every yard, and by the sidelines); numbers: 'plain' | 'modern'; ends: the end zones;
-// mid: 'four' (two GT, two ACC, none at midfield) | 'one' (GT at midfield)
+// mid: 'four' (two GT, two ACC, none at midfield; 'four2' the same mirrored, as in 2008) | 'one' (GT at midfield), acc / atl:
+// the marks near the 25s; lime: 1 dry lime or whitewash (thick, wavering, scuffed) to 0 sprayed paint; worn: how far the
+// grass is gone between the hash marks and by the benches (by eye from each era's photographs); border: a white
+// border [width, how far each way along the sidelines, round the ends too]; band: navy outside it; mown: bands of the mower
+// (seen only on the photograph of 2008)
 export const FIELD = [
-  { y: 1913 },
-  { y: 1933, hash: 9.144, ticks: 'cross' },
-  { y: 1938, hash: 13.716, ticks: 'cross' },
-  { y: 1945, hash: 13.716, ticks: 'cross', numbers: 'plain', ends: 'diamonds' },     // aerial of 1 December 1945
-  { y: 1947, hash: 16.256, ticks: 'cross', ends: 'diamonds' },                       // The Blue Print 1952
-  { y: 1953, hash: 16.256, ticks: 'cross' },
-  { y: 1956, hash: 16.256, ticks: 'yard' },                                          // (required from 1956)
-  { y: 1964, hash: 16.256, ticks: 'yard', numbers: 'plain' },
-  { y: 1993, hash: 18.288, ticks: 'yard', numbers: 'plain' },
-  { y: 2002, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold' },         // (letters seen from 2006)
-  { y: 2007, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four' },
-  { y: 2013, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'one' },
-  { y: 2014, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one' },
-  { y: 2018, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'navy', mid: 'one' },
-  { y: 2020, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'edged', mid: 'one' },
-  { y: 2024, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'dark', mid: 'one' },
+  { y: 1913, lime: 1, worn: 0.8 },
+  { y: 1933, hash: 9.144, ticks: 'cross', lime: 1, worn: 0.7 },
+  { y: 1938, hash: 13.716, ticks: 'cross', lime: 0.9, worn: 0.65 },
+  { y: 1945, hash: 13.716, ticks: 'cross', numbers: 'plain', ends: 'diamonds', lime: 0.8, worn: 0.65 },     // aerial of 1 December 1945
+  { y: 1947, hash: 16.256, ticks: 'cross', ends: 'diamonds', lime: 0.8, worn: 0.6 },                       // The Blue Print 1952
+  { y: 1953, hash: 16.256, ticks: 'cross', lime: 0.7, worn: 0.6 },
+  { y: 1956, hash: 16.256, ticks: 'yard', lime: 0.6, worn: 0.6 },                                          // (required from 1956)
+  { y: 1964, hash: 16.256, ticks: 'yard', numbers: 'plain', lime: 0.4, worn: 0.6 },
+  { y: 1971, hash: 16.256, ticks: 'yard', numbers: 'plain', carpet: 1 },
+  { y: 1993, hash: 18.288, ticks: 'yard', numbers: 'plain', carpet: 1 },
+  { y: 1995, hash: 18.288, ticks: 'yard', numbers: 'plain', worn: 0.4 },
+  { y: 2002, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', worn: 0.35 },         // (letters seen from 2006)
+  { y: 2007, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four', worn: 0.35, border: [1.83, 22.86, 0] },
+  { y: 2008, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.3, border: [1.83, 22.86, 0], mown: 1 },
+  { y: 2009, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.35, border: [1.83, 22.86, 0] },
+  { y: 2013, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'one', worn: 0.35, border: [1.83, 22.86, 0] },
+  { y: 2014, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one', worn: 0.35, border: [1.83, 60, 1] },
+  { y: 2016, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one', acc: 1, worn: 0.35, border: [1.83, 60, 1] },
+  { y: 2018, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'navy', mid: 'one', acc: 1, worn: 0.35, border: [1.83, 60, 1], band: 1.6 },
+  { y: 2020, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'edged', mid: 'one', acc: 2, atl: 1, carpet: 1, border: [1.83, 32, 0] },
+  { y: 2021, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'edged', mid: 'one', carpet: 1, border: [1.83, 32, 0] },
+  { y: 2024, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'dark', mid: 'one', carpet: 1, border: [1.83, 60, 1] },
 ];
 export const fieldLook = (year) => FIELD.findLastIndex((f) => year >= f.y);
 
+// ---------------------------------------------------------------- the letters
+// The end zones' block letters and the field's numerals, as outlines one unit high (y up), traced from the end zone of
+// 31 October 2020 and the numerals of 2008; w: the width; h: holes
+const oct = (w, s, k = 0.15, i = 0.07) => [[w, k], [w, 1 - k], [w - k, 1], [k, 1], [0, 1 - k], [0, k], [k, 0], [w - k, 0], null, [s, s + i], [s, 1 - s - i], [s + i, 1 - s], [w - s - i, 1 - s], [w - s, 1 - s - i], [w - s, s + i], [w - s - i, s], [s + i, s]];
+const split = (a) => { const o = [[]]; for (const p of a) if (p) o[o.length - 1].push(p); else o.push([]); return o; };
+const GLYPH = {
+  G: [0.7, [[0.7, 0.63], [0.7, 0.85], [0.55, 1], [0.15, 1], [0, 0.85], [0, 0.15], [0.15, 0], [0.55, 0], [0.7, 0.15], [0.7, 0.53], [0.38, 0.53], [0.38, 0.36], [0.49, 0.36], [0.49, 0.27], [0.43, 0.2], [0.27, 0.2], [0.21, 0.27], [0.21, 0.73], [0.27, 0.8], [0.43, 0.8], [0.49, 0.73], [0.49, 0.63]]],
+  E: [0.7, [[0, 0], [0.7, 0], [0.7, 0.33], [0.55, 0.33], [0.55, 0.18], [0.29, 0.18], [0.29, 0.41], [0.4, 0.41], [0.4, 0.32], [0.53, 0.32], [0.53, 0.68], [0.4, 0.68], [0.4, 0.59], [0.29, 0.59], [0.29, 0.82], [0.55, 0.82], [0.55, 0.67], [0.7, 0.67], [0.7, 1], [0, 1], [0, 0.84], [0.08, 0.84], [0.08, 0.16], [0, 0.16]]],
+  O: [0.7, oct(0.7, 0.21)],
+  R: [0.78, [[0, 0], [0.36, 0], [0.36, 0.16], [0.29, 0.16], [0.29, 0.38], [0.36, 0.38], [0.47, 0.16], [0.43, 0.16], [0.43, 0], [0.78, 0], [0.78, 0.16], [0.7, 0.16], [0.57, 0.41], [0.7, 0.54], [0.7, 0.86], [0.56, 1], [0, 1], [0, 0.84], [0.08, 0.84], [0.08, 0.16], [0, 0.16], null, [0.29, 0.56], [0.29, 0.82], [0.43, 0.82], [0.49, 0.76], [0.49, 0.62], [0.43, 0.56]]],
+  I: [0.42, [[0, 0], [0.42, 0], [0.42, 0.16], [0.32, 0.16], [0.32, 0.84], [0.42, 0.84], [0.42, 1], [0, 1], [0, 0.84], [0.1, 0.84], [0.1, 0.16], [0, 0.16]]],
+  A: [0.86, [[0, 0], [0.33, 0], [0.33, 0.16], [0.27, 0.16], [0.295, 0.27], [0.565, 0.27], [0.59, 0.16], [0.53, 0.16], [0.53, 0], [0.86, 0], [0.86, 0.16], [0.8, 0.16], [0.6, 1], [0.2, 1], [0.2, 0.84], [0.225, 0.84], [0.06, 0.16], [0, 0.16], null, [0.33, 0.42], [0.53, 0.42], [0.43, 0.8]]],
+  T: [0.74, [[0.19, 0], [0.55, 0], [0.55, 0.16], [0.475, 0.16], [0.475, 0.82], [0.59, 0.82], [0.59, 0.64], [0.74, 0.64], [0.74, 1], [0, 1], [0, 0.64], [0.15, 0.64], [0.15, 0.82], [0.265, 0.82], [0.265, 0.16], [0.19, 0.16]]],
+  C: [0.7, [[0.7, 0.63], [0.7, 0.85], [0.55, 1], [0.15, 1], [0, 0.85], [0, 0.15], [0.15, 0], [0.55, 0], [0.7, 0.15], [0.7, 0.37], [0.49, 0.37], [0.49, 0.27], [0.43, 0.2], [0.27, 0.2], [0.21, 0.27], [0.21, 0.73], [0.27, 0.8], [0.43, 0.8], [0.49, 0.73], [0.49, 0.63]]],
+  H: [0.84, [[0, 0], [0.36, 0], [0.36, 0.16], [0.29, 0.16], [0.29, 0.41], [0.55, 0.41], [0.55, 0.16], [0.48, 0.16], [0.48, 0], [0.84, 0], [0.84, 0.16], [0.76, 0.16], [0.76, 0.84], [0.84, 0.84], [0.84, 1], [0.48, 1], [0.48, 0.84], [0.55, 0.84], [0.55, 0.59], [0.29, 0.59], [0.29, 0.84], [0.36, 0.84], [0.36, 1], [0, 1], [0, 0.84], [0.08, 0.84], [0.08, 0.16], [0, 0.16]]],
+  L: [0.68, [[0, 0], [0.68, 0], [0.68, 0.36], [0.53, 0.36], [0.53, 0.18], [0.3, 0.18], [0.3, 0.84], [0.38, 0.84], [0.38, 1], [0, 1], [0, 0.84], [0.09, 0.84], [0.09, 0.16], [0, 0.16]]],
+  0: [0.6, oct(0.6, 0.17, 0.13)],
+  1: [0.6, [[0.12, 0], [0.54, 0], [0.54, 0.14], [0.42, 0.14], [0.42, 1], [0.27, 1], [0.1, 0.86], [0.1, 0.74], [0.24, 0.79], [0.24, 0.14], [0.12, 0.14]]],
+  2: [0.6, [[0, 0], [0.6, 0], [0.6, 0.17], [0.24, 0.17], [0.6, 0.55], [0.6, 0.87], [0.47, 1], [0.13, 1], [0, 0.87], [0, 0.66], [0.17, 0.66], [0.17, 0.77], [0.23, 0.83], [0.37, 0.83], [0.43, 0.77], [0.43, 0.62], [0, 0.2]]],
+  3: [0.6, [[0, 0.13], [0.13, 0], [0.47, 0], [0.6, 0.13], [0.6, 0.42], [0.52, 0.5], [0.6, 0.58], [0.6, 0.87], [0.47, 1], [0.13, 1], [0, 0.87], [0, 0.68], [0.17, 0.68], [0.17, 0.77], [0.23, 0.83], [0.37, 0.83], [0.43, 0.77], [0.43, 0.64], [0.37, 0.58], [0.2, 0.58], [0.2, 0.42], [0.37, 0.42], [0.43, 0.36], [0.43, 0.23], [0.37, 0.17], [0.23, 0.17], [0.17, 0.23], [0.17, 0.33], [0, 0.33]]],
+  4: [0.6, [[0.34, 0], [0.51, 0], [0.51, 0.2], [0.6, 0.2], [0.6, 0.36], [0.51, 0.36], [0.51, 1], [0.3, 1], [0, 0.38], [0, 0.2], [0.34, 0.2], null, [0.16, 0.36], [0.34, 0.36], [0.34, 0.74]]],
+  5: [0.6, [[0, 0.13], [0.13, 0], [0.47, 0], [0.6, 0.13], [0.6, 0.52], [0.47, 0.65], [0.17, 0.65], [0.17, 0.83], [0.57, 0.83], [0.57, 1], [0, 1], [0, 0.46], [0.17, 0.46], [0.21, 0.49], [0.37, 0.49], [0.43, 0.43], [0.43, 0.23], [0.37, 0.17], [0.23, 0.17], [0.17, 0.23], [0.17, 0.33], [0, 0.33]]],
+};
+
 function paint(c, W, H, m, L) {
+  // (the gold as it lay on the grass: strong in 2013, pale in 2016, dull on the carpet of 2020, clear again in 2025)
+  const GOLD = { gold: '#bf9834', white: '#b3a068', navy: '#b3a068', edged: '#96835a', dark: '#bda15a' }[L.ends] || '#bf9834';
   const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m;
-  const rect = (u0, v0, u1, v1) => c.fillRect(X(u0), Y(v0), (u1 - u0) * m, (v1 - v0) * m);
   c.clearRect(0, 0, W, H);
-  // (no mown stripes: no photograph of any year shows them; audit/g-field-all-years.md)
-  const words = (s, u, v, h, w, rot, layers) => {
-    c.save(); c.translate(X(u), Y(v)); c.rotate(rot);
-    c.font = `900 ${Math.round(h * m / 0.716)}px Arial, Helvetica, sans-serif`;       // (0.716: a capital's height in Arial)
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
-    if (w) c.scale(w * m / c.measureText(s).width, 1);
-    for (const [style, edge] of layers) {
-      if (edge) { c.strokeStyle = style; c.lineWidth = edge * m; c.strokeText(s, 0, h * m / 2); } else { c.fillStyle = style; c.fillText(s, 0, h * m / 2); }
-    }
-    c.restore();
-  };
+  c.lineJoin = 'miter'; c.miterLimit = 3;
+  // draw a shape (paths in metres, y down) in its layers: [colour, how far it reaches past the shape's edge]
+  const layers = (path, list) => { for (const [style, edge] of list) { if (edge) { c.strokeStyle = style; c.lineWidth = edge * 2; c.stroke(path); } c.fillStyle = style; c.fill(path, 'evenodd'); } };
+  const at = (u, v, rot, f) => { c.save(); c.translate(X(u), Y(v)); c.rotate(rot); c.scale(m, m); f(); c.restore(); };
+  // a word in the block letters, `h` high and `w` long, about its middle
+  const words = (s, u, v, h, w, rot, list) => at(u, v, rot, () => {
+    const gap = 0.1, L0 = [...s].map((k) => (k === ' ' ? 0.24 : GLYPH[k][0])), T = L0.reduce((a, b) => a + b, 0) + gap * (s.length - 1), kx = w ? w / T : h, path = new Path2D(); let x = -T / 2;
+    [...s].forEach((k, i) => { if (k !== ' ') for (const ring of split(GLYPH[k][1])) { ring.forEach(([a, b], j) => path[j ? 'lineTo' : 'moveTo']((x + a) * kx, (0.5 - b) * h)); path.closePath(); } x += L0[i] + gap; });
+    layers(path, list);
+  });
+  // the interlocked GT, 16.1 m across (traced from 2016; y down, metres from its middle), `k` its size
+  const GT = (u, v, k, rot, list) => at(u, v, rot, () => {
+    c.scale(k, k);
+    const g = new Path2D(), t = new Path2D(), a0 = -0.99, a1 = 0.86;
+    g.ellipse(-2.27, -0.6, 5.47, 4.27, 0, a0, a1, true); g.lineTo(2.17, 3.17); g.lineTo(2.17, -0.17); g.lineTo(0.6, -0.17);
+    g.ellipse(-2, -0.67, 3.33, 2.5, 0, 0.62, -0.75, false); g.lineTo(0.6, -2); g.lineTo(2.17, -2); g.lineTo(2.17, -4.93); g.lineTo(0.4, -4.93); g.closePath();
+    [[-1.4, -1.83], [8.4, -1.83], [8.4, 1], [6.83, 1], [6.83, -0.17], [4.83, -0.17], [4.83, 3.5], [5.67, 3.5], [5.67, 5.33], [1.9, 5.33], [1.9, 3.5], [2.83, 3.5], [2.83, -0.17], [0.03, -0.17], [0.03, 0.93], [-1.4, 0.93]].forEach((p, i) => t[i ? 'lineTo' : 'moveTo'](...p)); t.closePath();
+    layers(g, list); layers(t, list);
+  });
+  const slant = (s, u, v, h, w, rot, list, bar) => at(u, v, rot, () => {
+    c.transform(1, 0, -0.42, 1, 0, 0); c.font = '900 10px Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const kx = w / c.measureText(s).width, ky = h / 7.16;
+    for (const [style, edge] of list) { c.save(); c.translate(0, h / 2); c.scale(kx, ky); if (edge) { c.strokeStyle = style; c.lineWidth = edge * 2 / ky; c.lineJoin = 'round'; c.strokeText(s, 0, 0); } c.fillStyle = style; c.fillText(s, 0, 0); c.restore(); }
+    if (bar) { c.fillStyle = bar; c.fillRect(-w / 2 - 0.9, h / 2 + 0.32, w * 0.98, 0.36); }
+  });
   // ------------------------------------------------------------ end zones and marks, under the lines
   for (const end of [-1, 1]) {
     const u0 = end < 0 ? -HL : HL - EZ;
@@ -56,35 +108,25 @@ function paint(c, W, H, m, L) {
       for (let k = -4; k <= 19; k++) for (const s of [-1, 1]) { const v = -HW + k * d; c.moveTo(X(u0), Y(v)); c.lineTo(X(u0 + EZ), Y(v + s * EZ * 0.7)); }
       c.stroke(); c.restore();
     } else if (L.ends) {
-      if (L.ends === 'dark') { c.fillStyle = '#112b48'; rect(u0, -HW, u0 + EZ, HW); }
-      const layers = { gold: [[WHITE, 0.62], [NAVY, 0.36], [GOLD]], white: [[WHITE]], navy: [[GOLD, 0.6], [WHITE, 0.4], [NAVY]], edged: [[WHITE, 0.4], [GOLD]], dark: [[WHITE, 0.4], [GOLD]] }[L.ends];
-      words('GEORGIA TECH', end * (HL - EZ / 2), 0, 4.9, 41, end * Math.PI / 2, layers);
+      if (L.ends === 'dark') { c.fillStyle = '#10233c'; c.fillRect(X(u0), Y(-HW), EZ * m, 2 * HW * m); }
+      const list = { gold: [[WHITE, 0.32], [NAVY, 0.17], [GOLD]], white: [[NAVY, 0.16], [WHITE]], navy: [[GOLD, 0.2], [WHITE, 0.15], [NAVY]], edged: [[WHITE, 0.2], [GOLD]], dark: [[WHITE, 0.2], [GOLD]] }[L.ends];
+      words('GEORGIA TECH', end * (HL - EZ / 2), 0, 5.4, 47, end * Math.PI / 2, list);
     }
   }
-  const mark = [[WHITE, 0.62], [NAVY, 0.36], [GOLD]];
-  if (L.mid === 'one') words('GT', 0, 0, 7.4, 12, Math.PI, mark)          // (upright from the west stand);
-  if (L.mid === 'four') {
+  const mark = [[WHITE, 0.3], [NAVY, 0.16], [GOLD]], UP = Math.PI;                        // (UP: upright from the west stand)
+  if (L.mid === 'one') GT(0, 0, 1, UP, L.carpet ? [[NAVY, 0.3], [WHITE, 0.2], [GOLD]] : mark);
+  if (L.mid?.startsWith('four')) {
+    // (each reads from the sideline it lies by)
+    const f = L.mid === 'four2' ? -1 : 1;
     for (const s of [-1, 1]) {
-      words('GT', s * 15 * YD, s * 10.5, 5, 8, Math.PI, mark);
-      words('ACC', s * 25 * YD, -s * 10.5, 3.4, 8, Math.PI, mark);
+      GT(f * s * 15 * YD, s * 10.6, 0.55, s < 0 ? UP : 0, [[WHITE, 0.55], [NAVY, 0.3], [GOLD]]);
+      slant('ACC', -f * s * 25 * YD, s * 11, 3.1, 7, s < 0 ? UP : 0, [[WHITE, 0.3], [NAVY, 0.16], ['#d3a243']]);
     }
   }
-  // ------------------------------------------------------------ the lines
-  c.fillStyle = 'rgba(250,250,245,0.95)';
-  const lw = 0.065;
-  for (const s of [-1, 1]) {
-    rect(-HL, s * HW - 0.1, HL, s * HW + 0.1); rect(s * HL - 0.1, -HW, s * HL + 0.1, HW);
-  }
-  for (let k = -10; k <= 10; k++) rect(k * 5 * YD - lw, -HW, k * 5 * YD + lw, HW);
-  if (L.ticks) for (let k = -49; k <= 49; k++) {
-    const u = k * YD;
-    for (const s of [-1, 1]) {
-      const v = s * (HW - L.hash);
-      if (k % 5 === 0) { rect(u - 0.3, v - lw, u + 0.3, v + lw); continue; }          // (a cross on each 5-yard line)
-      if (L.ticks !== 'yard') continue;
-      rect(u - 0.05, s > 0 ? v : v - 0.61, u + 0.05, s > 0 ? v + 0.61 : v);
-      const e = s * (HW - 0.1); rect(u - 0.05, Math.min(e, e - s * 0.61), u + 0.05, Math.max(e, e - s * 0.61));
-    }
+  // (near the 25s, all upright from the west: ACC in 2016, ACC and ATL on 31 October 2020)
+  if (L.acc) for (const s of [-1, 1]) {
+    slant('ACC', s * 24.5 * YD, L.acc === 2 ? -s * 11.5 : s * 10.7, 2.1, 6.6, UP, [[NAVY, 0.22], [WHITE]], GOLD);
+    if (L.atl) words('ATL', s * 24.5 * YD, s * 11.6, 2.5, 6.2, UP, [[NAVY, 0.25], [WHITE]]);
   }
   // ------------------------------------------------------------ numerals, every ten yards, upright to each sideline
   if (!L.numbers) return;
@@ -93,7 +135,7 @@ function paint(c, W, H, m, L) {
     const n = k <= 5 ? k * 10 : (10 - k) * 10, u = (k * 10 - 50) * YD;
     for (const s of [-1, 1]) {
       // (the two digits stand either side of the line, 4 ft wide each)
-      String(n).split('').forEach((d, i) => words(d, u + (i ? 1 : -1) * s * 0.85, s * vn, 1.83, 1.2, s < 0 ? Math.PI : 0, [[WHITE]]));
+      String(n).split('').forEach((d, i) => words(d, u + (i ? 1 : -1) * s * 0.85, s * vn, 1.83, 1.12, s < 0 ? Math.PI : 0, [[WHITE]]));
       if (modern && n < 50) {
         const g = k < 5 ? -1 : 1, a = u + g * 1.75;                                     // an arrow toward the nearer goal
         c.fillStyle = WHITE; c.beginPath(); c.moveTo(X(a), Y(s * vn - 0.23)); c.lineTo(X(a), Y(s * vn + 0.23)); c.lineTo(X(a + g * 0.9), Y(s * vn)); c.fill();
@@ -102,26 +144,108 @@ function paint(c, W, H, m, L) {
   }
 }
 
-// The mesh: a plane whose texture follows the year. `centre(year)` gives the middle of the field.
-export function fieldPaint(centre, tilt = 0) {
-  const W = 2048, m = W / 110, H = Math.round(49 * m);
-  const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(110, H / m).rotateX(-Math.PI / 2), mat);
+// ---------------------------------------------------------------- how it lies on the grass
+const FRAG = /* glsl */`
+  vec3 fc = vec3(0.0); float fa = 0.0;                    // what is laid on the turf so far, and how much of it
+  {
+    vec2 p = vF, w = max(fwidth(vF), vec2(1e-5)); float px = max(w.x, w.y), pa = sqrt(w.x * w.y), au = abs(p.x), av = abs(p.y);
+    float close = 1.0 - smoothstep(0.004, 0.026, pa), mid = 1.0 - smoothstep(0.03, 0.25, pa);
+    float n1 = pn(p * 0.23), n2 = pn(p * 1.1 + 7.0), n3 = pn(p * 5.3 + 3.0), blade = pn(vec2(p.x * 95.0, p.y * 61.0)) * 0.6 + pn(p.yx * vec2(210.0, 150.0)) * 0.4;
+    float grass = 1.0 - uLook.w;
+    // bands of the mower, about 2.1 m wide, 20 degrees off the length of the field (2008)
+    if (uMore.x > 0.0) { float q = (p.y + p.x * 0.36) / 2.0, f = fwidth(q); float s = smoothstep(-0.12 - f, 0.12 + f, sin(q * 3.14159)) - 0.5; fc = vec3(0.0); fa = max(0.0, -s) * 0.16 * step(au, 60.0) * step(av, 30.0); }
+    // where the play is: between the hash marks, most toward midfield; and where the teams stand
+    float in_ = 1.0 - smoothstep(uLook.x * 0.45, uLook.x * 1.25, av), at = in_ * (1.0 - smoothstep(24.0, 47.0, au)) + 0.8 * smoothstep(25.2, 26.4, av) * (1.0 - smoothstep(28.0, 30.5, av)) * (1.0 - smoothstep(16.0, 27.0, au));
+    float bare = uLook.z * at * smoothstep(0.62 - 0.32 * uLook.z, 0.98, n1 * 0.42 + n2 * 0.38 + n3 * 0.2 + 0.22 * at);
+    float dry = uLook.z * at * (0.35 + 0.65 * n2) * 0.55;
+    // (cleats: small torn places, dark, thickest in the middle)
+    float torn = grass * mid * at * smoothstep(0.74, 0.86, pn(p * 9.0 + 20.0)) * 0.4 * (0.4 + uLook.z);
+    vec3 straw = vec3(0.205, 0.19, 0.075), soil = vec3(0.17, 0.115, 0.062) * (0.8 + 0.4 * n3);
+    float ga = max(max(dry * 0.8, bare), torn) * grass; vec3 gc = mix(straw, soil, clamp(bare * 1.6 + torn * 2.0, 0.0, 1.0));
+    ga *= mix(1.0, 0.55 + 0.7 * blade, close);
+    fc = mix(fc, gc, ga / max(ga + fa * (1.0 - ga), 1e-4)); fa = ga + fa * (1.0 - ga);
+    // the lines: exact cover of the pixel; lime wanders and thins, paint breaks on the blades, a carpet's are sewn or crisp
+    float lime = uLook.y, amp = 0.018 * lime + 0.006 * grass;
+    vec2 q = p + amp * vec2(pn(p.yx * vec2(0.9, 2.0)) - 0.5, pn(p * vec2(0.9, 2.0) + 40.0) - 0.5) * 2.0;
+    vec2 b = w + close * 0.012 * grass;
+    float hw = mix(0.052, 0.058, lime), line = 0.0, bord = 0.0;
+    #define BOX(d, h, f) (clamp(((d) + (h)) / (f) + 0.5, 0.0, 1.0) - clamp(((d) - (h)) / (f) + 0.5, 0.0, 1.0))
+    float u5 = q.x - floor(q.x / 4.572 + 0.5) * 4.572, u1 = q.x - floor(q.x / 0.9144 + 0.5) * 0.9144, qa = abs(q.x), qv = abs(q.y);
+    float inX = clamp((45.79 - qa) / b.x + 0.5, 0.0, 1.0), inY = clamp((24.48 - qv) / b.y + 0.5, 0.0, 1.0), endX = clamp((54.96 - qa) / b.x + 0.5, 0.0, 1.0);
+    line = BOX(u5, hw, b.x) * inX * inY;
+    if (uHash.y > 0.0) {
+      float hv = 24.384 - uHash.x;
+      line = max(line, BOX(u5, 0.3, b.x) * BOX(qv - hv, hw, b.y) * inX);
+      if (uHash.y > 1.5) line = max(line, BOX(u1, 0.05, b.x) * max(BOX(qv - hv - 0.305, 0.305, b.y), BOX(qv - 23.98, 0.305, b.y)) * clamp((45.5 - qa) / b.x, 0.0, 1.0));
+    }
+    line = max(line, max(BOX(qv - 24.384, 0.1, b.y) * endX, BOX(qa - 54.864, 0.1, b.x) * inY));
+    if (uBorder.x > 0.0) {
+      float side = BOX(qv - 24.384 - uBorder.x * 0.5, uBorder.x * 0.5, b.y) * clamp((min(uBorder.y, 54.864 + uBorder.x * uBorder.z) - qa) / b.x + 0.5, 0.0, 1.0);
+      side = max(side, uBorder.z * BOX(qa - 54.864 - uBorder.x * 0.5, uBorder.x * 0.5, b.x) * clamp((24.384 + uBorder.x - qv) / b.y + 0.5, 0.0, 1.0));
+      bord = side;
+    }
+    if (uBorder.w > 0.0) {
+      float o = uBorder.x, nb = max(BOX(qv - 24.384 - o - uBorder.w * 0.5, uBorder.w * 0.5, b.y) * clamp((54.864 + o + uBorder.w - qa) / b.x + 0.5, 0.0, 1.0), BOX(qa - 54.864 - o - uBorder.w * 0.5, uBorder.w * 0.5, b.x) * clamp((24.384 + o + uBorder.w - qv) / b.y + 0.5, 0.0, 1.0));
+      nb *= 0.86; fc = mix(fc, vec3(0.012, 0.028, 0.06), nb / max(nb + fa * (1.0 - nb), 1e-4)); fa = nb + fa * (1.0 - nb);
+    }
+    // the letters and marks: the canvas's edges drawn sharp again where it is enlarged
+    vec4 t = texture2D(map, vMapUv); vec3 tc = t.rgb / max(t.a, 0.004);
+    float k = clamp(px / uMore.y, 0.12, 1.0) * 0.5, ta = smoothstep(0.5 - k, 0.5 + k, t.a + (blade - 0.5) * 0.5 * close * grass) ;
+    ta = mix(ta, t.a, smoothstep(0.8, 1.6, px / uMore.y));
+    // how the paint has held: thin where it is played on, and between the blades
+    float hold = 1.0 - (0.10 + 0.25 * lime) * n2 - 0.38 * uLook.z * at * smoothstep(0.35, 0.9, n3 * 0.5 + n1 * 0.6) - 0.35 * lime * smoothstep(0.5, 0.9, n3);
+    float gap = mix(1.0, mix(1.0, smoothstep(0.16, 0.42, blade), 0.85), close * grass);
+    float broke = mix(line, smoothstep(0.22, 0.6, line + (blade - 0.5) * 0.55), close * grass);
+    vec3 white = mix(vec3(0.74, 0.74, 0.70), vec3(0.68, 0.66, 0.58), lime);
+    white *= mix(1.0, 0.72 + 0.5 * blade, close);
+    tc *= mix(1.0, 0.72 + 0.5 * blade, close);
+    float a1 = ta * hold * gap * mix(0.95, 0.84, grass); fc = mix(fc, tc, a1 / max(a1 + fa * (1.0 - a1), 1e-4)); fa = a1 + fa * (1.0 - a1);
+    // (what the sprayer or the lime cart let fall beside the line)
+    if (grass > 0.5) { vec2 f = b + 0.07; float spill = max(BOX(u5, 0.05, f.x) * inX * inY, max(BOX(qv - 24.384, 0.1, f.y) * endX, BOX(qa - 54.864, 0.1, f.x) * inY)); float s = spill * (0.10 + 0.22 * lime * n3) * mid; fc = mix(fc, white, s / max(s + fa * (1.0 - s), 1e-4)); fa = s + fa * (1.0 - s); }
+    // (the border is one thin coat over the grass: the turf shows through it)
+    float a3 = bord * mix(0.86, 0.62, grass) * (0.8 + 0.2 * n2) * gap; fc = mix(fc, white, a3 / max(a3 + fa * (1.0 - a3), 1e-4)); fa = a3 + fa * (1.0 - a3);
+    float a2 = broke * clamp(hold, 0.0, 1.0) * gap * 0.97; fc = mix(fc, white, a2 / max(a2 + fa * (1.0 - a2), 1e-4)); fa = a2 + fa * (1.0 - a2);
+  }
+  diffuseColor = vec4(fc, clamp(fa, 0.0, 1.0));
+  if (diffuseColor.a < 0.002) discard;`;
+
+// The mesh: a plane whose paint follows the year. `centre(year)` gives the middle of the field; fine: a computer's
+// (the canvas half as large again).
+export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coarse)').matches && innerWidth >= 900) {
+  const W = fine ? 3072 : 2048, PW = 124, PH = 62, m = W / 110, H = Math.round(49 * m), V = THREE.Vector4;
+  const U = { uLook: { value: new V() }, uHash: { value: new THREE.Vector2() }, uBorder: { value: new V() }, uMore: { value: new THREE.Vector2(0, 1 / m) } };
+  const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, map: new THREE.Texture() });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vF; uniform vec4 uLook, uBorder; uniform vec2 uHash, uMore;
+      float ph(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }`)
+      .replace('#include <map_fragment>', FRAG);
+  };
+  mat.customProgramCacheKey = () => 'gt-field-1';
+  const geo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * PW / 110 + 0.5, (uv.getY(i) - 0.5) * PH / (H / m) + 0.5);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'Field paint'; mesh.renderOrder = 3; mesh.receiveShadow = true;
   let shown = -1;
   mesh.userData.field = true;
   mesh.userData.year = (year) => {
-    const k = Math.max(0, fieldLook(year)), [x, y, z] = centre(year);
+    const k = Math.max(0, fieldLook(year)), [x, y, z] = centre(year), L = FIELD[k], B = L.border || [0, 0, 0];
     mesh.position.set(x, y, z); mesh.rotation.y = Math.PI / 2 + (year >= 2002 ? tilt : 0);
     if (k === shown) return;
     shown = k;
+    U.uLook.value.set(HW - (L.hash ?? 15), L.lime ?? 0, L.worn ?? 0, L.carpet ?? 0);
+    U.uHash.value.set(L.hash ?? 0, { cross: 1, yard: 2 }[L.ticks] ?? 0);
+    U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    paint(cv.getContext('2d'), W, H, m, FIELD[k]);
+    paint(cv.getContext('2d'), W, H, m, L);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     // (the canvas is let go once the picture is on the graphics card, and the last look's texture
     // with it: a phone holds one at a time)
     tex.onUpdate = () => { tex.onUpdate = null; cv.width = cv.height = 1; };
-    mat.map?.dispose(); if (!mat.map) mat.needsUpdate = true; mat.map = tex;
+    mat.map?.dispose(); mat.map = tex;
   };
   return mesh;
 }
