@@ -174,7 +174,7 @@ function clothed(M, k, lod) {
     if (first) r -= 0.04; return [d[0] * r, y, d[2] * r];
   }, { reg: R.PANTS, wrap: true, of: F[0].low, w: wLow(), ao, uv: (u, v, p) => { const q = [abs(p[0]) - HIP[0], p[1] - HIP[1], p[2] - HIP[2]], A = legAt(0); return [Math.atan2(dot(q, A.n), dot(q, A.h)) / TAU * 1.7, dot(q, V1)]; } });
   // a towel at the belt, for those who have one (players.js folds away the rest)
-  if (lod < 2 && k.towel) M.sheet(4, 6, (u, v, b) => { const x = mix(-0.09, 0.09, u) * (1 - 0.15 * v), y = mix(0.54, -0.2, v), z = 0.0; const r = cast(F[b].low, [0, max(y, 0.05), 0], unit([0.45 + x, 0, 1]), 1.0), d = unit([0.45 + x, 0, 1]); return [d[0] * (r + 0.03 + 0.02 * sin(u * 9)), y, z + d[2] * (r + 0.03 + 0.02 * sin(u * 9))]; }, { reg: R.TOWEL, w: (p) => cut({ 0: 1 - 0.45 * ss(0.4, -0.2, p[1]), 13: 0.45 * ss(0.4, -0.2, p[1]) }), nrm: (n) => (n[2] < 0 ? n.map((x) => -x) : n), uv: (u, v) => [u * 0.2, v * 0.75] });
+  if (lod < 2 && k.towel) M.sheet(4, 6, (u, v, b) => { const x = mix(-0.2, 0.2, u) * (1 - 0.15 * v), y = mix(0.54, -0.5, v), z = 0.0; const r = cast(F[b].low, [0, max(y, 0.05), 0], unit([0.75 + x, 0, 1]), 1.0), d = unit([0.75 + x, 0, 1]); return [d[0] * (r + 0.11 + 0.02 * sin(u * 9)), y, z + d[2] * (r + 0.11 + 0.02 * sin(u * 9))]; }, { reg: R.TOWEL, w: (p) => cut({ 0: 1 - 0.45 * ss(0.4, -0.2, p[1]), 13: 0.45 * ss(0.4, -0.2, p[1]) }), nrm: (n) => (n[2] < 0 ? n.map((x) => -x) : n), uv: (u, v) => [u * 0.2, v * 0.75] });
 }
 // a shoe: k.boot how high it comes (feet above the ankle joint); a sole with its cleats
 function shoe(M, k, m, [U, V], lod) {
