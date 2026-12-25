@@ -200,10 +200,11 @@ export function* working(plays, at, set) {
       }
       if (tk && !pile && t >= tk.t && O && tk.at === undefined && t < tk.t0 + 1.3 && !tk.by.some((m) => hyp(m.x - O.x, m.y - O.y) < 1.35)) { tk.t += DT; const w = whistle; whistle += DT; for (const m of men) if (m.free === w) m.free = whistle; }
       else if (tk && !pile && t >= tk.t && O) {
-        const v = hyp(O.vx, O.vy) || 0.1, hx = Math.sin(O.h), hy = Math.cos(O.h); pile = { c: O, t, top: tk.by, vx: O.vx * 0.62, vy: O.vy * 0.62 }; O.hitAt = t;
+        const v = hyp(O.vx, O.vy) || 0.1, hx = Math.sin(O.h), hy = Math.cos(O.h); /* (they go on together with what each brought, by his weight) */ pile = { c: O, t, top: tk.by, vx: 0, vy: 0 }; { const kg = (m) => 0.85 + 0.35 * (m.big ?? 0); let M = kg(O), X = O.vx * M, Y = O.vy * M; tk.by.forEach((m, i) => { const w = kg(m) * (i ? 0.5 : 0.9), d = hyp(m.x - O.x, m.y - O.y) || 1, q = hyp(m.vx, m.vy) * 0.6 + m.fast * 0.15; M += w; X += w * (m.vx * 0.4 - (m.x - O.x) / d * q); Y += w * (m.vy * 0.4 - (m.y - O.y) / d * q); }); pile.vx = X / M; pile.vy = Y / M; if (tk.at !== undefined) { const u = hyp(pile.vx, pile.vy) || 1, q = clamp(hyp(O.vx, O.vy) * 0.5, 0, 4.4) / u; pile.vx *= q; pile.vy *= q; const up = O.side === 0 ? 1 : -1; if (pile.vy * up < 0) pile.vy = 0; } /* (where he went down is known) */ }
+         O.hitAt = t;
         tk.by.sort((a, b) => hyp(a.x - O.x, a.y - O.y) - hyp(b.x - O.x, b.y - O.y)); let front = 0;
         const near1 = tk.by.filter((m, i) => !i || hyp(m.x - O.x, m.y - O.y) < 1.5); for (const m of tk.by) if (!near1.includes(m)) m.cool = 0; tk.by = near1; pile.top = near1; let a0 = 0;
-        tk.by.forEach((m, i) => { let dx = m.x - O.x, dy = m.y - O.y; const d = hyp(dx, dy) || 1; if (!i) a0 = Math.atan2(dx, dy); else { const e = near0(Math.atan2(dx, dy) - a0), g = 1.2 * Math.ceil(i / 2), w = a0 + (Math.abs(e) < g ? (e < 0 ? -g : g) : e); dx = Math.sin(w) * d; dy = Math.cos(w) * d; } if (i === 0) front = (dx * hx + dy * hy) / d; m.tie = [dx / d, dy / d, Math.min(d, 1.1), d]; const w = m.fast * 0.16 * (i ? 0.5 : 1); pile.vx -= dx / d * w; pile.vy -= dy / d * w; held.push({ kind: 'wrap', a: m, b: O, t0: t - 0.16 + i * 0.05, t1: whistle + 0.7 }); });
+        tk.by.forEach((m, i) => { let dx = m.x - O.x, dy = m.y - O.y; const d = hyp(dx, dy) || 1; if (!i) a0 = Math.atan2(dx, dy); else { const e = near0(Math.atan2(dx, dy) - a0), g = 1.2 * Math.ceil(i / 2), w = a0 + (Math.abs(e) < g ? (e < 0 ? -g : g) : e); dx = Math.sin(w) * d; dy = Math.cos(w) * d; } if (i === 0) front = (dx * hx + dy * hy) / d; m.tie = [dx / d, dy / d, Math.min(d, 1.1), d]; held.push({ kind: 'wrap', a: m, b: O, t0: t - 0.16 + i * 0.05, t1: whistle + 0.7 }); });
         pile.back = front > 0.72 && v < 7.5; set2(O, pile.back ? 'rock' : 'buckle', t);
       }
       // blocks: two men locked, one between the other and the ball
@@ -298,7 +299,7 @@ export function* working(plays, at, set) {
     // a man on the grass: one of his own comes over and gives him a hand up
     if (u > 0.5) for (const d of men) if (d.down && d.side < 2 && !d.hlp && d.hlp !== null && t < d.down.up + 0.4) {
       let b1 = null, bd = 9; if (rnd(d.i + 77) < 0.85) for (const o of men) if (o.side === d.side && !o.down && !o.helps && o !== O && o.a === undefined && !low(o)) { const q = hyp(o.x - d.x, o.y - d.y); if (q > 0.7 && q < bd) { bd = q; b1 = o; } }
-      d.hlp = b1; if (b1) { b1.helps = d; const a = Math.atan2(b1.x - d.x, b1.y - d.y); d.from = [Math.sin(a), Math.cos(a)]; d.wait = Math.max(d.down.up, t + 0.4) + 1.7; }
+      d.hlp = b1; if (b1) { b1.helps = d; const a = Math.atan2(b1.x - d.x, b1.y - d.y); const g = d.h + clamp(near0(a - d.h), -0.8, 0.8); d.from = [Math.sin(g), Math.cos(g)]; d.wait = Math.max(d.down.up, t + 0.4) + 1.7; }
     }
     for (const m of men) {
       if (m.helps) {
@@ -498,11 +499,14 @@ function ballWay(W) {
         else if (b.from) A.set(b.from[0], b.from[2] * 3, b.from[1]); else if (man) { heldAt(W, man, prev?.hold && HOLD[prev.hold] ? prev.hold : 'tuckR', b.t, A); } else if (prev?.b) A.copy(prev.b);
         if (e && (b.how !== 'loose') && who.part !== 'H') heldAt(W, who, e.catch ?? 'low', z, Z); else Z.set(b.air[0], Math.max(0.29, b.air[2] * 3), b.air[1]);
       }
-      B.push({ t: b.t, over: b.over, air: true, a: A.clone(), b: Z.clone(), how: b.how }); if ((!e && !who) || b.how === 'loose') B.push({ t: z, lie: Z.toArray() });
+      B.push({ t: b.t, over: b.over, air: true, a: A.clone(), b: Z.clone(), how: b.how }); if (b.how === 'kick' && !who && !e && b === hold.at(-1) && Z.y > 2) {
+        // (through or by the posts, and down behind them)
+        const l = hyp(Z.x - A.x, Z.z - A.z) || 1, D1 = Z.clone(); D1.x += (Z.x - A.x) / l * 6; D1.z += (Z.z - A.z) / l * 6; D1.y = 0.29; B.push({ t: z, over: 2.6, air: true, a: Z.clone(), b: D1, how: 'loose' }, { t: z + 2.6, lie: D1.toArray() });
+      } else if ((!e && !who) || b.how === 'loose') B.push({ t: z, lie: Z.toArray() });
     }
   }
   // then to the official who sets it down for the next
-  const S = W.spot; if (S.got) { B.push({ t: S.got, who: W.spotter, hold: 'carry', take: 0.35 + Math.max(0, S.far - 2) * 0.07 }); if (S.set) B.push({ t: S.set - 0.3, who: W.spotter, hold: 'low', take: 0.3 }, { t: S.set, lie: [W.next[0], 0.29, W.next[1]], take: 0.2 }); }
+  const S = W.spot; if (S.got) { const up = B.at(-1), away = up?.how === 'loose' || (up?.lie && S.far > 3); B.push({ t: Math.max(S.got, up?.t ?? 0), who: W.spotter, hold: 'carry', take: away ? 0.02 : 0.35 + Math.max(0, S.far - 2) * 0.07 }); if (S.set) B.push({ t: S.set - 0.3, who: W.spotter, hold: 'low', take: 0.3 }, { t: S.set, lie: [W.next[0], 0.29, W.next[1]], take: 0.2 }); }
   B.sort((a, b) => a.t - b.t);
 }
 function spotOf(H, W) { const q = W.pl.play.tee ?? [0, -7.1]; return [q[0], 0.46, q[1]]; }
@@ -536,7 +540,7 @@ export function ballAt(W, f, V, A, out) {
 
 // ------------------------------------------------------------ hands on it --
 const h1 = new Vector3(), h2 = new Vector3(), h3 = new Vector3();
-const grip = (v, o, p, w) => { if (w <= v[o]) return; v[o] = w; v[o + 1] = p.x; v[o + 2] = p.y; v[o + 3] = p.z; };
+const grip = (v, o, p, w) => { const g = v[o] < 0.01 ? 1 : ss((w - v[o]) / 0.5 + 0.5) * Math.min(1, w * 8); if (w < 0.005) return; v[o] = Math.max(v[o], w); v[o + 1] += (p.x - v[o + 1]) * g; v[o + 2] += (p.y - v[o + 2]) * g; v[o + 3] += (p.z - v[o + 3]) * g; };
 // a block is a blow and a push: both rock back from it as they meet, then heave, not together
 function shoved(W, t, V) {
   for (const c of W.held) if (c.kind === 'block' && t > c.t0 - 0.05 && t < c.t1) {
@@ -586,12 +590,12 @@ export function scene(W, f, now, V, A, ball) {
       chestAt(b, h1.set(0, 2.5, 0.2), h1); outOf(c.b, A[j], h1, h2); into(c.a, A[i], h2, h3); const l = tuckAt(c.a, t) === 'tuckL', d = hyp(h3.x - a[P.hx], h3.y - a[P.hy] - 1.8, h3.z - a[P.hz]), q = k * (1 - ss((d - 2.5) / 0.7)) * ss((h3.z + 0.4) / 0.5) * ((h3.x > -0.5) !== l || Math.abs(h3.x) < 0.5 ? 1 : 0); if (q > 0.01) grip(a, l ? P.hr : P.hl, h3, q);
     } else if (c.kind === 'help') {
       // hand to hand, and up
-      h1.set((A[i].x + A[j].x) / 2, Math.min(3.1, 0.9 + (b[P.hy] + 1.2) * 0.62), (A[i].y + A[j].y) / 2); for (const [m, v, at] of [[c.a, a, A[i]], [c.b, b, A[j]]]) { into(m, at, h1, h2); const l = m === ball.who ? ball.hold !== 'tuckL' : c.b === m ? h2.x > 0 : (c.left ??= h2.x > 0); if (ball.who !== m || (ball.hold || '').startsWith('tuck')) grip(v, l ? P.hl : P.hr, h2, k); }
+      h1.set((A[i].x + A[j].x) / 2, Math.min(3.1, 0.9 + (b[P.hy] + 1.2) * 0.62), (A[i].y + A[j].y) / 2); for (const [m, v, at] of [[c.a, a, A[i]], [c.b, b, A[j]]]) { into(m, at, h1, h2); const l = m === ball.who ? ball.hold !== 'tuckL' : c.b === m ? (c.lb ??= h2.x > 0) : (c.la ??= h2.x > 0); if (ball.who !== m || (ball.hold || '').startsWith('tuck')) { const q = k * ss((h2.z + 0.2) / 0.4); if (q > 0.01) force(v, l ? P.hl : P.hr, h2, q); } }
     } else {
-      chestAt(b, h1.set(0, c.kind === 'grab' ? 1.2 : 0.75, 0), h1); outOf(c.b, A[j], h1, h2); into(c.a, A[i], h2, h3); const cx = h3.x, cz = h3.z, d = hyp(cx, cz) || 1, y = h3.y; const k2 = k * (1 - ss((d - 2.1) / 0.8)); if (k2 > 0) for (const s of [1, -1]) { h3.set(cx + s * 0.5 * cz / d + cx / d * 0.28, y + s * 0.12, cz - s * 0.5 * cx / d + cz / d * 0.28); if (!(ball.who === c.a)) grip(a, s > 0 ? P.hl : P.hr, h3, k2); }
+      chestAt(b, h1.set(0, c.kind === 'grab' ? 1.2 : 0.75, 0), h1); outOf(c.b, A[j], h1, h2); into(c.a, A[i], h2, h3); const cx = h3.x, cz = h3.z, d = hyp(cx, cz) || 1, y = h3.y; const k2 = k * (1 - ss((d - 2.1) / 0.8)) * (c.kind === 'grab' ? ss((cz / d + 0.45) / 0.5) : 1); if (k2 > 0) for (const s of [1, -1]) { h3.set(cx + s * 0.5 * cz / d + cx / d * 0.28, y + s * 0.12, cz - s * 0.5 * cx / d + cz / d * 0.28); if (!(ball.who === c.a)) grip(a, s > 0 ? P.hl : P.hr, h3, k2); }
     }
   }
-  const on = (m, k, hold) => { const i = men.indexOf(m), H = HOLD[hold], v = V[i]; if (!H) return; const c = Math.cos(A[i].h), s = Math.sin(A[i].h), x = -ball.ax.x * c + ball.ax.z * s, z = ball.ax.x * s + ball.ax.z * c, y = ball.ax.y; into(m, A[i], ball.pos, h1);
+  const on = (m, k, hold) => { const i = men.indexOf(m), H = HOLD[hold], v = V[i]; if (!H) return; const c = Math.cos(A[i].h), s = Math.sin(A[i].h), x = -ball.ax.x * c + ball.ax.z * s, z = ball.ax.x * s + ball.ax.z * c, y = ball.ax.y; into(m, A[i], ball.pos, h1); k *= 1 - ss((hyp(h1.x - v[P.hx], h1.y - v[P.hy] - 1.2, h1.z - v[P.hz]) - 3) / 1.2); if (k < 0.01) return;
     // (one hand: over the point when it is tucked, round the back of it when it is thrown; two: a side each)
     if (H[2] && H[3]) { const l = hyp(h1.x, h1.z) || 1, px1 = h1.z / l, pz1 = -h1.x / l; for (const q of [1, -1]) { h2.set(h1.x + q * px1 * 0.24 - h1.x / l * 0.06, h1.y - 0.05, h1.z + q * pz1 * 0.24 - h1.z / l * 0.06); v[q > 0 ? P.hl : P.hr] *= 1; force(v, q > 0 ? P.hl : P.hr, h2, k); } }
     else { const o = H[2] ? P.hl : P.hr, t1 = hold.startsWith('tuck') || hold === 'carry', d = t1 ? 0.3 : -0.12; h2.set(h1.x + x * d + (t1 ? (H[2] ? 0.14 : -0.14) : -0.05), h1.y + y * d - (t1 ? 0.12 : 0.08), h1.z + z * d + (t1 ? 0.04 : -0.14)); force(v, o, h2, k); } };
