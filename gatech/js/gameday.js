@@ -64,7 +64,7 @@ export class GameDay {
     const W = i === 0 && this.first ? this.first : yield* working(this.plays, i, this.set), pl = this.plays[i]; W.V = W.men.map(() => new Float32Array(N)); W.A = W.men.map(() => ({}));
     // (Tech's men on one side, the guests' on the other: which had which is not known here)
     const side = [], won = (pl.play.score || (pl.big ?? 0) > 0.7) && W.star ? W.star.team : pl.play.score || pl.score ? (pl.offence === 'guests' ? 1 : 0) : -1;
-    for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; side.push([G, e, bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s })]); yield; } }
+    const near = [[], []]; for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; const b = bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s, by1: near[s] }); near[s].push(b); side.push([G, e, b]); yield; } }
     if (i === 0) this.first = null; W.side = side; this.worked[i] = W;
   }
   // the round after this one, a millisecond or two of it at a time
