@@ -64,5 +64,5 @@ cameras. Conjecture: how the east shoulder wall joins the arcade, and the side o
 
 The inside of the space under the east and south stands (so nobody can walk in there), concession and washroom fronts, section numbers,
 the north and south concourses since 2003, the signs of the 2020 rebrand but for one, and the works that follow the 2026 season.
-Seen but not modelled yet: the REFRESHMENTS boards under the north stand (1962-66), the promenade rail of 1962, the the upper walk of the Richards Festival, the Anclien gate.
+Seen but not modelled yet: the REFRESHMENTS boards under the north stand (1962-66), the promenade rail of 1962, the upper walk of the Richards Festival, the Anclien gate.
 ramblinwreck.com and ewingcole.com are not open to the tools here, and Wikimedia throttled every request.
