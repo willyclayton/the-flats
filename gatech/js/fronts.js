@@ -142,7 +142,7 @@ export function anclien(ox, oz, ground) {
   piers.forEach(([x, z], i) => {
     const g = G(x, z), R = new THREE.Matrix4().makeRotationY(turn).setPosition(x, 0, z);
     kit.box(brick, 0, (g - 0.4 + top) / 2, 0, 0.86, top - g + 0.4, 0.86, R); kit.box(pier, 0, top + 0.09, 0, 1.06, 0.18, 1.06, R); kit.box(pier, 0, g + 0.12, 0, 0.94, 0.24, 0.94, R);
-    if (i === 1 || i === 3) kit.box(bronze, 0, top + 0.75, 0, 0.22, 1.2, 0.3, R);
+    if (i % 2 === 0) kit.box(bronze, 0, top + 0.75, 0, 0.22, 1.2, 0.3, R);
     if (i) { const b = plate('GATE', '10', 0.62, 0.8); b.applyMatrix4(R); b.translateZ(0.45); b.position.y = top - 0.65; out.add(b); }
     if (i === 4) kit.box(bronze, 0, top - 1.8, 0.45, 0.5, 0.62, 0.05, R);
     if (i === 4) return;
@@ -151,9 +151,9 @@ export function anclien(ox, oz, ground) {
     for (const y of [0.05, 0.75, 0.95, 2.05, 2.2, 2.65]) kit.box(bronze, L / 2, lo + y, 0, L - 0.9, 0.05, 0.05, S);
     for (let q = 0.5, k = 0; q < L - 0.44; q += 0.125, k++) { const post = k % 6 === 0; kit.box(bronze, q, lo + (post ? 1.45 : 1.33), 0, post ? 0.07 : 0.022, post ? 2.95 : 2.65, post ? 0.07 : 0.022, S); if (post) kit.add(bronze, new THREE.ConeGeometry(0.05, 0.16, 4).translate(q, lo + 2.98, 0), S); }
   });
-  // two arched bands of dark bronze with a gold line, between the 1st, 2nd and 4th piers and beyond
-  for (const [a, b, text] of [[1, 3, 'ROBERT A. ANCLIEN GATE'], [3, null, '']]) {
-    const p = piers[a], q = b ? piers[b] : [piers[3][0] - 2 * (piers[3][0] - piers[4][0]), piers[3][1] + 2 * (piers[4][1] - piers[3][1])]; if (!b) { q[0] = piers[4][0]; q[1] = piers[4][1]; }
+  // two arched bands of dark bronze with a gold line, each over two bays; the eastern one lettered
+  for (const [a, b, text] of [[0, 2, ''], [2, 4, 'ROBERT A. ANCLIEN GATE']]) {
+    const p = piers[a], q = piers[b];
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]), M = new THREE.Matrix4().makeRotationY(-Math.atan2(q[1] - p[1], q[0] - p[0])).setPosition(p[0], 0, p[1]);
     const rise = 0.075 * L, y = (u) => top + 0.75 + rise * (1 - (2 * u / L - 1) ** 2), band = (d0, d1, t, mat) => { const s = new THREE.Shape(); for (let k = 0; k <= 16; k++) s[k ? 'lineTo' : 'moveTo'](L * k / 16, y(L * k / 16) + d0); for (let k = 16; k >= 0; k--) s.lineTo(L * k / 16, y(L * k / 16) + d1); s.closePath(); kit.add(mat, slab(s, t).translate(0, 0, -t / 2), M); };
     band(0, 0.78, 0.16, bronze); band(0.05, 0.075, 0.18, goldLine); band(0.7, 0.725, 0.18, goldLine);
@@ -167,9 +167,9 @@ export function anclien(ox, oz, ground) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.add(mat, g);
   };
   lay(paver, [[224.5, 130], [241.6, 121.6], [243, 124.4], [247.4, 122], [246.4, 131], [241, 139.6], [221, 139.6], [221, 134]], 0.17);
-  lay(walk, [[225, 116.5], [235, 112], [246, 112], [245.4, 119.5], [241, 121], [225, 128.6]], 0.16);
+  lay(walk, [[225, 116.5], [235, 112], [246, 112], [245.4, 119.5], [242, 122.4], [225.6, 130]], 0.16);
   for (const [x, z] of [[230.6, 139], [240.7, 128.4], [234.4, 132.6]]) lamp(x - ox, z - oz, G(x - ox, z - oz), 3.6);
-  for (const i of [0, 2]) lamp(piers[i][0], piers[i][1], top + 0.2, 0.05);
+  for (const i of [1, 3]) lamp(piers[i][0], piers[i][1], top + 0.2, 0.05);
   for (const [x, z, w, d] of [[243.4, 122, 3.6, 4]]) { const g = G(x - ox, z - oz); kit.box(brick, x - ox, g + 0.2, z - oz, w, 0.9, d); kit.box(pier, x - ox, g + 0.72, z - oz, w + 0.14, 0.14, d + 0.14); kit.box(leaf, x - ox, g + 0.8, z - oz, w - 0.6, 0.14, d - 0.6); }
   for (const [x, z] of [[233, 112.4], [238.6, 109.2]]) { const g = G(x - ox, z - oz); kit.box(pier, x - ox, g + 0.5, z - oz, 0.9, 1.2, 0.9); kit.add(pier, new THREE.ConeGeometry(0.62, 1.7, 4).rotateY(Math.PI / 4).translate(x - ox, g + 1.95, z - oz)); }
   out.add(kit.group('Gate 10')); out.name = 'Gate 10'; return out;
@@ -261,7 +261,7 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
     for (let u = a + 0.13; u < b; u += 0.13) kit.box(mat, u, g + top / 2 + 0.05, 0.02, 0.014, top - 0.1, 0.014); for (let y = 0.3; y < top; y += 0.26) kit.box(mat, m, g + y, 0.02, b - a, 0.012, 0.012);
   }
   out.add(kit.group('Gate')); for (const s of [1, -1]) {
-    if (sign) words(out, sign, w * 0.86, 0.42, tone === 'white' ? '#1c2b45' : '#c7a65d', 0, g + h - 0.72, s * 0.08, s > 0 ? 0 : Math.PI);
+    if (sign) words(out, sign, w * 0.86, 0.42, tone === 'white' ? '#1c2b45' : '#c7a65d', 0, g + h - 0.72, s * 0.14, s > 0 ? 0 : Math.PI);
     if (gate) { const b = plate('GATE', gate, 0.62, 0.8); b.position.set(-s * (w / 2 - 0.02), g + 1.9, s * 0.2); if (s < 0) b.rotation.y = Math.PI; out.add(b); }
   }
   out.children.forEach((o) => o.applyMatrix4(new THREE.Matrix4().makeRotationY(turn * Math.PI / 180).setPosition(x, 0, z))); out.name = 'Gate ' + gate; return out;
@@ -304,7 +304,7 @@ export function obelisk(ox, oz, ground, [x, z]) {
 }
 
 // The Fanning Center on the Edge Center's ground, from the photographs of December 2024 to August 2025: no plan is published, so its
-// depth and its bays' number are by eye. frame: the steel alone, as it stood that winter; and the navy ramp tower beside it
+// depths and the number of its bays are by eye. frame: the steel alone, as it stood that winter; and the navy ramp tower beside it
 export function fanning(ox, oz, ground, frame) {
   const kit = new Kit(), rust = std(0x5b3a30, 0.8, 0.2), x0 = 222.5 - ox, x1 = 247.5 - ox, z0 = -123 - oz, z1 = -58 - oz, low = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1)) - 0.5, B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2, (y0 + y1) / 2, (c + d) / 2, Math.abs(b - a), Math.abs(y1 - y0), Math.abs(d - c));
   const floors = [low, 6, 11.4, 16.8, 22.4], n = 9, w = (z1 - z0) / n;
@@ -317,23 +317,41 @@ export function fanning(ox, oz, ground, frame) {
     for (const y of floors.slice(1)) { for (const x of [x0, (x0 + x1) / 2, x1]) B(rust, x - 0.12, y - 0.5, z0, x + 0.12, y, z1); for (let i = 0; i <= n; i++) B(rust, x0, y - 0.45, z0 + w * i - 0.1, x1, y, z0 + w * i + 0.1); if (y < 20) B(roofing, x0, y, z0, x1, y + 0.12, z1); }
     return kit.group('Fanning Center, the frame');
   }
-  B(inside, x0 + 0.6, low, z0 + 0.6, x1 - 0.6, 16.6, z1 - 0.6);
-  // two brick storeys of paired tall windows between piers, on all sides
-  const wall = (a, b, M) => {
-    const L = b - a, m = Math.round(L / 6.8), q = L / m, bx = (mat, u, y0, v, uu, y1, t) => kit.box(mat, u, (y0 + y1) / 2, v, uu, y1 - y0, t, M);
-    bx(brick, L / 2, low, 0.05, L, 2.4, 0.5); bx(pier, L / 2, 2.4, 0.1, L, 2.75, 0.6); bx(brick, L / 2, 15.4, 0, L, 16.8, 0.6); bx(pier, L / 2, 16.8, 0.05, L, 17.15, 0.8); bx(brick, L / 2, 8.4, 0, L, 9.8, 0.5); bx(pier, L / 2, 9.8, 0.05, L, 10, 0.6);
-    for (let i = 0; i < m; i++) { const c = q * (i + 0.5); bx(brick, c - q / 2 + 0.75, 2.75, 0, 1.5, 15.4, 0.5); bx(brick, c + q / 2 - 0.75, 2.75, 0, 1.5, 15.4, 0.5); bx(brick, c, 2.75, 0, 0.7, 15.4, 0.4); for (const [y0, y1] of [[2.75, 8.4], [10, 15.4]]) { bx(glass, c, y0, -0.2, q - 3, y1, 0.06); for (const s of [-1, 1]) { bx(iron, c + s * (q / 4 - 0.55), y0, -0.12, 0.07, y1, 0.1); bx(iron, c + s * (q / 4 - 0.55), (y0 + y1) / 2, -0.12, q / 2 - 1.8, (y0 + y1) / 2 + 0.08, 0.1); } } }
+  // brick bays along a front: M sets it (u along, out +z); a ground storey, then tall windows of four lights between piers up to y1
+  const wall = (L, y0, y1, M, { bay = 5.4, w = 2.3, sill = 6.4, head = y1 - 2.6, ground: gf = true } = {}) => {
+    const bx = (mat, u, a, v, uu, b, t) => kit.box(mat, u, (a + b) / 2, v, uu, b - a, t, M), m = Math.max(1, Math.round(L / bay)), q = L / m;
+    bx(brick, L / 2, head, 0, L, y1 - 0.35, 0.6); bx(pier, L / 2, y1 - 0.35, 0.04, L + 0.1, y1, 0.85); if (gf) { bx(brick, L / 2, sill - 1.5, 0, L, sill, 0.6); bx(pier, L / 2, sill - 0.28, 0.06, L, sill, 0.7); }
+    for (let i = 0; i < m; i++) {
+      const c = q * (i + 0.5), side = (q - w) / 2; for (const s of [-1, 1]) bx(brick, c + s * (w + side) / 2, gf ? low : y0, 0, side, head, 0.6);
+      if (!gf) bx(brick, c, y0, 0, w, sill, 0.6);
+      for (const [a, b] of gf ? [[low, sill - 1.5], [sill, head]] : [[sill, head]]) { bx(glass, c, a, -0.22, w, b, 0.06); for (const k of [-0.5, 0, 0.5]) bx(iron, c + k * w, a, -0.14, k ? 0.1 : 0.06, b, 0.14); for (let y = a + 1.9; y < b - 0.8; y += 1.9) bx(iron, c, y, -0.14, w, y + 0.08, 0.12); }
+    }
   };
-  const R = (t, x, z) => new THREE.Matrix4().makeRotationY(t).setPosition(x, 0, z);
-  wall(0, x1 - x0, R(Math.PI, x1, z0)); wall(0, z1 - z0, R(Math.PI / 2, x1, z1)); wall(0, z1 - z0, R(-Math.PI / 2, x0, z0)); wall(0, x1 - x0, R(0, x0, z1));
-  // the set-back glass storey under a wide roof that turns up at its edge, timber beneath, round pale columns; the plain brick block
-  B(roofing, x0, 16.6, z0, x1, 16.85, z1); B(glass, x0 + 3, 16.8, z0 + 4, x1 - 3, 22.2, z1 - 3); for (let z = z0 + 4; z < z1 - 3; z += 1.8) for (const x of [x0 + 2.95, x1 - 2.95]) kit.box(iron, x, 19.5, z, 0.12, 5.4, 0.08); for (let x = x0 + 3; x < x1 - 2.9; x += 1.8) kit.box(iron, x, 19.5, z0 + 3.95, 0.08, 5.4, 0.12);
-  const sh = new THREE.Shape(); sh.moveTo(-0.8, 24.6); sh.lineTo(6, 22.3); sh.lineTo(24, 22.3); sh.lineTo(24, 22.9); sh.lineTo(6, 22.9); sh.lineTo(-0.8, 25); sh.closePath(); const len = x1 - x0 + 1.6;
-  kit.add(paint, slab(sh, len).rotateY(-Math.PI / 2).translate(x1 + 0.8, 0, z0)); const un = sh.clone(); kit.add(wood, slab(un, len - 0.5).rotateY(-Math.PI / 2).translate(x1 + 0.55, -0.07, z0 + 0.12)); B(paint, x0 + 2, 22.3, z0 + 24, x1 - 2, 22.9, z1 - 2);
-  for (let i = 0; i < 5; i++) kit.add(pier, new THREE.CylinderGeometry(0.28, 0.28, 7, 12).translate(x0 + 1.6 + (x1 - x0 - 3.2) * i / 4, 20.3, z0 + 1.6));
-  B(brick, x1 - 9, 16.8, z1 - 20, x1 - 0.3, 26.5, z1 - 6); B(pier, x1 - 9.15, 26.5, z1 - 20.15, x1 - 0.15, 26.9, z1 - 5.85);
-  // (the dark glass link west to the deck)
-  B(glass, 204 - ox, 6, z0 + 6, x0, 19.6, z0 + 16); for (let x = 204 - ox; x < x0; x += 1.8) kit.box(iron, x, 12.8, z0 + 5.95, 0.09, 13.6, 0.12); for (const y of [6, 11.4, 16.8, 19.6]) kit.box(paint, 213.2 - ox, y, z0 + 5.95, 18.6, 0.3, 0.2);
+  const X = (x) => x - ox, Z = (z) => z - oz, R = (t, x, z) => new THREE.Matrix4().makeRotationY(t).setPosition(X(x), 0, Z(z));
+  // the north wing of two storeys; the block along Techwood Drive; the taller one at its south end with a row of windows more
+  wall(27, low, 13.6, R(Math.PI, 232, -121), { bay: 4.6, sill: 7.4, head: 12.2 }); wall(15, low, 13.6, R(-Math.PI / 2, 205, -121), { bay: 5, sill: 7.4, head: 12.2 }); wall(7, low, 13.6, R(Math.PI / 2, 232, -114), { bay: 3.5, w: 1.9, sill: 7.4, head: 12.2 });
+  B(roofing, X(205), 13, Z(-121), X(232), 13.3, Z(-104)); B(inside, X(205.6), low, Z(-120.4), X(231.4), 13, Z(-104));
+  wall(15.5, low, 19.2, R(Math.PI, 247.5, -114), {}); wall(39, low, 19.2, R(Math.PI / 2, 247.5, -75), {}); B(inside, X(232.6), low, Z(-113.4), X(246.9), 18.6, Z(-58)); B(roofing, X(232), 18.6, Z(-114), X(247.5), 18.9, Z(-75)); B(brick, X(231.9), 13, Z(-114), X(232.4), 19.2, Z(-75));
+  wall(17, low, 19.2, R(Math.PI / 2, 247.5, -58), {}); wall(17, 19.2, 27.5, R(Math.PI / 2, 247.5, -58), { bay: 4.2, w: 2, sill: 21.4, head: 25, ground: false }); wall(15.5, low, 19.2, R(0, 232, -58), {});
+  B(brick, X(232), 19.2, Z(-58.6), X(247.4), 27.5, Z(-57.9)); B(brick, X(232), 19.2, Z(-75), X(247.4), 27.5, Z(-74.5)); B(brick, X(231.9), 19.2, Z(-75), X(232.4), 27.5, Z(-58)); B(roofing, X(232), 26.9, Z(-75), X(247.4), 27.2, Z(-58)); B(pier, X(231.8), 27.5, Z(-75.1), X(247.6), 27.75, Z(-57.8));
+  // the middle, bowed toward the field: brick to 19.4 m with a row of windows, then glass set back under the timber roof
+  B(inside, X(206), low, Z(-104), X(232), 19, Z(-70)); B(brick, X(205), low, Z(-104), X(205.5), 19.4, Z(-67)); B(brick, X(205), 13, Z(-104.4), X(232), 19.4, Z(-103.9)); B(roofing, X(205.5), 18.9, Z(-104), X(232), 19.1, Z(-68));
+  const bow = []; for (let i = 0; i <= 10; i++) bow.push([X(205 + 2.7 * i), Z(-66 - 2.4 * (1 - (i / 5 - 1) ** 2))]); const F = course(bow), N = 8, q = F.L / N;
+  F.put(kit, brick, 0, F.L, low, 15.9, 0, 0.5); F.put(kit, brick, 0, F.L, 18.1, 19.2, 0, 0.5); F.put(kit, pier, 0, F.L, 19.2, 19.5, 0.08, 0.7); F.put(kit, pier, 0, F.L, 15.6, 15.9, 0.06, 0.5);
+  for (let i = 0; i < N; i++) { const c = q * (i + 0.5); F.put(kit, brick, c - q / 2, c - 1.1, 15.9, 18.1, 0, 0.5); F.put(kit, brick, c + 1.1, c + q / 2, 15.9, 18.1, 0, 0.5); F.put(kit, glass, c - 1.1, c + 1.1, 15.9, 18.1, -0.25, 0.06); F.put(kit, iron, c - 0.04, c + 0.04, 15.9, 18.1, -0.18, 0.1); }
+  const G = course(bow.map(([x, z]) => [x, z - 3.6])); G.put(kit, glass, 0.6, G.L - 0.6, 19.2, 23.6, 0, 0.06); for (let u = 0.6; u < G.L; u += 1.5) G.put(kit, iron, u - 0.05, u + 0.05, 19.2, 23.6, 0.06, 0.1); G.put(kit, iron, 0.6, G.L - 0.6, 21.6, 21.7, 0.06, 0.1);
+  B(glass, X(207), 19.1, Z(-104), X(231.5), 23.4, Z(-103.9));
+  // the roof turns up at both ends, over a terrace on pale timber posts at the north; beams under it
+  const up = (z) => { const e = Math.max(0, Math.abs(z + 90) - 9) / 14; return 23.6 + 2.1 * e * e; };
+  for (let k = 0; k < 24; k++) {
+    const a = -113 + 2.0 * k, b = a + 2.0, dy = up(b) - up(a), t = Math.atan2(dy, 2), cx = X(219.5), y = (up(a) + up(b)) / 2, z = Z((a + b) / 2), l = Math.hypot(2, dy) + 0.02;
+    kit.add(paint, new THREE.BoxGeometry(31, 0.3, l).rotateX(-t).translate(cx, y + 0.42, z)); kit.add(wood, new THREE.BoxGeometry(30.6, 0.24, l).rotateX(-t).translate(cx, y + 0.14, z));
+    if (k < 23) for (const u of [-14, -7, 0, 7, 14]) kit.add(wood, new THREE.BoxGeometry(0.3, 0.6, l).rotateX(-t).translate(cx + u, y - 0.25, z));
+  }
+  for (const x of [207, 215, 223, 231]) { kit.box(wood, X(x), 19.2, Z(-111), 0.45, 12.6, 0.45); const v = F.at(Math.min(F.L - 0.1, Math.max(0.1, (x - 205) * F.L / 27))); kit.add(pier, new THREE.CylinderGeometry(0.24, 0.24, 5.2, 12).translate(v.x - v.nx * 1.2, 21.9, v.z - v.nz * 1.2)); }
+  B(lightBlock, X(206.5), 18.4, Z(-112), X(231.5), 19.1, Z(-104)); for (const y of [19.6, 20.1]) B(rail, X(206.5), y, Z(-112), X(231.5), y + 0.05, Z(-111.95));
+  // the dark glass link to the deck's cut end
+  B(glass, X(197.5), 5.5, Z(-92), X(205), 21.6, Z(-72)); for (let x = 197.5; x < 205.1; x += 1.5) for (const z of [-92.05, -71.95]) kit.box(iron, X(x), 13.6, Z(z), 0.09, 16.2, 0.12); for (const y of [5.5, 10, 14.4, 18.8, 21.6]) for (const z of [-92.05, -71.95]) kit.box(iron, X(201.2), y, Z(z), 7.6, 0.2, 0.14);
   return kit.group('Fanning Center');
 }
 
