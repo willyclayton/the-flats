@@ -37,11 +37,14 @@ const CONFIG = {
   atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 24, k: 0.012 } },
   date: new Date(2026, 8, 26), hour: HOURS.day,        // (a Saturday in September: the light of a game)
   fogDensity: 0.00023,
-  // the views ?bench measures (shared/app/fps.js): the model, and at eye level
+  // the views ?bench measures (shared/app/fps.js), a game on in each: what a visitor sees. `at`: explore.js, go()
   bench: [
-    { name: 'The model', pos: [430, 175, 330], target: [176, -8, 6] },
-    { name: 'From above', pos: [180, 420, 60], target: [180, 0, 20] },
-    { name: 'The field, on foot', walk: [180, 40, 0] },
+    { name: 'Opening view', at: 'outside' },
+    { name: 'On the field', at: 'field', walk: true },
+    { name: 'A seat', at: 'stands', walk: true },
+    { name: 'Techwood Drive', at: 'round', from: { x: 262, z: 60 }, walk: true },
+    { name: 'Opening view, 1955', at: 'outside', year: 1955 },
+    { name: 'On the field, night', at: 'field', night: true, walk: true },
   ],
 };
 
@@ -533,7 +536,13 @@ class TheFlats extends SpotApp {
   }
 
   // a view of ?bench (shared/app/fps.js): the clock stopped in the view's year, today's unless it names one
-  benchView(v) { this.explore.hold(); this.cut.open(!!v.walk, true); this.clock.set(v.year ?? YEAR1); }
+  async benchView(v) {
+    const E = this.explore;
+    E.hold(); this.clock.set(v.year ?? YEAR1); E.setCrowd(true); E.setNight(!!v.night, true);
+    await E.go('outside', null, true);
+    if (v.at !== 'outside') await E.go(v.at, v.from, true);
+    return true;
+  }
 
   // the parts ?bench=parts leaves out one at a time (shared/app/fps.js), to see what each costs
   benchParts() {

@@ -70,3 +70,4 @@ but much of it is about the campus and is no longer here.
   is open (`shared/app/back.js`): a new layer goes in `layers()` (`explore.js`).
 - After changing plays or how players move: `node tests/plays_test.mjs`. Games' weather and hours: `data/skies.js`.
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.
+- Frame rates on a real device: `gatech/?bench` (six views, a table to copy), `?bench=parts`, `?fps=1` (`shared/app/fps.js`).

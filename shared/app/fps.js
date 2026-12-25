@@ -49,8 +49,8 @@ async function record(app, time, least = 10, most = 40000) {
   return { ...stats(gaps), triangles: mid(tris), calls: mid(calls) };
 }
 
-function setView(app, v) {
-  app.benchView?.(v);   // (the site's own: its year, nothing playing)
+async function setView(app, v) {
+  if (await app.benchView?.(v)) return;   // (the site's own way to set it, where it has one)
   app.setTime(v.t ?? 15.5);
   if (v.walk) {
     const [x, z, yaw] = v.walk;
@@ -99,7 +99,7 @@ async function parts(app, footOnly = false) {
   const lines = [], rows = [];
   await wait(1500);
   for (const v of views) {
-    setView(app, v);
+    await setView(app, v);
     el.textContent = `${v.name}: settling …`;
     await wait(3000);
     // (the frame whole is timed again before each part: a phone warms up and slows down over the
@@ -123,7 +123,7 @@ async function parts(app, footOnly = false) {
     lines.push('');
   }
   el.remove();
-  if (all[0] && !all[0].walk) setView(app, all[0]);
+  if (all[0] && !all[0].walk) await setView(app, all[0]);
   report([...head(app, 'what each part costs'), ...lines].join('\n'), { rows });
 }
 
@@ -133,7 +133,7 @@ async function parts(app, footOnly = false) {
 // five seconds; then twenty seconds with nothing drawn and the view again; then the view at
 // dusk after another rest, to tell the dusk's own cost from the heat of the views before it.
 async function soak(app) {
-  const all = app.cfg.bench || [], v = all[0], dusk = all.find((x) => (x.t ?? 15.5) > 18 || (x.t ?? 15.5) < 7);
+  const all = app.cfg.bench || [], v = all[0], dusk = all.find((x) => x.night || (x.t ?? 15.5) > 18 || (x.t ?? 15.5) < 7);
   if (!v) return;
   const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
   const lines = [], rows = [];
@@ -153,7 +153,7 @@ async function soak(app) {
     await wait(600);
   };
   await wait(1500);
-  setView(app, v);
+  await setView(app, v);
   await wait(2000);
   for (let i = 0; i < 18; i++) {
     el.textContent = `${v.name}, held: ${i * 5} of 90 s …`;
@@ -164,13 +164,13 @@ async function soak(app) {
   await five(`${v.name}, rested 20 s`);
   if (dusk) {
     await rest(20);
-    setView(app, dusk);
+    await setView(app, dusk);
     await wait(1500);
     el.textContent = `${dusk.name}, rested …`;
     await five(`${dusk.name}, rested`);
     await five(`${dusk.name}, 5 s on`);
     await rest(20);
-    setView(app, v);
+    await setView(app, v);
     await wait(1500);
     el.textContent = `${v.name} once more …`;
     await five(`${v.name}, rested again`);
@@ -187,14 +187,14 @@ async function bench(app, only) {
   for (let i = 0; i < views.length; i++) {
     if (only && only !== i + 1) continue;
     const v = views[i];
-    setView(app, v);
+    await setView(app, v);
     el.textContent = `Measuring ${i + 1} of ${views.length}: ${v.name} …`;
     await wait(3000);
     if (window.__benchShot) await window.__benchShot(i + 1);
     rows.push({ view: i + 1, name: v.name, ...(await record(app, 5000)) });
   }
   el.remove();
-  if (views[0] && !views[0].walk) setView(app, views[0]);
+  if (views[0] && !views[0].walk) await setView(app, views[0]);
   const w = Math.max(...rows.map((r) => r.name.length));
   const text = [...head(app, 'frame times'),
     ...rows.map((r) => `${r.view} ${r.name.padEnd(w)}  ${ms(r.median).padStart(5)} ms (${Math.round(1000 / r.median)} a second) · worst tenth ${ms(r.worst)} ms · ${big(r.triangles)} triangles · ${r.calls} calls · ${r.n} frames`)].join('\n');
@@ -209,8 +209,8 @@ function meter(app) {
     last = now;
     if (now - shown > 500) {
       shown = now;
-      gaps = gaps.filter(([t]) => now - t < 2000);
-      if (gaps.length > 3) {
+      gaps = gaps.filter(([t]) => now - t < 3000);
+      if (gaps.length) {
         const s = stats(gaps.map((g) => g[1])), I = app.renderer.info.render;
         el.textContent = `${ms(s.median)} ms (${Math.round(1000 / s.median)}/s) · worst ${ms(s.worst)} · ${big(I.triangles)} tri · ${I.calls} calls${app.govLevel ? ' · lightened ' + app.govLevel : ''}`;
       }
