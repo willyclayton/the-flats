@@ -150,9 +150,13 @@ void wear(inout vec3 c, inout float r) {
     float k = vWear.x; if (k < 0.5) return;
     vec3 on = dot(vTint.rgb, vec3(0.33)) > 0.42 ? (vWear.z < 0.6 ? vec3(0.02, 0.035, 0.09) : vWear.z < 0.8 ? vec3(0.42, 0.30, 0.10) : vec3(0.3, 0.03, 0.04)) : vWear.z < 0.5 ? vec3(0.62) : vec3(0.52, 0.38, 0.14);
     if (k < 1.5) {
-      // lettering across the chest or the back, no word of it to be read
-      float line = floor((q.y - 0.36) / 0.17), v = fract((q.y - 0.36) / 0.17), wide = 0.36 - 0.1 * line * vWear.z;
-      if (line > -0.5 && line < (vWear.z < 0.5 ? 1.5 : 0.5) && v < 0.72 && abs(q.x) < wide && (q.z > 0.1 || vWear.z > 0.72)) { float u = q.x * 13.0; if (fract(u) < 0.74 && !(fract(u) > 0.24 && fract(u) < 0.5 && hBit(floor(u), line + floor(v * 3.0)) > 0.45)) c = mix(c, on, 0.9); }
+      // TECH across the chest or, on some, the back, in letters three by five; nothing on a visitor's shirt
+      bool theirs = vTint.r > 2.2 * vTint.g; float X = (q.z > 0.0 ? q.x : -q.x) / (0.3 + 0.07 * vWear.z) * 7.5 + 7.5, Y = (0.545 - q.y) / 0.038;
+      if (!theirs && X > 0.0 && X < 15.0 && Y > 0.0 && Y < 5.0 && (q.z > 0.1 || vWear.z > 0.72 && q.z < -0.1)) {
+        float n = floor(X / 4.0), col = floor(X - 4.0 * n), row = floor(Y); bool ink = false;
+        if (col < 2.5) { if (n < 0.5) ink = row < 0.5 || col == 1.0; else if (n < 1.5) ink = col < 0.5 || row < 0.5 || row > 3.5 || row == 2.0 && col < 1.5; else if (n < 2.5) ink = col < 0.5 || row < 0.5 || row > 3.5; else ink = col != 1.0 || row == 2.0; }
+        if (ink) c = mix(c, on, 0.9);
+      }
     } else if (k < 2.5) c = mix(c, on, 0.85 * step(0.62, fract(q.y * (3.2 + 3.0 * vWear.z))));
     else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); vec3 o2 = dot(vTint.rgb, vec3(0.33)) > 0.42 ? c * vec3(0.42, 0.45, 0.55) : c * 1.7 + 0.015; c = mix(c, o2, 0.3 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
     else c = mix(c, c * 1.5 + 0.02, step(0.86, fract(q.x * 9.0)) * 0.6);
@@ -176,7 +180,7 @@ void wear(inout vec3 c, inout float r) {
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-5';
+  look.customProgramCacheKey = () => 'gt-human-6';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
   depth.customProgramCacheKey = () => 'gt-human-depth-3';

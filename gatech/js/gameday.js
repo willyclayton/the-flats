@@ -138,7 +138,7 @@ export class GameDay {
       this.sides.v.set(i, V, x, y, z, moving ? out + (up ? Math.PI : 0) : out + 0.5 * Math.sin(now * 0.3 + i));
     });
     const near = this.small ? 11 : 34; for (const k in this.sides) this.sides[k].end(eye, near * (k === 'v' || k[0] === 'b' ? 0.6 : 1));
-    this.shade(); CROWD.uJoy.value = joy; this.noise?.set(joy, t > -0.2 && t < W.T ? 1 : 0, t, W.whistle);
+    this.shade(); CROWD.uJoy.value = joy; CROWD.side = !pl.note && pl.offence === 'guests' ? -1 : 1; this.noise?.set(joy, t > -0.2 && t < W.T ? 1 : 0, t, W.whistle);
   }
   // how glad the place is: rising as the play breaks, and dying away
   joy(pl, t, W, back) { const a = pl.play.rise ?? 1.5, z = W.T; return t < a ? 0 : clamp((t - a) / Math.max(0.6, z - a - 0.8), 0, 1) * (back > -1 ? clamp(1 - (back + 1) / 4, 0, 1) : 1) * (pl.big ?? 0.45); }
