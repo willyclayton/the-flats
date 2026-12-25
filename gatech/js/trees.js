@@ -223,6 +223,8 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       let yr = street ? 1905 + q * 55 : n >= 14 ? (q < 0.8 ? 1860 : 1885 + q * 30) : n >= 6 ? 1880 + Math.pow(q, 0.9) * 55 : 1898 + q * 67;
       // not in a street of the old maps while it was there
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);
+      // (none tall before the North Avenue front while it stood: aerials published in 1974 and 1982, photographs of 1925-59)
+      if (x > 145 && x < 220 && z > 125 && z < 150) yr = Math.max(yr, 1986);
       pts.push([x, z, 1, sp, sh, sv, yr]);
     }
   } else {

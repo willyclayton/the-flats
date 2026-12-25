@@ -51,6 +51,7 @@ export function deckFrame(p,len,depth,top) {
     for (const [drop,w,h] of [[0.53*deep,0.14*deep,0.95*deep],[0.1,0.46*deep,0.1],[deep,0.46*deep,0.1]])
       box(x,start+rise/2-drop,depth/2,w,h,length,steel,angle);
     for (const f of cols) {
+      if (F.every && f<0.5 && i%F.every!==1) continue;      // (the front rows' columns stand a few bays apart)
       const y = start+rise*f-0.65;
       // (a column's section grows with its height: one of 25 m as thin as one of 8 m reads as scaffolding)
       const t = Math.min(1.1,Math.max(0.46,y/22));
@@ -59,6 +60,7 @@ export function deckFrame(p,len,depth,top) {
     }
     // each frame a braced bent: ties between its columns every storey, and one diagonal a storey
     if (F.rear !== false) for (let k=0; k<cols.length-1; k++) {
+      if (F.every && k<2 && i%F.every!==1) continue;
       const z0 = depth*cols[k], z1 = depth*cols[k+1], top = start+rise*cols[k]-2.2;
       for (let y=top, n=0; y>low; y-=5.8, n++) {
         box(x,y,(z0+z1)/2,0.3,0.4,z1-z0,steel);

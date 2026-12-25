@@ -640,7 +640,7 @@ export const LOST = [
       { ring: [[208.1, -100], [213.6, -100], [213.6, -69], [208.1, -69]], lv: 1, roof: 'flat', what: 'the low lean-to west of it' },
     ],
     note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
-  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
+  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', roofC: '4d4b48', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
     // (5.5 m west of the trace of 1949: the camera of the oblique photograph of 1949-51 and the vertical of 22 November
     // 1968, solved as a camera, agree on x 154.5 to 201.5 to 1.5 m; the county's photograph of 2000 has the car park
     // on its ground at x 151 to 195)
