@@ -17,7 +17,7 @@ import { bindCompare } from './compare.js';
 import { bindPhotos } from './photos.js';
 import { typing } from '../../shared/engine/util.js';
 
-export const HOURS = { day: 15.6, night: 20.5 };
+export const HOURS = { day: 17.8, night: 20.5 };
 const $ = (id) => document.getElementById(id), rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp;
 
 // what each change is shown by: the part of the stadium (west, east, north, south, its height over the
@@ -28,7 +28,7 @@ const PARTS = {
   1958: [[130, 226, -84, 4, 16], 18, 28], 1962: [[192, 262, -64, 86, 30], -58, 26], 1967: [[86, 154, -66, 84, 32], 58, 24],
   1986: [[108, 252, 44, 146, 16], 16, 34], 2003: [[92, 258, -140, 60, 30], 24, 32],
 };
-const WHOLE = [EDGE.x0, EDGE.x1, EDGE.z0, EDGE.z1, 22];
+const WHOLE = [EDGE.x0, EDGE.x1, -132, 128, 24];
 const STOPS = MILESTONES.filter((m) => !m.name);      // (the row of years)
 const EYE = 1.2;      // (a seated spectator's eye over the step)
 
@@ -50,7 +50,7 @@ export class Explore {
     app.clock.onRest = () => this.rested();
     this.resize(true);
     if (params.has('night')) this.setNight(true, true);
-    if (params.has('crowd')) this.setCrowd(true);
+    if (params.has('crowd') || !params.has('still')) this.setCrowd(true);      // (a game is on when one arrives)
     const at = params.get('at');
     if (at === 'stands' || at === 'field') this.go(at, null, true);
     document.fonts?.ready.then(() => this.resize(this.where === 'outside' && this.idle));
@@ -172,7 +172,7 @@ export class Explore {
     const cam = this.app.camera;
     this.lift = 0;
     const phone = innerWidth < 900, r = (id) => $(id).getBoundingClientRect();
-    const t = phone ? r('title').bottom + 4 : 40, b = phone ? innerHeight - r('when').top + 4 : innerHeight - r('stops').top + 14;
+    const t = phone ? r('title').bottom + 4 : innerHeight * 0.2, b = phone ? innerHeight - r('when').top + 4 : innerHeight - r('stops').top - 60;
     this.free = { t, b, h: Math.max(120, innerHeight - t - b) };
     this.lift = (b - t) / 2;
     const f = this.home();
@@ -182,7 +182,7 @@ export class Explore {
     this.far = f.d; this.app.controls.maxDistance = f.d * 1.2;
     if (home) { cam.position.copy(f.pos); this.app.controls.target.copy(f.target); this.app.controls.update(); }
   }
-  home() { return innerWidth < innerHeight ? this.fit(WHOLE, 22, 44) : this.fit(WHOLE, 34, 31); }
+  home() { return innerWidth < innerHeight ? this.fit(WHOLE, 340, 26) : this.fit(WHOLE, 332, 16); }
   // the camera that shows a part as large as the free part of the screen allows
   fit([x0, x1, z0, z1, h], az, elev) {
     const c = this._c ??= new THREE.PerspectiveCamera(), v = new THREE.Vector3(), W = innerWidth, H = innerHeight, a = rad(az), e = rad(elev);

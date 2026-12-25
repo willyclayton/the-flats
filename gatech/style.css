@@ -2,18 +2,17 @@
 @font-face { font-family: 'League Gothic'; src: url('fonts/league-gothic.woff2') format('woff2'); font-stretch: 75% 100%; font-display: swap; }
 @font-face { font-family: 'Libre Franklin'; src: url('fonts/libre-franklin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  --paper: #cfdae4; --mist: 214, 223, 231; --ink: #0b2342; --soft: #3c5270; --gold: #7a5a08; --hair: rgba(11, 35, 66, .2);
+  --paper: #2b2a2c; --ink: #fff; --soft: rgba(255, 255, 255, .86); --gold: var(--leaf); --hair: rgba(255, 255, 255, .34);
   --navy: #0b2342; --leaf: #e2c36b;
   --edge: 28px;
   --big: 'League Gothic', 'Oswald', 'Arial Narrow', sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--paper); color: var(--ink); font: 400 15px/1.45 'Libre Franklin', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-body.night, body.inside { --ink: #fff; --soft: rgba(255, 255, 255, .84); --gold: var(--leaf); --hair: rgba(255, 255, 255, .34); color-scheme: dark; }
-body.night { --paper: #0a1526; --mist: 8, 18, 36; }
+body.night { --paper: #0a1526; }
 button, input, select { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; }
 button { cursor: pointer; touch-action: manipulation; }
 a { color: inherit; }
@@ -23,14 +22,13 @@ svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColo
 
 #app { position: fixed; inset: 0; touch-action: none; }
 #app canvas { display: block; width: 100%; height: 100%; }
-/* inside, the type stands on the picture itself: the sky and the near seats go a little darker under it */
-#app::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s;
-  background: linear-gradient(rgba(6, 16, 32, .34), rgba(6, 16, 32, 0) 20%, rgba(6, 16, 32, 0) 66%, rgba(6, 16, 32, .56)); }
-body.inside #app::after { opacity: 1; }
-/* close to the model: a mist of the backdrop's colour under the type */
-body.near:not(.inside) #app::after { opacity: 1; background: linear-gradient(rgba(var(--mist), .7), rgba(var(--mist), 0) 17%, rgba(var(--mist), 0) 66%, rgba(var(--mist), .88) 94%); }
+/* the type stands on the picture itself, which goes a little darker under it */
+#app::after { content: ''; position: absolute; inset: 0; pointer-events: none; 
+  background: linear-gradient(rgba(6, 16, 32, .44), rgba(6, 16, 32, 0) 20%, rgba(6, 16, 32, 0) 56%, rgba(6, 16, 32, .68)); }
 
-#title, #dock, #tools { transition: color .5s; }
+#title, #dock, #tools { text-shadow: 0 0 14px rgba(6, 16, 32, .6), 0 1px 3px rgba(6, 16, 32, .45); }
+#tools svg { filter: drop-shadow(0 0 5px rgba(6, 16, 32, .5)); }
+#where { text-shadow: none; }
 #title { position: fixed; top: calc(20px + env(safe-area-inset-top)); left: var(--edge); pointer-events: none; }
 #name { font: 400 46px/1 var(--big); letter-spacing: .01em; }
 #seats { margin-top: 5px; color: var(--soft); }

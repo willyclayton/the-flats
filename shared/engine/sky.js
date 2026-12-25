@@ -227,7 +227,7 @@ export class SkySystem {
     }
     const altDeg = alt / RAD;
     const day = smoothstep(-4, 6, altDeg);
-    const low = 1 - smoothstep(2, 32, altDeg);
+    const low = 1 - smoothstep(3, 42, altDeg);
     // sun colour: warm near the horizon (Mie + Rayleigh extinction)
     const c = new THREE.Color().setRGB(1.0, lerp(0.95, 0.55, low), lerp(0.88, 0.32, low));
     this.sun.color.copy(c);

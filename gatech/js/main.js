@@ -1,6 +1,6 @@
 // The Flats: Georgia Tech's football stadium, year by year, from 1905 to today.
 // The scene and the site hooks for the app shell (shared/app/shell.js). What the visitor sees and
-// presses is explore.js; the stadium as a model on its plinth is cutout.js.
+// presses is explore.js; the haze round the stadium is cutout.js.
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
@@ -27,14 +27,14 @@ import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
 import { updateCells, LOD, splitMesh } from './cells.js';
 import { YearClock } from './clock.js';
-import { Cutout, insideEdge } from './cutout.js';
+import { Cutout, EDGE } from './cutout.js';
 import { Explore, HOURS } from './explore.js';
 
 const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707, -0.707], [0, -1], [0.707, -0.707]];
 
 const CONFIG = {
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
-  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45 },
+  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 24, k: 0.012 } },
   date: new Date(2026, 8, 26), hour: HOURS.day,        // (a Saturday in September: the light of a game)
   fogDensity: 0.00023,
   // the views ?bench measures (shared/app/fps.js): the model, and at eye level
@@ -320,7 +320,6 @@ class TheFlats extends SpotApp {
     const y = parseFloat(this.params.get('year'));
     this.cut = new Cutout(this);
     this.clock.set(Number.isFinite(y) ? y : YEAR1);
-    this.cut.sort();
     progress(0.95, 'Sounding the whistle'); await this.nextFrame();
   }
 
@@ -444,27 +443,10 @@ class TheFlats extends SpotApp {
   busy() { return this.explore.playing || !!this.clock.anim || this.cut.k !== this.cut.to; }
   note(text) { this.explore?.note(text); }
   onResize() { this.explore?.resize(); }
-  // the model stands before a plain backdrop: the eye does not adapt to it, and it lets no sunbeams through
-  drawOptions() { return this.cut?.k < 0.5 ? { eye: 0, shafts: 0 } : null; }
 
   applyToggle(name, on) { if (name === 'gameday') { CROWD.uCrowd.value = on ? 1 : 0; if (on) (this.game ??= new GameDay(this)).start(); else this.game?.stop(); } }
   // is this building drawn in this year
-  shown(r, y) { return standing(r, y) && !(this.cut?.model && this.cutOff(r)); }
-  // beyond the edge of the model, or across it
-  cutOff(r) {
-    const host = r.partOf ? this.records.find((q) => q.id === r.partOf) || r : r;
-    return !insideEdge(host.bb) || !insideEdge(r.bb);
-  }
-  // each building's first year in the per-building texture: pushed out of reach while it is cut off
-  applyLife() {
-    if (!this.bmesh) return;
-    const { recData, recTex } = this.bmesh.userData;
-    this._built ??= this.records.map((r, i) => recData[i * 16]);
-    this._off ??= this.records.map((r) => this.cutOff(r));
-    this.records.forEach((r, i) => { recData[i * 16] = this.cut?.model && this._off[i] ? 99990 : this._built[i]; });
-    recTex.needsUpdate = true;
-  }
-
+  shown(r, y) { return standing(r, y); }
   // what casts shadows changes with the year, and with the Wreck or the scooter where it is near
   // enough for its shadow to be seen (the shell's shadowDue; guidebook 8.7)
   shadowKey() {
@@ -476,7 +458,7 @@ class TheFlats extends SpotApp {
     return k;
   }
   // what stands, for the light of the sky and the wide shadows: the year alone
-  skyKey() { return Math.round((this.clock?.year ?? 0) * 4) + (this.cut?.model ? 1e5 : 0) + (this._modelN || 0) * 1e6; }
+  skyKey() { return Math.round((this.clock?.year ?? 0) * 4) + (this._modelN || 0) * 1e6; }
   // what keeps the sky from a point: the buildings, the stands, the bridges. Not trees, cars,
   // people or the small instanced things
   skyCasters() {
@@ -542,10 +524,9 @@ class TheFlats extends SpotApp {
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.govern();
     this.cut.update();
-    this.grass?.update(this.camera, !this.cut.model);
+    this.grass?.update(this.camera, true);
     this.clouds?.update(!!this.STILL);
     this.clock.update(dt);
-    this.cut.night = BUILD.uNight.value;
     this.syncLighting();
     this.explore?.update(dt);
     this.game?.update(dt);

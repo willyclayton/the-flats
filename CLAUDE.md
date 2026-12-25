@@ -4,7 +4,7 @@ A static site (no build step): Georgia Tech's football stadium in three.js, any 
 Cut on 23 December 2026 from gatech-history, the whole-campus model. The page is **`gatech/`**, on an
 app shell in `shared/`; three.js r170 is vendored. The root `index.html` redirects to `gatech/`.
 
-**The page** (rebuilt 24 December 2026 at the owner's request): the stadium alone, cut out of its block as a model (`cutout.js`);
+**The page** (rebuilt 24 December 2026 at the owner's request): the stadium alone, its block standing clear in a haze that hides what lies beyond (`cutout.js`);
 one turns it, sits in any seat or stands on the field, and picks a year (`explore.js`). Nothing scrolls, and there is no
 navigation that is not the stadium's. `tests/explore_test.js` presses all of it.
 
@@ -68,4 +68,5 @@ but much of it is about the campus and is no longer here.
 - Many small things go through `cell()` (`cells.js`), never one unculled mesh.
 - Phones: every control tappable at 390 px; never cover the year. Back closes what
   is open (`shared/app/back.js`): a new layer goes in `layers()` (`explore.js`).
+- After changing plays or how players move: `node tests/plays_test.mjs`. Games' weather and hours: `data/skies.js`.
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.

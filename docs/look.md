@@ -39,15 +39,16 @@ What makes the picture, and where to change it. The stadium itself is in
   was 387). The survey's roof detail is kept only from 25 m. On a phone the opening view draws as many
   triangles as before (about 695 thousand).
 
-## The model on its plinth (24 December 2026)
+## The veil (25 December 2026)
 
-- From outside only the stadium's block is drawn, cut along its streets (`EDGE` in `gatech/js/cutout.js`), before a
-  plain backdrop. Five clipping planes make the cut; going to a seat or the field they run outwards and the
-  city is there. What lies wholly outside is on camera layer 1 and costs the model nothing.
-- Clipping planes do not reach a `ShaderMaterial`: such a thing tests `cutAway()` (`cells.js`), as the lamps' glow,
-  the cars' lights and the trees do.
-- The eye does not adapt to the backdrop (`drawOptions` in `main.js`), so its colours are fixed: `LIGHT`, `DARK`.
-- Day is 15:36 and night 20:30 on 26 September 2026 (`HOURS` in `explore.js`).
+- From outside the stadium stands in its real city at the end of an afternoon (17:48 on 26 September; a year with a documented
+  game keeps that game's hour). The haze begins at the edge of its block (`EDGE`), lies low, and only the skyline rises out of it,
+  so nothing beyond competes with the stadium. It replaced the cut-out on a plain backdrop, which had no sky, no bounce
+  light and a fixed exposure: its shade was black.
+- `veil` in `shared/engine/atmosphere.js` (its reach and height in `CONFIG.atmosphere`, `main.js`); how much of it by `cutout.js`.
+  The amount travels in the whole part of the fog's density, in eighths, so no material needs another uniform.
+- Going to a seat or the field the veil lifts. The camera is held to the stadium as before (`clampTarget`).
+- A game is on when one arrives (not with `?still=1`). The type is white in every view.
 
 ## Worn concrete, steel and grass (25 December 2026)
 

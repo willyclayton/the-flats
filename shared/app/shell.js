@@ -143,7 +143,7 @@ export class SpotApp {
     // (shafts of sunlight, on the better screens: strongest with the sun low)
     if (this.fine) { const S = this.sky.sunDir, up = THREE.MathUtils.smoothstep(S.y, 0.0, 0.08); (this.post.sun ??= new THREE.Vector4()).set(S.x, S.y, S.z, site?.shafts === 0 ? 0 : up * THREE.MathUtils.lerp(1.1, 0.25, THREE.MathUtils.smoothstep(S.y, 0.1, 0.6))); }
     this.post.night = 1 - THREE.MathUtils.smoothstep(this.sky.sunDir.y, -0.1, 0.12);
-    { const y = this.sky.sunDir.y, s = THREE.MathUtils.smoothstep; this.post.warm = s(y, -0.06, 0.03) * (1 - s(y, 0.10, 0.36)); }
+    { const y = this.sky.sunDir.y, s = THREE.MathUtils.smoothstep; this.post.warm = s(y, -0.06, 0.03) * (1 - s(y, 0.16, 0.56)); }
     this.post.render(this.renderer, this.scene, camera, { ...site, ...opt });
   }
 
