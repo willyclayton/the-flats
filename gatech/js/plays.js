@@ -2,7 +2,7 @@
 // second, so that it can be shown at any moment and again. Yards: x to the offence's right, y downfield from the line of
 // scrimmage. What a source tells of a play (who, from where to where) is given to it; how the others ran is made up here.
 import { Vector3 } from 'three';
-import { P, N, POSE, STYLE0, blend, carriage, chestAt, settle, steps, strideAt, walk } from './motion.js';
+import { P, N, POSE, STYLE0, blend, carriage, chestAt, flip, settle, steps, strideAt, walk } from './motion.js';
 
 export const RATE = 30;
 const DT = 1 / RATE, TAU = Math.PI * 2, hyp = Math.hypot, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sat = (x) => clamp(x, 0, 1), ss = (x) => { x = sat(x); return x * x * (3 - 2 * x); };
@@ -40,11 +40,15 @@ const BOTH = [[74, 66, 55, 68, 77, 84, 86, 12, 27, 34, 42], [71, 63, 50, 61, 78,
 export const STATES = Object.keys(POSE);
 const ID = Object.fromEntries(STATES.map((k, i) => [k, i]));
 // how long he takes to come into each, seconds, and how much of a run's body and arms he keeps in it
-const INTO = { three: 0.7, four: 0.7, two: 0.6, under: 0.5, snap: 0.6, handsOnKnees: 0.6, huddle: 0.6, hips: 0.6, stand: 0.5, fold: 0.7, cock: 0.26, release: 0.11, through: 0.16, drop: 0.25, dive: 0.24, hit: 0.18, buckle: 0.2, rock: 0.18, fall: 0.26, fallback: 0.28, prone: 0.24, supine: 0.24, crawl: 0.5, sit: 0.5, knee: 0.5, crouch: 0.45, block: 0.2, reach: 0.24, basket: 0.3, pocket: 0.2, stiff: 0.16, stiffR: 0.16, plant: 0.2, kick: 0.1, follow: 0.16, scoop: 0.3, clap: 0.25, cheer: 0.3, pump: 0.25, hug: 0.4 };
-const KEEP = { block: [0.15, 0], hit: [0.2, 0], drop: [0.3, 0], cock: [0.1, 0], release: [0, 0], through: [0.1, 0], reach: [0.6, 0], basket: [0.6, 0], pocket: [0.5, 0], stiff: [0.85, 0], stiffR: [0.85, 0], scoop: [0.1, 0], cheer: [0.7, 0], pump: [0.7, 0], hug: [0.3, 0], clap: [0.8, 0], signal: [0.8, 0], whistle: [0.8, 0.3], buckle: [0.3, 0], rock: [0.1, 0], under: [0.4, 0], plant: [0, 0], kick: [0, 0], follow: [0, 0], point: [0.8, 0], drink: [0.8, 0], three: [1, 1] };
+const INTO = { three: 0.7, four: 0.7, two: 0.6, under: 0.5, snap: 0.6, handsOnKnees: 0.6, huddle: 0.6, hips: 0.6, stand: 0.5, fold: 0.7, cock: 0.26, release: 0.11, through: 0.16, drop: 0.25, dive: 0.24, hit: 0.18, buckle: 0.2, rock: 0.18, fall: 0.26, fallback: 0.28, prone: 0.24, supine: 0.24, crawl: 0.5, sit: 0.5, knee: 0.5, crouch: 0.45, block: 0.2, reach: 0.24, basket: 0.3, pocket: 0.2, stiff: 0.16, stiffR: 0.16, plant: 0.2, kick: 0.1, follow: 0.16, scoop: 0.3, help: 0.45, strap: 0.5, call: 0.4, first: 0.35, drink: 0.6, clap: 0.25, cheer: 0.3, pump: 0.25, hug: 0.4 };
+const KEEP = { block: [0.15, 0], hit: [0.2, 0], drop: [0.3, 0], cock: [0.1, 0], release: [0, 0], through: [0.1, 0], reach: [0.6, 0], basket: [0.6, 0], pocket: [0.5, 0], stiff: [0.85, 0], stiffR: [0.85, 0], scoop: [0.1, 0], cheer: [0.7, 0], pump: [0.7, 0], hug: [0.3, 0], clap: [0.8, 0], signal: [0.8, 0], whistle: [0.8, 0.3], buckle: [0.3, 0], rock: [0.1, 0], under: [0.4, 0], plant: [0, 0], kick: [0, 0], follow: [0, 0], point: [0.8, 0], help: [0.4, 0], strap: [0.9, 0], call: [0.8, 0], first: [0.8, 0], drink: [0.8, 0], three: [1, 1] };
 const LOW = new Set(['dive', 'fall', 'fallback', 'prone', 'supine', 'crawl', 'sit']);
 const FLAT = new Set(['prone', 'supine', 'fall', 'fallback', 'dive']);
 const LOWI = new Set([...LOW].map((k) => ID[k])), BUSY = new Set([...LOW, 'hit', 'buckle', 'rock', 'crouch', 'knee', 'scoop', 'cock', 'release', 'through', 'plant', 'kick', 'follow', 'hold']);
+
+// half the men do a thing on the other hand; and each has a way of his own of standing
+const POSED = STATES.map((k) => POSE[k]), OTHER = STATES.map((k) => (/^(stand|hips|fold|knee|crouch|two|ready|handsOnKnees|huddle|block|hit|dive|fall|fallback|prone|supine|sit|crawl|pump|hug|clap|cheer|point|help|strap)$/.test(k) ? flip(POSE[k]) : POSE[k]));
+const poseOf = (st, i) => (rnd(i * 13 + 2) < 0.5 ? OTHER : POSED)[st];
 
 // where the ball is held, in the chest's own frame, its long axis, and which hands are on it
 const HOLD = {
@@ -368,7 +372,7 @@ function keep(m, n, kick = -1) {
   m.X = smooth(m.X, 2.6); m.Y = smooth(m.Y, 2.6); m.H = smooth(m.H, 2.4); m.VX = rate(m.X); m.VY = rate(m.Y); m.AX = smooth(rate(m.VX), 3); m.AY = smooth(rate(m.VY), 3); m.n = n;
   // (what he was in for less than a tenth of a second he was not in)
   m.seg = m.seg.filter((g, i, l) => i === 0 || i === l.length - 1 || l[i + 1][0] - g[0] > 3 || LOWI.has(g[1])).filter((g, i, l) => i === 0 || g[1] !== l[i - 1][1]);
-  let c = 0; const idle = (i) => { while (c < m.seg.length - 1 && m.seg[c + 1][0] <= i) c++; while (c > 0 && m.seg[c][0] > i) c--; const p = POSE[STATES[m.seg[c][1]]]; return p[P.wl] > 0.5 ? p[P.hy] > 1.5 ? POSE.stand : POSE.ready : p; }, o = { wide: m.style.wide, pace: 0.96 + 0.08 * rnd(m.i * 9 + 4) };
+  let c = 0; const idle = (i) => { while (c < m.seg.length - 1 && m.seg[c + 1][0] <= i) c++; while (c > 0 && m.seg[c][0] > i) c--; const p = poseOf(m.seg[c][1], m.i); return p[P.wl] > 0.5 ? p[P.hy] > 1.5 ? POSE.stand : POSE.ready : p; }, o = { wide: m.style.wide, pace: 0.92 + 0.16 * rnd(m.i * 9 + 4) };
   m.S = steps(m, idle, m.k, o); if (kick < 0) return;
   // (a kicker's left foot is down beside the ball when he strikes it)
   let best = -1e9; for (const first of [0, 1]) for (const pace of [0.86, 0.93, 1, 1.07, 1.15]) { const S = steps(m, idle, m.k, { ...o, pace, first }), A = S.F[0]; for (let i = 0; i < A.length; i += 8) if (A[i] <= kick && A[i + 1] > kick) { const q = Math.min(kick - A[i], A[i + 1] - kick, 5); if (q > best) { best = q; m.S = S; } } }
@@ -377,12 +381,14 @@ function keep(m, n, kick = -1) {
 // ------------------------------------------------------------ as they stand --
 const V1 = new Float32Array(N), V2 = new Float32Array(N), R0 = new Float32Array(N), v3 = new Vector3(), w3 = new Vector3();
 export const lerp = (A, f, n) => { const i = Math.min(n - 1, Math.floor(f)), k = f - i; return A[i] + (A[i + 1] - A[i]) * k; };
+const FLATI = new Set(['prone', 'supine'].map((k) => ID[k]));
 const EASE = new Set(['prone', 'supine', 'fall', 'fallback', 'dive'].map((k) => ID[k]));
 // one state, with as much of the run in it as he is running
 export function state(out, st, u, run, now, i) {
-  const s = STATES[st], p = POSE[s], k = KEEP[s] ?? [1, 1], tor = u * k[0], arm = u * k[1]; out.set(p); if (LOW.has(s)) { out[P.cp] += 0.02 * Math.sin(now * 2.2 + i); return out; }
+  const s = STATES[st], p = poseOf(st, i), k = KEEP[s] ?? [1, 1], tor = u * k[0], arm = u * k[1]; out.set(p); if (LOW.has(s)) { out[P.cp] += 0.02 * Math.sin(now * 2.2 + i); return out; }
   const b = Math.sin(now * 1.55 + i * 1.9), sw = Math.sin(now * 0.43 + i * 2.7); out[P.cp] += 0.014 * b; out[P.hx] += 0.05 * sw; out[P.cr] += 0.02 * sw; out[P.cy] += 0.03 * Math.sin(now * 0.31 + i);
   if (s === 'cheer') { const j = Math.max(0, Math.sin(now * (6.2 + (i % 3) * 0.7) + i)); out[P.al + 1] -= 0.35 * (1 - j); out[P.ar + 1] -= 0.35 * (1 - j); } else if (s === 'clap') { const c = 0.22 + 0.3 * Math.max(0, Math.sin(now * 13 + i * 2)); out[P.al] = c; out[P.ar] = -c; } else if (s === 'pump') out[P.ar + 1] += 0.35 * Math.sin(now * 9 + i);
+  if (out[P.hy] > 2.2 && !out[P.hl] && !out[P.hr]) { out[P.hy] += (rnd(i * 5 + 1) - 0.5) * 0.12; out[P.cp] += (rnd(i * 5 + 2) - 0.5) * 0.12; out[P.cy] += (rnd(i * 5 + 3) - 0.5) * 0.14; for (let q = 0; q < 3; q++) { out[P.al + q] += (rnd(i * 7 + q) - 0.5) * 0.16; out[P.ar + q] += (rnd(i * 7 + q + 3) - 0.5) * 0.16; } }
   if (u > 0) { for (let q = 0; q < 11; q++) out[q] += (run[q] - out[q]) * tor; for (let q = P.al; q < P.tp; q++) out[q] += (run[q] - out[q]) * arm; if (arm < 0.5) { const bob = 0.12 * (run[P.py] / 0.2) * tor; out[P.al + 2] += bob; out[P.ar + 2] -= bob; } out[P.hl] *= 1 - u; out[P.hr] *= 1 - u; }
   return out;
 }
@@ -393,10 +399,16 @@ export function figure(out, m, f, now, at) {
   const G = m.seg; let i = 0; while (i < G.length - 1 && G[i + 1][0] <= f) i++;
   const a = Math.max(0, i - 2); state(out, G[a][1], u, R0, now, m.i);
   for (let j = a + 1; j <= i; j++) { const st = G[j][1]; let k = (f - G[j][0]) / RATE / (INTO[STATES[st]] ?? 0.32); if (k >= 1) state(out, st, u, R0, now, m.i); else { state(V1, st, u, R0, now, m.i); k = EASE.has(st) ? k * k * (1.6 - 0.6 * k) : ss(k); V2.set(out); blend(out, V2, V1, k); } }
-  // into the turn, and into the start and the stop
+  // winded when it is over, and less so as he goes back
+  const pf = m.done === undefined ? 0 : f < m.done ? 0.25 * (1 - ss(f / 90)) : ss((f - m.done) / 40) * (1 - 0.75 * ss((f - m.done - 120) / 200)), hop = m.hops ? m.hops.reduce((a, [p, q]) => Math.max(a, ss((f - p) / 6) * (1 - ss((f - q) / 8))), 0) : 0;
+  if (pf && out[P.hy] > 1.4) { const b = Math.sin(now * (3.9 + 0.5 * rnd(m.i + 5)) + m.i * 2.1) * pf; out[P.cp] += 0.045 * b; out[P.hy] += 0.018 * b; out[P.np] -= 0.05 * b; out[P.al + 1] += 0.05 * b; out[P.ar + 1] += 0.05 * b; }
+  // (come down on the grass he gives, and lies still)
+  if (FLATI.has(G[i][1]) && i) { const e = (f - G[i][0]) / RATE - 0.12; if (e > 0 && e < 0.9) { const b = Math.exp(-6 * e) * Math.sin(e * 15); out[P.hy] += 0.16 * Math.abs(b); out[P.cp] += 0.1 * b; out[P.fl + 1] += 0.5 * Math.abs(b); out[P.fr + 1] += 0.35 * Math.abs(b); } }
+  // into the turn, and into the start and the stop; his hips go down before he turns, his shoulders turn after them
+  { const g = Math.min(f + 4, n), a1 = lerp(m.AX, g, n), a2 = lerp(m.AY, g, n), lat = (-a1 * c + a2 * s), on = (a1 * s + a2 * c), q = sat((sp - 6) / 8) * (out[P.hy] > 2 ? 1 : 0); out[P.hy] -= q * Math.min(0.42, Math.abs(lat) * 0.034 + Math.max(0, -on - 2) * 0.03); out[P.cy] -= q * clamp(lat * 0.028, -0.3, 0.3); out[P.py] += q * clamp(lat * 0.016, -0.18, 0.18); }
   const up = 1 - Math.max(out[P.wl], out[P.wr]) * (out[P.hy] < 1.9 ? 1 : 0), af = clamp((ax * s + ay * c) * 0.078, -0.42, 0.5) * up, as = clamp((-ax * c + ay * s) * 0.078, -0.55, 0.55) * up;
   out[P.pp] += af * 0.75; out[P.cp] += af * (af < 0 ? 0.6 : 0.95); out[P.pr] -= as * 0.75; out[P.cr] -= as * 0.95; out[P.hx] += as * 0.25;
-  if (out[P.wl] < 1 || out[P.wr] < 1) { walk(out, m.S, f, x, y, h); settle(out); }
+  if (out[P.wl] < 1 || out[P.wr] < 1) { walk(out, m.S, f, x, y, h, hop); settle(out); }
   return out;
 }
 // from his own frame to the field's (yards, and feet up) and back
