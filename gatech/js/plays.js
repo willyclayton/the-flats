@@ -105,7 +105,9 @@ const POSTS = [[8, -12], [-1, 6.8], [-27.9, 0.2], [27.9, 0.2], [-27.9, 20], [27.
 function crewAt(pl, n, set) { const D = pl.dir ?? 1, off = pl.play.form === 'off'; return POSTS.slice(0, n).map(([x, y], i) => ({ part: 'O' + i, id: 'O' + i, side: 2, team: 2, i: 22 + i, j: i, x: Math.abs(x) > 20 ? x - (pl.x ?? 0) : x, y: clamp(off ? [66, 40, 30, 30, 50, 50, 68, 0][i] : y, -58 - pl.los, 59 - pl.los), face: y > 0.5 ? Math.PI : 0, stance: i === 1 ? 'handsOnKnees' : i % 3 === 2 ? 'stand' : 'hips', big: i % 3 === 1 ? 0.3 : 0, fast: 6.8, num: -1, D })).map((m) => { if (Math.abs(m.x + (pl.x ?? 0)) > 20) m.face = m.x < 0 ? Math.PI / 2 : -Math.PI / 2; m.hud = [m.x, m.y, m.face, m.stance === 'handsOnKnees' ? 'stand' : m.stance]; if (m.j === 1 && !off) m.hud = [-5.2, 3.4, 1.2, 'stand']; return m; }); }
 
 // a round: play i of a year's plays and the way to the next. set: { year, crew, huddle, both, tall(team, j, big) }
-export function work(plays, at, set) {
+export const work = (...a) => { const g = working(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } };
+// (the same a little at a time, while the round before it is on)
+export function* working(plays, at, set) {
   const pl = plays[at], nx = plays[(at + 1) % plays.length], play = pl.play, men = [...lineUp(pl, set), ...crewAt(pl, set.crew, set)], next = [...lineUp(nx, set), ...crewAt(nx, set.crew, set)];
   const D = pl.dir ?? 1, D2 = nx.dir ?? 1, r = D2 / D, px = pl.x ?? 0, there = (h) => [r * (h[0] + (nx.x ?? 0)) - px, r * (nx.los + h[1]) - pl.los, h[2] + (r < 0 ? Math.PI : 0), h[3]];
   const tk = play.tackle && { n: 2, ...play.tackle, by: [...(play.tackle.by || [])] }; let whistle = play.whistle ?? 5;
@@ -230,6 +232,7 @@ export function work(plays, at, set) {
     move(t);
     if (t > whistle + 1 && men.every((m) => m.home)) { if (!arrived) { arrived = t; tEnd = t + 1.25; } }
     for (const m of men) { m.X.push(m.x); m.Y.push(m.y); m.H.push(m.h); }
+    if (s % 20 === 0) yield;
   }
 
   function block1(m, t, c) {
@@ -350,7 +353,7 @@ export function work(plays, at, set) {
     }
   }
 
-  const n = men[0].X.length - 1; for (const m of men) { m.seg = m.seg.map(([t, s]) => [(t - T0) * RATE, s]); keep(m, n, m.kickAt !== undefined ? (m.kickAt - T0) * RATE : -1); }
+  const n = men[0].X.length - 1; for (const m of men) { m.seg = m.seg.map(([t, s]) => [(t - T0) * RATE, s]); keep(m, n, m.kickAt !== undefined ? (m.kickAt - T0) * RATE : -1); yield; }
   const W = { men, n, T0, T: whistle + 3, whistle, end: T0 + n * DT, hold, held: held.map((h) => ({ kind: h.kind ?? 'block', a: h.a ?? h.b, b: h.kind ? h.b : h.d, t0: h.t0, t1: h.t1 ?? whistle + 0.25 })), spot, spotter, next: there([0, 0, 0]), pl, by, dead: dead ?? [0, 0], pile };
   W.star = lastTo ? by(lastTo.to) : null; ballWay(W); return W;
 }

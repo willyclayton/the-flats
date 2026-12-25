@@ -16,7 +16,7 @@ const args = process.argv.slice(2), V0 = args.includes('-v'), years = args.filte
 // where a carrier is down or goes out or over, from the line of scrimmage (evidence: scratch notes of the sources in data/plays.js)
 const ENDS = { 1916: [[-14, 'over']], 1917: [[68, 'over']], 1928: [[-21, 'down'], [3, 'over']], 1952: [[9, 'over']], 1962: [[-13, 'down'], [9, 'over']], 1976: [[46, 'down'], [8, 'over']], 1990: [[-22, 'out'], [5, 'over']], 1999: [[0, 'down']], 2009: [[-62, 'over'], [34, 'over']], 2015: [[-61, 'over']], 2023: [[70, 'over']] };
 const YD = 1, hyp = Math.hypot; let bad = 0; const fail = (s) => { bad++; console.log('  FAIL ' + s); }, all = { slip: 0, slips: 0, n: 0, v: 0, a: 0, j: 0, jump: 0, hand: 0 };
-globalThis.DBG = args.includes("-d"); let cpu = 0, frames = 0, bake = 0;
+let cpu = 0, frames = 0, bake = 0;
 for (const year of YEARS) {
   const plays = playsOf(year), set = L.setOf(year, plays);
   plays.forEach((pl, pi) => {

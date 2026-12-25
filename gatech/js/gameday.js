@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { loadHumans, peopleData } from './humans.js';
 import { Side } from './players.js';
 import { POSE, N, P, run, blend } from './motion.js';
-import { work, setOf, bench, scene, figure, state, STATES, RATE } from './plays.js';
+import { work, working, setOf, bench, scene, figure, state, STATES, RATE } from './plays.js';
 import { playsOf } from './data/plays.js';
 import { kitsOf, OFFICIALS, VENDOR, COACH, CHEER } from './data/kits.js';
 import { CROWD } from './stadium.js';
@@ -31,8 +31,8 @@ export class GameDay {
   // the year's plays, and those who play them
   setUp(year) {
     this.clear(); const L = this.plays = playsOf(year), K = kitsOf(year, L[0]);
-    this.year = year; this.worked = []; this.i = 0; this.t = 0;
-    this.set = setOf(year); const w0 = this.film(0), white = (i) => 0.35 + rnd(i) * 0.02;
+    this.year = year; this.worked = []; this.next = null; this.i = 0; this.t = 0;
+    this.set = setOf(year); const w0 = this.first = work(this.plays, 0, this.set), white = (i) => 0.35 + rnd(i) * 0.02;
     // (a side is dressed by which has the ball: Tech, or the visitors)
     const kits = [K.tech, K.guests]; this.bare = K.numbers === false;
     for (const s of [0, 1]) this.sides[s] = new Side(this.group, kits[s], Array.from({ length: 11 }, (_, j) => { const m = w0.men.find((o) => o.side < 2 && o.team === s && o.j === j); return { num: this.bare ? -1 : m.num, skin: K.whiteOnly ? white(j) : rnd(j * 3 + s * 7 + 1), big: m.big, tall: m.tall }; }), { shadow: this.cast });
@@ -57,12 +57,19 @@ export class GameDay {
   }
   // a round worked out (some tens of milliseconds, once), with the men along the sides
   film(i) {
-    if (this.worked[i]) return this.worked[i]; const W = this.worked[i] = work(this.plays, i, this.set); W.V = W.men.map(() => new Float32Array(N)); W.A = W.men.map(() => ({})); return W;
+    if (this.worked[i]?.side) return this.worked[i]; if (this.next?.i !== i) this.next = { i, g: this.making(i) }; for (const g = this.next.g; !g.next().done;); this.next = null; return this.worked[i];
   }
-  // (Tech's men on one side, the guests' on the other: which had which is not known here)
-  lookers(W, pl) {
-    if (W.side) return W.side; W.side = []; const won = (pl.play.score || (pl.big ?? 0) > 0.7) && W.star ? W.star.team : pl.play.score || pl.score ? (pl.offence === 'guests' ? 1 : 0) : -1;
-    for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; W.side.push([G, e, bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s })]); } } return W.side;
+  *making(i) {
+    const W = i === 0 && this.first ? this.first : yield* working(this.plays, i, this.set), pl = this.plays[i]; W.V = W.men.map(() => new Float32Array(N)); W.A = W.men.map(() => ({}));
+    // (Tech's men on one side, the guests' on the other: which had which is not known here)
+    const side = [], won = (pl.play.score || (pl.big ?? 0) > 0.7) && W.star ? W.star.team : pl.play.score || pl.score ? (pl.offence === 'guests' ? 1 : 0) : -1;
+    for (const s of [0, 1]) for (const k of ['b' + s, 'c']) { const G = this.sides[k], n = k === 'c' ? G.n / 2 : G.n; for (let i = 0; i < n; i++) { const e = k === 'c' ? i + s * n : i, w = G.who[e]; side.push([G, e, bench(W, s, i, n, { boss: k === 'c', tall: w.tall, big: w.big ?? 0, glad: won === s })]); yield; } }
+    if (i === 0) this.first = null; W.side = side; this.worked[i] = W;
+  }
+  // the round after this one, a millisecond or two of it at a time
+  ahead() {
+    const i = (this.i + 1) % this.plays.length; if (this.worked[i]) return; if (this.next?.i !== i) this.next = { i, g: this.making(i) };
+    const t = performance.now(); while (performance.now() - t < 1.5) if (this.next.g.next().done) { this.next = null; return; }
   }
   // the aisles the vendors work: up the stand through its steps, read off the seats' own rule
   aisles() {
@@ -107,7 +114,7 @@ export class GameDay {
     ball.position.set(wx(b.pos.x), Math.max(gy + 0.075, gy + b.pos.y * FT), wz(b.pos.z)); ball.quaternion.setFromUnitVectors(ZED, this.v1.set(-D * b.ax.x, b.ax.y, D * b.ax.z).normalize()).multiply(this.q1.setFromAxisAngle(ZED, b.spin));
     // the men along the sides, looking on
     const joy = this.joy(pl, t, W, back);
-    this.lookers(W, pl).forEach(([G, e, m], i) => {
+    this.ahead(); W.side.forEach(([G, e, m], i) => {
       figure(V, m, f, now, REL); if (V[P.wl] < 0.5) { const dx = b.pos.x - REL.x, dy = b.pos.z - REL.y; let l = REL.h - Math.atan2(dx, dy); l -= Math.round(l / 6.283185) * 6.283185; if (Math.abs(l) < 2.4) V[P.ny] += (clamp(l, V[P.cy] - 1.1, V[P.cy] + 1.1) - V[P.ny]) * 0.85; }
       G.set(e, V, wx(REL.x), gy, wz(REL.y), yaw(REL.h));
     });
