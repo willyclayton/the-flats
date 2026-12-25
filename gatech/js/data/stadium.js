@@ -305,15 +305,17 @@ export const GRANT_FIELD = {
     ...[1.4, 4.5].flatMap((up) => [[1992, 2000, 'west47'], [2000, undefined, 'west03']].map(([y, g, on]) => ({ id: (y === 1992 ? 'suites92' : 'suites03') + (up > 2 ? 'b' : 'a'), kind: 'box', on, y, g, how: 'placed', src: ['hsr', 'lidar'], o0: up > 2 ? 31.3 : 29.7, w: 4, up, h: up > 2 ? 3.2 : 2.7, bay: 2.4 }))),
     // Measured through the camera of the AJC's print of 26 August 1989 (fits/gsu-ajc-9736.json, good to 1 m): a
     // press box slung at the deck's front edge from z 1 to 45, 21.7 to 25 m above the field, a band of windows over
-    // a white band lettered WELCOME TO BOBBY DODD STADIUM AT HISTORIC GRANT FIELD (the lettering is not drawn); a
+    // a white band lettered WELCOME TO BOBBY DODD STADIUM AT HISTORIC GRANT FIELD; a
     // floor's white edge the whole length at 17.5 to 18.7 m; behind the stand's top row a white wall from z 8 to
     // 34.5 only, open floors either side. The slung box is on the front view of 25 July 1967 too.
     { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['hsr', 'gsu-ajc-9736'], from: 0.455, to: 0.663, o0: 29.7, w: 4, h: 2.6, bay: 2.4 },
-    { id: 'pressbox67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736', 'gta-va494'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.7, h: 3.3, bay: 2.4 },
+    { id: 'pressbox67', kind: 'box', style: 'slung', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736', 'gta-va494'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.7, h: 3.3, bay: 2.4 },
     // (still there on a photograph of 2007 through its camera, fits/cm0584-2007.json: the white box z -1.7 to 46.3,
     // 21.4 to 24.8 m, the same one; later photographs were not measured, and no end is recorded)
-    { id: 'pressbox92', kind: 'box', on: 'west47', y: 1992, g: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
-    { id: 'pressbox00', kind: 'box', on: 'west03', y: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
+    { id: 'pressbox92', kind: 'box', style: 'slung', on: 'west47', y: 1992, g: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
+    { id: 'pressbox00', kind: 'box', style: 'slung', on: 'west03', y: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
+    // the upper floor's edge, painted navy the whole length on the photograph of 2007 (18.3 to 19.2 m by the box above it)
+    { id: 'pressband07', kind: 'box', style: 'band', on: 'west03', y: 2007, how: 'measured', src: ['cm_058476e73c9f'], o0: 29.5, w: 0.3, y0: 18.3, h: 0.9, bay: 9 },
     { id: 'pressfloor67', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], line: [[109.3, -50], [109.3, 84]], w: 5, y0: 18, h: 19.2 },
     // (18 to 19.2 m, and a second edge at 15.7 to 16.8 m, through the camera of 25 July 1967)
     { id: 'pressfloor67b', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gta-va494'], line: [[110.3, -50], [110.3, 84]], w: 5, y0: 15.7, h: 16.8 },

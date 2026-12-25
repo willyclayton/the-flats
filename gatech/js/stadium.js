@@ -9,7 +9,7 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
+import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
 import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import { LOOK, LOOKS } from './crowd.js';
 import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
@@ -824,9 +824,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // (the line's two ends: a stand's line has a point at every measured aisle and mouth)
       const L0 = line[0], L1 = line[line.length-1];
       const q = { ...along(S,0), x: (L0[0]+L1[0])/2, z: (L0[1]+L1[1])/2 };
-      const gallery = (p.open ? openGallery : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
+      const gallery = (p.open ? openGallery : p.style === 'slung' ? slungBox : p.style === 'band' ? floorBand : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
       gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
       gallery.rotation.y = Math.atan2(q.nx,q.nz);
+      // (the words on the box's lower band, read on the photographs of 1989 and 2007; whether they were there before is not known)
+      if (p.style === 'slung' && p.y >= 1992) { const words = lettering('WELCOME TO BOBBY DODD STADIUM AT HISTORIC GRANT FIELD',Math.hypot(L1[0]-L0[0],L1[1]-L0[1])*0.58,0.52,'#3a3f4a'); words.position.set(0,p.h*0.14,-0.05); words.rotation.y = Math.PI; gallery.add(words); }
       hold(gallery,p);
     } else if (p.kind === 'roof') {
       // a cover over the back rows of a stand: a slab on posts (the timber cover of 1915)

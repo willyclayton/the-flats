@@ -122,6 +122,21 @@ export function pressLevel(len,h,d,bay) {
   return mesh();
 }
 
+// The box slung at the west deck's front edge: a white roof edge, a band of windows between posts, and a white band under
+// them that carries the lettering (the photograph of 26 August 1989, and that of 2007, where the shares of its height are read)
+export function slungBox(len,h,d,bay) {
+  const {box,mesh} = assembly('Press gallery'), white = 0xe9ebe8;
+  box(0,h/2,d/2+0.2,len-0.1,h-0.1,d-0.4,0x5d5a55);
+  box(0,h*0.14,0.1,len,h*0.28,0.24,white);
+  box(0,h*0.5,0.06,len-0.4,h*0.44,0.1,glass);
+  box(0,h*0.86,d/2-0.25,len+0.4,h*0.28,d+0.7,white);
+  const n = Math.round(len/bay/1.5);
+  for (let j=0;j<=n;j++) box((len-0.3)*(j/n-0.5),h*0.5,-0.02,0.14,h*0.46,0.16,white);
+  return mesh();
+}
+// a painted band along a floor's edge (navy in 2007)
+export function floorBand(len,h,d) { const {box,mesh} = assembly('Floor band'); box(0,h/2,d/2,len,h,d,0x1b2f52); return mesh(); }
+
 // The press level of 1947-66: open to the field behind a concrete balcony, with cream partitions, a
 // long desk, tapered beams and a thin roof (photographs of 1950, 1954, 1958 and 1964).
 export function openGallery(len,h,d,bay) {
