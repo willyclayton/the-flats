@@ -6,12 +6,12 @@ import { finish, weather } from './grantFinish.js';
 export const stucco = finish(new THREE.MeshStandardMaterial({ color: 0xe5dfcf, roughness: 0.93 }));
 const bare = finish(new THREE.MeshStandardMaterial({ color: 0x9d998e, roughness: 0.92 }), false, 0.42);     // (streaked grey: the prints of 1966-67)
 const white = finish(new THREE.MeshStandardMaterial({ color: 0xd3d6d6, roughness: 0.7 }), false, 0.18);      // (painted by 2020)
-const iron = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: 0.6, metalness: 0.4 });
-const louvre = new THREE.MeshStandardMaterial({ color: 0xc9cccb, roughness: 0.6 });
-const inside = new THREE.MeshStandardMaterial({ color: 0x2c2b29, roughness: 1 });
+export const iron = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: 0.6, metalness: 0.4 });
+export const louvre = new THREE.MeshStandardMaterial({ color: 0xc9cccb, roughness: 0.6 });
+export const inside = new THREE.MeshStandardMaterial({ color: 0x2c2b29, roughness: 1 });
 
 // boxes and other solids into one mesh a material
-class Kit {
+export class Kit {
   constructor() { this.by = new Map(); }
   add(mat, g, m) { g = g.index ? g.toNonIndexed() : g; if (m) g.applyMatrix4(m); if (!this.by.has(mat)) this.by.set(mat, []); this.by.get(mat).push(g); return this; }
   box(mat, x, y, z, w, h, d, m, rx = 0) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); return this.add(mat, g, m); }
@@ -35,7 +35,7 @@ function frameOf(a, b, c) {
 }
 // (a frame of the other hand turns the faces inside out: put them back)
 const seat = (g, f) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(f.m); if (f.flip) for (const k of ['position', 'normal']) { const a = g.attributes[k]; for (let i = 0; i < a.count; i += 3) { const p = [a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)]; a.setXYZ(i + 1, a.getX(i + 2), a.getY(i + 2), a.getZ(i + 2)); a.setXYZ(i + 2, ...p); } } return g; };
-const slab = (sh, depth, seg = 10) => new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: seg });
+export const slab = (sh, depth, seg = 10) => new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: seg });
 function shield(w, h) {
   const s = new THREE.Shape(); s.moveTo(-w / 2, h / 2); s.lineTo(w / 2, h / 2); s.quadraticCurveTo(w / 2, -h / 4, 0, -h / 2); s.quadraticCurveTo(-w / 2, -h / 4, -w / 2, h / 2);
   return s;
@@ -194,8 +194,8 @@ export function lawnOutside(pts, c, ground, foot, free) {
   return g;
 }
 
-const pier = finish(new THREE.MeshStandardMaterial({ color: 0xbdb4ab, roughness: 0.9 }), false, 0.3);
-const brick = new THREE.MeshStandardMaterial({ color: 0x7f5145, roughness: 0.92 });
+export const pier = finish(new THREE.MeshStandardMaterial({ color: 0xbdb4ab, roughness: 0.9 }), false, 0.3);
+export const brick = new THREE.MeshStandardMaterial({ color: 0x7f5145, roughness: 0.92 });
 // (courses of 67.7 mm, as measured at the gate, fading before they shimmer)
 brick.customProgramCacheKey = () => 'concourse-brick';
 brick.onBeforeCompile = (sh) => {
@@ -206,47 +206,66 @@ brick.onBeforeCompile = (sh) => {
       diffuseColor.rgb *= 0.86 + 0.28 * mix(0.5, speck(vec2(floor(b.x), row)), near);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.34), joint * near * 0.8) * (1.0 - 0.22 * wear(vStone)); }`);
 };
-const glass = new THREE.MeshStandardMaterial({ color: 0x1b242b, roughness: 0.12, metalness: 0.5 });
-const paint = finish(new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.55 }), false, 0.14, false);
+export const glass = new THREE.MeshStandardMaterial({ color: 0x1b242b, roughness: 0.12, metalness: 0.5 });
+export const paint = finish(new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.55 }), false, 0.14, false);
 const cloth = new THREE.MeshStandardMaterial({ color: 0xded4c1, roughness: 0.9, side: THREE.DoubleSide });
-const lightBlock = finish(new THREE.MeshStandardMaterial({ color: 0xb3a69f, roughness: 0.95 }), false, 0.2, false), darkBlock = finish(new THREE.MeshStandardMaterial({ color: 0x847469, roughness: 0.95 }), false, 0.2, false);
+export const lightBlock = finish(new THREE.MeshStandardMaterial({ color: 0xb3a69f, roughness: 0.95 }), false, 0.2, false), darkBlock = finish(new THREE.MeshStandardMaterial({ color: 0x847469, roughness: 0.95 }), false, 0.2, false);
 
 // The front on Techwood Drive since the works of 1992: brick and pale piers under a white steel gallery hung over the
 // pavement, 23 bays of 4.93 m with both ends cut at 45 degrees (measured on the aerial of 2018); its look from the photograph of 14
-// March 2013. x, z in the map's frame less the origin; arches: the bays of the Beech gate (17 November 2012)
-export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.93, x = 247.7, out = 251.7, under = 9.7, arches = [10, 11, 12], canopy = false, only = null } = {}) {
+// March 2013. x, z in the map's frame less the origin; the Beech gate's three arches are in it
+export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.93, x = 247.7, out = 251.7, under = 9.7, only = null } = {}) {
   const kit = new Kit(), X = x - ox, O = out - ox, Z = (i) => z0 + i * bay - oz, B = (mat, x0, y0, za, x1, y1, zb) => kit.box(mat, (x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(zb - za));
   const floor = under + 0.9, eave = floor + 3.4;
   if (only === 'canopy') {
     for (let i = 0; i < bays; i++) { const a = [X - 0.3, eave + 1.5], b = [O + 0.25, eave + 0.05], L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = new THREE.BoxGeometry(L, 0.04, bay - 0.08); g.rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Z(i + 0.5)); kit.add(cloth, g); }
     return kit.group('Gallery canopy');
   }
-  for (let i = 0; i < bays; i++) {
-    const a = Z(i), b = Z(i + 1), m = (a + b) / 2, g = ground(X + 4, m), foot = Math.min(ground(X, a), ground(X, b), g) - 0.5;
-    B(pier, X - 0.5, foot, a - 0.33, X + 0.25, under, a + 0.33);
-    if (arches.includes(i)) {
-      // a white arch: glass in the half round, a dark lintel, open leaves, a tan block wall one bay in
-      const r = 1.9, mid = i === arches[1], lin = Math.min(under - 0.5 - r, g + 3.4), sh = new THREE.Shape();
-      sh.moveTo(-bay / 2, foot); sh.lineTo(-r, foot); sh.lineTo(-r, lin + 0.4); sh.absarc(0, lin + 0.4, r, Math.PI, 0, true); sh.lineTo(r, foot); sh.lineTo(bay / 2, foot); sh.lineTo(bay / 2, under); sh.lineTo(-bay / 2, under); sh.closePath();
-      kit.add(paint, slab(sh, 0.45, 16).rotateY(Math.PI / 2).translate(X + (mid ? 0.12 : 0), 0, m));
-      kit.add(glass, slab(new THREE.Shape().absarc(0, 0, r, 0, Math.PI, false), 0.05, 16).rotateY(Math.PI / 2).translate(X + 0.16, lin + 0.4, m));
-      for (const u of [-0.95, 0, 0.95]) B(paint, X + 0.18, lin + 0.4, m + u - 0.03, X + 0.26, lin + 0.4 + Math.sqrt(r * r - u * u), m + u + 0.03);
-      B(iron, X + 0.1, lin - 0.35, m - r, X + 0.4, lin + 0.4, m + r);
-      for (const s of [-1, 1]) { B(iron, X + 0.3, g + 0.1, m + s * (r - 0.06) - 0.03, X + 1.2, g + 2.5, m + s * (r - 0.06) + 0.03); }
-      B(lightBlock, X - 4.2, foot, a, X - 4, under, b); B(inside, X - 4, g - 0.05, a, X, g + 0.03, b);
+  // The wall by its own bays, wider than the gallery's: by the cross-ratios of the photograph of 14 March 2013 a wide bay with windows
+  // and two of brick make 15.6 m, and the arches come after three such from the south end (z 7 to 19.5); that of 17 November
+  // 2012, from the north, has the same order. The courses are level, and the pavement falls 3.5 m past them to the north
+  const zS = Z(bays), U = 15.58, run = [['b', 0.33], ...[0, 1, 2].flatMap(() => [['w', 0.45], ['b', 0.275], ['b', 0.275]]), ['a', 0.267], ['a', 0.267], ['a', 0.267], ...[0, 1, 2].flatMap(() => [['b', 0.275], ['b', 0.275], ['w', 0.45]])];
+  const k0 = (zS - Z(0)) / (U * run.reduce((q, r) => q + r[1], 0)), post = (z, half = 0.36) => {
+    // a pale pier, stepped where the spandrels meet it, a small lamp above
+    const f = ground(X, z) - 0.5; B(pier, X - 0.5, f, z - half, X + 0.3, 5.35, z + half); B(pier, X - 0.5, 5.35, z - half + 0.05, X + 0.24, 5.62, z + half - 0.05); B(pier, X - 0.5, 5.62, z - half, X + 0.33, 5.8, z + half); B(pier, X - 0.5, 5.8, z - half + 0.07, X + 0.2, under - 0.22, z + half - 0.07); B(pier, X - 0.5, under - 0.22, z - half, X + 0.32, under, z + half);
+    B(paint, X + 0.2, 6.55, z - 0.11, X + 0.4, 6.95, z + 0.11);
+  };
+  let zb0 = zS, arch = 0; post(zS, 0.55);
+  for (const [kind, f] of run) {
+    const b = zb0, a = b - f * U * k0, m = (a + b) / 2, g = ground(X + 2.5, m), foot = Math.min(ground(X, a), ground(X, b), g) - 0.5, w = (b - a) / 2 - 0.36; zb0 = a;
+    if (kind === 'a') {
+      // a white arch: glass in the half round, a bolted lintel, open leaves, a tan block wall behind with a lamp
+      const r = 1.62, mid = arch++ === 1, lin = 5.75, d = mid ? 0.32 : 0, half = (b - a) / 2, sh = new THREE.Shape();
+      sh.moveTo(-half, foot); sh.lineTo(-r, foot); sh.lineTo(-r, lin + 0.45); sh.absarc(0, lin + 0.45, r, Math.PI, 0, true); sh.lineTo(r, foot); sh.lineTo(half, foot); sh.lineTo(half, under); sh.lineTo(-half, under); sh.closePath();
+      kit.add(paint, slab(sh, 0.6, 20).rotateY(Math.PI / 2).translate(X - 0.05 + d, 0, m));
+      const ring = new THREE.Shape(); ring.absarc(0, 0, r + 0.17, 0, Math.PI, false); ring.absarc(0, 0, r - 0.02, Math.PI, 0, true); kit.add(paint, slab(ring, 0.68, 20).rotateY(Math.PI / 2).translate(X - 0.05 + d, lin + 0.45, m));
+      kit.add(glass, slab(new THREE.Shape().absarc(0, 0, r, 0, Math.PI, false), 0.05, 18).rotateY(Math.PI / 2).translate(X + 0.15 + d, lin + 0.45, m));
+      for (const u of [-0.8, 0, 0.8]) B(paint, X + 0.18 + d, lin + 0.45, m + u - 0.035, X + 0.3 + d, lin + 0.45 + Math.sqrt(r * r - u * u), m + u + 0.035);
+      B(iron, X + 0.05 + d, lin - 0.3, m - r, X + 0.42 + d, lin + 0.45, m + r); for (let u = -1.4; u < 1.5; u += 0.4) B(louvre, X + 0.42 + d, lin - 0.2, m + u, X + 0.45 + d, lin - 0.15, m + u + 0.05);
+      for (const s of [-1, 1]) { for (let k = 0; k < 9; k++) B(iron, X + 0.45 + d + k * 0.15, g + 0.1, m + s * (r - 0.06) - 0.015, X + 0.48 + d + k * 0.15, g + 2.6, m + s * (r - 0.06) + 0.015); for (const y of [0.15, 1.2, 2.5]) B(iron, X + 0.42 + d, g + y, m + s * (r - 0.06) - 0.03, X + 1.72 + d, g + y + 0.07, m + s * (r - 0.06) + 0.03); B(iron, X + 0.42 + d, g, m + s * (r - 0.06) - 0.04, X + 0.5 + d, g + 2.7, m + s * (r - 0.06) + 0.04); }
+      B(lightBlock, X - 4.2, foot, a, X - 4, under, b); B(inside, X - 4, under - 0.3, a, X, under - 0.1, b); B(iron, X - 1.8, lin - 0.6, m - 0.015, X - 1.77, under, m + 0.015); kit.add(globe, new THREE.ConeGeometry(0.28, 0.34, 10).translate(X - 1.78, lin - 0.7, m));
+      if (!mid) { const M = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)).setPosition(X + 0.55, 8.95, m); kit.box(navyMark, 0, 0.24, 0.03, 0.62, 0.2, 0.06, M); kit.box(navyMark, 0, -0.08, 0.03, 0.2, 0.6, 0.06, M); for (const s of [-1, 1]) { const t = new THREE.TorusGeometry(0.3, 0.05, 5, 8, Math.PI * 0.7); t.rotateZ(s > 0 ? -Math.PI * 0.3 : Math.PI * 0.6); t.translate(s * 0.6, 0.05, 0.03); kit.add(paint, t, M); } }
       continue;
     }
-    // brick strips by the piers, a pale band two thirds up, tall dark glass over a pale spandrel, a dark opening below
-    for (const s of [-1, 1]) B(brick, X - 0.4, foot, m + s * (bay / 2 - 0.33), X + 0.05, under, m + s * (bay / 2 - 0.98));
-    const h = under - g, w = bay / 2 - 0.98, band = g + h * 0.64;
-    B(pier, X - 0.4, band, m - bay / 2 + 0.3, X + 0.14, band + 0.42, m + bay / 2 - 0.3);
-    B(glass, X - 0.35, band + 0.42, m - w, X - 0.25, under, m + w); B(paint, X - 0.26, band + 0.42, m - 0.035, X - 0.18, under, m + 0.035);
-    B(glass, X - 0.35, g + 2.35, m - w, X - 0.25, band, m + w);
-    B(pier, X - 0.38, g + 2.05, m - w, X - 0.08, g + 2.35, m + w);
-    B(i % 2 ? inside : iron, X - 0.42, foot, m - w, X - 0.36, g + 2.05, m + w);
-    if (i % 2) for (let u = -w + 0.08; u < w; u += 0.14) B(iron, X - 0.2, g, m + u - 0.012, X - 0.176, g + 2, m + u + 0.012);
+    post(a, kind === 'w' || f > 0.3 ? 0.36 : 0.3);
+    B(brick, X - 0.4, 8.5, m - w - 0.1, X + 0.05, under - 0.22, m + w + 0.1); B(pier, X - 0.4, under - 0.22, m - w - 0.1, X + 0.14, under, m + w + 0.1);
+    B(pier, X - 0.4, 8.1, m - w - 0.1, X + 0.16, 8.5, m + w + 0.1);
+    if (kind === 'b') {
+      B(brick, X - 0.4, foot, m - w - 0.1, X + 0.05, 8.1, m + w + 0.1); for (const y of [5.3, 5.38, 3.95, 7.2]) if (y > g + 0.3) B(darkCourse, X, y, m - w, X + 0.065, y + 0.065, m + w);
+      continue;
+    }
+    // wide: two pairs of windows, each of two by three panes, over a moulded pale sill; grilles in a dark opening below; two louvres above
+    B(inside, X - 0.75, foot, m - w - 0.1, X - 0.68, 8.1, m + w + 0.1);
+    for (const s of [-1, 1]) { B(louvre, X + 0.04, 8.85, m + s * w * 0.5 - 0.45, X + 0.09, 9.2, m + s * w * 0.5 + 0.45); for (const y of [8.93, 9.05]) B(iron, X + 0.09, y, m + s * w * 0.5 - 0.42, X + 0.1, y + 0.04, m + s * w * 0.5 + 0.42); }
+    for (const [u, v] of [[-w, -0.25], [0.25, w]]) {
+      B(glass, X - 0.42, 6.3, m + u + 0.35, X - 0.36, 8.1, m + v - 0.35); for (const q of [u, v - 0.35]) B(pier, X - 0.5, 6.2, m + q, X - 0.05, 8.1, m + q + 0.35);
+      const l = v - u - 0.7; for (let k = 0; k <= 4; k++) B(paint, X - 0.36, 6.3, m + u + 0.35 + l * k / 4 - (k === 2 ? 0.05 : 0.025), X - 0.29, 8.1, m + u + 0.35 + l * k / 4 + (k === 2 ? 0.05 : 0.025)); for (const y of [6.32, 6.9, 7.48, 8.05]) B(paint, X - 0.36, y - 0.025, m + u + 0.35, X - 0.3, y + 0.025, m + v - 0.35);
+      const lo = Math.min(g + 0.15, 4.9); for (let q = u + 0.12; q < v; q += 0.14) B(iron, X - 0.3, lo, m + q, X - 0.275, 5.5, m + q + 0.024); for (const y of [lo, (lo + 5.5) / 2, 5.4]) B(iron, X - 0.32, y, m + u, X - 0.26, y + 0.06, m + v);
+    }
+    B(pier, X - 0.5, foot, m - 0.25, X + 0.02, 8.1, m + 0.25);
+    B(pier, X - 0.5, 5.5, m - w - 0.1, X + 0.1, 6.2, m + w + 0.1); B(pier, X - 0.5, 6.12, m - w - 0.1, X + 0.24, 6.3, m + w + 0.1); B(pier, X - 0.5, 5.5, m - w - 0.1, X + 0.18, 5.62, m + w + 0.1);
+    if (g < 3.6) B(stucco, X - 0.5, foot, m - w - 0.1, X + 0.03, g + 0.9, m + w + 0.1);
   }
-  B(pier, X - 0.5, ground(X, Z(bays)) - 0.6, Z(bays) - 0.33, X + 0.25, under, Z(bays) + 0.33);
   // the gallery: beams at each frame, ribbed deck, a deep fascia, posts, bars and rails, an eave tube; double frames at two joints
   const cut = O - X, za = Z(0), zb = Z(bays);
   const floorSh = new THREE.Shape(); floorSh.moveTo(X, -(za - cut)); floorSh.lineTo(O, -za); floorSh.lineTo(O, -zb); floorSh.lineTo(X, -(zb + cut)); floorSh.closePath();
@@ -267,15 +286,15 @@ export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.9
     B(paint, X - 0.38, floor, z - 0.08, X - 0.22, eave + 1.5, z + 0.08);
   }
   for (let q = za; q < zb; q += 0.62) B(paint, X, floor - 0.38, q, O - 0.1, floor - 0.3, q + 0.3);
-  // the north ramp's wall: ten bands of two-tone block over a plain base, a round-headed niche, the parapet of the flight
-  const n0 = za - 0.4, n1 = za - 19, low = ground(X + 3, za - 9) - 0.6;
-  B(pier, X - 0.5, low, n1, X + 0.12, low + 2.6, n0);
-  for (let k = 0; k < 20; k++) B(k % 2 ? darkBlock : lightBlock, X - 0.5, low + 2.6 + k * 0.27, n1, X + 0.05, low + 2.6 + (k + 1) * 0.27, n0);
-  const ng = ground(X + 3, za - 2), nd = new THREE.Shape(); nd.moveTo(-1.25, ng - 0.3); nd.lineTo(-1.25, ng + 2.6); nd.absarc(0, ng + 2.6, 1.25, Math.PI, 0, true); nd.lineTo(1.25, ng - 0.3); nd.closePath();
-  kit.add(pier, slab(nd, 0.12, 14).rotateY(Math.PI / 2).translate(X + 0.05, 0, za - 2.6));
-  const nd2 = new THREE.Shape(); nd2.moveTo(-0.95, ng); nd2.lineTo(-0.95, ng + 2.6); nd2.absarc(0, ng + 2.6, 0.95, Math.PI, 0, true); nd2.lineTo(0.95, ng); nd2.closePath();
-  kit.add(inside, slab(nd2, 0.06, 14).rotateY(Math.PI / 2).translate(X + 0.13, 0, za - 2.6));
-  const g2 = new THREE.BoxGeometry(0.3, 1.5, 15.5); g2.rotateX(0.2); g2.translate(X + 0.3, low + 7.4, za - 12); kit.add(pier, g2);
+  for (let i = 1; i < bays; i += 3) { kit.add(paint, new THREE.CylinderGeometry(0.2, 0.3, 0.16, 12).translate((X + O) / 2, under + 0.02, Z(i + 0.5))); kit.add(globe, new THREE.CylinderGeometry(0.24, 0.16, 0.12, 12).translate((X + O) / 2, under - 0.12, Z(i + 0.5))); }
+  // south of it the wall of the ramp up to the deck: bands of two-tone block, falling away south, over a plain base; a round-headed
+  // door by the brick; the ramp's own parapet above (14 March 2013; until 25 December 2026 it was drawn at the north end, in error)
+  const s0 = zb + 0.55, len = 21, low = ground(X + 2, s0 + 2), at = (z) => low + 6.6 - Math.max(0, z - s0 - 4.4) * 0.13;
+  for (let k = 0; k < 24; k++) { const y0 = low + 2 + k * 0.2, y1 = y0 + 0.2, z1 = Math.min(s0 + len, s0 + 4.4 + Math.max(0, (low + 6.6 - y1) / 0.13)); if (y1 <= low + 6.81) B(k % 2 ? darkBlock : lightBlock, X - 0.5, y0, s0, X + 0.05, y1, y1 > low + 6.6 ? s0 + 3.2 : z1); }
+  B(pier, X - 0.5, low - 0.8, s0, X + 0.16, low + 2, s0 + len);
+  { const r = new THREE.BoxGeometry(0.35, 1.5, len - 4.2); r.rotateX(Math.atan(0.13)); r.translate(X - 0.35, at(s0 + (len + 4.4) / 2) + 0.75, s0 + (len + 4.4) / 2); kit.add(pier, r); }
+  const nd = new THREE.Shape(); nd.moveTo(-1.5, low + 2); nd.absarc(0, low + 3.2, 1.5, Math.PI, 0, true); nd.lineTo(1.5, low + 2); nd.lineTo(1.2, low + 2); nd.lineTo(1.2, low + 3.2); nd.absarc(0, low + 3.2, 1.2, 0, Math.PI, false); nd.lineTo(-1.2, low + 2); nd.closePath();
+  kit.add(pier, slab(nd, 0.2, 14).rotateY(Math.PI / 2).translate(X + 0.03, 0, s0 + 1.9)); B(inside, X + 0.1, low, s0 + 1.45, X + 0.18, low + 2.45, s0 + 2.35); B(pier, X, low + 2.45, s0 + 1.3, X + 0.3, low + 2.62, s0 + 2.5);
   return kit.group('Techwood Drive front');
 }
 
@@ -321,4 +340,5 @@ export function festival(at, ground, h = 4.6) {
   return kit.group('Richards Festival');
 }
 export const globe = new THREE.MeshStandardMaterial({ color: 0xf4efe0, roughness: 0.3, emissive: 0xffe2b0, emissiveIntensity: 0.25 });
-const navy = new THREE.MeshStandardMaterial({ color: 0x14243a, roughness: 0.9 });
+const navyMark = new THREE.MeshStandardMaterial({ color: 0x35322f, roughness: 0.8 }), darkCourse = new THREE.MeshStandardMaterial({ color: 0x4a2f28, roughness: 0.95 });
+export const navy = new THREE.MeshStandardMaterial({ color: 0x14243a, roughness: 0.9 });

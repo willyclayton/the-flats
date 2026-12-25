@@ -21,7 +21,7 @@ for (const year of [2003,2023,2024,2026]) {
   // the north deck: its wing's far corner at the west, the end the county's photographs show at the east
   const xs = bowl.find(p=>p.name.startsWith('N2')).xyz.map(v=>v[0]);
   assert(Math.abs(Math.min(...xs)+81.6)<0.6,'N2 west '+Math.min(...xs));
-  assert(Math.abs(Math.max(...xs)-(year<2024 ? 41 : 9))<0.6,'N2 east '+Math.max(...xs));
+  assert(Math.abs(Math.max(...xs)-(year<2024 ? 41 : 19))<0.6,'N2 east '+Math.max(...xs));
   // (two rows of suites and the press box at the deck's front)
   assert.equal(season(year).filter(p=>p.part==='Press gallery').length,3);
 }

@@ -44,7 +44,8 @@ export function deckFrame(p,len,depth,top) {
   // frame: { cols: where the columns stand (fractions of the depth), rear: false, rail: false }
   const cols = F.cols || (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91]);
   const low = F.clear ?? 2.5;      // (nothing crosses below this: people and cars pass under)
-  for (let i=0; i<=bays; i++) {
+  // (own: true: the frame is drawn elsewhere, fronts.js; only the front's rail and the stair mouths here)
+  for (let i=0; i<=bays && !F.own; i++) {
     const x = (len-0.5)*(i/bays-0.5);
     // Web and flanges follow the sloping underside of the slab.
     const deep = start > 9 ? 1.6 : 1;   // (a high deck's rakers are deeper)
@@ -66,12 +67,12 @@ export function deckFrame(p,len,depth,top) {
       }
     }
   }
-  for (const f of (F.cols || [0.37,0.91]))
+  for (const f of F.own ? [] : (F.cols || [0.37,0.91]))
     box(0,start+rise*f-1.7,depth*f,len,0.68,0.38,steel);
   // Rear stringers and bracing in the outer column line.
   const rearAt = cols.at(-1), rear = depth*rearAt, span = (len-0.5)/bays;
   const height = start+rise*rearAt-1.7;
-  for (let y=height-5.8; y>(F.clear ? low : 1) && F.rear!==false; y-=5.8) {
+  for (let y=height-5.8; y>(F.clear ? low : 1) && F.rear!==false && !F.own; y-=5.8) {
     box(0,y,rear,len,0.37,0.29,steel);
     for (let i=0;i<bays;i++) {
       if (i%3===1) continue;
@@ -238,7 +239,7 @@ export function missionCrown(w) {
 // South board and flanking panels, proportions from the 2012 Senior Day photograph.
 export function southBoard() {
   const {box,mesh} = assembly('South video board');
-  box(0,0,0,28,17,1.5,0x101e32);
+  box(0,-1.65,0,28,14.5,1.5,0x101e32);      // (17 to 31.5 m above the field: the same camera)
   box(0,0,0.81,18.29,12.19,0.22,0x1c334a);      // (60 by 40 ft)
   for (const sign of [-1,1]) {
     // (the lit wings 14.5 m long, 23.8 to 27.2 m above the field, and small panels between them and the screen:
