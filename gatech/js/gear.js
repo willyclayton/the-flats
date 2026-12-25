@@ -37,17 +37,17 @@ const LEG = curve([[-0.3, 0.335, 0.4], [0, 0.345, 0.41], [0.3, 0.338, 0.402], [0
 const armR = (s, f, o, b) => ARM(s, 0) * (1 - b) + ARM(s, 1) * b + 0.02 * bell(s, 0.5, 0.17) * f - 0.012 * bell(s, 0.5, 0.2) * f * f * 0 + 0.012 * bell(s, 0.98, 0.16) * o + 0.012 * bell(s, 0.86, 0.09) * max(0, -f) - 0.02 * bell(s, 1.6, 0.2) * f * f;
 const legR = (s, f, o, b) => LEG(s, 0) * (1 - b) + LEG(s, 1) * b + 0.03 * bell(s, 0.55, 0.35) * max(0, f) + 0.02 * bell(s, 0.75, 0.3) * max(0, o) + 0.022 * bell(s, 1.13, 0.12) * max(0, f * 0.6 - o * 0.8) + 0.02 * bell(s, 0.6, 0.35) * max(0, -f) + 0.05 * bell(s, 1.84, 0.23) * max(0, -f) + 0.014 * bell(s, 1.75, 0.2) * max(0, -o) - 0.03 * bell(s, 1.9, 0.35) * max(0, f) + 0.016 * bell(s, 1.42, 0.09) * max(0, f);
 // the trunk, by height: half its width, its depth before and behind, and its middle
-const BARE = curve([[0.5, 0.53, 0.38, 0.34, 0.02], [0.64, 0.56, 0.41, 0.36, 0], [0.85, 0.555, 0.41, 0.365, -0.01], [1.2, 0.625, 0.46, 0.42, -0.03], [1.55, 0.7, 0.5, 0.45, -0.03], [1.82, 0.7, 0.42, 0.44, -0.02], [2.02, 0.5, 0.28, 0.37, -0.01], [2.16, 0.29, 0.21, 0.27, 0.02], [2.26, 0.23, 0.2, 0.23, 0.05]]);
+const BARE = curve([[0.5, 0.53, 0.38, 0.34, 0.02], [0.64, 0.56, 0.41, 0.36, 0], [0.85, 0.555, 0.41, 0.365, -0.01], [1.2, 0.625, 0.46, 0.42, -0.03], [1.55, 0.7, 0.5, 0.45, -0.03], [1.82, 0.7, 0.42, 0.44, -0.02], [2.02, 0.5, 0.28, 0.37, -0.01], [2.15, 0.3, 0.215, 0.27, 0.02], [2.25, 0.245, 0.205, 0.24, 0.05], [2.36, 0.235, 0.2, 0.235, 0.06]]);
 const PADDED = curve([[0.5, 0.54, 0.39, 0.35, 0.02], [0.6, 0.565, 0.42, 0.38, 0.01], [0.7, 0.605, 0.46, 0.415, 0], [1.05, 0.63, 0.49, 0.45, -0.02], [1.4, 0.74, 0.565, 0.53, -0.03], [1.68, 0.85, 0.61, 0.6, -0.03], [1.94, 0.88, 0.58, 0.62, -0.02], [2.1, 0.83, 0.5, 0.58, -0.01], [2.21, 0.66, 0.42, 0.5, 0.01], [2.3, 0.42, 0.33, 0.41, 0.03], [2.38, 0.31, 0.29, 0.33, 0.05]]);
 // a man's measures: k the cut of what he wears (see CUTS), b how heavy
 function form(k, b) {
-  const pd = k.pads, tr = (y, i) => mix(BARE(y, i), PADDED(y, i), pd), belly = (y) => b * (0.17 * bell(y, 0.86, 0.36) + 0.05), wide = (y) => b * (0.13 * bell(y, 0.7, 0.45) + 0.045);
+  const pd = k.pads, tr = (y, i) => mix(BARE(y, i), PADDED(y, i), pd * mix(1, ss(0.35, 0.85, pd), ss(1.95, 2.15, y))), belly = (y) => b * (0.17 * bell(y, 0.86, 0.36) + 0.05), wide = (y) => b * (0.13 * bell(y, 0.7, 0.45) + 0.045);
   const torso = (x, y, z) => { const rx = (tr(y, 0) + wide(y)) * k.bulk + k.loose * 0.6, dz = z - tr(y, 3), rz = (dz > 0 ? tr(y, 1) + belly(y) : tr(y, 2) + b * 0.08) * k.bulk + k.loose * 0.6, q = pow(pow(abs(x) / rx, 2.35) + pow(abs(dz) / rz, 2.35), 1 / 2.35); return (q - 1) * min(rx, rz) * 0.85; };
   const c = [mix(0.655, 0.8, pd) + 0.05 * b, mix(1.85, 1.985, pd), mix(0.055, 0.03, pd)], r = [mix(0.2, 0.285, pd) + 0.02 * b, mix(0.21, 0.2, pd) + 0.02 * b, mix(0.215, 0.38, pd) + 0.02 * b];
   const cap = (x, y, z) => { const q = hypot((abs(x) - c[0]) / r[0], (y - c[1] + mix(0.42, 0.26, pd) * (abs(x) - c[0])) / r[1], (z - c[2]) / r[2]); return (q - 1) * min(...r) * 0.8; };
   const limb = (x, y, z, A, B, u, l, s0, rad) => { const px = x - A[0], py = y - A[1], pz = z - A[2], t = max(-0.2, min(l, px * u[0] + py * u[1] + pz * u[2])), ox = px - u[0] * t, oy = py - u[1] * t, oz = pz - u[2] * t, len = hypot(ox, oy, oz); return len - rad(s0 + t, len > 1e-4 ? oz / len : 0, len > 1e-4 ? ox / len : 0); };
   // (a sleeve hangs clear of the arm, more at its end)
-  const ease = (s) => k.ease * (0.35 + 0.65 * ss(0.25, k.sleeve, s)) + 0.045 * pd * bell(s, 0.2, 0.25), arm = (x, y, z) => min(limb(abs(x), y, z, SH, EL, U1, L1, 0, (s, f, o) => armR(s, f, o, b) * k.bulk + ease(s)), limb(abs(x), y, z, EL, WR, U2, L2, L1, (s, f, o) => armR(s, f, o, b) * k.bulk + ease(s)));
+  const ease = (s) => k.ease * (0.35 + 0.65 * ss(0.25, k.sleeve, s)) * (1 - 0.8 * ss(1.3, 1.5, s)) + 0.045 * pd * bell(s, 0.2, 0.25), arm = (x, y, z) => min(limb(abs(x), y, z, SH, EL, U1, L1, 0, (s, f, o) => armR(s, f, o, b) * k.bulk + ease(s)), limb(abs(x), y, z, EL, WR, U2, L2, L1, (s, f, o) => armR(s, f, o, b) * k.bulk + ease(s)));
   const top = (x, y, z) => smin(smin(torso(x, y, z), cap(x, y, z), 0.16), arm(x, y, z), mix(0.12, 0.09, pd));
   // the trousers: their own ease, and the pads in them (k.thigh, k.knee: how far they stand out)
   const pad = (s, f, o) => k.thigh * ss(-0.03, 0.035, f * 0.88 + o * 0.38 - 0.6) * ss(0.3, 0.345, s) * ss(1.03, 0.985, s) + k.knee * ss(0.4, 0.62, f) * ss(1.19, 1.27, s) * ss(1.63, 1.55, s);
@@ -137,15 +137,15 @@ const FINE = [{ torso: [40, 28], sleeve: [26, 12], arm: [16, 16], hip: [36, 9], 
 function clothed(M, k, lod) {
   const F = [form(k, 0), form(k, 1)], D = FINE[lod], hem = k.sleeve, all = (p) => min(F[0].top(...p), F[0].low(...p)), ao = (p, n) => { const e = 0.16, d = all([p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e]) / e; return 0.35 + 0.65 * sat(d); };
   // the jersey, from inside the trousers up to the collar and over its edge
-  const y0 = k.out ? 0.3 : 0.575, y1 = k.pads > 0.5 ? 2.35 : 2.22, V = D.torso[1];
+  const y0 = k.out ? 0.3 : 0.575, y1 = k.pads > 0.5 ? 2.35 : 2.29, V = D.torso[1];
   M.sheet(D.torso[0], V, (u, v, b) => {
     const a = u * TAU, last = v > 1 - 0.5 / V, y = last ? y1 - 0.05 : mix(y0, y1, pow(min(1, v * V / (V - 1)), 0.86)), o = [0, y, mix(-0.01, 0.035, ss(1.6, 2.2, y))], d = [sin(a), 0, cos(a)];
     let r = cast(F[b].top, o, d, 1.3);
-    if (y < 0.85) { const t = ss(0.85, 0.7, y), l = cast(F[b].low, [0, k.out ? max(0.2, y) : min(y, 0.57), 0], d, 1); r = mix(r, max(r, k.out ? l + 0.03 : l + 0.012 + 0.055 * bell(y, 0.665, 0.07)), t); if (v === 0) r = k.out ? r - 0.02 : l - 0.05; }
+    if (y < 0.85) { const t = ss(0.85, 0.7, y), l = cast(F[b].low, [0, k.out ? max(0.2, y) : min(y, 0.57), 0], d, 1); r = mix(r, max(r, k.out ? l + 0.045 : l + 0.012 + 0.055 * bell(y, 0.665, 0.07)), t); if (v === 0) r = k.out ? r - 0.02 : l - 0.05; }
     const x = abs(d[0] * r); if (x > 0.8 + 0.05 * b) r *= (0.8 + 0.05 * b) / x; if (last) r *= 0.9;
     // (the collar dips before; it blouses over the belt)
     const dip = -(k.vee + 0.16 * ss(0.5, 1, k.pads)) * ss(2.0, y1, y) * pow(max(0, cos(a)), 3) - 0.05 * ss(0.5, 1, k.pads) * ss(2.1, y1, y) * abs(sin(a)) + (k.out ? 0 : 0.022 * sin(3 * a + 1) * ss(0.66, 0.6, y)); return [d[0] * r, y + dip, o[2] + d[2] * r - dip * 0.25];
-  }, { reg: R.JERSEY, wrap: true, of: F[0].top, w: wTop, ao, uv: (u, v, p) => [(u - 0.5) * 4.4, p[1]] });
+  }, { reg: R.JERSEY, wrap: true, of: F[0].top, w: wTop, ao, uv: (u, v, p) => [(u - 0.5) * 3.8, p[1]] });
   for (const m of [1, -1]) {
     // the sleeve, over the pad's cap and down the arm; its end turned in
     const SV = D.sleeve[1], s0 = -0.12;
@@ -154,7 +154,7 @@ function clothed(M, k, lod) {
       let r = cast(F[b].top, A.p, d, 0.52); if (s > 0.12) r = mix(r, F[b].armRad(s, cos(a), sin(a)) + F[b].ease(s), ss(0.12, 0.36, s)); if (last) r -= 0.03; if (v === 0) r -= 0.035; else r += 0.004; return A.p.map((x, i) => x + d[i] * r);
     }), { reg: R.SLEEVE, wrap: true, of: F[0].top, w: (p, v) => wArm(mix(s0, hem, v))(p), ao: (p, n, u, v) => ao(p, n) * (v > 0.99 ? 0.5 : 1), uv: (u, v) => [u * 1.5, v > 1 - 0.5 / SV ? hem + 0.02 : mix(s0, hem, min(1, v * SV / (SV - 1)))] });
     // the arm in it
-    if (hem < 1.55) M.sheet(D.arm[0], D.arm[1], flip(m, (u, v, b) => { const s = mix(max(0.15, hem - 0.22), L1 + L2 + 0.02, v), A = armAt(s), a = u * TAU, r = F[b].armRad(s, cos(a), sin(a)); return A.p.map((x, i) => x + (A.n[i] * cos(a) + A.h[i] * sin(a)) * r); }), { reg: R.ARM, wrap: true, w: (p, v) => wArm(mix(max(0.15, hem - 0.22), L1 + L2 + 0.02, v))(p), ao: (p, n, u, v) => { const s = mix(max(0.15, hem - 0.22), L1 + L2, v); return 0.3 + 0.7 * ss(hem - 0.06, hem + 0.16, s); }, uv: (u, v) => [u * 1.1, mix(max(0.15, hem - 0.22), L1 + L2 + 0.02, v)], nrm: (n, u, v, p) => { const A = armAt(mix(max(0.15, hem - 0.22), L1 + L2 + 0.02, v)), o = [abs(p[0]) - A.p[0], p[1] - A.p[1], p[2] - A.p[2]]; return dot([n[0] * m, n[1], n[2]], o) < 0 ? n.map((x) => -x) : n; } });
+    if (hem < 1.55) M.sheet(D.arm[0], D.arm[1], flip(m, (u, v, b) => { const s = mix(max(0.15, hem - 0.1), L1 + L2 + 0.02, v), A = armAt(s), a = u * TAU, r = F[b].armRad(s, cos(a), sin(a)); return A.p.map((x, i) => x + (A.n[i] * cos(a) + A.h[i] * sin(a)) * r); }), { reg: R.ARM, wrap: true, w: (p, v) => wArm(mix(max(0.15, hem - 0.1), L1 + L2 + 0.02, v))(p), ao: (p, n, u, v) => { const s = mix(max(0.15, hem - 0.1), L1 + L2, v); return 0.3 + 0.7 * ss(hem - 0.06, hem + 0.16, s); }, uv: (u, v) => [u * 1.1, mix(max(0.15, hem - 0.1), L1 + L2 + 0.02, v)], nrm: (n, u, v, p) => { const A = armAt(mix(max(0.15, hem - 0.1), L1 + L2 + 0.02, v)), o = [abs(p[0]) - A.p[0], p[1] - A.p[1], p[2] - A.p[2]]; return dot([n[0] * m, n[1], n[2]], o) < 0 ? n.map((x) => -x) : n; } });
     // the trousers' leg
     const h = k.hem, LV = D.leg[1];
     M.sheet(D.leg[0], LV, flip(m, (u, v, b) => {
@@ -192,17 +192,17 @@ const HC = [0, 2.7, 0.13];
 // photographs of each time here show: 'leather' (to 1946, 1921 and 1923 prints), 'plain' and its sisters (hard shell, a low ridge along the
 // crown, 1949-66), 'cage' (1967 on: fuller behind, jaw pieces), and 'late' (after 2010: the general look of the day, no maker's)
 function shell(kind) {
-  const L = kind === 'leather', late = kind === 'late', rx = L ? 0.372 : late ? 0.425 : 0.412, up = L ? 0.4 : 0.452, fz = L ? 0.45 : 0.49, bz = L ? 0.38 : late ? 0.46 : 0.44;
+  const L = kind === 'leather', late = kind === 'late', rx = L ? 0.364 : late ? 0.425 : 0.412, up = L ? 0.4 : 0.452, fz = L ? 0.45 : 0.49, bz = L ? 0.38 : late ? 0.46 : 0.44;
   const at = (f, e, out = 0) => {
     const ce = cos(e), se = sin(e), x = sin(f) * ce, z = cos(f) * ce, down = max(0, -se), n = 2.25, rz = z > 0 ? fz : bz, q = pow(pow(abs(x) / rx, n) + pow(abs(se) / (se > 0 ? up : 0.62), n) + pow(abs(z) / rz, n), -1 / n); let r = q;
     // (in towards the jaw below; the nape tucked in)
-    const s = 1 - 0.16 * down * (z < 0 ? 1.5 : 1); let px = x * r * s, py = se * r, pz = z * r * s;
+    const s = 1 - (L ? 0.3 : 0.16) * down * (z < 0 ? 1.5 : 1); let px = x * r * s, py = se * r, pz = z * r * s;
     let k = out; if (!L && se > 0) k += kind === 'late' ? 0.014 * ss(0.075, 0.1, abs(px)) * ss(0.22, 0.17, abs(px)) * ss(0.0, 0.2, se) : kind === 'cage' ? 0.006 * ss(0.12, 0.05, abs(px)) : 0.012 * ss(0.075, 0.03, abs(px));
     if (late && z < -0.2) k += 0.016 * ss(0.25, 0.05, abs(se + 0.1));
     const l = hypot(px, py, pz); return [HC[0] + px * (1 + k / l), HC[1] + py * (1 + k / l), HC[2] + pz * (1 + k / l)];
   };
   // its lower edge: the brow, down before the ear, the jaw or the ear flap, the nape
-  const brow = L ? 0.38 : 0.36, jaw = L ? -0.8 : -0.86, nape = L ? -0.62 : -0.66, f1 = L ? 0.9 : 0.78, f2 = L ? 1.32 : 1.08;
+  const brow = L ? 0.38 : 0.36, jaw = L ? -0.7 : -0.86, nape = L ? -0.62 : -0.66, f1 = L ? 0.9 : 0.78, f2 = L ? 1.32 : 1.08;
   const edge = (f) => { f = abs(f); const a = ss(f1, f2, f), b = ss(1.75, 2.5, f); return mix(mix(brow + 0.05 * f, jaw, a), nape, b) + (L ? 0 : 0.05 * bell(f, f2 + 0.05, 0.12)); };
   // points of the edge, evenly spaced along it
   const N = 400, len = [0], pt = (i) => { const f = -PI + TAU * i / N; return at(f, edge(f)); }; for (let i = 1; i <= N; i++) len.push(len[i - 1] + dist(pt(i), pt(i - 1)));
