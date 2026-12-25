@@ -152,6 +152,13 @@ export function work(plays, at, set) {
   // round a huddle, not through it (his own he goes into)
   const rings = set.huddle && nx.play.form !== 'off' ? [0, 1].map((k) => [...there([0, k ? 5.6 : -7.6, 0]), k]) : [];
   const round2 = (m, gx, gy) => { for (const [cx, cy, , , k] of rings) { if (m.to.side === k) continue; const dx = gx - m.x, dy = gy - m.y, l = hyp(dx, dy); if (l < 0.6) continue; const u = ((cx - m.x) * dx + (cy - m.y) * dy) / l; if (u < 0 || u > l) continue; const off = (dx * (cy - m.y) - dy * (cx - m.x)) / l; if (Math.abs(off) > 2.9 || hyp(gx - cx, gy - cy) < 2.7) continue; const q = off > 0 ? 1 : -1; return [cx + dy / l * q * 3.2, cy - dx / l * q * 3.2]; } return [gx, gy]; };
+  // a ball on the grass: the two nearest of each side go down for it, the rest close round
+  const scrum = (m, c, t) => {
+    const got = hold.find((b) => b.to && b.t > t - 0.7 && hold.some((q) => q.how === 'loose' && q.t < b.t && q.t < t && q.t + q.over >= b.t - 0.4)); if (!got || flight(t)?.how === 'pass') return false; const O = by(got.to), d = hyp(c.x - m.x, c.y - m.y); if (t > got.t && !LOW.has(O.st) && O.st !== 'scoop') return false;
+    if (d > 7 || men.filter((o) => o.side === m.side && o !== O && !o.way && !low(o) && !o.blk && hyp(c.x - o.x, c.y - o.y) < d).length > 1) return false;
+    if (d < 1.9 && t > got.t - 0.1 + rnd(m.i) * 0.3 && hyp(m.vx, m.vy) > 1) { const a = Math.atan2(c.x - m.x, c.y - m.y); m.face1 = a; set2(m, 'dive', t); m.down = { t, up: Math.min(whistle + 0.5 + rnd(m.i + 8) * 0.8, t + 1.6) }; return true; }
+    go(m, c.x + (m.x - c.x) / (d || 1) * 0.8, c.y + (m.y - c.y) / (d || 1) * 0.8, m.fast, Math.atan2(c.x - m.x, c.y - m.y), false); m.sharp = true; return true;
+  };
   const low = (m) => LOW.has(m.st);
   const last = (tt) => { const O = owner(tt); if (O) return [O.x, O.y]; const l = hold.findLast((b) => b.air && b.t <= tt); return l ? l.air : [0, 0]; };
   // free of whom he blocks or is blocked by
@@ -234,19 +241,20 @@ export function work(plays, at, set) {
       const l = 0.25, dx = c.x - d.x - d.vx * l, dy = c.y - d.y - d.vy * l, q = hyp(dx, dy) || 1, k = scr ? 1.25 : 1.0, D1 = hyp(d.x - m.x, d.y - m.y); let gx = d.x + d.vx * l + dx / q * k, gy = d.y + d.vy * l + dy / q * k; if (scr) { gy = Math.min(gy, m.y0 - 0.3); }
       go(m, gx, gy, scr ? 3.4 : m.fast * 0.92, scr || D1 < 3 ? Math.atan2(d.x - m.x, d.y - m.y) : null, scr); m.sharp = true;
       if (D1 < 1.35 && !d.blk && !(d.cool > t) && !d.way) { const p = { b: m, d, t0: t, push: 0.7 + rnd(m.i + s0(t)) * 0.6, shed: t + (scr ? Math.max(passAt - t + 0.15, 1.2) + rnd(d.i) * 0.8 : 1.3 + rnd(d.i + 5) * 1.8) }; d.blk = p; m.on = d; blocks.push(p); held.push(p); }
-    } else { const w = (m.j - 5) * 0.9, v = hyp(c.vx, c.vy), q = v < 2 ? [0, 0] : [c.vx / v, c.vy / v]; if (c.spot || LOW.has(c.st) || pile) { round(m, c, 2.5, m.fast * 0.8); return; } go(m, c.x + q[0] * 3 + q[1] * w, c.y + q[1] * 3 - q[0] * w, Math.min(m.fast * 0.9, v + 2.5), null); }
+    } else { const w = (m.j - 5) * 0.9, v = hyp(c.vx, c.vy), q = v < 2 ? [0, 0] : [c.vx / v, c.vy / v]; if (c.spot || LOW.has(c.st) || pile) { if (!pile && scrum(m, c, t)) return; round(m, c, 2.5, m.fast * 0.8); return; } go(m, c.x + q[0] * 3 + q[1] * w, c.y + q[1] * 3 - q[0] * w, Math.min(m.fast * 0.9, v + 2.5), null); }
   }
   function s0(t) { return Math.floor(t * 7); }
   function chase(m, t, c, O) {
     const run1 = play.kind === 'run', sees = t > (play.read ?? (run1 ? 0.55 : 2.0)) + rnd(m.i + 9) * 0.35; set2(m, 'ready', t);
     const cover = !sees && !c.spot && drops && (m.part === 'CB' || m.part === 'DB') && men.filter((o) => o.side === 0 && o.way && o !== O).sort((a, b) => hyp(a.x - m.x, a.y - m.y) - hyp(b.x - m.x, b.y - m.y))[0];
     if (cover) { const deep = m.part === 'DB', soft = clamp(1 - (cover.y - m.y + 9) / 9, 0, 1); shadow(m, cover, cover.x > 0 ? -0.8 : 0.8, deep ? 4 : 1.6 - 2 * (1 - soft), hyp(m.vx, m.vy) > 5.4 || cover.y > m.y - 1.5 ? null : Math.PI); return; }
+    if (c.spot && scrum(m, c, t)) return;
     if (c.spot) {
       // (a ball in the air: his own man, close; a ball loose: round it, not all on it)
       const f = flight(t), man = f?.how === 'pass' && m.part !== 'DL' && men.filter((o) => o.side === 0 && o.way && !o.passer).sort((a, b) => hyp(a.x - m.x, a.y - m.y) - hyp(b.x - m.x, b.y - m.y))[0];
       if (man && hyp(man.x - m.x, man.y - m.y) < 8) shadow(m, man, man.x > m.x ? -0.9 : 0.9, -0.5, null); else round(m, c, f?.how === 'pass' ? 2 : 1.4, m.part === 'DL' && drops ? 3 : m.fast * (sees ? 1 : 0.7)); return;
     }
-    if (O && (low(O) || pile)) { round(m, c, 2.3, m.fast * 0.7); return; }
+    if (O && (low(O) || pile)) { if (!pile && scrum(m, c, t)) return; round(m, c, 2.3, m.fast * 0.7); return; }
     // where he will be when he can be there
     let l = 0; for (let i = 0; i < 3; i++) { ahead(c, t + l); l = Math.min(2.2, hyp(o2[0] - m.x, o2[1] - m.y) / m.fast); } ahead(c, t + l * 0.9);
     const d = hyp(c.x - m.x, c.y - m.y), passing = drops && t < passAt + 0.1 && c.passer; go(m, o2[0], o2[1], m.fast * (sees || m.part === 'DL' ? 1 : 0.4), !sees && m.part !== 'DL' ? Math.PI : null, false); m.sharp = d < 4;
