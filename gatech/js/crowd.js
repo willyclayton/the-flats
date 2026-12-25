@@ -18,8 +18,8 @@ const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // Sixteen coats, shirts and dresses, as many of each as there were (tones by eye):
 const TOPS = [
   // gold, white and navy above all, with whatever else was in the wardrobe (cm_4ccc 2008, cm_0584 2007, cm_35f7 2018, cm_d6dc 2025)
-  [2003, ['#c9a660', '#d9c698', '#bfa470', '#e3d6b2', '#3a4460', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1a2238', '#20283c', '#151c2e', '#26272c', '#85888e', '#8e9aa2', '#6b4a46']],
-  [1985, ['#c8a254', '#bf9d66', '#dcc79a', '#e2e0d8', '#e6e4dc', '#d8d6ce', '#dcd6c2', '#cdd6de', '#1f2a46', '#283553', '#1a2338', '#8c9096', '#6f87a2', '#94453e', '#4f6152', '#2b2a2c']],
+  [2003, ['#c9a24e', '#d6bf86', '#b8985a', '#3f5688', '#34426a', '#dfe1e4', '#cfd3dc', '#e6e6e6', '#b9c6dc', '#1a2544', '#22305a', '#151c2e', '#26272c', '#868b98', '#7f96bc', '#8a3c3a']],
+  [1985, ['#c8a24c', '#bf9a58', '#d6bf86', '#dfe0e2', '#e4e4e4', '#d2d5dc', '#c9b8a0', '#b9c8de', '#1f2a46', '#283553', '#1a2338', '#8c9096', '#6f87a2', '#94453e', '#4f6152', '#2b2a2c']],
   [1968, ['#c6a25a', '#d0b888', '#ae8f58', '#e0dcce', '#e4e0d4', '#d6d2c4', '#dcd8cc', '#b8c6d2', '#8c6f54', '#5e4a3a', '#2a3346', '#23272f', '#8e4a3e', '#5d6e58', '#768ba4', '#7d7a74']],
   // light shirts and coats, dark suits among them (AJC negatives 14020 and 14085, 1962; Lane Brothers 1858, 1947)
   [1946, ['#dedbd0', '#e4e1d6', '#d6d2c4', '#dcd8ca', '#cfcaba', '#c0ccd6', '#d8c9a0', '#2c3038', '#383c44', '#22283a', '#54432f', '#5e6068', '#8a7c66', '#74695a', '#8a3a34', '#4c5a50']],
