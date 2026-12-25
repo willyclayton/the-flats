@@ -48,7 +48,7 @@ const BLOCKS = {
   // Georgia, in red: the south-east corner, the south end of the west deck, and scattered over the rest (cm_3254, cm_0584)
   2007: [[60, 50, 128, 110, 14, 60, '#8e333e', 0.72], [195, 60, 262, 130, -2, 60, '#8e333e', 0.6], [120, 88, 195, 130, -2, 30, '#8e333e', 0.3], [60, -130, 320, 160, -2, 60, '#8e333e', 0.07]],
   // Clemson, in orange, 22 September: the north deck, most of all its east end, and the east stand; the lower north stand in white and gold (cm_35f7)
-  2018: [[176, -140, 240, -62, 14, 60, '#b0644a', 0.52], [120, -140, 176, -62, 14, 60, '#b0644a', 0.3], [200, -100, 262, 110, -2, 14, '#b0644a', 0.24], [168, -100, 186, -50, -2, 11, '#e9e7e0', 0.85], [60, -130, 320, 160, -2, 60, '#b0644a', 0.08]],
+  2018: [[176, -140, 240, -62, 14, 60, '#bb5a42', 0.52], [120, -140, 176, -62, 14, 60, '#bb5a42', 0.3], [200, -100, 262, 110, -2, 14, '#bb5a42', 0.24], [168, -100, 186, -50, -2, 11, '#e9e7e0', 0.85], [60, -130, 320, 160, -2, 60, '#bb5a42', 0.08]],
   // the white-out of 24 October (evidence/grant-field/game-day.md)
   2015: [[60, -140, 320, 160, -2, 60, '#e6e4de', 0.62]],
   // Virginia Tech, in maroon, round the south-east corner from where the picture was taken (cm_d6dc)
