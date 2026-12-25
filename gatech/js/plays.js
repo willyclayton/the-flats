@@ -243,7 +243,7 @@ export function* working(plays, at, set) {
     move(t);
     if (t > whistle + 1 && men.every((m) => m.home)) { if (!arrived) { arrived = t; tEnd = t + 1.25; } }
     for (const m of men) { m.X.push(m.x); m.Y.push(m.y); m.H.push(m.h); }
-    if (s % 20 === 0) yield;
+    if (s % 8 === 0) yield;
   }
 
   function block1(m, t, c) {
@@ -416,7 +416,7 @@ function* apart(men, n, T0, whistle, pile, star, blocks, pl) {
         const fix = (m, q) => q || (m === star && f <= fw) ? 0 : m.way && f <= fw ? 0.25 : 1, wa = fix(a, la), wb = fix(b, lb), sum = wa + wb; if (!sum) continue; const k = (need - d) / d * 1.15 / sum * edge[f]; any = true;
         DX[i] ??= new Float32Array(n + 1); DY[i] ??= new Float32Array(n + 1); DX[j] ??= new Float32Array(n + 1); DY[j] ??= new Float32Array(n + 1); DX[i][f] -= dx * k * wa; DY[i][f] -= dy * k * wa; DX[j][f] += dx * k * wb; DY[j][f] += dy * k * wb;
       }
-      if (j === L - 1 && i % 8 === 7) yield;
+      if (j === L - 1 && i % 3 === 2) yield;
     }
     if (!any) break; for (let i = 0; i < L; i++) if (DX[i]) { const x = smooth(DX[i], 3.6), y = smooth(DY[i], 3.6), m = men[i], lo = low[i]; for (let f = 1; f < n; f++) if (!lo[f]) { m.X[f] += clamp(x[f], -0.4, 0.4) * edge[f]; m.Y[f] += clamp(y[f], -0.4, 0.4) * edge[f]; } else if (!lo[f - 1]) { /* (he goes down where he then is) */ const ox = x[f] * edge[f], oy = y[f] * edge[f]; let g = f; while (g < n && lo[g]) { m.X[g] += ox; m.Y[g] += oy; g++; } for (let h = g; h < Math.min(n, g + 18); h++) { const w = 1 - ss((h - g) / 18); m.X[h] += (ox - x[h]) * w * edge[h]; m.Y[h] += (oy - y[h]) * w * edge[h]; } f = g - 1; } yield; }
   }
