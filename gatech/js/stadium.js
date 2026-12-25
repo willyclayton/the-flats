@@ -13,6 +13,7 @@ import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scor
 import { northFront, northRain, frontName, southWall, pavementFence } from './northAvenue.js';
 import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard } from './early.js';
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
+import * as mid from './midcentury.js';
 import { LOOK, LOOKS } from './crowd.js';
 import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -855,7 +856,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // (the line's two ends: a stand's line has a point at every measured aisle and mouth)
       const L0 = line[0], L1 = line[line.length-1];
       const q = { ...along(S,0), x: (L0[0]+L1[0])/2, z: (L0[1]+L1[1])/2 };
-      const gallery = (p.open ? openGallery : p.style === 'slung' ? slungBox : p.style === 'band' ? floorBand : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
+      const gallery = (p.make ? mid[p.make] : p.open ? openGallery : p.style === 'slung' ? slungBox : p.style === 'band' ? floorBand : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
       gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
       gallery.rotation.y = Math.atan2(q.nx,q.nz);
       // (the words on the box's lower band, read on the photographs of 1989 and 2007; whether they were there before is not known)
@@ -889,6 +890,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const o = p.kind === 'hut' ? pressHut(p.len, p.h, p.w, p.paint === 'white' ? 0xe6e2d6 : undefined) : scoreboard(p.style, p.w, p.h, p.up);
       o.position.set(x, (p.y0 ?? S.top) + p.up, z);
       o.rotation.y = p.kind === 'hut' ? (x < centre[0] ? Math.PI / 2 : -Math.PI / 2) : p.north ? 0 : Math.PI;
+      hold(o, p);
+    } else if (p.kind === 'mid') {
+      // (the outside of 1939-85: midcentury.js; a board stands at `at`, facing the field)
+      const o = mid[p.make]({ p, ox, oz, ground: (x, z) => groundAt(x - ox, z - oz), S: stands[p.on], ring: p.inner && trackRing(p, -0.12, 3) });
+      if (p.at && p.up !== undefined) { o.position.x = p.at[0] - ox; o.position.z = p.at[1] - oz; o.rotation.y = p.north ? 0 : Math.PI; }
       hold(o, p);
     } else if (p.kind === 'techwood') {
       hold(techwoodFront(ox, oz, groundAt, p.look), p);

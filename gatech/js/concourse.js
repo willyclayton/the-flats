@@ -86,9 +86,9 @@ export function streetArcade(pts, c, ground, top, o) {
       relief(kit, f, m, top - 0.62, D);
     }
     // (the curve's stand is lower than its street wall where the wall cuts its rows short: closed behind, over the passage)
+    // (white toward the seats, a pilaster at each bay: photographs of 1976 and 1983)
+    if (o.lawn) { kit.add(stucco, seat(new THREE.BoxGeometry(L, top - crown + 2, 0.12).translate(m, (top + crown - 2) / 2, -0.36), f)); kit.add(stucco, seat(new THREE.BoxGeometry(0.4, top - crown + 2, 0.2).translate(0, (top + crown - 2) / 2, -0.5), f)); }
     if (o.lawn) kit.add(inside, seat(new THREE.BoxGeometry(L, top - crown + 2, 0.1).translate(m, (top + crown - 2) / 2, -0.06), f));
-    // (its face to the field is plaster: 1926)
-    if (o.rail) kit.add(stucco, seat(new THREE.BoxGeometry(L, top - crown + 1.9, 0.08).translate(m, (top + crown - 1.9) / 2 + 0.04, -0.16), f));
     // (and to the ground where the stand's back steps with its rows)
     if (arch && o.rail) kit.add(inside, seat(new THREE.BoxGeometry(L, T - foot - 0.3, 0.08).translate(m, (T + foot) / 2 - 0.1, 0.05), f));
     // (two pipes across, on posts: 1926, 1931)

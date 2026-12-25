@@ -6,6 +6,7 @@ import { finish } from './grantFinish.js';
 import { Kit, slab, iron, inside, glass, lengths, pointAt, frameOf, seat } from './concourse.js';
 
 export const plaster = finish(new THREE.MeshStandardMaterial({ color: 0xe2dbc9, roughness: 0.95 }), false, 0.3, false);
+const stained = finish(new THREE.MeshStandardMaterial({ color: 0x5d574c, roughness: 0.97 }), false, 0.3, false);
 const sill = finish(new THREE.MeshStandardMaterial({ color: 0xcfc6b2, roughness: 0.92 }), false, 0.4, false);
 const clay = finish(new THREE.MeshStandardMaterial({ color: 0x8d5a45, roughness: 0.88 }), false, 0.45, false);
 const deckGrey = finish(new THREE.MeshStandardMaterial({ color: 0xa39d90, roughness: 0.95 }), true, 0.35);
@@ -96,7 +97,7 @@ function tower(kit, ox, oz, x0, x1, out, zs, zw) {
   kit.box(plaster, X(xi + out * 0.2), (CORNICE + 4) / 2, Z((zs + zn) / 2), 0.4, CORNICE - 4, zs - zn - 0.6);
   const swoop = new THREE.CubicBezierCurve(new THREE.Vector2(zn, 12.5), new THREE.Vector2(zn - 0.15, 11.4), new THREE.Vector2(zn - 0.8, WING), new THREE.Vector2(zn - 2.4, WING)).getPoints(10).map((p) => [p.x, p.y]);
   const side = poly([[zs - 0.14, foot], [zs - 0.14, CORNICE], [zn, CORNICE], ...swoop, [zw, WING], [zw, foot]].map(([z, y]) => [Z(z), y])), wz = out < 0 ? 134.56 : 134.5;
-  side.holes.push(arched(new THREE.Path(), Z(wz - 0.87), Z(wz + 0.87), 10.95, 13.27));
+  side.holes.push(arched(new THREE.Path(), Z(wz - 0.87), Z(wz + 0.87), out < 0 ? 10.95 : 8.12, 13.27));
   if (out < 0) side.holes.push(arched(new THREE.Path(), Z(130.98), Z(133.96), foot + 0.1, 6.97));      // (a round portal)
   else { const h = new THREE.Path(); h.moveTo(Z(131.4), foot + 0.1); h.lineTo(Z(131.4), 7.95); h.lineTo(Z(135.3), 7.95); h.lineTo(Z(135.3), foot + 0.1); h.closePath(); side.holes.push(h); }      // (a broad square one: 1955, 1956)
   kit.add(plaster, slab(side, D, 14).rotateY(-Math.PI / 2).translate(X(xo) + (out < 0 ? D : 0), 0, 0));
@@ -108,7 +109,8 @@ function tower(kit, ox, oz, x0, x1, out, zs, zw) {
   const T = new THREE.Matrix4().makeRotationY(out * Math.PI / 2).setPosition(X(xo) - out * 0.3, 0, Z(wz));
   sash(kit, T, -0.87, 0.87, 10.95, 13.27, 4, 4, [-0.42, 0.42, 11.75, 12.65]);
   kit.add(plaster, slab(new THREE.Shape().absarc(0, 13.27, 0.88, 0, Math.PI, false), 0.12).applyMatrix4(new THREE.Matrix4().makeTranslation(0, 0, 0.02).premultiply(T)));
-  kit.box(sill, 0, 10.88, 0.3, 2.05, 0.15, 0.34, T);
+  if (out < 0) kit.box(sill, 0, 10.88, 0.3, 2.05, 0.15, 0.34, T);
+  else { kit.box(stained, 0, 9.5, -0.02, 1.76, 2.9, 0.08, T); kit.box(plaster, 0, 9.44, 0.13, 1.06, 2.66, 0.22, T); kit.box(sill, 0, 10.84, 0.16, 1.2, 0.13, 0.32, T); }      // (the east one's niche runs down to the opening, a panel under its sill: 1959)
   // dark behind the portal, a floor over it
   kit.box(inside, X(xo) - out * 1.9, 5.2, Z((zs + zn) / 2 - 0.9), 0.1, 8.6, zs - zn + 1.4); kit.box(inside, X(xo) - out * 1.2, 5.2, Z(zn - 1.15), 1.5, 8.6, 0.1); kit.box(inside, X(xo) - out * 1.2, 8.75, Z((zs + zn) / 2 - 0.9), 1.5, 0.1, zs - zn + 1.4); kit.box(plaster, X((x0 + x1) / 2), 9.6, Z((zs + zn) / 2), x1 - x0 - 0.8, 0.25, zs - zn - 0.8);
   if (out > 0) { kit.box(plaster, X(xo) + 0.02, 8.05, Z(127.9), 0.08, 0.1, 3.3); for (const s of [-1, 1]) kit.box(plaster, X(xo) + 0.01, 5.5, Z(127.9 + s * 1.62), 0.05, 5, 0.08); }                                 // (a blocked panel: 1955)
@@ -167,7 +169,7 @@ export function northFront(ox, oz, ground) {
 export function northRain(ox, oz) {
   const south = (z) => new THREE.Matrix4().makeTranslation(-ox, 0, z - oz), side = (x, out) => new THREE.Matrix4().makeRotationY(out * Math.PI / 2).setPosition(x - ox + out * 0.01, 0, 134.4 - oz);
   const runs = [[south(S), 154, 169, TOP - 0.03, 1.2], [south(S), 175.2, 191, TOP - 0.03, 1.2], [south(S), 197.3, 212.5, TOP - 0.03, 1.2]];
-  for (const [x, out] of [[147, -1], [219.4, 1]]) runs.push([side(x, out), -2.5, 2.4, CORNICE - 0.24, 5.4], [side(x, out), -1, 1, 10.78, 3.4]);
+  for (const [x, out] of [[147, -1], [219.4, 1]]) runs.push([side(x, out), -2.5, 2.4, CORNICE - 0.24, 5.4], [side(x, out), out < 0 ? -1 : -0.63, out < 0 ? 1 : 0.43, 10.78, 2.6]);
   return rainRuns(runs);
 }
 
