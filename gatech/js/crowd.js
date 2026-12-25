@@ -239,9 +239,9 @@ function cardMaterial(shots) {
         vec2 nn = B.xy * 2.0 - 1.0; cN = normalize(nn.x * vR + nn.y * vU + sqrt(max(0.05, 1.0 - dot(nn, nn))) * vF);`)
       .replace('#include <normal_fragment_maps>', 'normal = cN;')
       // (packed together they keep the light from each other's laps and legs)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.38, 1.12, vFA); reflectedLight.directDiffuse *= mix(0.45, 1.08, vFA);');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.36, 1.0, vFA); reflectedLight.directDiffuse *= mix(0.42, 0.98, vFA);');
   };
-  m.customProgramCacheKey = () => 'gt-fan-card-2';
+  m.customProgramCacheKey = () => 'gt-fan-card-3';
   return m;
 }
 
