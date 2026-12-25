@@ -52,8 +52,8 @@ const CONFIG = {
 class TheFlats extends SpotApp {
   constructor() {
     super(CONFIG);
-    // sharp on high-density screens: the scene is light enough for the full pixel ratio
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.quality === 'low' ? 1.25 : this.quality === 'medium' ? 2 : 2.5));
+    // sharp on high-density screens (a phone a little less: pixels are what it spends its time on, and what heats it)
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.quality === 'low' ? 1.25 : this.quality === 'medium' ? (this.coarse ? 1.75 : 2) : 2.5));
   }
 
   async build(progress) {
@@ -558,7 +558,7 @@ class TheFlats extends SpotApp {
     return [
       { name: 'shadows', set: (off) => { sun.castShadow = !off; } },
       { name: 'two thirds of the pixels', set: (off) => R.setPixelRatio(off ? base * 0.58 : base) },
-      { name: 'smooth edges', set: (off) => { const P = this.post; if (P) { P.samples = off ? 0 : 4; P.w = 0; } } },
+      { name: 'smooth edges', set: (off) => { const P = this.post; if (P) { P.samples = off ? 0 : this.coarse ? 2 : 4; P.w = 0; } } },
       hide('stadium', this.landmarks?.group), { name: 'crowd', set: (off) => { CROWD.uCrowd.value = off ? 0 : 1; } },
       hide('trees', this.trees), hide('parked cars', this.cars), hide('lamp posts', this.lampPosts),
       hide('traffic', this.traffic), hide('players and people', this.people, this.humans?.group), hide('grass', this.grass?.mesh),

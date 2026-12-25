@@ -51,7 +51,7 @@ export class SpotApp {
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
     renderer.domElement.addEventListener('webglcontextlost', () => this.onLost());
-    this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5 }) : null;
+    this.post = HDR ? new Post({ ao: this.fine, samples: this.coarse ? 2 : 4, mips: this.fine ? 6 : 5 }) : null;
 
     const scene = this.scene = new THREE.Scene();
     const camera = this.camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.5, 40000);
@@ -312,9 +312,10 @@ export class SpotApp {
       if (this.STILL && frames >= this.STILL) { renderer.setAnimationLoop(null); window.__stillDone = true; }
     };
     // A phone left alone draws thirty frames a second, not all it can (guidebook 8.9, 8.12): nobody
-    // misses the frames between while only the traffic moves
+    // misses the frames between while only the traffic moves. Seated and on the field too (25 December 2026): at full speed the
+    // owner's phone fell from 37 frames a second to 10 within a minute and stayed there
     let lastDraw = 0, lastInput = performance.now();
-    const calmCap = !this.STILL && !this.params.has('bench') && this.coarse;
+    const calmCap = !this.STILL && (!this.params.has('bench') || this.params.get('bench') === 'soak') && this.coarse;
     if (calmCap) for (const ev of ['pointerdown', 'pointermove', 'keydown']) addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
     const dom = renderer.domElement;
     dom.addEventListener('pointerdown', () => { this.touching = true; });
@@ -322,7 +323,7 @@ export class SpotApp {
     renderer.setAnimationLoop(() => {
       if (this.rest) return;   // (a dialog covers the model; ?bench=soak lets the device rest)
       const t0 = performance.now();
-      if (calmCap && state.mode === 'orbit' && !this.fly && !this.busy?.() && t0 - lastInput > 1500 && t0 - lastDraw < 29) return;
+      if (calmCap && !this.fly && !this.busy?.() && t0 - lastInput > 1500 && t0 - lastDraw < 29) return;
       lastDraw = t0;
       loop();
       this.loopMs = performance.now() - t0;   // (the page's own work in this frame, for fps.js)
