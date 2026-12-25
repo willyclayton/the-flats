@@ -303,7 +303,7 @@ export function southGallery() {
 // no seat attributes, so game day never populates the buried terraces.
 export function originalWest(rows, buried) {
   const {box,mesh} = assembly(buried ? 'Surviving west terraces' : 'Original west stairs');
-  const brick = 0x924c39, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
+  const brick = 0x6d483c, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
   for (let r=0;r<rows;r++) {
     const h = 1.2+(r+1)*rise, z = (r+0.5)*tread;
     if (buried) box(0,h/2,z,110,h,tread,stone);

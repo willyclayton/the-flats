@@ -224,7 +224,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       // not in a street of the old maps while it was there
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);
       // (no tree in the south stand nor on the pavement before its gates in 1925, 1926, 1930, 1955 and 1960)
-      if (x > 140 && x < 224 && z > 112 && z < 143) yr = Math.max(yr, 1986);
+      if ((x > 140 && x < 224 && z > 112 && z < 143) || (z > 76 && Math.hypot(x - 177.2, z - 62.4) < 70)) yr = Math.max(yr, 1986);
       pts.push([x, z, 1, sp, sh, sv, yr]);
     }
   } else {

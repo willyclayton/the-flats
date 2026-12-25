@@ -157,7 +157,9 @@ export function northFront(ox, oz, ground) {
     kit.add(iron, new THREE.CylinderGeometry(0.035, 0.07, 7.6, 8).translate(X(x), 11.6 + 3.8, Z(S + 0.17))); kit.add(iron, new THREE.SphereGeometry(0.09, 8, 6).translate(X(x), 19.25, Z(S + 0.17)));
     for (const y of [11.8, 13.2]) kit.box(iron, X(x), y, Z(S + 0.09), 0.1, 0.07, 0.2);
   }
-  tower(kit, ox, oz, 147, 153.6, -1, S + 0.05, 124.2); tower(kit, ox, oz, 212.8, 219.4, 1, S + 0.4, 117);
+  tower(kit, ox, oz, 147, 153.6, -1, S + 0.05, 124.2); tower(kit, ox, oz, 212.8, 219.4, 1, S + 0.4, 113.9);
+  // (the corner where the wing meets the arcade: closed over the end of the stand's rows. No picture shows it)
+  kit.box(plaster, 219.6 - ox, (WING + ground(219.6 - ox, 116 - oz) - 0.5) / 2, 115.3 - oz, 1.2, WING - ground(219.6 - ox, 116 - oz) + 0.5, 2.9);
   return kit.group('North Avenue front');
 }
 
@@ -188,7 +190,8 @@ export function southWall(S, c, x0, x1, y0, y1, rakes, n = 22) {
   }
   // the raking walls that part the end sections from the middle, from the cross-aisle to the rim (1926)
   for (const x of rakes) {
-    const i = back.reduce((b, q, k) => (Math.abs(q[0] - x) < Math.abs(back[b][0] - x) && q[1] > c[1] + 20 ? k : b), back.findIndex((q) => q[1] > c[1] + 20)), P = S.pts[i], B = back[i], D = Math.hypot(B[0] - P[0], B[1] - P[1]), { tread, riser } = S.p, row = S.p.voms.row, front = S.p.y0 + S.p.front, walk = S.p.walks[0].w;
+    const i = back.reduce((b, q, k) => (Math.abs(q[0] - x) < Math.abs(back[b][0] - x) && q[1] > c[1] + 20 ? k : b), back.findIndex((q) => q[1] > c[1] + 20)), P = S.pts[i], B = back[i], D = Math.hypot(B[0] - P[0], B[1] - P[1]) - 1, { tread, riser } = S.p, row = S.p.voms.row, front = S.p.y0 + S.p.front, walk = S.p.walks[0].w;
+    if (D - row * tread - walk < 2) continue;      // (no rows above the aisle there: at the east end the stand's measured rim cuts them)
     const o = row * tread + walk, h = front + row * riser, h1 = h + (D - 0.3 - o) / tread * riser, L = Math.hypot(D - o, h1 - h), g = new THREE.BoxGeometry(0.26, 1.15, L); g.rotateX(-Math.atan2(h1 - h, D - o)); g.translate(0, (h + h1) / 2 + 0.55, (o + D) / 2);
     kit.add(plaster, g, new THREE.Matrix4().makeRotationY(Math.atan2(B[0] - P[0], B[1] - P[1])).setPosition(P[0], 0, P[1]));
   }

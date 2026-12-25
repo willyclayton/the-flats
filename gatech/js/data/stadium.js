@@ -41,6 +41,9 @@ const shiftX = (ring, dx) => ring.map((q) => ({ ...q, arc: [q.arc[0] + dx, ...q.
 const alongZ = (x, zs) => zs.map((z) => [x, z]), alongX = (z, xs) => xs.map((x) => [x, z]);
 // (the south curve's aisles and mouths: every 12.2 m along its front row from the one read at x 186.6)
 const SOUTH_AISLES = [[219.92, 82.71], [217.67, 94.62], [209.46, 103.46], [198.47, 108.65], [186.55, 111.12], [174.36, 111.3], [162.37, 109.2], [151.15, 104.49], [142.26, 96.29]];
+// (the photographs show a mouth at every aisle. This stand's measured rim leaves room for fewer rows than they show, so
+// a mouth is as many rows deep as there are, and the two by the south-east corner, with none to spare, are not drawn)
+const SOUTH_MOUTHS = SOUTH_AISLES.map((q, i) => [q[0], q[1], { rows: [6, 0, 0, 3, 5, 6, 5, 5, 6][i] }]).filter((q) => q[2].rows);
 const NFRAME = { cols: [0.03, 0.97], rear: false, rail: false };
 export const GRANT_FIELD = {
   centre: [180.5, 24.7],
@@ -183,9 +186,9 @@ export const GRANT_FIELD = {
     // 1.5 m) and by a wall along x 120 at the west, so the stand is 27 m deep at its ends and 20 m at
     // the middle. 21 rows, the cross-aisle, 12 more (counted in 1929); the tread as the east stand's
     { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [[XE, 79.5], { arc: [179.5, 88, 39.8, 90, 270], rz: 23.5 }, [XW, 79.5]], centre: [180, 60],
-      rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.245, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], seat: SEAT.dark, back: BACK.arcade, bay: 4.2, arcade: { bay: 4.2, w: 3.3, under: 1.55, lawn: 3.4, gap: [147.6, 218.8], rail: true },
+      rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.245, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], seat: SEAT.dark, back: BACK.arcade, bay: 4.2, arcade: { bay: 4.2, w: 3.3, under: 1.55, lawn: 3.4, gap: [147.6, 219.1], rail: true },
       // (the high wall of the photographs stands only between the two towers, `southWall25`: beside them the rim is 1 m over the top row)
-      aisle: 12.2, aisles: SOUTH_AISLES, mark: [186.6, 111.5], voms: { row: 21, rows: 6, w: 2.4, rake: true, at: SOUTH_AISLES } },
+      aisle: 12.2, aisles: SOUTH_AISLES, mark: [186.6, 111.5], voms: { row: 21, rows: 6, w: 2.4, rake: true, at: SOUTH_MOUTHS } },
     // the wall behind its top row from tower to tower, 22 panels between flat pilasters under a coping (photographs of 1926, 1929 and
     // 1936; 2.7 to 3.5 m high by three cameras), and the raking walls that part this middle from the ends
     { id: 'southWall25', kind: 'southwall', on: 'south25', y: 1925, g: 1985.95, how: 'counted', src: ['alum1929', 'bp1927-p12a', 'bp1927-p12b', 'bp1937-p78a'], x: [153.3, 213.1], top: 12.9 },

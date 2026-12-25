@@ -930,7 +930,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'early' ? earlyBank(h,steel,lamps) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led, p.deep)
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps,concrete) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led, p.deep)
           : p.style === 'trestle' ? trestle(h, p.paint === 'white' ? white : steel, lamps, p.lamps) : p.style === 'pole' ? pole(h, steel, lamps) : latticeTower(h, steel, lamps);
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
@@ -1080,16 +1080,18 @@ function mergeBoxes(geos) {
 }
 
 // a concrete floodlight pylon: a slender shaft with a bank of lamps on a cross-head
-function earlyBank(h,steel,lamps) {
+function earlyBank(h,steel,lamps,pale) {
   const g = new THREE.Group(), bank = new THREE.Group();
   // (a square lattice mast: four legs, rings and one diagonal a side to each)
-  const bars = [], n = Math.round(h/2.4), wd = 0.9;
+  const bars = [], n = Math.round(h/2.4), wd = 1.2;
   const bar = (a,b,t) => { const d = new THREE.Vector3().subVectors(b,a), q = new THREE.BoxGeometry(t,d.length(),t); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())); q.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2); bars.push(q); };
   const P = (k,y) => new THREE.Vector3([-1,1,1,-1][k%4]*wd/2,y,[-1,-1,1,1][k%4]*wd/2);
   for (let k=0;k<4;k++) { bar(P(k,0),P(k,h),0.1); for (let i=0;i<n;i++) { bar(P(k,i*h/n),P(k+1,(i+1)*h/n),0.05); bar(P(k,(i+1)*h/n),P(k+1,(i+1)*h/n),0.05); } }
   const post = new THREE.Mesh(mergeBoxes(bars),steel);
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.7,1.85,0.32),steel);
-  bank.add(panel);
+  // (the lamps hang apart on a frame of pipe, sky between them, a pale platform below: photographs of 1927-46)
+  const pipes = [[3.7,0.07,0,0.5],[3.7,0.07,0,-0.4],[0.07,1.7,-1.8,0],[0.07,1.7,1.8,0],[0.07,1.7,0,0]].map(([w,t,x,y]) => new THREE.BoxGeometry(w,t,0.07).translate(x,y,0));
+  bank.add(new THREE.Mesh(mergeBoxes(pipes),steel));
+  const deck = new THREE.Mesh(mergeBoxes([new THREE.BoxGeometry(3.4,0.12,1.5),new THREE.BoxGeometry(3.4,0.05,0.05).translate(0,1,-0.72)]),pale); deck.position.y = h - 1.25; g.add(deck);
   const lenses = [];
   for (const x of [-1.35,-0.45,0.45,1.35]) for (const y of [-0.45,0.45]) {
     const lens = new THREE.CylinderGeometry(0.39,0.32,0.26,12);
