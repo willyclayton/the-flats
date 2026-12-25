@@ -108,11 +108,14 @@ export function buildClouds(renderer, sky, size = 1024) {
     r.setRenderTarget(keep.rt); r.autoClear = keep.auto; r.shadowMap.needsUpdate = keep.need; r.info.render.calls = keep.calls; r.info.render.triangles = keep.tris;
     if (++strip >= STRIPS) { strip = -1; shown = 1 - shown; U.tMap.value = to.texture; mesh.visible = inEnv.visible = true; sky.needsEnv = true; }
   };
+  let hid = false;
   return {
     mesh,
     // now: all of it at once (a still picture)
     update(now = false) {
       const s = sky.sunDir;
+      if (sky.grey) { mesh.visible = inEnv.visible = false; hid = true; return; }   // (an overcast sky is the dome's own: sky.js)
+      if (hid) { hid = false; mesh.visible = inEnv.visible = strip < 0 || !!to.texture; }
       if (strip < 0 && s.y > -0.25 && forSun.dot(s) < Math.cos(1.5 * Math.PI / 180)) { forSun.copy(s); strip = 0; }
       if (strip >= 0) do step(); while (now && strip >= 0);
       // the light on them: the sun's, whitened by the cloud; the sky's; at night the city's glow

@@ -108,7 +108,7 @@ export class Cutout {
     this.group.visible = model;
     this.back.visible = k < 0.6; this.backMat.uniforms.a.value = 1 - THREE.MathUtils.smoothstep(k, 0.05, 0.6);
     app.sky.sky.visible = !model;
-    for (const m of [app.clouds?.mesh, app.stars]) if (m) m.visible = k > 0.5;
+    for (const m of [app.clouds?.mesh, app.stars]) if (m) m.visible = k > 0.5 && !(m !== app.stars && app.sky.grey);
     app.sky.fog.density = model ? 1e-6 : app.cfg.fogDensity * Math.min(1, k * 2);
     if (model !== this.was) { this.was = model; app.applyLife?.(); }
   }

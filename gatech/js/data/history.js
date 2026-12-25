@@ -317,7 +317,7 @@ export const BY_NAME = {
   'Arthur M. Blank Family Youth YMCA': {}, 'Paloma West Midtown (building 2)': {}, 'Paloma West Midtown (Building 1)': {},
   '765 Echo': {}, 'The Rive Atlanta': {}, 'Centergy Parking Deck': {},
   'Cotting Court Midtown': { y: 2001 }, 'Peachtree Lofts': {}, 'Plaza Midtown': {},
-  'Midtown Center': { y: 2001 }, 'Tower Square': { y: 1980, look: 'concrete', wall: 'e4e0d6' }, 'The Exchange at Tower Square': {},
+  'Midtown Center': { y: 2001 }, 'Tower Square': { y: 1980 }, 'The Exchange at Tower Square': {},
   'AT&T Midtown Center II': { y: 2002 }, 'Circa 730': {}, 'Windsor Over Peachtree': { y: 1964 },
   '712 West Peachtree': { y: 2020 }, 'The Connector Apartments': { y: 2021 }, 'Sora at Spring Quarter': { y: 2024 },
   'Midtown Transit Station': {}, 'North Avenue Train Station': { y: 1981 },
@@ -584,6 +584,10 @@ export const MAP_AUDIT = {
 };
 
 export const LOST = [
+  // (the block of flats that stood straight over the south stand: its plan from the county's photographs of 2000, 2005 and 2010, 4 m give or take,
+  // and the rays of the solved camera of 2007, which agree; its height by that camera, 5 m give or take; its front counted on a photograph of 1990)
+  { id: 'roosevelt', nm: 'Roosevelt House', y: 1973, g: 2011, lv: 17, h: 56, look: 'concrete', roof: 'flat', wall: 'ddd6c6', ring: [[181, 202], [223, 202], [223, 224], [181, 224]],
+    fac: { bay: 5.8, ww: 0.88, sill: 0.16, head: 0.85, rows: 17, on: 'a photograph of 1990' }, note: 'Public housing for the elderly, seventeen storeys, over the south stand from 1973 until it was brought down on 27 February 2011.' },
   // (the Shop: the outline of the Sanborn sheets of 1899 and 1911, which agree with each other and
   // with the roofs on the aerial photograph of 1949 (evidence/hill/rectified): a two-storey
   // machine shop on the south, the one-storey foundry running north from it with a head across

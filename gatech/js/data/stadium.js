@@ -264,13 +264,14 @@ export const GRANT_FIELD = {
     // the steel upper deck over the east stand, 1962: it still stands, so its size is the survey's of
     // 2018: the front edge at x 230.9, the first row 12.1 m above the field, 0.655 m a metre up to
     // 24.9 m at x 251, from z -48.5 to 78.5. Thirty rows and eight sections (hsr)
-    { id: 'east62', kind: 'stand', deck: true, y: 1962, how: 'measured', src: ['lidar', 'hsr', 'bp74'], line: [[230.9, 78.5], [230.9, -48.5]],
-      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 4.885, aisle: 15.875, frame: { cols: [0.13, 0.33, 0.53, 0.73], clear: 11.6 },
+    // (its benches are dark planks on the photographs of 1967, 1968 and 1970; when they became aluminium is not recorded: shown so from 1986, the year the lower stand's had)
+    ...[[1962, 1986, SEAT.dark], [1986, undefined, SEAT.aluminium]].map(([y, g, seat]) => ({ id: y === 1962 ? 'east62' : 'east62 b', kind: 'stand', deck: true, y, g, how: 'measured', src: ['lidar', 'hsr', 'bp74'], line: [[230.9, 78.5], [230.9, -48.5]],
+      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat, back: BACK.steel, bay: 4.885, aisle: 15.875, frame: { cols: [0.13, 0.33, 0.53, 0.73], clear: 11.6 },
       // (four rows of columns, the rear one on the arcade's line with one to every arch: 26 bays; the other three rows' places are not recorded)
       // (eight mouths, an aisle through each, not evenly spaced: 14.6, 14.6, 19.6, 13.8, 19.6, 14.6, 14.6 m apart on
       // the county's photographs of 2000, 2010 and 2022 alike; that of 2018 is joined across the deck. Where the whole
       // set lies is good to 1.5 m: a deck 20 m up leans on a photograph)
-      aisles: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]), voms: { rail: true, row: 10, rows: 6, at: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]) } },
+      aisles: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]), voms: { rail: true, row: 10, rows: 6, at: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]) } })),
     // its lamp racks along the deck's rear top (bp74: "along the rear top of both upper decks";
     // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57; the
     // county's photographs from 2006 their shadows on Techwood Drive (2000-2005 too coarse there).
@@ -285,15 +286,16 @@ export const GRANT_FIELD = {
     // stands, so its size is the survey's of 2018: the front edge at x 107.3, the first row 23.9 m above
     // the field, 0.6 m a metre up to 34 m at x 91, a walk behind to x 86, from z -51 to 84.5. Its rows
     // are not recorded: 26 fit the 7,339 seats it added and that depth, at a 24 in tread
-    { id: 'west67', kind: 'stand', deck: true, y: 1967, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
-      rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat: SEAT.aluminium, back: BACK.steel, bay: 11.29, frame: { cols: [0.29, 0.75], clear: 16.4 }, aisle: 19,
+    // (its benches are dark planks on the photographs of 1967, 1968 and 1970; when they became aluminium is not recorded: shown so from 1986, the year the lower stand's had)
+    ...[[1967, 1986, SEAT.dark], [1986, undefined, SEAT.aluminium]].map(([y, g, seat]) => ({ id: y === 1967 ? 'west67' : 'west67 b', kind: 'stand', deck: true, y, g, how: 'measured', src: ['lidar', 'hsr'], line: [[107.3, -51], [107.3, 84.5]],
+      rows: 26, tread: 0.62, riser: 0.37, y0: 22.4, front: 1.1, topWalk: 3, seat, back: BACK.steel, bay: 11.29, frame: { cols: [0.29, 0.75], clear: 16.4 }, aisle: 19,
       // (seven mouths 19 m apart, an aisle through each: the county's photographs of 2010 and 2022 for the spacing.
       // Their place along the deck from two photographs taken from the ground, which do not lean as an aerial does:
       // the camera of the AJC's print of 26 August 1989 solved on the stand (fits/gsu-ajc-9736.json: 7 px with the
       // south mouth at z 71.5, 22 px at 73.5), and the front view of 25 July 1967, where the south mouth is 0.69 of
       // a spacing from the deck's south end)
       aisles: alongZ(107.3, [-42.5, -23.5, -4.5, 14.5, 33.5, 52.5, 71.5]), // (at the deck's front edge on the front view of 25 July 1967 and the slide of September 1995)
-      voms: { rail: true, row: 2, rows: 6, at: alongZ(107.3, [-42.5, -23.5, -4.5, 14.5, 33.5, 52.5, 71.5]) } },
+      voms: { rail: true, row: 2, rows: 6, at: alongZ(107.3, [-42.5, -23.5, -4.5, 14.5, 33.5, 52.5, 71.5]) } })),
     // the press level of 1967 "between the present lower West Stands and the new double-deck" (Alumnus
     // 1966), and the 32 suites and new press level ready for the 1992 season (audit/e): on the
     // walk behind the stand's top row, the upper level set back: the survey steps up there from 14 m at

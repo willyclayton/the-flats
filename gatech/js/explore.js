@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { YEAR0, YEAR1, MILESTONES, stadiumName, holds } from './data/site.js';
 import { GRANT_FIELD } from './data/stadium.js';
+import { SKIES } from './data/skies.js';
 import { seatsOf } from './crowd.js';
 import { EDGE } from './cutout.js';
 import { Ways } from './ways.js';
@@ -349,7 +350,7 @@ export class Explore {
 
   // --------------------------------------------------- night, crowd, notes --
   bindTools() {
-    $('night').addEventListener('click', () => this.setNight(!this.night));
+    $('night').addEventListener('click', () => { this.lent = false; this.setNight(!this.night); });
     $('crowd').addEventListener('click', () => this.setCrowd(!this.crowd));
     for (const b of $('where').children) b.addEventListener('click', () => { if (b.dataset.at !== this.where) this.go(b.dataset.at); });
     this.hint(!this.app.STILL);
@@ -357,8 +358,15 @@ export class Explore {
   setNight(on, now = false) {
     this.night = on; $('night').setAttribute('aria-pressed', String(on)); document.body.classList.toggle('night', on);
     document.querySelector('meta[name=theme-color]').content = on ? '#0a1526' : '#cfdae4';
-    this.hoursTo = on ? HOURS.night : HOURS.day;
+    this.hoursTo = on ? HOURS.night : this.game?.hour ?? HOURS.day;
     if (now || this.app.STILL || this.app.reducedMotion.matches) { this.hours = this.hoursTo; this.app.setTime(this.hours); this.app.sky.updateEnvironment(); }
+  }
+  // a game replayed has its own day, hour and sky, where they are known (data/skies.js): a night game puts the night on, and gives it back
+  weather() {
+    const { app } = this, y = app.clock.whole, game = this.crowd && !app.clock.anim ? SKIES[y] : this.crowd ? this.game : undefined; if (game === this.game) return;
+    this.game = game; this.usual ??= app.sky.date; app.sky.grey = game?.grey ?? 0; app.sky.date = game?.day ? new Date(y, game.day[0] - 1, game.day[1]) : this.usual; app.sky.updateOffset();
+    const night = game?.night ? true : this.lent ? false : this.night; this.lent = !!game?.night && (this.lent || !this.night);
+    this.setNight(night); this.hours ??= HOURS.day; app.setTime(this.hours); app.sky.updateEnvironment();
   }
   setCrowd(on) { this.crowd = on; $('crowd').setAttribute('aria-pressed', String(on)); this.app.applyToggle('gameday', on); }
   hint(on) {
@@ -390,7 +398,7 @@ export class Explore {
 
   // ------------------------------------------------------------ each frame --
   update(dt) {
-    const { app } = this, cam = app.camera;
+    const { app } = this, cam = app.camera; this.weather();
     // the eye's angle: wider from a seat than of the model
     const want = this.where === 'outside' ? 50 : cam.aspect < 0.8 ? 78 : cam.aspect < 1.2 ? 68 : 60;
     if (Math.abs(this.fov - want) > 0.05) { this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3); cam.fov = this.fov; cam.updateProjectionMatrix(); }

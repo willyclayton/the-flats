@@ -65,7 +65,7 @@ Two teams, officials, benches, cheerleaders and vendors: `gatech/js/gameday.js` 
 
 *Technique* issues are at repository.gatech.edu.
 
-**Vendors.** No picture or word of a vendor in these stands was found in any year. Those shown wear plain clothes and carry a tray: a stand-in, put in because the owner asked for them.
+**Vendors.** Photographs of 1939 (gsu-ajc-12670: a dark cap and jacket under a white bib apron, a wooden bottle crate) and 1941 (gsu-ajc-8639, a white box on a shoulder strap; gsu-ajc-13502, a tray) show them. None after 1941 was found: in other years their dress is a stand-in, put in because the owner asked for vendors.
 
 **Players before 1970.** All white, as Tech's teams were until 1970; no visiting team's make-up was looked into.
 
@@ -161,6 +161,52 @@ Unknown opponent: green jersey, gold pants, gold helmet with dark stripe, 1964 (
 - Band: 1968 dark uniforms, white-topped caps, bass drum GEORGIA on a T (YB1969/p48); 2007-12 white (contact sheet, distance). SEEN M.
 - Ramblin' Wreck: 1930 Ford Model A, led the team first 30 Sep 1961 (READ). 1990, 2006: gold body (#8c7753 / #a9926d, blurred), white wings and roof, white-wall tyres, white GT on door, "To Hell With Georgia" pennants (ajc 9062) SEEN H. Before 1961: other cars.
 - Buzz: home-made costume 1972; 1979-80 costume, named by 1980 (READ Wikipedia). 1999: orange-yellow head, navy/black body with gold GT, black legs, black canvas shoes (ajc 12472) SEEN H. None before 1972.
+
+## The weather
+
+Used while the game day is on, in the years of a documented game (`gatech/js/data/skies.js`). Where the sky is not known it is the usual fair one; the date sets the height of the sun.
+
+| Date | Kickoff | Sky | Evidence | Conf |
+|---|---|---|---|---|
+| Sat 7 Oct 1916 Cumberland | 3:00 pm (Wikipedia) | NOT FOUND | date also in YB1917 | - |
+| Sat 6 Oct 1917 Penn | not found | FAIR: "The weather was ideal" | READ YB1918 | H fair; sun itself INFERRED |
+| Sat 20 Oct 1928 Notre Dame | not found | NOT FOUND | YB1929 silent | - |
+| Sat 15 Nov 1952 Alabama | not found; ended "toward sundown" | SUN, low at the end: "a beautiful day for football" | READ YB1953 Athletics p15; shadows SEEN in its photo | H |
+| Sat 17 Nov 1962 Alabama | not found | GREY, no shadows. Rain is DISPUTED: a remembered quote has rain and a sloppy field (EXTRACT, gtalumni.org), but five yearbook photos show clean uniforms, a firm-looking field, men in jackets and ties, no umbrella | SEEN YB1963 p10-11; Technique 30 Nov 1962 p16 | H grey; do not draw rain on this evidence |
+| Sat 6 Nov 1976 Notre Dame | 2:00 pm, printed on the ticket | SUN, hard long shadows; "The weather was excellent" | SEEN ticket YB1977 Sports p17; READ same; SEEN Technique 12 Nov 1976 p27-28 | H |
+| Sat 13 Oct 1990 Clemson | 12:00 noon (Wikipedia) | not found | - | - |
+| Sat 27 Nov 1999 Georgia | 1:00 pm | not found | - | - |
+| Sat 1 Nov 2008 Florida State | 3:30 pm (Wikipedia) | dry, 72 F, wind 3 mph (EXTRACT cfbtrack); direct SUN in the action photo (SEEN Technique 7 Nov 2008). Last play near dusk INFERRED | | H |
+| Thu 10 Sep 2009 Clemson | 7:30 pm (Wikipedia) | NIGHT; mostly cloudy, 76 F (EXTRACT, Clemson box score) | | H night, M cloud |
+| Sat 24 Oct 2015 Florida State | evening; exact time not confirmed | NIGHT (READ, SEEN Technique 30 Oct 2015); partly cloudy, 67 F (EXTRACT nolefan.org) | | H night |
+| Sat 28 Oct 2023 North Carolina | 8:00 pm (Wikipedia) | NIGHT, clear, 64 F, calm (EXTRACT cfbtrack) | | H night, M clear |
+| Sat 9 Nov 2024 Miami | 12:00 noon (Wikipedia) | "Sunny" (Wikipedia, Phil Steele box); the Technique photos show soft light, no hard shadow | | M |
+
+Homecoming: 1976, 2015, 2023, 2024. Other Grant Field weather READ in yearbooks: v Florida 19 Nov 1938 mud and cold (YB1939); v California autumn 1940, mud and rain (YB1941); v Duke 3 Nov 1945 rain and mud (YB1946); v Tennessee 6 Nov 1948 muddy (YB1949); v Auburn 17 Oct 1959 "rain-drenched", mud (YB1960). Autumn 1937: a night game with lights (YB1938).
+
+## The sidelines in photographs
+
+| When | What | Evidence |
+|---|---|---|
+| 1923 | band at half-time in GOLD SWEATERS and WHITE DUCKS, forming a T, in rain (v Auburn) | READ YB1924 |
+| 1937 | band "blossoms out in new white and gold uniforms" | READ YB1938 |
+| 1939-43 | chain-link fence round the field; loose bench rows on the track; team benches just outside the sideline by the fence, spare players sitting on the ground; cars parked in a corner by the track | SEEN ajc-12653, 12661, 12682, 12610 |
+| 1939-43 | cheerleaders on the track: men in cream sweaters with a dark block T, white trousers, big white megaphones with T | SEEN gt-068084, 068086, 068102 |
+| 1939-43 | band in the lower stand: dark uniforms, white-topped caps, leader in white | SEEN gt-068085, 068101 |
+| 1945 | plain plank bench before a chain-link fence | SEEN gsu-lane-1898 (side unnamed) |
+| 1962 | cheerleaders in light sweaters lettered TECH across the chest | SEEN YB1963 Athletics p18 (posed) |
+| 1973-75 | slatted timber benches with backs; chain-link fence with pennants; state trooper in campaign hat | SEEN YB1975 p13-14, YB1976 p24 |
+| 1973 | cheerleaders: women in gold dresses with white GT, men in gold shirts and white flared trousers; gold/white pompoms, white megaphones. The Wreck, gold with white wings, cheerleaders riding, pennants | SEEN YB1974 p30 |
+| 1974 | card section, gold/white/black, spelling TECH | SEEN YB1975 p17 |
+| 1976 | photographers kneeling at the end line beside a cylindrical pylon, no barrier; coach in white T-shirt, headset; player drinking from a Coca-Cola can on the bench | SEEN YB1977 p13, 22, 25 |
+| 1977-78 | orange down box, chain crew; band all in dark uniforms on the field | SEEN YB1978 II p11, YB1979 I p8 |
+| 1979, 1985 | coolers behind Tech's bench; 1985 a large ribbed drum with a spigot | SEEN YB1980 p14; ajc-10283 |
+| 1985-86 | green padding on the field wall; photographers behind the end line; giant inflated Buzz at the south end; cheerleaders in black with gold/white diagonal JACKETS sash | SEEN YB1987 I p7, 31-32 |
+| 2009, 2015 | staff in white or navy polos and khaki on the sideline; players standing in ranks | SEEN Technique 18 Sep 2009, 30 Oct 2015 |
+| 2024 | navy sideline tent roof with sponsor lettering; stewards in lime and green vests at the wall | SEEN Technique 15 Nov 2024 p20 |
+
+Officials: white knickers through 1984; referee white cap, others black (1979-84); white shorts in one 1983 game (SEEN YB1980-85).
+Which side: today Tech WEST, visitors EAST (EXTRACT rateyourseats.com). In 1976 a Tech run went "down the west sidelines" (READ YB1977), which does not place a bench. Historic side NOT PROVED.
 
 ## Attendance and reproducibility
 

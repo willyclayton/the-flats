@@ -45,6 +45,17 @@ const BY_ID = {
   w270497339: { y: 1989, src: 'Digital Library of Georgia, Georgia county courthouses' },
   w270880941: { y: 1958, src: 'Georgia State University, photograph “New Grady Hospital”, July 1958, by the Digital Library of Georgia', note: 'The hospital of 1954–58. The outline includes later wings.' },
   w252608877: { y: 1909, src: 'Atlanta History Center, Atlanta Municipal Auditorium, by the Digital Library of Georgia', note: 'Built in 1909 as the city’s auditorium. Its front is later: it burned in 1940.' },
+  // the towers seen over the stands, as photographs from the stands show them (evidence/grant-field/skyline.md)
+  w30978402: { y: 1968, nm: 'One Georgia Center', look: 'concrete', wall: 'f1efea', fac: { bay: 1.45, ww: 0.6, sill: 0.12, head: 0.8, rows: 22, storey: 4.1, base: 1.6, on: 'photographs of 1970 and 2016' }, src: 'Wikipedia: One Georgia Center', note: 'White Georgia marble, of 1968; first the Life of Georgia building.' },
+  w39449002: { look: 'concrete', wall: 'aaa9a2', fac: { ww: 0.9, sill: 0.35, head: 0.9, on: 'photographs of 1993, 2007 and 2018' } },
+  w234938418: { y: 2001, look: 'concrete', wall: 'dedccf', fac: { bay: 3.6, ww: 0.72, sill: 0.2, head: 0.85, on: 'photographs of 2005 and 2016' } },
+  w26800176: { look: 'deck', wall: 'cfcabd' },
+  w886041054: { y: 2002, look: 'concrete', wall: 'e2e0d2', fac: { ww: 0.9, sill: 0.25, head: 0.8, rows: 5, on: 'photographs of 2005 and 2016' } },
+  w234939890: { y: 1964, look: 'buff', wall: 'a5897a' },
+  w270470096: { glass: '5f86ab' },
+  w41390676: { glass: '4a5a6b' },
+  w42904130: { glass: '2e3338' },
+  w26800371: { y: 1980, look: 'concrete', wall: 'f0eee6', fac: { bay: 6.9, ww: 0.79, sill: 0.25, head: 0.75, rows: 43, storey: 4.1, on: 'photographs of 2005 and 2016' }, note: 'The tower of the telephone company (Southern Bell, BellSouth, AT&T until 2020).' },
   // years a second source corrects (each checked against it, 23 December 2026): the tax year or
   // OpenStreetMap's was a guess, an addition's or the start of the works
   w270497379: { y: 1897, nm: 'Flatiron Building', src: 'Wikipedia: Flatiron Building (Atlanta)' },
@@ -61,7 +72,7 @@ const BY_ID = {
   // the "pencil building": its plan (a square with stepped corners that end at three heights),
   // its roof and its crown are the lidar survey's (data/pencil.js, guidebook 4.28); landmarks.js
   // draws the crown. (h here is only what stands if that file is not applied.)
-  w39449840: { y: 1992, h: 239, lv: 55, roof: 'flat', look: 'granite', crown: 'pencil', nm: 'Bank of America Plaza',
+  w39449840: { y: 1992, h: 239, lv: 55, roof: 'flat', look: 'granite', wall: '7d5548', crown: 'pencil', nm: 'Bank of America Plaza',
     note: 'Called the pencil building: 312 m to the tip of its spire, the tallest building in Georgia. Completed in 1992 as NationsBank Plaza in only 14 months, to designs by Kevin Roche John Dinkeloo and Associates: a dark tower set at 45 degrees to the street grid, its corners stepping back near the top, its occupied floors ending in a flat roof under an open pyramid of steel and a 27 m obelisk covered in gold leaf, lit orange at night. Its shape here is measured: the plan, the corner steps (169 and 212 m above the street), the roof (230 m), the eight-sided crown and the obelisk are those of the lidar survey of 2018.',
     src: 'Bank of America Plaza (Atlanta), Wikipedia' },
   // drawn as stands by landmarks.js (BALLPARKS): the outline is the grandstand of 2002
@@ -134,7 +145,8 @@ function guessLook(b, year, campus) {
   if (/house|detached|semidetached|bungalow|cabin|terrace/.test(t)) return 'house';
   if (/shed|industrial|warehouse|service|hut|roof|kiosk|transportation|train_station|guardhouse|storage/.test(t)) return 'shed';
   if (!campus && lv && lv <= 2 && b.area < 260 && /residential|yes|apartments/.test(t)) return 'house';
-  if (lv >= 10 || (b.h ?? 0) > 38) return 'glass';
+  // (a tower of before the glass wall is masonry; the first glass towers here are of the 1960s)
+  if (lv >= 10 || (b.h ?? 0) > 38) return year < 1920 ? 'oldbrick' : year < 1960 ? 'buff' : 'glass';
   if (year < 1920) return 'oldbrick';
   if (year < 1950) return 'brick';
   if (year < 1978) return campus ? 'buff' : 'concrete';

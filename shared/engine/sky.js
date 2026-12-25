@@ -93,18 +93,28 @@ const SKY_SEEN = `{
         vec3 c = max( mix( vec3( g ), retColor, 1.0 + 0.35 * k ), 0.0 );
         c *= mix( vec3( 0.98, 0.93, 1.06 ), vec3( 0.38, 0.40, 0.72 ), deep );
         retColor = mix( retColor, c, k ); }`;
+// (an overcast sky, uGrey 1: no sun to be seen, brighter toward the horizon's gaps and mottled by the cloud's own thickness)
+const OVERCAST = `
+  float gN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec4 h = fract( sin( vec4( dot( i, vec2( 12.99, 78.23 ) ), dot( i + vec2( 1.0, 0.0 ), vec2( 12.99, 78.23 ) ), dot( i + vec2( 0.0, 1.0 ), vec2( 12.99, 78.23 ) ), dot( i + 1.0, vec2( 12.99, 78.23 ) ) ) ) * 43758.5 ); return mix( mix( h.x, h.y, f.x ), mix( h.z, h.w, f.x ), f.y ); }
+  vec3 overcast( vec3 c, vec3 d, vec3 sun ) {
+    if ( uGrey <= 0.0 ) return c;
+    vec2 p = d.xz / ( max( d.y, 0.0 ) + 0.16 ); float m = gN( p * 0.9 ) * 0.5 + gN( p * 2.1 + 7.0 ) * 0.3 + gN( p * 4.7 + 3.0 ) * 0.2, k = smoothstep( -0.08, 0.4, sun.y );
+    vec3 g = mix( vec3( 0.34, 0.36, 0.39 ), vec3( 0.66, 0.68, 0.70 ), smoothstep( 0.2, 0.8, m ) ) * mix( 1.12, 0.92, smoothstep( 0.0, 0.5, d.y ) );
+    return mix( c, max( g * k, c * 0.3 * ( 1.0 - k ) ), uGrey );
+  }
+`;
 function makeSky(env) {
   const s = new Sky(), m = s.material;
   m.uniforms.uGround = { value: new THREE.Color(0, 0, 0) };
-  m.uniforms.uCity = { value: 1 };
-  m.fragmentShader = 'uniform vec3 uGround; uniform float uCity;\n' + TWILIGHT + m.fragmentShader
+  m.uniforms.uCity = { value: 1 }; m.uniforms.uGrey = { value: 0 };
+  m.fragmentShader = 'uniform vec3 uGround; uniform float uCity, uGrey;\n' + TWILIGHT + OVERCAST + m.fragmentShader
     .replace('L0 += ( vSunE * 19000.0 * Fex ) * sundisk;', env ? '' : '$&')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', env ? `
-      retColor = twilight( retColor, direction, vSunDirection );
+      retColor = overcast( twilight( retColor, direction, vSunDirection ), direction, vSunDirection );
       retColor = min( retColor, vec3( 4.0 ) );
       retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
       retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
-      gl_FragColor = vec4( retColor, 1.0 );` : SKY_SEEN + '\n retColor = twilight( retColor, direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+      gl_FragColor = vec4( retColor, 1.0 );` : SKY_SEEN + '\n retColor = overcast( twilight( retColor, direction, vSunDirection ), direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
   return s;
 }
 
@@ -212,7 +222,7 @@ export class SkySystem {
     for (const uu of [u, ue]) {
       uu.sunPosition.value.copy(this.sunDir);
       uu.turbidity.value = u.turbidity.value; uu.rayleigh.value = u.rayleigh.value;
-      uu.uCity.value = this.city ?? 1;
+      uu.uCity.value = this.city ?? 1; uu.uGrey.value = this.grey ?? 0;
       uu.mieCoefficient.value = u.mieCoefficient.value; uu.mieDirectionalG.value = u.mieDirectionalG.value;
     }
     const altDeg = alt / RAD;
@@ -221,7 +231,7 @@ export class SkySystem {
     // sun colour: warm near the horizon (Mie + Rayleigh extinction)
     const c = new THREE.Color().setRGB(1.0, lerp(0.95, 0.55, low), lerp(0.88, 0.32, low));
     this.sun.color.copy(c);
-    this.sunIntensity = 4.7 * day * lerp(1, 0.86, low * low);
+    this.sunIntensity = 4.7 * day * lerp(1, 0.86, low * low) * (1 - 0.93 * (this.grey ?? 0));
     this.sun.intensity = this.sunIntensity * (1 - this.interior);
     // the sky dome itself comes from the environment map; the hemisphere light
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
@@ -273,7 +283,7 @@ export class SkySystem {
     if (!this.horizon) return;
     const inside = this.interior;
     this.fog.color.copy(this.horizon).multiplyScalar(1 - inside * 0.98);
-    this.scene.environmentIntensity = (lerp(this.envDay * (1 + 0.75 * (1 - smoothstep(8, 34, this.alt / RAD))), 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);   // (a low sun leaves more of the light to the sky: the shaded field of 2016 and 2020)
+    this.scene.environmentIntensity = (lerp(this.envDay * (1 + 1.1 * (this.grey ?? 0)) * (1 + 0.75 * (1 - smoothstep(8, 34, this.alt / RAD))), 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);   // (a low sun leaves more of the light to the sky: the shaded field of 2016 and 2020)
   }
 
   setInterior(v) {
