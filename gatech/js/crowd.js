@@ -18,7 +18,7 @@ const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // Sixteen coats, shirts and dresses, as many of each as there were (tones by eye):
 const TOPS = [
   // gold, white and navy above all, with whatever else was in the wardrobe (cm_4ccc 2008, cm_0584 2007, cm_35f7 2018, cm_d6dc 2025)
-  [2003, ['#cba55a', '#dcc592', '#c2a26a', '#e6d5aa', '#bf9a55', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1c2742', '#222c46', '#151c2e', '#26272c', '#85888e', '#8ba3b8', '#74504a']],
+  [2003, ['#c9a660', '#d9c698', '#bfa470', '#e3d6b2', '#3a4460', '#e4e2da', '#d6d4cd', '#e9e7e0', '#cfd3d8', '#1c2742', '#222c46', '#151c2e', '#26272c', '#85888e', '#93a6b6', '#6b4a46']],
   [1985, ['#c8a254', '#bf9d66', '#dcc79a', '#e2e0d8', '#e6e4dc', '#d8d6ce', '#dcd6c2', '#cdd6de', '#1f2a46', '#283553', '#1a2338', '#8c9096', '#6f87a2', '#94453e', '#4f6152', '#2b2a2c']],
   [1968, ['#c6a25a', '#d0b888', '#ae8f58', '#e0dcce', '#e4e0d4', '#d6d2c4', '#dcd8cc', '#b8c6d2', '#8c6f54', '#5e4a3a', '#2a3346', '#23272f', '#8e4a3e', '#5d6e58', '#768ba4', '#7d7a74']],
   // light shirts and coats, dark suits among them (AJC negatives 14020 and 14085, 1962; Lane Brothers 1858, 1947)
@@ -36,7 +36,7 @@ const FELTS = ['#b59a62', '#c0a878', '#42444a', '#35373c', '#4a3322', '#5c4632',
 const era = (sets, y) => sets.find(([from]) => y >= from)[1];
 const hatted = (y) => (y < 1946 ? 0.72 : y < 1960 ? 0.34 : y < 1975 ? 0.12 : 0.34);
 // Blocks of one colour, only where a photograph taken here in that year shows them: [x0, z0, x1, z1], heights over the field, colour,
-// the share of the seats there that wear it. (the last of a year: those scattered through the rest)
+// the share of the seats there that wear it, thinning out at the edges. (the last of a year: those scattered through the rest)
 const BLOCKS = {
   // Georgia, in red: the south-east corner, the south end of the west deck, and scattered over the rest (cm_3254, cm_0584)
   2007: [[60, 50, 128, 82, 14, 60, '#a8242c', 0.72], [195, 60, 262, 130, -2, 60, '#a8242c', 0.6], [120, 88, 195, 130, -2, 30, '#a8242c', 0.3], [60, -130, 320, 160, -2, 60, '#a8242c', 0.07]],
@@ -45,7 +45,7 @@ const BLOCKS = {
   // the white-out of 24 October (evidence/grant-field/game-day.md)
   2015: [[60, -140, 320, 160, -2, 60, '#e6e4de', 0.62]],
   // Virginia Tech, in maroon, round the south-east corner from where the picture was taken (cm_d6dc)
-  2025: [[196, 52, 262, 130, -2, 60, '#5c1c30', 0.6], [60, -130, 320, 160, -2, 60, '#5c1c30', 0.05]],
+  2025: [[196, 56, 262, 130, -2, 13, '#5c1c30', 0.55], [60, -130, 320, 160, -2, 60, '#5c1c30', 0.05]],
 };
 const NB = 5, arr = (n) => ({ value: Array.from({ length: n }, () => new THREE.Vector3()) });
 // what the painted figures (stadium.js) and those here are dressed by; filled for the year by `dress`
@@ -63,7 +63,7 @@ export const LOOK = /* glsl */`
   float fanHat() { return uHatK; }
   vec3 fanTop(vec4 h, vec3 p) {
     vec3 c = uTop[int(min(h.x * 16.0, 15.0))]; float own = fract(h.x * 13.7 + h.w * 5.1 + h.y * 3.3);
-    for (int i = 0; i < ${NB}; i++) if (uBlockY[i].z > 0.0 && p.x > uBlock[i].x && p.z > uBlock[i].y && p.x < uBlock[i].z && p.z < uBlock[i].w && p.y > uBlockY[i].x && p.y < uBlockY[i].y) { if (own < uBlockY[i].z) c = uBlockC[i]; break; }
+    for (int i = 0; i < ${NB}; i++) if (uBlockY[i].z > 0.0 && p.y > uBlockY[i].x && p.y < uBlockY[i].y) { vec2 e = min(p.xz - uBlock[i].xy, uBlock[i].zw - p.xz); if (own < uBlockY[i].z * smoothstep(-4.0, 9.0, min(e.x, e.y))) { c = uBlockC[i]; break; } }
     return c * (0.78 + 0.4 * h.w);
   }
   vec3 fanLegs(vec4 h, vec3 top) { return uYear < 1946.0 && h.x < 0.7 ? top : uLeg[int(min(h.y * 7.99, 7.0))]; }
@@ -74,7 +74,7 @@ export const LOOK = /* glsl */`
 const pick = (l, h) => { const v = l[Math.min(l.length - 1, Math.floor(h * l.length))].value ?? l[Math.min(l.length - 1, Math.floor(h * l.length))]; return [v.x, v.y, v.z]; };
 function topOf(h, x, y, z) {
   let c = pick(LOOKS.uTop.value, h[0]); const own = fr(h[0] * 13.7 + h[3] * 5.1 + h[1] * 3.3);
-  for (let i = 0; i < NB; i++) { const b = LOOKS.uBlock.value[i], q = LOOKS.uBlockY.value[i]; if (q.z > 0 && x > b.x && z > b.y && x < b.z && z < b.w && y > q.x && y < q.y) { if (own < q.z) c = LOOKS.uBlockC.value[i].toArray(); break; } }
+  for (let i = 0; i < NB; i++) { const b = LOOKS.uBlock.value[i], q = LOOKS.uBlockY.value[i]; if (q.z > 0 && y > q.x && y < q.y && own < q.z * soft((Math.min(x - b.x, z - b.y, b.z - x, b.w - z) + 4) / 13)) { c = LOOKS.uBlockC.value[i].toArray(); break; } }
   const k = 0.78 + 0.4 * h[3]; return [c[0] * k, c[1] * k, c[2] * k];
 }
 
@@ -152,7 +152,10 @@ function thing(k) {
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix);
   } else if (k === 'finger') g = new THREE.CapsuleGeometry(0.16, 1.0, 3, 8).scale(1, 1, 0.45).translate(0, 0.75, 0);
   else if (k === 'phone') g = new THREE.BoxGeometry(0.25, 0.5, 0.03).translate(0, 0.15, 0.08);
-  else if (k === 'paper') g = new THREE.BoxGeometry(0.62, 0.02, 0.85).rotateX(0.5).translate(0, 0.08, 0.15);
+  else if (k === 'paper') {
+    // a programme, open: two leaves
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.42, 0.16, -0.25, 0.08, 0, -0.25, -0.42, 0.42, 0.3, 0.08, 0.26, 0.3, 0.08, 0, -0.25, 0.58, 0.16, -0.25, 0.08, 0.26, 0.3, 0.58, 0.42, 0.3], 3)); g.setIndex([0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7]); g.computeVertexNormals();
+  }
   else {
     // a felt pennant on its stick
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.02, -0.3, 0, 0.02, -0.3, 0, -0.02, 1.9, 0, 0.02, 1.9, 0, 0.02, 1.9, 0, 0.02, 1.15, 0, 1.6, 1.45, 0.15], 3)); g.setIndex([0, 1, 2, 1, 3, 2, 4, 5, 6]); g.computeVertexNormals();
@@ -276,7 +279,7 @@ export class Crowd {
     let last = null;
     for (const q of seats) {
       // (those who came together are often dressed alike)
-      if (last && Math.hypot(q[0] - last[0], q[2] - last[2]) < 0.75 && fr(q[5] * 41.3 + q[6] * 17.7) < 0.3) q[4] = last[4]; last = [q[0], 0, q[2], 0, q[4]];
+      if (last && Math.hypot(q[0] - last[0], q[2] - last[2]) < 0.75 && fr(q[5] * 41.3 + q[6] * 17.7) < 0.26) last = [q[0], 0, q[2], 0, q[4], q[4] = last[4]]; else last = [q[0], 0, q[2], 0, q[4]];
       // (nobody sits dead in the middle, or as far back as the next)
       const a = q[3], x = (fr(q[4] * 9.7 + q[6] * 5.3) - 0.5) * 0.16, z = (fr(q[5] * 7.9 + q[7] * 3.7) - 0.6) * 0.2; q[0] += Math.cos(a) * x + Math.sin(a) * z; q[2] += Math.cos(a) * z - Math.sin(a) * x;
       // (some are on their feet all through: more in a full house)
@@ -361,7 +364,7 @@ export class Crowd {
   own(y, sex, body, r) {
     const a = r(9), b = r(10), c = r(11), suit = body === 'mSuit' || body === 'fDay';
     const k = suit ? (a < 0.3 ? 4 : a < 0.45 ? 3 : 0) : y < 1968 ? (a < 0.2 ? 3 : a < 0.32 ? 2 : a < 0.4 ? 4 : 0) : body === 'mShirt' ? (a < 0.25 ? 3 : a < 0.4 ? 4 : a < 0.52 ? 2 : 0) : a < (y < 1980 ? 0.2 : 0.5) ? 1 : a < 0.62 ? 2 : 0;
-    return k + 10 * ((sex === 'm' && b < (y < 1966 ? 0.02 : y < 1985 ? 0.2 : 0.3) ? 1 : 0) + (c < (y < 1935 ? 0.1 : y < 1975 ? 0.2 : 0.3) ? 2 : 0));
+    return k + 10 * ((sex === 'm' && b < (y < 1966 ? 0.02 : y < 1985 ? 0.2 : 0.3) ? 1 : 0) + (c < (y < 1935 ? 0.05 : y < 1975 ? 0.13 : 0.2) ? 2 : 0));
   }
   person(c, i, y) {
     const all = c.who ??= new Map(), hit = all.get(i); if (hit && hit.y === y) return hit;

@@ -230,7 +230,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
               && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
             float inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
-            if (drawn) { if (!tunnel) c *= 1.0 - 0.6 * inRow * mix(uFill, smoothstep(0.0, 0.5, come - h + 0.25), 0.35 * near) - 0.2 * (1.0 - inRow); }
+            if (drawn) { if (!tunnel) c *= 1.0 - 0.58 * inRow * uFill - 0.2 * (1.0 - inRow); }
             else if (!tunnel && own > -0.5 && al < 1.0 - 1.1 / aisleEvery && h < come) {
               vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
               #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))

@@ -159,8 +159,8 @@ void wear(inout vec3 c, inout float r) {
   } else if ((reg < 1.5 || reg > 4.5 && reg < 5.5) && q.y > -0.36 && q.z > 0.0) {
     if (vWear.y > 1.5) {
       // dark glasses, or a pair of rims
-      vec2 e = vec2((abs(q.x) - 0.128) / 0.1, (q.y + 0.004) / 0.066); float l = dot(e * e, e * e); bool rim = q.y > 0.0 && q.y < 0.024;
-      if (q.z > 0.25 && (l < 1.0 || abs(q.x) < 0.05 && rim)) { bool dark = vWear.z > 0.3; if (dark || l > 0.42 && l < 1.0) { c = vec3(0.012, 0.012, 0.015); r = 0.12; } } else if (rim && abs(q.x) > 0.2) c = vec3(0.02);
+      vec2 e = vec2((abs(q.x) - 0.124) / 0.082, (q.y + 0.012) / 0.05); float l = dot(e * e, e * e); bool rim = q.y > 0.004 && q.y < 0.018;
+      if (q.z > 0.25 && (l < 1.0 || abs(q.x) < 0.05 && rim)) { bool dark = vWear.z > 0.3; if (dark || l > 0.42 && l < 1.0) { c = dark ? mix(vec3(0.03, 0.028, 0.03), c, 0.06) : c * 0.25; r = 0.12; } } else if (rim && abs(q.x) > 0.2) c *= 0.3;
     }
     if (mod(vWear.y, 2.0) > 0.5 && reg < 1.5) {
       float b = smoothstep(-0.09, -0.15, q.y - 0.55 * max(0.0, 0.42 - q.z)) * smoothstep(0.02, 0.12, q.z); b *= 1.0 - 0.8 * smoothstep(0.115, 0.07, abs(q.x)) * smoothstep(0.045, 0.02, abs(q.y + 0.232));
