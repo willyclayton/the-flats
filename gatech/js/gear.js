@@ -164,7 +164,7 @@ function clothed(M, k, lod) {
       let r = cast(F[b].low, A.p, d, 0.62); if (!k.long) { const g = ss(h - 0.16, h, s); r = mix(r, F[b].legRad(s, cos(a), sin(a)) + 0.022, g); } if (last) r -= 0.03; const p = A.p.map((x, i) => x + d[i] * r); if (p[0] < 0.004) p[0] = 0.004; return p;
     }), { reg: R.PANTS, wrap: true, of: F[0].low, w: (p, v) => wLow(mix(-0.12, h, v))(p), ao, uv: (u, v) => [(0.5 - u) * 1.7, v > 1 - 0.5 / LV ? h + 0.02 : mix(-0.12, h, min(1, v * LV / (LV - 1)))] });
     // the leg below, stockinged or bare, into the shoe
-    if (h < 2.5) M.sheet(D.calf[0], D.calf[1], flip(m, (u, v, b) => { const s = mix(h - 0.18, T1 + T2 + 0.06, v), A = legAt(s), a = u * TAU, r = F[b].legRad(s, cos(a), sin(a)) + 0.012 * ss(k.sock - 0.012, k.sock + 0.012, s); return A.p.map((x, i) => x + (A.n[i] * cos(a) + A.h[i] * sin(a)) * r); }), { reg: R.LEG, wrap: true, w: (p, v) => wLow(mix(h - 0.18, T1 + T2 + 0.06, v))(p), ao: (p, n, u, v) => 0.45 + 0.55 * ss(h - 0.03, h + 0.12, mix(h - 0.18, T1 + T2, v)), uv: (u, v) => [u * 1.3, mix(h - 0.18, T1 + T2 + 0.06, v)], nrm: (n, u, v, p) => { const A = legAt(mix(h - 0.18, T1 + T2 + 0.06, v)), o = [abs(p[0]) - A.p[0], p[1] - A.p[1], p[2] - A.p[2]]; return dot([n[0] * m, n[1], n[2]], o) < 0 ? n.map((x) => -x) : n; } });
+    if (h < 2.5) M.sheet(D.calf[0], D.calf[1], flip(m, (u, v, b) => { const s = mix(h - 0.18, T1 + T2 + 0.06, v), A = legAt(s), a = u * TAU, r = F[b].legRad(s, cos(a), sin(a)) + 0.012 * ss(k.sock - 0.012, k.sock + 0.012, s) - 0.045 * ss(h + 0.01, h - 0.05, s); return A.p.map((x, i) => x + (A.n[i] * cos(a) + A.h[i] * sin(a)) * r); }), { reg: R.LEG, wrap: true, w: (p, v) => wLow(mix(h - 0.18, T1 + T2 + 0.06, v))(p), ao: (p, n, u, v) => 0.45 + 0.55 * ss(h - 0.03, h + 0.12, mix(h - 0.18, T1 + T2, v)), uv: (u, v) => [u * 1.3, mix(h - 0.18, T1 + T2 + 0.06, v)], nrm: (n, u, v, p) => { const A = legAt(mix(h - 0.18, T1 + T2 + 0.06, v)), o = [abs(p[0]) - A.p[0], p[1] - A.p[1], p[2] - A.p[2]]; return dot([n[0] * m, n[1], n[2]], o) < 0 ? n.map((x) => -x) : n; } });
     shoe(M, k, m, D.shoe, lod);
   }
   // the seat of the trousers, from the waistband down
@@ -218,11 +218,11 @@ function helmet(M, kind, lod) {
   if (lod === 2) { if (kind === 'cage' || kind === 'late') for (const y of [2.6, 2.42]) M.ribbon([[-0.36, y, 0.42], [0, y, 0.78], [0.36, y, 0.42]], 0.05, 0.02, R.CAGE, [0, y, 0.2], 4); return; }
   // its thickness: the rim, and what lines it
   const rim = lod ? 1 : 2; M.sheet(U, rim, (u, v) => { const f = S.f(u), e = S.edge(f), a = v * PI / 2; return S.at(f, e - 0.012 * sin(a * 2), -0.04 * v); }, { reg: R.SHELL, wrap: true, w: W, stiff: true, ao: () => 0.9, uv: () => [9, 9], nrm: (n, u, v, p) => { const f = S.f(u), e = S.edge(f), a = S.at(f, e), b = S.at(f, e + 0.1), d = unit(sub(a, b)), o = unit(sub(p, mid)); return unit(d.map((x, i) => x + o[i] * (0.6 - 1.2 * v))); } });
-  M.sheet(U >> 1, V >> 1, (u, v) => { const f = S.f(u), e0 = S.edge(f); return S.at(f, mix(PI / 2, e0, v), -0.04 - 0.02 * sin(v * 3)); }, { reg: R.LINING, wrap: true, w: W, stiff: true, nrm: (n, u, v, p) => (dot(n, sub(p, mid)) > 0 ? n.map((x) => -x) : n), ao: (p, n, u, v) => 0.2 + 0.5 * pow(v, 4), uv: (u, v, p) => [p[2], p[1]] });
+  M.sheet(U, V >> 1, (u, v) => { const f = S.f(u), e0 = S.edge(f); return S.at(f, mix(PI / 2, e0 + 0.03, v), -0.05 - 0.02 * sin(v * 3)); }, { reg: R.LINING, wrap: true, w: W, stiff: true, nrm: (n, u, v, p) => (dot(n, sub(p, mid)) > 0 ? n.map((x) => -x) : n), ao: (p, n, u, v) => 0.2 + 0.5 * pow(v, 4), uv: (u, v, p) => [p[2], p[1]] });
   // a point on the skin at a side (s), a height y and a depth z
   const on = (s, y, z, t = 0.012) => { const f = Math.atan2(s * 0.41 * sqrt(max(0.05, 1 - ((z - HC[2]) / 0.5) ** 2)), z - HC[2]), h = 0.44, e = Math.atan2(y - HC[1], h); return S.at(f, e, t); };
   const side = [-1, 1], tube = (p, r, n = 12) => M.bar(p, r, R.CAGE, lod ? max(5, n >> 1) : n, lod ? 4 : 7);
-  if (!S.L && lod === 0) for (const s of side) {
+  if ((kind === 'cage' || S.late) && lod === 0) for (const s of side) {
     // the jaw pads inside, white in the photographs of 1980 and 1993, and the pad at the brow
     M.sheet(6, 6, (u, v) => { const a = mix(0.62, 1.25, u), y = mix(2.36, 2.66, v), k = 0.315 + 0.05 * sin(PI * u) * 0 - 0.035 * sin(PI * v) * sin(PI * u); return [s * sin(a) * k * 1.12, y, HC[2] + cos(a) * k * 1.02]; }, { reg: R.CUP, w: W, stiff: true, nrm: (n, u, v, p) => { const o = [-p[0], 0, 0.5]; return dot(n, o) < 0 ? n.map((x) => -x) : n; }, ao: () => 0.5, uv: (u, v) => [u, v] });
   }

@@ -154,11 +154,11 @@ Put dressed() {
     if (has(1.0) && s > 1.56) { o.c = kGlove; o.rough = 0.6; }
   } else if (IS(R_HAND)) { o.c = vSkin * (0.86 + 0.26 * L.z); o.rough = 0.48; if (has(1.0)) { o.c = kGlove * (0.85 + 0.25 * L.w) * (fract(seed * 23.0) > 0.5 ? smoothstep(-0.02, 0.03, dot(r - vec3(sign(r.x) * 1.68, 0.72, 0.86), vec3(sign(r.x) * 0.75, 0.55, -0.35))) * 0.85 + 0.15 : 1.0); o.rough = 0.55; float cuff = band(length(r - vec3(sign(r.x) * 1.5886, 0.8709, 0.6696)), 0.0, 0.05); o.c *= 1.0 - 0.3 * cuff; } soil = 0.3; }
   else if (pants) {
-    float s = uv.y, w = kHow3.y; o.c = kPants; float zc = r.y > -1.012 ? mix(-0.0124, 0.0995, clamp((0.3676 - r.y) / 1.38, 0.0, 1.0)) : 0.08, xc = 0.3634 + clamp(0.3676 - r.y, 0.0, 2.8) * 0.0965, d = r.z - zc;
+    float s = uv.y, w = kHow3.y; o.c = kPants; float zc = r.y > -1.012 ? mix(-0.0124, 0.0995, clamp((0.3676 - r.y) / 1.38, 0.0, 1.0)) : mix(0.0995, 0.0533, clamp((-1.012 - r.y) / 1.437, 0.0, 1.0)), xc = 0.3634 + clamp(0.3676 - r.y, 0.0, 2.8) * 0.0965, d = r.z - zc;
     if (kHow2.z > 0.5 && ax > xc) { o.c = mix(o.c, kSide, band(d, -w, w)); if (kHow2.z > 1.5) o.c = mix(o.c, kSide2, band(d, -w * 0.36, w * 0.36)); }
     float hip = smoothstep(0.4, 1.6, vCl.w), kn = smoothstep(0.3, 1.7, vCl.z), back = smoothstep(0.05, -0.12, d);
     across = kTex.x * (0.06 + 0.9 * hip * exp(-pow((s - 0.12) / 0.22, 2.0)) * (1.0 - back * 0.7) + 0.9 * kn * back * exp(-pow((s - 1.36) / 0.22, 2.0)) + 0.14 * (1.0 - hip) * exp(-pow((s - 0.55) / 0.3, 2.0)) * back + 0.3 * smoothstep(1.1, 1.3, s) * smoothstep(1.7, 1.5, s) * (1.0 - kn)); down = kTex.x * (0.1 + 0.25 * smoothstep(0.9, 0.2, s));
-    if (kHow4.z > 0.01) { across = across * 0.8 + kHow4.z * (0.3 + 0.5 * smoothstep(0.7, 1.4, s)); down = down + kHow4.z * 0.45; }
+    if (kHow4.z > 0.01) { across = across * 0.8 + kHow4.z * (0.16 + 0.34 * smoothstep(0.7, 1.4, s)); down = down + kHow4.z * 0.22; }
     o.rough = kHow2.w; soil = 1.1 * exp(-pow((s - 1.4) / 0.2, 2.0)) * (1.0 - back) + 0.55 * back * smoothstep(0.7, 0.2, s) + 0.35 * step(xc, ax);
     if (kHow3.w < 0.5 && kHow2.x < 0.5 && kTex.w > 1.5) { float q = line(fract(uv.x * 5.2) - 0.5, 0.03) * band(s, 0.3, 1.02) * step(0.0, d + 0.1); o.c *= 1.0 - 0.35 * q; o.g.x += 0.8 * sin(uv.x * 5.2 * 6.283) * band(s, 0.3, 1.02) * step(0.0, d + 0.1); }      // (the quilting over the thigh in the prints of 1921)
     // the seat's seam, the fly, the belt with its loops and buckle
@@ -206,14 +206,14 @@ Put dressed() {
   } else if (IS(R_FSKIRT)) { o.c = kPants * (0.82 + 0.25 * step(0.5, fract(atan(r.x, r.z) * 5.0))); o.c = mix(o.c, kSide, band(r.y, -0.98, -0.9)); o.g.x = 1.2 * sin(atan(r.x, r.z) * 31.4); down = 0.4; } else if (IS(R_FSHOE)) { o.c = kShoe * (r.y < -2.66 ? 0.8 : 1.0); o.rough = 0.5; }
   if (cloth > 0.5) { o.g += F.xy * across + F.zw * down; float hi = (L.x * across + L.y * down); o.c *= 0.92 + 0.2 * hi; o.c *= 0.95 + 0.09 * L.w; }
   // the day's dirt: earth and grass where a man goes down
-  float dirt = vWho.w * soil; if (dirt > 0.01) { float m = smoothstep(0.66 - 0.26 * dirt, 0.92 - 0.26 * dirt, L.z * 0.72 + 0.3 * texture2D(uLie, at * vec2(3.1, 0.9) + 0.31).z + 0.18 * (L.w - 0.5) + 0.12 * L.x); o.c = mix(o.c, mix(kSoil, vec3(0.075, 0.095, 0.03), smoothstep(0.42, 0.6, texture2D(uLie, at * 0.7 + 0.6).z) * uGrass), m * min(0.62, dirt)); o.rough = mix(o.rough, 0.95, m * dirt); o.coat *= 1.0 - m * dirt; o.metal *= 1.0 - m * dirt; }
+  float dirt = vWho.w * soil; if (dirt > 0.01) { float m = smoothstep(0.66 - 0.26 * dirt, 0.92 - 0.26 * dirt, L.z * 0.72 + 0.3 * texture2D(uLie, at * vec2(3.1, 0.9) + 0.31).z + 0.18 * (L.w - 0.5) + 0.12 * L.x); o.c = mix(o.c, mix(kSoil, vec3(0.075, 0.095, 0.03), smoothstep(0.42, 0.6, texture2D(uLie, at * 0.7 + 0.6).z) * uGrass) * (0.35 + 1.1 * dot(o.c, vec3(0.33))), m * min(0.62, dirt)); o.rough = mix(o.rough, 0.95, m * dirt); o.coat *= 1.0 - m * dirt; o.metal *= 1.0 - m * dirt; }
   return o;
 }`;
 const col = (h) => new THREE.Color(h ?? '#888'), V4 = (...a) => new THREE.Vector4(...a);
 const LEATHERY = (k) => k.helmet === 'leather';
 function clothes(k, small) {
   const [fold, lie] = cloths(small ? 128 : 256), v = (value) => ({ value }), L = LEATHERY(k), metal = k.metal ?? 0, off = ['none', 'cap', 'tray', undefined].includes(k.helmet);
-  const T = { wool: [1.15, 0.95, 0, 2], durene: [0.9, 0.62, 0, 0], mesh: [0.8, 0.8, 0, 1], stretch: [0.55, 0.66, 1, 1], shirt: [0.6, 0.85, 0, 0] }[k.cloth ?? 'shirt'];
+  const T = { wool: [0.72, 0.95, 0, 2], durene: [0.75, 0.62, 0, 0], mesh: [0.8, 0.8, 0, 1], stretch: [0.55, 0.66, 1, 1], shirt: [0.6, 0.85, 0, 0] }[k.cloth ?? 'shirt'];
   return { uJoints: v(null), uNum: v(numerals()), uFold: v(fold), uLie: v(lie), uFace: v(peopleData().color),
     kShell: v(col(k.shell)), kShell2: v(col(k.stripe ?? k.shell)), kMask: v(col(k.mask)), kDecal: v(col(k.decal)), kDecal2: v(col(k.decalEdge ?? k.decal)), kJersey: v(col(k.jersey)), kNum: v(col(k.num)), kEdge: v(col(k.edge ?? k.num)), kSleeve: v(col(k.bands ?? k.jersey)), kCollar: v(col(k.collar ?? k.jersey)),
     kPants: v(col(k.pants)), kSide: v(col(k.side ?? k.pants)), kSide2: v(col(k.side2 ?? k.side ?? k.pants)), kBelt: v(col(k.belt ?? '#1b1a1a')), kSock: v(col(k.socks)), kSock2: v(col(k.hoops ?? k.socks)), kShoe: v(col(k.shoes ?? '#17171a')), kLace: v(col(k.laces ?? (L ? '#2a2018' : '#d9d8d2'))), kGlove: v(col(k.gloves ?? '#d8d8d4')), kSoil: v(col('#4a3520')), kPad: v(col(k.under ?? k.side ?? '#d8d6d0')),
