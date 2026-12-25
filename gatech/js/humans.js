@@ -125,7 +125,7 @@ function materials() {
   look.onBeforeCompile = (sh) => {
     uni(sh);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu;\n' + vh)
+      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;\n' + vh)
       .replace('#include <beginnormal_vertex>', `
         vec3 hp = position, objectNormal = normal; float reg = aBone.w, fl0 = mod(iPose.z, 8.0), sd0 = iPose.w;
         human(hp, objectNormal);
@@ -135,19 +135,48 @@ function materials() {
         float early = floor(fl0 / 4.0), sh1 = fract(sd0 * 31.7);
         vec3 shoe = early > 0.5 ? mix(vec3(0.030, 0.018, 0.012), vec3(0.11, 0.045, 0.02), sh1) : sh1 < 0.42 ? vec3(0.55, 0.55, 0.53) : sh1 < 0.66 ? vec3(0.035) : sh1 < 0.86 ? vec3(0.16, 0.17, 0.19) : vec3(0.09, 0.05, 0.03);
         vTint = reg < 0.5 ? vec4(iA * 2.0, 0.93) : reg < 1.5 ? vec4(skin * 2.0, 0.56) : reg < 2.5 ? vec4(iA * 2.0, 0.9) : reg < 3.5 ? vec4(iC * 2.0, 0.92) : reg < 4.5 ? vec4(iA * 2.0, 0.5) : reg < 5.5 ? vec4(vec3(1.0), 0.6) : reg < 6.5 ? vec4(1.0) : reg < 7.5 ? vec4(shoe * 2.0, 0.5) : vec4(vec3(0.05, 0.05, 0.07), 0.6);
-        vHu = vec4(aWgt.w, reg, 0.0, 0.0);`)
+        vHu = vec4(aWgt.w, reg, 0.0, 0.0);
+        // a spectator's own (crowd.js, by iGait.x): the pattern of the cloth, a beard, dark glasses; placed on the resting figure
+        bool her = iPose.z > 7.5; vWear = mod(floor(fl0 / 2.0), 2.0) > 0.5 && iGait.y < 0.5 ? vec3(mod(iGait.x, 10.0), floor(iGait.x / 10.0), sd0) : vec3(0.0);
+        vRest = vec3(position.x, reg > 0.5 && reg < 1.5 || reg > 4.5 && reg < 5.5 ? position.y - (her ? ${(d.head.sexes.f.joints.head[1] + 0.10).toFixed(4)} : ${(d.head.sexes.m.joints.head[1] + 0.131).toFixed(4)}) : her ? (position.y - ${d.head.sexes.f.joints.chest[1].toFixed(4)}) * 1.163 : position.y - ${d.head.sexes.m.joints.chest[1].toFixed(4)}, position.z);`)
       .replace('#include <begin_vertex>', 'vec3 transformed = hp;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTint; varying vec4 vHu;')
-      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a : 1.0);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vTint.w;')
+      .replace('#include <common>', `#include <common>
+varying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;
+float hBit(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233 + vWear.z * 91.7) * 43758.5453); }
+void wear(inout vec3 c, inout float r) {
+  float reg = vHu.y; vec3 q = vRest;
+  if (reg < 0.5) {
+    float k = vWear.x; if (k < 0.5) return;
+    vec3 on = dot(vTint.rgb, vec3(0.33)) > 0.42 ? (vWear.z < 0.6 ? vec3(0.02, 0.035, 0.09) : vWear.z < 0.8 ? vec3(0.42, 0.30, 0.10) : vec3(0.3, 0.03, 0.04)) : vWear.z < 0.5 ? vec3(0.62) : vec3(0.52, 0.38, 0.14);
+    if (k < 1.5) {
+      // lettering across the chest or the back, no word of it to be read
+      float line = floor((q.y - 0.36) / 0.17), v = fract((q.y - 0.36) / 0.17), wide = 0.36 - 0.1 * line * vWear.z;
+      if (line > -0.5 && line < (vWear.z < 0.5 ? 1.5 : 0.5) && v < 0.72 && abs(q.x) < wide && (q.z > 0.1 || vWear.z > 0.72)) { float u = q.x * 13.0; if (fract(u) < 0.74 && !(fract(u) > 0.24 && fract(u) < 0.5 && hBit(floor(u), line + floor(v * 3.0)) > 0.45)) c = mix(c, on, 0.9); }
+    } else if (k < 2.5) c = mix(c, on, 0.85 * step(0.62, fract(q.y * (3.2 + 3.0 * vWear.z))));
+    else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); c = mix(c, on, 0.24 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
+    else c = mix(c, c * 1.5 + 0.02, step(0.86, fract(q.x * 9.0)) * 0.6);
+  } else if ((reg < 1.5 || reg > 4.5 && reg < 5.5) && q.y > -0.36 && q.z > 0.0) {
+    if (vWear.y > 1.5) {
+      // dark glasses, or a pair of rims
+      vec2 e = vec2((abs(q.x) - 0.128) / 0.1, (q.y + 0.004) / 0.066); float l = dot(e * e, e * e); bool rim = q.y > 0.0 && q.y < 0.024;
+      if (q.z > 0.25 && (l < 1.0 || abs(q.x) < 0.05 && rim)) { bool dark = vWear.z > 0.3; if (dark || l > 0.42 && l < 1.0) { c = vec3(0.012, 0.012, 0.015); r = 0.12; } } else if (rim && abs(q.x) > 0.2) c = vec3(0.02);
+    }
+    if (mod(vWear.y, 2.0) > 0.5 && reg < 1.5) {
+      float b = smoothstep(-0.09, -0.15, q.y - 0.55 * max(0.0, 0.42 - q.z)) * smoothstep(0.02, 0.12, q.z); b *= 1.0 - 0.8 * smoothstep(0.115, 0.07, abs(q.x)) * smoothstep(0.045, 0.02, abs(q.y + 0.232));
+      c = mix(c, c * vec3(0.3, 0.25, 0.22), b * (0.55 + 0.45 * fract(vWear.z * 7.7)));
+    }
+  }
+}`)
+      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a * 1.4 : 1.0); float worn = vTint.w; wear(diffuseColor.rgb, worn);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = worn;')
       // (hair is shaded as one rounded mass from either side; skin and hair have no cloth folds)
       .replace('#include <normal_fragment_maps>', `if (vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5}) normal = normalize(vNormal); else if (vHu.y < 0.5 || (vHu.y > 1.5 && vHu.y < 3.5)) {\n#include <normal_fragment_maps>\n}`)
       // how much sky the spot sees past the rest of the figure: under the chin, the arms, a hat's brim
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-3';
+  look.customProgramCacheKey = () => 'gt-human-4';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
   depth.customProgramCacheKey = () => 'gt-human-depth-3';
