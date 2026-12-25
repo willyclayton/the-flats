@@ -3,11 +3,15 @@
 const NAVY = '#1c2748', WHITE = '#eeeeea', GOLD = '#bfa66a', LEATHER = '#4a2f1f', TAN = '#8f7d5c', BLACK = '#1a1a1c';
 // The cut and the cloth. Read off photographs of players here: the wool, the leather patches (1917, 1923), the quilted knickers, belts
 // and ankle boots (1917, 1921); open mesh, bloused over the belt, white elbow pads, wrist bands and towels (1978-85); a black
-// strap or brace at a knee, dirt and grass (1956, 1965, 2009). What is only general for its time, and in no photograph found of this field, is so marked.
-// (gear: the share of men with each thing, or [lighter men, linemen]; which man has it is by lot)
+// strap or brace at a knee, dirt and grass (1956, 1965, 2009). What is only general for its time, and in no photograph found of this field, is marked GENERAL.
+// (gear: the share of men with each thing, or [lighter men, linemen]; which man has it is by lot, and every share is a guess)
+// GENERAL for all years: the pads' exact edges, the hems, collars and socks' heights to the inch, how shiny or worn the cloth is.
 const early = (o) => ({ helmet: 'leather', shell: LEATHER, sleeve: 1.62, pads: 0.28, jersey: '#262a33', pants: TAN, socks: '#22252c', shoes: '#1d1712', cloth: 'wool', bulk: 0.92, heavy: 0.6, ease: 0.05, loose: 0.03, slack: 0.075, thigh: 0.03, knee: 0.05, hem: 1.6, sock: 1.55, boot: 0.3, vee: 0.05, belt: '#2c2017', satin: 0.92, soil: 0.75, gear: {}, ...o });
+// GENERAL: durene as the cloth, satin backs to the trousers, the wrist and elbow bands
 const mid = (o) => ({ cloth: 'durene', bulk: 0.96, heavy: 0.75, satin: 0.5, thigh: 0.04, knee: 0.045, hem: 1.68, sock: 1.6, boot: 0.26, vee: 0.02, sideWide: 0.12, side2: '#d8cfae', soil: 0.7, plate: '#d6d4cc', gear: { WRIST: 0.12, ELBOW: [0.05, 0.35] }, ...o });
+// GENERAL: eye black, taped shoes (SPAT)
 const seventies = (o) => ({ cloth: 'mesh', satin: 0.5, thigh: 0.045, knee: 0.04, hem: 1.6, sock: 1.55, boot: 0.1, vee: 0.09, sideWide: 0.12, soil: 0.2, turf: true, metal: 0.45, gear: { WRIST: [0.5, 0.4], ELBOW: [0.35, 0.6], TOWEL: [0.25, 0.05], BLACK: 0.3, SPAT: 0.15, BRACE: [0.05, 0.3] }, ...o });
+// GENERAL: the stretch cloth, gloves' shares, long undersleeves, eye black, taped shoes, tights, visors, low socks
 const late = (o) => ({ cloth: 'stretch', out: true, satin: 0.55, thigh: 0.03, knee: 0.025, hem: 1.56, sock: 1.7, boot: 0.1, vee: 0.09, sideWide: 0.1, soil: 0.45, metal: 0.45, under: NAVY, gear: { GLOVES: [0.6, 0.85], WRIST: [0.35, 0.3], ELBOW: [0.12, 0.35], TOWEL: [0.3, 0.05], UNDER: [0.2, 0.12], BLACK: 0.25, SPAT: [0.2, 0.3], BRACE: [0, 0.4], TIGHTS: [0.35, 0.3], VISOR: [0.25, 0], LOWSOCK: 0.25 }, ...o });
 const TECH = [
   [1905, early({ hoops: '#a89c80', nHoops: 3 })],                                        // (first seen 1912)
@@ -29,6 +33,7 @@ const TECH = [
   [1998, late({ out: false, cloth: 'mesh', gear: seventies({}).gear, word: true, sideWide: 0.12, side2: WHITE, helmet: 'cage', mask: '#20253a', shell: '#b9a76f', decal: WHITE, decalEdge: NAVY, sleeve: 0.7, pads: 1, jersey: WHITE, num: '#b79b56', edge: NAVY, numbers: 3, pants: '#c4b67c', side: NAVY, socks: WHITE, shoes: BLACK })],
   [2003, late({ out: false, cloth: 'mesh', gear: seventies({}).gear, word: true, sideWide: 0.12, helmet: 'cage', mask: '#20253a', shell: '#bfae78', decal: WHITE, decalEdge: NAVY, sleeve: 0.62, pads: 0.95, jersey: '#bcb280', num: NAVY, edge: WHITE, numbers: 3, pants: WHITE, side: NAVY, socks: WHITE, shoes: '#dcdcd8' })],
   [2008, late({ yoke: true, under: '#b9a05c', helmet: 'cage', mask: '#20253a', shell: '#c6b78a', decal: WHITE, decalEdge: NAVY, sleeve: 0.58, pads: 0.9, jersey: WHITE, num: '#222937', edge: '#b9a05c', numbers: 3, pants: '#cdb878', side: '#e4d9ac', socks: WHITE, shoes: '#dcdcd8', gloves: '#e6e6e2' })],
+  // (GENERAL: this helmet's shape)
   [2015, late({ metal: 0, helmet: 'late', mask: '#dcdcd8', shell: WHITE, decal: '#b9a15c', decalEdge: NAVY, sleeve: 0.52, pads: 0.85, jersey: WHITE, num: NAVY, numbers: 3, pants: WHITE, side: '#b9a15c', socks: WHITE, shoes: '#e4e4e0', gloves: '#e6e6e2' })],     // (the white-out of 24 October)
   [2016, late({ helmet: 'late', mask: '#20253a', shell: '#c6b78a', decal: WHITE, decalEdge: NAVY, sleeve: 0.5, pads: 0.85, jersey: WHITE, num: NAVY, numbers: 3, pants: '#cdb878', side: NAVY, socks: WHITE, shoes: '#e4e4e0', gloves: '#e6e6e2' })],
   [2022, late({ metal: 0, helmet: 'late', mask: '#dcdcd8', shell: WHITE, decal: '#b9a15c', decalEdge: NAVY, sleeve: 0.46, pads: 0.8, jersey: '#b8a162', num: NAVY, edge: WHITE, numbers: 3, pants: WHITE, side: NAVY, socks: WHITE, shoes: '#e8e8e4', gloves: '#e6e6e2' })],
@@ -54,8 +59,9 @@ export function kitsOf(year) {
 }
 // the officials: white shirts and knickers in the twenties and thirties, stripes by 1944, black trousers by 2012 (when between, not known)
 export const OFFICIALS = (y) => ({ helmet: 'cap', pads: 0, official: y >= 1941, long: y >= 2008, sleeve: y < 1950 ? 1.6 : 0.95, shell: y < 1941 ? '#33302e' : y < 1990 ? '#e8e6e0' : BLACK, jersey: '#e9e8e4', bands: BLACK, pants: y < 2008 ? '#e4e2da' : BLACK, socks: BLACK, shoes: BLACK, laces: y < 1960 ? BLACK : WHITE, sock: 1.5, hem: 1.6, slack: 0.07, cloth: 'shirt', belt: BLACK, slim: true });
+// GENERAL: the coaches (a dark long-sleeved shirt, later white with a cap)
 export const COACH = (y) => ({ helmet: y < 1970 ? 'none' : 'cap', pads: 0, long: true, sleeve: y < 1970 ? 1.62 : 0.7, shell: y < 1995 ? '#a78f55' : NAVY, jersey: y < 1970 ? '#3a3a40' : WHITE, pants: y < 1970 ? '#4a4640' : y < 1990 ? NAVY : '#b9a878', shoes: '#26211c', cloth: 'shirt', out: y >= 1970, slack: 0.05, bulk: 1.02 });
 // (no picture of a vendor here was found: plain white and a tray, as such men wear; a stand-in, and noted as one)
 export const VENDOR = (y) => ({ helmet: 'tray', pads: 0, long: true, sleeve: y < 1950 ? 1.62 : 0.8, jersey: '#e6e4dc', stripe: y < 1960 ? '#8a7a55' : '#b32a26', pants: y < 1960 ? '#dedbd0' : '#2a2c34', shoes: '#26211c' });
-// (men with megaphones in 1935 and 1950, women from 1959, in navy and white by 1990)
+// (men with megaphones in 1935 and 1950, women from 1959, in navy and white by 1990; the tops' cut is GENERAL)
 export const CHEER = (y) => y < 1935 ? null : y < 1959 ? { helmet: 'none', pads: 0, long: true, sleeve: 1.62, jersey: '#e6e3d8', pants: '#e8e6de', shoes: '#e8e6de', slim: true } : { helmet: 'none', body: 'body.fSkirt', head: y < 1970 ? 'head.f1' : 'head.f2', pads: 0, long: true, sleeve: 0.42, side: NAVY, bands: y < 1980 ? NAVY : '#c9a13a', jersey: y < 1980 ? '#e8e5da' : NAVY, pants: y < 1980 ? '#c9b06a' : WHITE, shoes: '#eeeeea' };

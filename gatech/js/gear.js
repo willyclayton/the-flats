@@ -192,7 +192,8 @@ function shoe(M, k, m, [U, V], lod) {
 const HC = [0, 2.7, 0.13];
 // A shell's skin in a direction: f from the brow (0) round to the nape (pi), e up from its middle. Three makes, by what the
 // photographs of each time here show: 'leather' (to 1946, 1921 and 1923 prints), 'plain' and its sisters (hard shell, a low ridge along the
-// crown, 1949-66), 'cage' (1967 on: fuller behind, jaw pieces), and 'late' (after 2010: the general look of the day, no maker's)
+// crown, 1949-66), 'cage' (1967 on: fuller behind, jaw pieces), and 'late' (after 2010: the general look of the day, no maker's).
+// GENERAL for the time, not read off a picture here: how the leather is pieced, the ear holes and vents, the linings' colour before 1967.
 function shell(kind) {
   const L = kind === 'leather', late = kind === 'late', rx = L ? 0.364 : late ? 0.425 : 0.412, up = L ? 0.4 : 0.452, fz = L ? 0.45 : 0.49, bz = L ? 0.38 : late ? 0.46 : 0.44;
   const at = (f, e, out = 0) => {
