@@ -154,7 +154,7 @@ void wear(inout vec3 c, inout float r) {
       float line = floor((q.y - 0.36) / 0.17), v = fract((q.y - 0.36) / 0.17), wide = 0.36 - 0.1 * line * vWear.z;
       if (line > -0.5 && line < (vWear.z < 0.5 ? 1.5 : 0.5) && v < 0.72 && abs(q.x) < wide && (q.z > 0.1 || vWear.z > 0.72)) { float u = q.x * 13.0; if (fract(u) < 0.74 && !(fract(u) > 0.24 && fract(u) < 0.5 && hBit(floor(u), line + floor(v * 3.0)) > 0.45)) c = mix(c, on, 0.9); }
     } else if (k < 2.5) c = mix(c, on, 0.85 * step(0.62, fract(q.y * (3.2 + 3.0 * vWear.z))));
-    else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); c = mix(c, on, 0.24 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
+    else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); vec3 o2 = dot(vTint.rgb, vec3(0.33)) > 0.42 ? c * vec3(0.42, 0.45, 0.55) : c * 1.7 + 0.015; c = mix(c, o2, 0.3 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
     else c = mix(c, c * 1.5 + 0.02, step(0.86, fract(q.x * 9.0)) * 0.6);
   } else if ((reg < 1.5 || reg > 4.5 && reg < 5.5) && q.y > -0.36 && q.z > 0.0) {
     if (vWear.y > 1.5) {
@@ -176,7 +176,7 @@ void wear(inout vec3 c, inout float r) {
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-4';
+  look.customProgramCacheKey = () => 'gt-human-5';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
   depth.customProgramCacheKey = () => 'gt-human-depth-3';

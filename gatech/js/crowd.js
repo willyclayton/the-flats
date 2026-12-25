@@ -158,7 +158,7 @@ function thing(k) {
   }
   else {
     // a felt pennant on its stick
-    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.02, -0.3, 0, 0.02, -0.3, 0, -0.02, 1.9, 0, 0.02, 1.9, 0, 0.02, 1.9, 0, 0.02, 1.15, 0, 1.6, 1.45, 0.15], 3)); g.setIndex([0, 1, 2, 1, 3, 2, 4, 5, 6]); g.computeVertexNormals();
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.02, -0.3, 0, 0.02, -0.3, 0, -0.02, 1.1, 0, 0.02, 1.1, 0, 0.02, 1.1, 0, 0.02, 0.62, 0, 1.05, 0.8, 0.12], 3)); g.setIndex([0, 1, 2, 1, 3, 2, 4, 5, 6]); g.computeVertexNormals();
   }
   return (things[k] = g);
 }
@@ -181,19 +181,19 @@ class Shots {
         M.makeRotationX(LIFTS[e]).multiply(T.makeRotationY(-s * Math.PI / 4)).premultiply(T.makeScale(k * FT, k * FT, k * FT)).setPosition(X + 0.5, Y - foot * k, 0);
         const P = { skin: [X, Y, 0], pants: [0, 0, 0] }, ps = [d.pose[pose], d.pose[pose], (hat ? 1 : 0) + early + (sex === 'f' ? 8 : 0), fr(i * 0.37 + 0.11)];
         pools.put('body.' + body, 0, M.elements, P.pants, P, ps, [0, 0, 0]); pools.put('head.' + head, 1, M.elements, P.pants, P, ps, [0, 0, 0]); if (hat) pools.put(`hat.${sex}.${hat}`, 1, M.elements, P.pants, P, ps, [0, 0, 0]);
-        if (item) (held.get(item) || held.set(item, []).get(item)).push(M.clone().multiply(HAND(sex, pose, H)));
+        if (item) (held.get(item) || held.set(item, []).get(item)).push([M.clone().multiply(HAND(sex, pose, H)), X, Y]);
       }
     }));
     pools.end();
     for (const p of pools.pools.values()) p.mesh.material = mat;
-    const white = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'varying vec3 vN; void main() { vN = mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; varying vec3 vN; void main() { vec3 n = normalize(vN); if (n.z < 0.0) n = -n; o0 = vec4(0.0, 0.0, 0.0, 1.0); o1 = vec4(n.xy * 0.5 + 0.5, 0.36, 1.0); }' });
-    for (const [k, l] of held) { const m = new THREE.InstancedMesh(thing(k), white, l.length); m.frustumCulled = false; l.forEach((q, i) => m.setMatrixAt(i, q)); group.add(m); }
+    const white = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'attribute vec2 aBox; varying vec2 vBox; varying vec3 vN; void main() { vBox = (instanceMatrix * vec4(position, 1.0)).xy - aBox; vN = mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; varying vec2 vBox; varying vec3 vN; void main() { if (vBox.x < 0.02 || vBox.x > 0.98 || vBox.y < 0.02 || vBox.y > 1.48) discard; vec3 n = normalize(vN); if (n.z < 0.0) n = -n; o0 = vec4(0.0, 0.0, 0.0, 1.0); o1 = vec4(n.xy * 0.5 + 0.5, 0.36, 1.0); }' });
+    const rid = []; for (const [k, l] of held) { const m = new THREE.InstancedMesh(thing(k).clone(), white, l.length); m.frustumCulled = false; m.geometry.setAttribute('aBox', new THREE.InstancedBufferAttribute(new Float32Array(l.flatMap((q) => [q[1], q[2]])), 2)); l.forEach((q, i) => m.setMatrixAt(i, q[0])); group.add(m); rid.push(m); }
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, COLS, ROWS * 1.5, 0, -5, 5), r = this.r; scene.add(group);
     const keep = { rt: r.getRenderTarget(), c: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), auto: r.autoClear, sh: r.shadowMap.enabled, su: r.shadowMap.autoUpdate };
     r.autoClear = true; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.render(scene, cam);
     r.setRenderTarget(keep.rt); r.setClearColor(keep.c, keep.a); r.autoClear = keep.auto; r.shadowMap.autoUpdate = keep.su;
     for (const p of pools.pools.values()) { p.mesh.dispose(); for (const q of ['position', 'normal', 'uv', 'aBone', 'aWgt']) p.g.deleteAttribute(q); p.g.setIndex(null); p.g.dispose(); }
-    white.dispose();
+    white.dispose(); for (const m of rid) { m.geometry.dispose(); m.dispose(); }
   }
 }
 const card = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, -0.5, 1, 0, 0.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); return g; };
@@ -365,7 +365,7 @@ export class Crowd {
   // the cloth's pattern, a beard, glasses: one number for the shader (humans.js), by the time's habit and not by count
   own(y, sex, body, r) {
     const a = r(9), b = r(10), c = r(11), suit = body === 'mSuit' || body === 'fDay';
-    const k = suit ? (a < 0.3 ? 4 : a < 0.45 ? 3 : 0) : y < 1968 ? (a < 0.2 ? 3 : a < 0.32 ? 2 : a < 0.4 ? 4 : 0) : body === 'mShirt' ? (a < 0.25 ? 3 : a < 0.4 ? 4 : a < 0.52 ? 2 : 0) : a < (y < 1980 ? 0.2 : 0.5) ? 1 : a < 0.62 ? 2 : 0;
+    const k = suit ? (a < 0.25 ? 4 : a < 0.33 ? 3 : 0) : y < 1968 ? (a < 0.2 ? 3 : a < 0.26 ? 2 : a < 0.34 ? 4 : 0) : body === 'mShirt' ? (a < 0.25 ? 3 : a < 0.4 ? 4 : a < 0.46 ? 2 : 0) : a < (y < 1980 ? 0.2 : 0.5) ? 1 : a > 0.93 ? 2 : 0;
     return k + 10 * ((sex === 'm' && b < (y < 1966 ? 0.02 : y < 1985 ? 0.2 : 0.3) ? 1 : 0) + (c < (y < 1935 ? 0.05 : y < 1975 ? 0.13 : 0.2) ? 2 : 0));
   }
   person(c, i, y) {
