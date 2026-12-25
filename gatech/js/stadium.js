@@ -11,7 +11,7 @@ import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
 import { deckFrame, pressLevel, openGallery, pressHut, scoreboard, gateTower, missionCrown, ribbon, southBoard, aisleSteps, lampFrame, southGallery, boardLetters, originalWest, southPA } from './grantArchitecture.js';
 import { streetArcade, gateFront, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
-import { LOOK } from './crowd.js';
+import { LOOK, LOOKS } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
 export const CROWD = { uField: { value: 0 }, uFill: { value: 0.92 }, uBreeze: { value: 0 }, uCrowd: { value: 0 }, uJoy: { value: 0 },
@@ -33,7 +33,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};
-    sh.uniforms.uField = CROWD.uField; sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan;
+    sh.uniforms.uField = CROWD.uField; sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan; Object.assign(sh.uniforms, LOOKS);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; attribute vec2 aKnot; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan; vKnot = aKnot;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -213,14 +213,12 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             }
           }
           if (!(seat < 0.5 && seating)) c *= aged(vSW);   // (board marks: not on extruded aluminium)
-          // game day: a spectator on most seats (a seat every 0.5 m along a row), drawn on the
-          // stand's own faces: on the tread the legs, the lap and shoulders and the head from above;
-          // on the riser behind, the back and shoulders; on the front of the tread above, the head
-          // that stands over that riser. Shirts in the school's gold, white and navy; hair, caps and
-          // skins of several tones; the aisles clear. (Until 9 December 2026 a square of shirt and
-          // a square of head on the tread alone, the risers striped with shirts of row 0.)
-          if (uCrowd > 0.0 && seating && distance(uEye, vSW) > uFan.z && !(vRow.y > 0.4 && vRow.y < 0.5)) {
-            bool onTread = vRow.y > 0.5;
+          // game day. Where the figures are drawn (crowd.js) the steps they sit on keep little light: legs, bags, coats and
+          // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, a spectator
+          // painted on each seat taken: on the tread the legs, the lap and shoulders and the head from above; on the riser
+          // behind, the back and shoulders; on the front of the tread above, the head that stands over that riser.
+          if (uCrowd > 0.0 && seating && !(vRow.y > 0.4 && vRow.y < 0.5)) {
+            bool onTread = vRow.y > 0.5, drawn = distance(uEye, vSW) <= uFan.z;
             float rid = floor(vRow.x - 0.0005), rr = vRow.x - rid;
             bool below = !onTread || rr < 0.3;                 // (the one sitting a row down)
             float own = below ? rid - 1.0 : rid;
@@ -228,34 +226,36 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             vec2 cell = vec2(own, floor(vAlong / 0.5));
             float h = hCrowd(cell), h2 = hCrowd(cell + 17.0), h3 = hCrowd(cell + 31.0), h4 = hCrowd(cell + 53.0);
             float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
+            float come = uFill + min(uFill, 1.0 - uFill) * 0.85 * (hCrowd(vec2(own + 3.0, floor(cell.y / 3.0))) + hCrowd(vec2(floor(own / 5.0) + 91.0, floor(cell.y / 13.0))) - 1.0);
             bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
               && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
-            if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * uFill) {
+            float inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
+            if (drawn) { if (!tunnel) c *= 1.0 - 0.62 * inRow * mix(uFill, step(h, come), near) - 0.16 * (1.0 - inRow); }
+            else if (!tunnel && own > -0.5 && al < 1.0 - 1.1 / aisleEvery && h < come) {
               vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
               #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))
-              vec3 shirt = PAINTED(fanTop(own4)), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4));
+              vec3 top0 = fanTop(own4, vSW), shirt = PAINTED(top0), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4, top0));
               vec3 hair = own4.w < fanHat() ? PAINTED(fanCap(own4)) : PAINTED(fanHair(own4));
               // Small asynchronous shifts in the rows, filtered out from afar.
               float sway = 0.052 * sin(uBreeze * (1.2 + h2) + h * 38.0) * near;
-              float sx = abs(fract(vAlong / 0.5) - 0.5 + sway) + (h4 - 0.5) * 0.04;   // (from the seat's middle; nobody sits dead centre)
-              vec3 p = c; float on = 0.0;
+              float sx = abs(fract(vAlong / 0.5) - 0.5 + sway + (h4 - 0.5) * 0.16);   // (nobody sits dead centre)
+              vec3 p = c * 0.34; float tall = (h3 - 0.5) * 0.16;
               if (!onTread) {
                 // the back: shoulders rounding in to the neck at the top of the riser
-                float wd = 0.4 - 0.2 * smoothstep(0.7, 1.0, rr);
-                if (sx < wd) { p = shirt * (0.82 + 0.18 * rr); on = 1.0; }
-                if (rr > 0.86 && sx < 0.11) p = skin;
+                float wd = 0.46 - 0.24 * smoothstep(0.66 + tall, 0.98 + tall, rr);
+                if (sx < wd) p = shirt * (0.5 + 0.5 * rr);
+                if (rr > 0.84 + tall && sx < 0.13) p = skin;
               } else if (rr < 0.3) {
                 // the head over the riser: the face low, the hair or the cap above
-                float e = length(vec2(sx / 0.2, (rr - 0.06) / 0.22));
-                if (e < 1.0) { p = rr < 0.1 ? skin : hair; on = 1.0; }
+                if (length(vec2(sx / 0.23, (rr - 0.06 - tall * 0.5) / 0.22)) < 1.0) p = rr < 0.11 + tall * 0.5 ? skin : hair;
               } else {
                 float t = (rr - 0.3) / 0.7;
-                if (t < 0.42) { if (sx > 0.07 && sx < 0.3) { p = legs; on = 1.0; } }        // the two thighs
-                else if (sx < 0.4 - 0.12 * smoothstep(0.8, 1.0, t)) { p = shirt; on = 1.0; }   // lap and shoulders
-                if (t > 0.5 && t < 0.86 && length(vec2(sx / 0.19, (t - 0.68) / 0.18)) < 1.0) p = hair;   // the head from above
+                if (t < 0.42) { if (sx > 0.05 && sx < 0.34) p = legs * 0.6; }        // the two thighs
+                else if (sx < 0.47 - 0.14 * smoothstep(0.8, 1.0, t)) p = shirt * 0.85;   // lap and shoulders
+                if (t > 0.5 && t < 0.86 && length(vec2(sx / 0.21, (t - 0.68 - tall * 0.4) / 0.18)) < 1.0) p = hair;   // the head from above
               }
-              // (far off the figures run together: the shirt's colour over most of the seat)
-              c = mix(mix(c, shirt, 0.8), mix(c, p, on), near);
+              // (far off the figures run together: a shirt, a face and the dark between them over the seat)
+              c = mix(mix(c * 0.4, shirt * 0.72 + skin * 0.12, 0.85), p, near);
             }
           }
           // the GT switch: Georgia Tech's stands, their frame in old gold
@@ -272,7 +272,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = 0.35 * gMetal;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);');
   };
-  m.customProgramCacheKey = () => 'gt-seats21';
+  m.customProgramCacheKey = () => 'gt-seats22';
   return m;
 };
 
