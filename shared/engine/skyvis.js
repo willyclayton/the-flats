@@ -31,6 +31,7 @@ export class SkyVis {
     this.tile = small ? 256 : 512; this.n = small ? 128 : 224;
     const vol = () => {
       const t = new THREE.WebGL3DRenderTarget(this.n, this.n, L, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false });
+      t.texture.minFilter = t.texture.magFilter = THREE.LinearFilter;   // (r170 loses the options of a 3D target: unset, the light changed by whole cells)
       return t;
     };
     this.vol = vol(); this.next = vol();

@@ -79,3 +79,11 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - No rain or wet streets, and no lens effects beyond the flares.
 - The floodlight is one light without shadows: a player or a railing casts none at night.
 - The land west and north of the block is trees and grass on purpose: the campus was cut.
+
+## The people close to (26 December 2026)
+
+- Hard-edged patches of light on shirts were the sky grid (`skyvis.js`): three.js r170 drops the filter given to a 3D target, so the light changed
+  by whole cells, over the whole stadium. Set on the texture itself.
+- `humans.js`, in the shader, no new files: creases (`lies`, `bent`), the scalp in the hair's colour to a ragged line, strands and less shine on hair,
+  a cap's seams, button and strap, block letters (`prints`) in navy, gold or white. The trousers' waist is drawn in: it came through the hems.
+- About 5% more work for a resting picture from a seat (software renderer, 390 px).

@@ -71,6 +71,18 @@ const uT = { value: 0 };
 // what those who watch (a 2 among a figure's flags) have their eyes on: a place, and how much (0: nothing)
 export const WATCH = { value: new THREE.Vector4(0, 0, 0, 0) };
 let mats = null;
+// what is printed on a shirt: the word in square-cut college letters, or the two words one over the other (white on nothing)
+const GLYPH = { T: [[0, 0, 4, 0], [2, 0, 2, 6]], E: [[4, 0, 0, 0, 0, 6, 4, 6], [0, 3, 3, 3]], C: [[4, 1.6, 4, 1, 3, 0, 1, 0, 0, 1, 0, 5, 1, 6, 3, 6, 4, 5, 4, 4.4]], H: [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]],
+  G: [[4, 1.6, 4, 1, 3, 0, 1, 0, 0, 1, 0, 5, 1, 6, 3, 6, 4, 5, 4, 3.4, 2.4, 3.4]], O: [[1, 0, 3, 0, 4, 1, 4, 5, 3, 6, 1, 6, 0, 5, 0, 1, 1, 0, 3, 0]], R: [[0, 6, 0, 0, 3, 0, 4, 1, 4, 2.4, 3, 3.3, 0, 3.3], [2.4, 3.3, 4, 6]], I: [[1, 0, 1, 6]], A: [[0, 6, 0, 1.4, 1.4, 0, 2.6, 0, 4, 1.4, 4, 6], [0, 3.8, 4, 3.8]] };
+function prints() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#fff'; g.lineJoin = 'bevel'; g.lineCap = 'butt';
+  const word = (w, x0, x1, y, h) => {
+    const wide = (ch) => (ch === 'I' ? 2 : 4), all = [...w].reduce((n, ch) => n + wide(ch) + 2, -2) + 1.5, sx = (x1 - x0) / all, sy = h / 7.5; let x = 0.75;
+    for (const ch of w) { for (const p of GLYPH[ch]) { g.save(); g.translate(x0, y); g.scale(sx, sy); g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](x + p[i], 0.75 + p[i + 1]); g.lineWidth = 1.45; g.stroke(); g.restore(); } x += wide(ch) + 2; }
+  };
+  word('TECH', 8, 504, 6, 116); word('GEORGIA', 8, 504, 134, 62); word('TECH', 130, 382, 200, 52);
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 4; return t;
+}
 function vertexHead() {
   const d = data, id = (k) => d.pose[k], jm = d.head.sexes.m.joints, jf = d.head.sexes.f.joints, f = (x) => x.toFixed(4);
   return `
@@ -118,45 +130,62 @@ void human(inout vec3 p, inout vec3 n) {
 }
 `;
 }
+const f4 = (x) => x.toFixed(4);
 function materials() {
   if (mats) return mats;
-  const d = data, vh = vertexHead(), uni = (sh) => { sh.uniforms.uBones = { value: d.bones }; sh.uniforms.uT = uT; sh.uniforms.uWatch = WATCH; };
+  const d = data, vh = vertexHead(), uni = (sh) => { sh.uniforms.uBones = { value: d.bones }; sh.uniforms.uT = uT; sh.uniforms.uWatch = WATCH; }, print = { value: prints() };
   const look = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, map: d.color, normalMap: d.normal, side: THREE.DoubleSide, alphaTest: 0.42, normalScale: new THREE.Vector2(0.9, 0.9) });
   look.onBeforeCompile = (sh) => {
-    uni(sh);
+    uni(sh); sh.uniforms.uPrint = print;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;\n' + vh)
+      .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear; varying vec4 vCut;\n' + vh)
       .replace('#include <beginnormal_vertex>', `
-        vec3 hp = position, objectNormal = normal; float reg = aBone.w, fl0 = mod(iPose.z, 8.0), sd0 = iPose.w;
+        vec3 hp = position, objectNormal = normal; float reg = aBone.w, fl0 = mod(iPose.z, 8.0), sd0 = iPose.w; bool her = iPose.z > 7.5;
+        // (the trousers' waist drawn in: it came through the hem of the shirt over it)
+        if (reg > 2.5 && reg < 3.5) hp -= normal * 0.075 * smoothstep(-0.45, -0.05, position.y - (her ? ${f4(d.head.sexes.f.joints.hips[1])} : ${f4(d.head.sexes.m.joints.hips[1])}));
         human(hp, objectNormal);
+        // (what a head's hair is, for the scalp under it; and whether the hat is a cap)
+        vCut = vec4(iA, 1.0 - floor(fl0 / 4.0));
         // the palette's light skins are screen colours, brighter than any skin is: down to what skin sends back, a little warmer
         float sl = dot(iB, vec3(0.2126, 0.7152, 0.0722)); vec3 skin = iB * mix(vec3(1.0), vec3(0.74, 0.69, 0.65), smoothstep(0.10, 0.50, sl)) * mix(1.5, 1.0, smoothstep(0.05, 0.22, sl));   // (and the darkest up: in shade they lost their features)
+        skin = mix(vec3(dot(skin, vec3(0.2126, 0.7152, 0.0722))), skin, 0.86);
         // (the pictures are stored at half strength, so a tint is doubled)
         float early = floor(fl0 / 4.0), sh1 = fract(sd0 * 31.7);
         vec3 shoe = early > 0.5 ? mix(vec3(0.030, 0.018, 0.012), vec3(0.11, 0.045, 0.02), sh1) : sh1 < 0.42 ? vec3(0.55, 0.55, 0.53) : sh1 < 0.66 ? vec3(0.035) : sh1 < 0.86 ? vec3(0.16, 0.17, 0.19) : vec3(0.09, 0.05, 0.03);
-        vTint = reg < 0.5 ? vec4(iA * 2.0, 0.93) : reg < 1.5 ? vec4(skin * 2.0, 0.56) : reg < 2.5 ? vec4(iA * 2.0, 0.9) : reg < 3.5 ? vec4(iC * 2.0, 0.92) : reg < 4.5 ? vec4(iA * 2.0, 0.5) : reg < 5.5 ? vec4(vec3(1.0), 0.6) : reg < 6.5 ? vec4(1.0) : reg < 7.5 ? vec4(shoe * 2.0, 0.5) : vec4(vec3(0.05, 0.05, 0.07), 0.6);
+        vTint = reg < 0.5 ? vec4(iA * 2.0, 0.93) : reg < 1.5 ? vec4(skin * 2.0, 0.56) : reg < 2.5 ? vec4(iA * 2.0, 0.9) : reg < 3.5 ? vec4(iC * 2.0, 0.92) : reg < 4.5 ? vec4(iA * 2.0, 0.74) : reg < 5.5 ? vec4(vec3(1.0), 0.6) : reg < 6.5 ? vec4(1.0) : reg < 7.5 ? vec4(shoe * 2.0, 0.5) : vec4(vec3(0.05, 0.05, 0.07), 0.6);
         vHu = vec4(aWgt.w, reg, 0.0, 0.0);
         // a spectator's own (crowd.js, by iGait.x): the pattern of the cloth, a beard, dark glasses; placed on the resting figure
-        bool her = iPose.z > 7.5; vWear = mod(floor(fl0 / 2.0), 2.0) > 0.5 && iGait.y < 0.5 ? vec3(mod(iGait.x, 10.0), floor(iGait.x / 10.0), sd0) : vec3(0.0);
-        vRest = vec3(position.x, reg > 0.5 && reg < 1.5 || reg > 4.5 && reg < 5.5 ? position.y - (her ? ${(d.head.sexes.f.joints.head[1] + 0.10).toFixed(4)} : ${(d.head.sexes.m.joints.head[1] + 0.131).toFixed(4)}) : her ? (position.y - ${d.head.sexes.f.joints.chest[1].toFixed(4)}) * 1.163 : position.y - ${d.head.sexes.m.joints.chest[1].toFixed(4)}, position.z);`)
+        vWear = mod(floor(fl0 / 2.0), 2.0) > 0.5 && iGait.y < 0.5 ? vec3(mod(iGait.x, 10.0), floor(iGait.x / 10.0), sd0) : vec3(0.0);
+        vRest = vec3(position.x, reg > 0.5 && reg < 1.5 || reg > 4.5 && reg < 5.5 ? position.y - (her ? ${(d.head.sexes.f.joints.head[1] + 0.10).toFixed(4)} : ${(d.head.sexes.m.joints.head[1] + 0.131).toFixed(4)}) : her ? (position.y - ${d.head.sexes.f.joints.chest[1].toFixed(4)}) * 1.163 : position.y - ${d.head.sexes.m.joints.chest[1].toFixed(4)}, position.z);
+        if (reg > 1.5 && reg < 2.5) vRest = position - (her ? vec3(0.0, 2.21, 0.17) : vec3(0.0, 2.67, 0.19));`)
       .replace('#include <begin_vertex>', 'vec3 transformed = hp;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-varying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear;
-float hBit(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233 + vWear.z * 91.7) * 43758.5453); }
+varying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear; varying vec4 vCut; uniform sampler2D uPrint;
+float hN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 a = vec4(0.0, 57.0, 113.0, 170.0) + dot(i, vec3(1.0, 57.0, 113.0)); vec4 u = fract(sin(a) * 43758.5453), v = fract(sin(a + 1.0) * 43758.5453); u = mix(u, v, f.x); u.xy = mix(u.xz, u.yw, f.y); return mix(u.x, u.y, f.z); }
+// how the cloth lies: hanging from the shoulders, gathered across where one sits; and the locks of the hair (feet)
+float lies() {
+  vec3 q = vRest + vWear.z * 17.0; float r = vHu.y;
+  if (r < 0.5) { float low = smoothstep(0.3, -0.75, vRest.y), arm = smoothstep(0.6, 0.85, abs(vRest.x)); q = vec3(q.x * 0.94 + q.y * 0.34, q.y * 0.94 - q.x * 0.34 * (vWear.z > 0.5 ? 1.0 : -1.0), q.z); q += 0.22 * vec3(hN(q * 1.7), hN(q * 1.9 + 5.0), 0.0);
+    float a = hN(q * vec3(4.6, 1.3, 4.6)), b = hN(q * vec3(1.5, 6.5, 2.0) + 9.0); a = 4.0 * a * (1.0 - a); b = 4.0 * b * (1.0 - b); return 0.042 * a * (1.0 - 0.5 * low) + 0.055 * b * max(low, arm); }
+  if (r > 2.5 && r < 3.5) { float b = hN(q * vec3(2.0, 5.0, 2.5)); return 0.12 * b * (1.0 - b); }
+  return 0.0;
+}
+vec3 bent(vec3 n, vec3 p, float h) {
+  vec3 sx = dFdx(p), sy = dFdy(p), a = cross(sy, n), b = cross(n, sx); float dt = dot(sx, a); vec2 dh = vec2(dFdx(h), dFdy(h));
+  vec3 g = sign(dt) * (dh.x * a + dh.y * b); return normalize(max(abs(dt), 1e-9) * n - g);
+}
 void wear(inout vec3 c, inout float r) {
   float reg = vHu.y; vec3 q = vRest;
   if (reg < 0.5) {
     float k = vWear.x; if (k < 0.5) return;
-    vec3 on = dot(vTint.rgb, vec3(0.33)) > 0.42 ? (vWear.z < 0.6 ? vec3(0.02, 0.035, 0.09) : vWear.z < 0.8 ? vec3(0.42, 0.30, 0.10) : vec3(0.3, 0.03, 0.04)) : vWear.z < 0.5 ? vec3(0.62) : vec3(0.52, 0.38, 0.14);
+    vec3 on = dot(vTint.rgb, vec3(0.33)) > 0.42 ? (vWear.z < 0.6 || vTint.r > 1.35 * vTint.b ? vec3(0.02, 0.035, 0.09) : vec3(0.40, 0.29, 0.10)) : vTint.r > 2.2 * vTint.g ? vec3(0.62) : vWear.z < 0.5 ? vec3(0.62) : vec3(0.52, 0.38, 0.14);
     if (k < 1.5) {
-      // TECH across the chest or, on some, the back, in letters three by five; nothing on a visitor's shirt
-      bool theirs = vTint.r > 2.2 * vTint.g; float X = (q.z > 0.0 ? q.x : -q.x) / (0.3 + 0.07 * vWear.z) * 7.5 + 7.5, Y = (0.545 - q.y) / 0.038;
-      if (!theirs && X > 0.0 && X < 15.0 && Y > 0.0 && Y < 5.0 && (q.z > 0.1 || vWear.z > 0.72 && q.z < -0.1)) {
-        float n = floor(X / 4.0), col = floor(X - 4.0 * n), row = floor(Y); bool ink = false;
-        if (col < 2.5) { if (n < 0.5) ink = row < 0.5 || col == 1.0; else if (n < 1.5) ink = col < 0.5 || row < 0.5 || row > 3.5 || row == 2.0 && col < 1.5; else if (n < 2.5) ink = col < 0.5 || row < 0.5 || row > 3.5; else ink = col != 1.0 || row == 2.0; }
-        if (ink) c = mix(c, on, 0.9);
-      }
+      // TECH, or GEORGIA over TECH, across the chest or, on some, the back; nothing on a visitor's shirt
+      bool theirs = vTint.r > 2.2 * vTint.g; bool two = fract(vWear.z * 5.3) > 0.55;
+      vec2 u = vec2((q.z > 0.0 ? q.x : -q.x) / (two ? 0.88 : 0.80) + 0.5, ((two ? 0.68 : 0.60) - q.y) / (two ? 0.40 : 0.24));
+      float ink = texture2D(uPrint, vec2(u.x, (clamp(u.y, 0.0, 1.0) + (two ? 1.0 : 0.0)) * 0.5)).r;
+      if (!theirs && u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0 && (q.z > 0.1 || vWear.z > 0.6 && q.z < -0.02)) c = mix(c, on, 0.9 * smoothstep(0.3, 0.7, ink));
     } else if (k < 2.5) c = mix(c, on, 0.85 * step(0.62, fract(q.y * (3.2 + 3.0 * vWear.z))));
     else if (k < 3.5) { vec2 w = step(0.5, fract(q.xy * (4.5 + 3.0 * vWear.z))); vec3 o2 = dot(vTint.rgb, vec3(0.33)) > 0.42 ? c * vec3(0.42, 0.45, 0.55) : c * 1.7 + 0.015; c = mix(c, o2, 0.3 * (w.x + w.y)); c *= 1.0 - 0.18 * step(0.88, fract(q.x * 9.0 + 0.3)); }
     else c = mix(c, c * 1.5 + 0.02, step(0.86, fract(q.x * 9.0)) * 0.6);
@@ -172,15 +201,30 @@ void wear(inout vec3 c, inout float r) {
     }
   }
 }`)
-      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a * 1.4 : 1.0); float worn = vTint.w; wear(diffuseColor.rgb, worn);`)
+      .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); diffuseColor = vec4(tx.rgb * vTint.rgb, vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5} ? tx.a * 1.4 : 1.0); float worn = vTint.w; float hr = vHu.y, lie = lies(), scalp = 0.0;
+        if (hr > 0.5 && hr < 1.5 && vRest.y > -0.3) {
+          // the scalp has the hair's colour to its edge, ragged as hair is; an ear has none
+          float g = hN(vRest * 46.0) - 0.5, line = mix(-0.19, 0.27, smoothstep(-0.02, 0.42, vRest.z)), k = smoothstep(-0.025, 0.045, vRest.y - line + g * 0.09) * smoothstep(0.325, 0.30, abs(vRest.x));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vCut.rgb * (0.75 + 0.7 * hN(vRest * vec3(90.0, 40.0, 90.0))), k * 0.88); worn = mix(worn, 0.85, k); scalp = k;
+        } else if (hr > 3.5 && hr < 4.5) {
+          float s = clamp(tx.g * 2.0, 0.0, 2.0), f = hN(vRest * vec3(70.0, 9.0, 70.0)); s = mix(1.0, s, 0.8) * (0.84 + 0.32 * f); diffuseColor.rgb = vCut.rgb * clamp(s, 0.5, 1.6); lie = 0.0035 * s; worn += 0.1 * f;
+        } else if (hr > 1.5 && hr < 2.5 && vCut.w > 0.5) {
+          // a cap: six pieces and their seams, a button, the strap over the gap behind
+          float a = atan(vRest.x, vRest.z) / 1.0471976, d = abs(fract(a + 0.5) - 0.5) * 1.0471976 * length(vRest.xz), w = max(fwidth(d), 0.006); bool dome = vRest.z < 0.37 || vRest.y > 0.12;
+          if (dome) { diffuseColor.rgb *= 1.0 - 0.42 * (1.0 - smoothstep(0.004, 0.004 + w, d)) * smoothstep(0.03, 0.0, w - 0.012); lie = -0.012 * (1.0 - smoothstep(0.0, 0.03, d)); }
+          if (vRest.z < 0.0) { float o = length(vec2(vRest.x / 0.15, (vRest.y - 0.075) / 0.13)); if (vRest.y > 0.075 && o < 1.0) { diffuseColor.rgb = mix(vec3(0.025, 0.018, 0.013), diffuseColor.rgb, smoothstep(0.9, 1.0, o)); worn = 0.95; } }
+        }
+        if (hr < 0.5 || hr > 2.5 && hr < 3.5) diffuseColor.rgb *= 0.86 + 3.4 * min(lie, 0.05);
+        wear(diffuseColor.rgb, worn);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = worn;')
       // (hair is shaded as one rounded mass from either side; skin and hair have no cloth folds)
-      .replace('#include <normal_fragment_maps>', `if (vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5}) normal = normalize(vNormal); else if (vHu.y < 0.5 || (vHu.y > 1.5 && vHu.y < 3.5)) {\n#include <normal_fragment_maps>\n}`)
+      .replace('#include <normal_fragment_maps>', `if (vHu.y > ${HAIR - 0.5} && vHu.y < ${HAIR + 0.5}) normal = normalize(vNormal); else if (vHu.y < 0.5 || (vHu.y > 1.5 && vHu.y < 3.5)) {\n#include <normal_fragment_maps>\n}
+        if (vHu.y < 0.5 || vHu.y > 1.5 && vHu.y < 4.5) normal = bent(normal, -vViewPosition * 3.28084, lie);`)
       // how much sky the spot sees past the rest of the figure: under the chin, the arms, a hat's brim
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(max(vHu.x * 1.12, scalp * 0.92), 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-6';
+  look.customProgramCacheKey = () => 'gt-human-7';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
   depth.customProgramCacheKey = () => 'gt-human-depth-3';
