@@ -414,7 +414,9 @@ export class Crowd {
     }
     at.sort((a, b) => a[0] - b[0]);
     if (at.length > this.cap) { R = at[this.cap][0]; at.length = this.cap; }
-    this.folk = at.filter(([D]) => D > 0.5).map(([, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; return p; });   // (but the seat one looks from)
+    // (but the seat one looks from, and those straight before it: a head there hides the field)
+    const clear = ([D, c, i]) => { if (D < 0.5) return false; if (D > 1.7) return true; const q = i * 4, w = c.seat[q + 3], a = w > UP / 2 ? w - UP : w; return (c.seat[q] - eye.x) * Math.sin(a) + (c.seat[q + 2] - eye.z) * Math.cos(a) < 0.35; };
+    this.folk = at.filter(clear).map(([, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; return p; });
     return R;
   }
   // the cloth's pattern, a beard, glasses: one number for the shader (humans.js), by the time's habit and not by count

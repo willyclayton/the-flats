@@ -47,6 +47,8 @@ What makes the picture, and where to change it. The stadium itself is in
   light and a fixed exposure: its shade was black.
 - `veil` in `shared/engine/atmosphere.js` (its reach and height in `CONFIG.atmosphere`, `main.js`); how much of it by `cutout.js`.
   The amount travels in the whole part of the fog's density, in eighths, so no material needs another uniform.
+- Its colour is a cool blue grey with little of the sun's own (26 December 2026; it was a pale beige that hid the stadium's edges and the gold type).
+- From a seat nobody sits within 1.7 m straight ahead (`choose`, `crowd.js`): a head there hides the field.
 - Going to a seat or the field the veil lifts. The camera is held to the stadium as before (`clampTarget`).
 - A game is on when one arrives (not with `?still=1`). The type is white in every view.
 

@@ -34,6 +34,8 @@ svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColo
 #seats { margin-top: 5px; color: var(--soft); }
 
 #tools { position: fixed; top: calc(18px + env(safe-area-inset-top)); right: calc(var(--edge) - 12px); display: flex; gap: 4px; }
+/* (a soft shade behind them: against the sun the sky is white) */
+#tools::before { content: ''; position: absolute; inset: -40px -40px -40px -50px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(6, 16, 32, .5), rgba(6, 16, 32, .34) 55%, rgba(6, 16, 32, 0)); }
 #tools button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-weight: 550; }
 #tools button:hover { color: var(--gold); }
 #tools [aria-pressed=true] { color: var(--gold); }

@@ -182,7 +182,7 @@ export class Explore {
     this.far = f.d; this.app.controls.maxDistance = f.d * 1.2;
     if (home) { cam.position.copy(f.pos); this.app.controls.target.copy(f.target); this.app.controls.update(); }
   }
-  home() { return innerWidth < innerHeight ? this.fit(WHOLE, 340, 26) : this.fit(WHOLE, 332, 16); }
+  home() { return innerWidth < innerHeight ? this.fit(WHOLE, 338, 31) : this.fit(WHOLE, 332, 21); }
   // the camera that shows a part as large as the free part of the screen allows
   fit([x0, x1, z0, z1, h], az, elev) {
     const c = this._c ??= new THREE.PerspectiveCamera(), v = new THREE.Vector3(), W = innerWidth, H = innerHeight, a = rad(az), e = rad(elev);
@@ -196,7 +196,7 @@ export class Explore {
       // (the picture's middle to the middle of the free part: along the ground; the whole's by the lens, so that it turns about its own middle)
       const off = ((lo + hi) / 2 - (h === WHOLE[4] ? 0 : this.tilt * 2 / H)) * d * Math.tan(rad(25)) / Math.sin(e);
       if (h !== WHOLE[4]) { target.x -= Math.sin(a) * off; target.z -= Math.cos(a) * off; } else this.tilt = (lo + hi) / 4 * H;
-      d = Math.max(h === WHOLE[4] ? 110 : this.far * 0.74, d * Math.max(w / 0.96, (hi - lo) / 2 * H / this.free.h) ** 0.8);
+      d = Math.max(h === WHOLE[4] ? 110 : this.far * 0.74, d * Math.max(w / (h === WHOLE[4] && W < H ? 1.06 : 0.96), (hi - lo) / 2 * H / this.free.h) ** 0.8);      // (upright, the streets at the sides may leave the picture; the stadium not)
     }
     return { pos: target.clone().addScaledVector(dir, d), target, d };
   }
