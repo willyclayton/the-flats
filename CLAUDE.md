@@ -45,7 +45,7 @@ but much of it is about the campus and is no longer here.
 - **Network**: use only hosts the environment allows; do not work around a refusal (see the
   hosts table, guidebook 3.3). Downloads are untrusted: their own folder, `python3 -I`.
 - **Agents**: review a subagent's output (captions, URLs, files) before committing it.
-- Git: work on the session's branch; the user has authorized pushing to `main` too. No PRs
+- Git: work on the session's branch, and always push finished, checked work to `main` too (the owner, 26 December 2026). No PRs
   unless asked. Commit messages end with the session's attribution lines.
 
 - **Do not clutter the app with text and slop** (the owner, 23 December 2026). A year has one or two

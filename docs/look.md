@@ -94,3 +94,11 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - The one light over midfield left every back black and burnt the benches white. People are now lit by the year's own banks (`floodlight.js`; where they
   stand comes from `floodglow.js`, eight at most), the field's glow and a little from all round; the light over midfield falls to 0.3 off the field.
   The strengths are by eye. Players keep their own (`players.js`). About 2% more work from a seat at night (software renderer).
+
+## The far view on a phone (26 December 2026)
+
+- The owner found it "extremely slow" while `?bench=hold` said 30 a second: the page itself turned the model slowly, at the start and while the years played, so the
+  kept picture (`keepStill`) was never used, and the bench holds the camera still. On a phone the model now stands still until it is turned. Never let the page itself move a phone's camera.
+- The sky's light (`skyvis.js`, some forty frames) and the horizon's colour each ask for one new picture when they are done (`light` in `keepStill`), not one a frame meanwhile.
+- The horizon is read back without waiting (`lazy` in `sky.js`): the wait was up to half a second a year. While the years play the weather of each year's game is left out.
+- Full trees to 150-190 m, their stand-ins beyond (320-410 before); a cell's full trees are sent by the box of their feet. Triangles at 1967 from outside: 2.28 to 1.45 million with the shadows.

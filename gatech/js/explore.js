@@ -134,7 +134,7 @@ export class Explore {
   goYear(y, { move = true } = {}) {
     const { app } = this, m = MILESTONES.find((q) => q.y === y), d = Math.abs(y - app.clock.year);
     this.idle = false; this.hint(false);
-    if (app.STILL || app.reducedMotion.matches || d < 0.01) app.clock.set(y); else app.clock.animateTo(y, clamp(0.9 + d * 0.04, 1.1, 2.6));
+    if (app.STILL || app.reducedMotion.matches || d < 0.01) app.clock.set(y); else app.clock.animateTo(y, clamp(0.9 + d * 0.04, 1.1, app.coarse ? 1.6 : 2.6));
     if (move && this.where === 'outside' && m) { const f = PARTS[y] ? this.fit(...PARTS[y]) : this.home(); return app.flyTo(f.pos, f.target, 1700, { free: true }); }
     return Promise.resolve();
   }
@@ -363,7 +363,7 @@ export class Explore {
   }
   // a game replayed has its own day, hour and sky, where they are known (data/skies.js): a night game puts the night on, and gives it back
   weather() {
-    const { app } = this, y = app.clock.whole, game = this.crowd && !app.clock.anim ? SKIES[y] : this.crowd ? this.game : undefined; if (game === this.game) return;
+    const { app } = this, y = app.clock.whole, game = this.crowd && !this.playing && !app.clock.anim ? SKIES[y] : this.crowd && !this.playing ? this.game : undefined; if (game === this.game) return;
     this.game = game; this.usual ??= app.sky.date; app.sky.grey = game?.grey ?? 0; app.sky.date = game?.day ? new Date(y, game.day[0] - 1, game.day[1]) : this.usual; app.sky.updateOffset();
     const night = game?.night ? true : this.lent ? false : this.night; this.lent = !!game?.night && (this.lent || !this.night);
     this.setNight(night); this.hours ??= HOURS.day; app.setTime(this.hours); app.sky.updateEnvironment();
@@ -404,8 +404,9 @@ export class Explore {
     if (Math.abs(this.fov - want) > 0.05) { this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3); cam.fov = this.fov; cam.updateProjectionMatrix(); }
     if (this.hoursTo !== undefined && Math.abs(this.hours - this.hoursTo) > 0.004) { this.hours += (this.hoursTo - this.hours) * Math.min(1, dt * 3.2); if (Math.abs(this.hours - this.hoursTo) < 0.01) this.hours = this.hoursTo; app.setTime(this.hours); }
     if (this.where === 'outside') { const d = cam.position.distanceTo(app.controls.target) / this.far, b = document.body.classList; if (d < 0.92) b.add('near'); else if (d > 0.96) b.remove('near'); }
-    // the model turns slowly until it is touched, and while the years play
-    if ((this.idle || this.playing) && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
+    // the model turns slowly until it is touched, and while the years play; not on a phone, where a picture that stands still is
+    // kept (keepStill, main.js) and one that turns, however slowly, is drawn whole every time
+    if (!app.coarse && (this.idle || this.playing) && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
       const t = app.controls.target;
       cam.position.sub(t).applyAxisAngle(this._up ??= new THREE.Vector3(0, 1, 0), Math.min(dt, 0.1) * 0.045).add(t); cam.lookAt(t);
     }

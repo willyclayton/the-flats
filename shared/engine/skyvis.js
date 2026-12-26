@@ -114,7 +114,7 @@ export class SkyVis {
       const c = this.size / this.n, h = (this.hi.y - this.lo.y) / L;
       Object.assign(SKYVIS.uSkyLo.value, { x: this.lo.x, y: this.lo.y, z: this.lo.z }); Object.assign(SKYVIS.uSkyHi.value, { x: this.hi.x, y: this.hi.y, z: this.hi.z });
       Object.assign(SKYVIS.uSkyK.value, { x: c, y: h, z: 1 });
-      this.ready = true; this.step = -1;
+      this.ready = true; this.step = -1; this.made = (this.made || 0) + 1;
     }
     r.setRenderTarget(keep.rt); r.autoClear = keep.auto; r.shadowMap.needsUpdate = keep.need; r.info.render.calls = keep.calls; r.info.render.triangles = keep.tris;
   }

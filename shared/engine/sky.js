@@ -255,11 +255,28 @@ export class SkySystem {
     this.scene.environment = this.envRT.texture;
     // horizon colour for fog
     this.cubeCam.update(this.renderer, this.envScene);
-    const buf = new Uint16Array(16 * 4);
+    // (read without waiting, but the first time: the wait for the graphics card stopped the picture for a third of a second)
+    if (this.lazy && this.horizon) {
+      const n = this._reads = (this._reads || 0) + 1, R = this.renderer;
+      // (three leaves its buffer bound, and every plain reading after it would fail)
+      const gl = R.getContext(), free = (v) => { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return v; };
+      const reads = [0, 1, 4, 5].map((f) => R.readRenderTargetPixelsAsync(this.cubeRT, 0, 7, 16, 1, new Uint16Array(64), f).then(free));
+      free();
+      Promise.all(reads).then((bufs) => { if (n === this._reads) this.setHorizon(bufs); }, () => {});
+      return;
+    }
+    const bufs = [];
     try { this.renderer.getContext().getError(); } catch (e) { /* ignore */ }
-    let r = 0, g = 0, b = 0, n = 0;
     for (const face of [0, 1, 4, 5]) {
-      this.renderer.readRenderTargetPixels(this.cubeRT, 0, 7, 16, 1, buf, face);
+      const buf = new Uint16Array(16 * 4);
+      this.renderer.readRenderTargetPixels(this.cubeRT, 0, 7, 16, 1, buf, face); bufs.push(buf);
+    }
+    this.setHorizon(bufs);
+  }
+
+  setHorizon(bufs) {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const buf of bufs) {
       for (let i = 0; i < 16; i++) {
         r += THREE.DataUtils.fromHalfFloat(buf[i * 4]);
         g += THREE.DataUtils.fromHalfFloat(buf[i * 4 + 1]);

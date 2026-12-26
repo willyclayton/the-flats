@@ -98,7 +98,7 @@ export class GameDay {
     if (!peopleData()) { this.group.visible = false; return; }
     // (while the years run nobody is on the field)
     if (app.clock.anim) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
-    if (this.key !== String(year)) { this.key = String(year); this.setUp(year); if (this.plays[0].note) app.explore.note(this.plays[0].note); }
+    if (this.key !== String(year)) { this.key = String(year); this.setUp(year); }
     this.group.visible = true; (this.sideline ??= buildSideline(app)).show(year, true); this.t += dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
   }
   // the state at a moment of the round: set, the play, the end of it, and the walk back

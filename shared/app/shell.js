@@ -72,6 +72,7 @@ export class SpotApp {
 
     const { lat, lon, utcOffset, timeZone } = cfg.site;
     this.sky = new SkySystem(renderer, scene, { lat, lon, utcOffset, timeZone, shadowSize: quality === 'high' ? 4096 : 2048, wide: this.fine });
+    this.sky.lazy = this.coarse;
     if (cfg.fogDensity) this.sky.fog.density = cfg.fogDensity;
     if (cfg.date) this.sky.setDate(cfg.date);
 
@@ -131,7 +132,7 @@ export class SpotApp {
     const sky = this.sky, cast = sky.sun.castShadow, key = this.shadowKey();
     const changed = cast !== S.cast || key !== S.key || sky.sunDir.dot(S.sun) < 1 - 1e-7
       || Math.abs(radius - S.r) > 0.02 * S.r || focus.distanceToSquared(S.f) > (0.02 * radius) ** 2;
-    const every = this.coarse || this.quality !== 'high' ? 3 : 1;
+    const every = this.coarse || this.quality !== 'high' ? (this.clock?.anim ? 8 : 3) : 1;
     if (!(this.STILL || (changed && S.n >= every) || S.t > (this.coarse ? 3 : 0.5))) return false;
     S.f.copy(focus); S.sun.copy(sky.sunDir); S.r = radius; S.key = key; S.cast = cast; S.n = 0; S.t = 0;
     return true;

@@ -448,7 +448,7 @@ class TheFlats extends SpotApp {
   clampTarget() { this.explore.clampTarget(); }
   viewLift() { return this.explore.lift; }
   viewShift() { return this.explore.shift; }
-  busy() { return this.explore.playing || !!this.clock.anim || this.cut.k !== this.cut.to; }
+  busy() { return !!this.clock.anim || this.cut.k !== this.cut.to; }
   note(text) { this.explore?.note(text); }
   onResize() { this.explore?.resize(); }
 
@@ -466,7 +466,8 @@ class TheFlats extends SpotApp {
     return k;
   }
   // what stands, for the light of the sky and the wide shadows: the year alone
-  skyKey() { return Math.round((this.clock?.year ?? 0) * 4) + (this._modelN || 0) * 1e6; }
+  // (on a phone once the years have stopped running, not four times in each)
+  skyKey() { return this.coarse && this.clock?.anim ? this._skyKey ?? 0 : (this._skyKey = Math.round((this.clock?.year ?? 0) * 4) + (this._modelN || 0) * 1e6); }
   // what keeps the sky from a point: the buildings, the stands, the bridges. Not trees, cars,
   // people or the small instanced things
   skyCasters() {
@@ -556,10 +557,10 @@ class TheFlats extends SpotApp {
     const K = this._keep ??= { cam: new Float64Array(32), key: '', same: 0, last: 0, taken: 0, n: 0, sum: 0, slow: 0 }, now = performance.now(), gap = now - K.last, c = this.camera;
     K.last = now; c.updateMatrixWorld();
     const far = this.state.mode === 'orbit' ? c.position.distanceTo(this.controls.target) : 1, was = K.cam, S = this.sky, h = S.horizon;
-    const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, h?.r, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
+    const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
     let calm = !this.fly;
     for (let i = 0; i < 16 && calm; i++) calm = Math.abs(c.matrixWorld.elements[i] - was[i]) < (i > 11 ? 1e-4 * far : 1e-4) && Math.abs(c.projectionMatrix.elements[i] - was[16 + i]) < 1e-4;
-    const same = calm && key === K.key && !this.busy() && !(this.skyvis?.step >= 0);
+    const same = calm && key === K.key && !this.busy();
     K.calm = calm ? (K.calm || 0) + 1 : 0;
     if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
     if (K.same < 6) {
@@ -570,7 +571,9 @@ class TheFlats extends SpotApp {
     this.post.scale = 1; K.n = K.sum = 0;
     // (the crowd painted on the far stands rises and sits: once each, not six pictures)
     const joy = Math.round(CROWD.uJoy.value * 3);
-    if (K.same === 6 || now - K.taken > (joy !== K.joy ? 500 : 8000)) { K.taken = now; K.joy = joy; return 'take'; }
+    // (the sky's light, worked out anew over some forty frames, and the horizon's colour come all at once: one picture each)
+    const light = `${this.skyvis?.made},${h?.r}`;
+    if (K.same === 6 || light !== K.light || now - K.taken > (joy !== K.joy ? 500 : 8000)) { K.taken = now; K.joy = joy; K.light = light; return 'take'; }
     return 'use';
   }
 
@@ -613,7 +616,7 @@ class TheFlats extends SpotApp {
     if (G.level === 0 && !G.read) {
       G.read = true;
       let kept = 0;
-      try { kept = parseInt(sessionStorage.getItem('flats-gov') || '0', 10) || 0; } catch (e) { /* ignore */ }
+      try { kept = parseInt(sessionStorage.getItem('flats-gov2') || '0', 10) || 0; } catch (e) { /* ignore */ }
       for (let k = 0; k < kept; k++) this.lighten(G, true);
     }
     const now = performance.now();
@@ -627,7 +630,7 @@ class TheFlats extends SpotApp {
     G.t = 0; G.n = 0;
     if (fps < (this.coarse ? 12 : 18) && G.level < 4) {
       this.lighten(G);
-      try { sessionStorage.setItem('flats-gov', String(G.level)); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem('flats-gov2', String(G.level)); } catch (e) { /* ignore */ }
     }
   }
   lighten(G, quiet = false) {

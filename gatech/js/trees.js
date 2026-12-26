@@ -291,7 +291,8 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   // the camera; farther off, three cards with its picture stand for it (below)
   const lowQ = quality === 'low', medQ = quality === 'medium';
   // the full tree fades into its stand-in between these distances from the camera (m)
-  const F0 = lowQ ? 240 : medQ ? 320 : 430, F1 = F0 + 90;
+  // (on a phone sooner: from outside, 400 m off, the full trees were half of all that was drawn, some ten pixels high each)
+  const F0 = lowQ ? 110 : medQ ? 150 : 430, F1 = F0 + (lowQ || medQ ? 40 : 90);
   const fadeV = `vFar = distance(FOOT, uEye);`;
   const leafMat = new THREE.MeshStandardMaterial({ map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
@@ -410,7 +411,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
           g.add(im);
         }
         return g;
-      });
+      }, null, new THREE.Box3().setFromPoints(list.map((t) => new THREE.Vector3(t.x, t.y, t.z))));   // (by the trees' feet, as the shader measures)
     }
   }
   if (renderer && far.length) group.add(...standIns(renderer, shapes, far, leaves, F0, F1));
