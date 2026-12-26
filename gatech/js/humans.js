@@ -14,6 +14,7 @@
 // are, the plain figures stand everywhere.
 import * as THREE from 'three';
 import { stamped } from '../../shared/engine/materials.js';
+import { litByBanks } from './floodlight.js';
 
 export const FT = 0.3048;
 const STRIDE = 4.1;   // (the figures are in feet; a full stride of their walk)
@@ -136,7 +137,7 @@ function materials() {
   const d = data, vh = vertexHead(), uni = (sh) => { sh.uniforms.uBones = { value: d.bones }; sh.uniforms.uT = uT; sh.uniforms.uWatch = WATCH; }, print = { value: prints() };
   const look = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, map: d.color, normalMap: d.normal, side: THREE.DoubleSide, alphaTest: 0.42, normalScale: new THREE.Vector2(0.9, 0.9) });
   look.onBeforeCompile = (sh) => {
-    uni(sh); sh.uniforms.uPrint = print;
+    uni(sh); sh.uniforms.uPrint = print; litByBanks(sh);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 iA, iB, iC;\nvarying vec4 vTint; varying vec4 vHu; varying vec3 vRest; flat varying vec3 vWear; varying vec4 vCut;\n' + vh)
       .replace('#include <beginnormal_vertex>', `
@@ -224,7 +225,7 @@ void wear(inout vec3 c, inout float r) {
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(max(vHu.x * 1.12, scalp * 0.92), 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-7';
+  look.customProgramCacheKey = () => 'gt-human-8';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
   depth.customProgramCacheKey = () => 'gt-human-depth-3';

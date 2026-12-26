@@ -13,6 +13,7 @@ What makes the picture, and where to change it. The stadium itself is in
 | How much sky each place sees; the wide shadows | `shared/engine/light.js`, `skyvis.js` |
 | Walls, glass, rooms and lit windows | `gatech/js/buildings.js`: the facade shader |
 | The light on the field at a night game | `gatech/js/main.js`: `this.floods` |
+| The light on the crowd at a night game | `gatech/js/floodlight.js` |
 | The flares at the lamps and the lit haze | `gatech/js/floodglow.js` |
 | Which buildings are Downtown and Midtown | `gatech/js/data/scope.js`: `SKY_MIN`, `onSkyline` |
 
@@ -87,3 +88,9 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - `humans.js`, in the shader, no new files: creases (`lies`, `bent`), the scalp in the hair's colour to a ragged line, strands and less shine on hair,
   a cap's seams, button and strap, block letters (`prints`) in navy, gold or white. The trousers' waist is drawn in: it came through the hems.
 - About 5% more work for a resting picture from a seat (software renderer, 390 px).
+
+## The crowd at a night game (26 December 2026)
+
+- The one light over midfield left every back black and burnt the benches white. People are now lit by the year's own banks (`floodlight.js`; where they
+  stand comes from `floodglow.js`, eight at most), the field's glow and a little from all round; the light over midfield falls to 0.3 off the field.
+  The strengths are by eye. Players keep their own (`players.js`). About 2% more work from a seat at night (software renderer).

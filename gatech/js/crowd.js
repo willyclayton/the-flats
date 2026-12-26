@@ -12,6 +12,7 @@ import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
 import { occupancy } from './data/grantAttendance.js';
 import { CROWD } from './stadium.js';
+import { litByBanks } from './floodlight.js';
 import { Pools, peopleData, loadHumans, maskMaterial, handIn, shifted, WATCH, FT } from './humans.js';
 
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
@@ -221,6 +222,7 @@ const card = () => { const g = new THREE.BufferGeometry(); g.setAttribute('posit
 function cardMaterial(shots) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.92, transparent: true });   // (their edges are blended, drawn from the far rows forward)
   m.onBeforeCompile = (sh) => {
+    litByBanks(sh);
     Object.assign(sh.uniforms, LOOKS, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uBall: WATCH, uA: { value: shots.rt.textures[0] }, uB: { value: shots.rt.textures[1] } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
@@ -265,7 +267,7 @@ function cardMaterial(shots) {
       // (packed together they keep the light from each other's laps and legs)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.46, 1.28, vFA); reflectedLight.directDiffuse *= mix(0.4, 0.86, vFA);');
   };
-  m.customProgramCacheKey = () => 'gt-fan-card-6';
+  m.customProgramCacheKey = () => 'gt-fan-card-7';
   return m;
 }
 

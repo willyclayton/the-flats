@@ -4,6 +4,7 @@
 // own geometry (whatever carries the lamps' material in the year shown), so nothing here has to
 // know where they are.
 import * as THREE from 'three';
+import { setBanks } from './floodlight.js';
 
 const MAX = 24;
 
@@ -78,5 +79,6 @@ export class FloodGlow {
     if (L.length) this.at.setXYZW(L.length, F.cx, this.app.terrain.heightAt(F.cx, F.cz) + 30, F.cz, 175);
     this.mesh.geometry.instanceCount = L.length ? L.length + 1 : 0;
     this.at.needsUpdate = true; this.count = L.length;
+    setBanks(L, F, this.app.terrain.heightAt(F.cx, F.cz));
   }
 }

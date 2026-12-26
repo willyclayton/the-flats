@@ -20,6 +20,7 @@ import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { FloodGlow } from './floodglow.js';
 import { FLOOD } from './players.js';
+import { setFlood } from './floodlight.js';
 import { buildBuildings, buildSkirts, buildingDetail, quickRays, freeAfterUpload, BUILD, obb } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
@@ -501,7 +502,7 @@ class TheFlats extends SpotApp {
       const on = BUILD.uNight.value * strength;
       const F = this.terrain.field;
       if (F) this.floods.position.set(F.cx, this.terrain.heightAt(F.cx, F.cz) + 90, F.cz);
-      this.floods.intensity = 11000 * on; FLOOD.value = 0.42 * on;
+      this.floods.intensity = 11000 * on; FLOOD.value = 0.42 * on; setFlood(12 * on);
       this.floodGlow?.update(on);
     }
   }
