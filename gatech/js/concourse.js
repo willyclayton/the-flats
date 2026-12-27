@@ -173,16 +173,18 @@ export function lawnOutside(pts, c, ground, foot, free) {
 }
 
 export const pier = finish(new THREE.MeshStandardMaterial({ color: 0xbdb4ab, roughness: 0.9 }), false, 0.3);
-export const brick = new THREE.MeshStandardMaterial({ color: 0x7f5145, roughness: 0.92 });
+export const brick = new THREE.MeshStandardMaterial({ color: 0x7a574c, roughness: 0.92 });
 // (courses of 67.7 mm, as measured at the gate, fading before they shimmer)
-brick.customProgramCacheKey = () => 'concourse-brick';
+brick.customProgramCacheKey = () => 'concourse-brick2';
 brick.onBeforeCompile = (sh) => {
   sh.vertexShader = 'varying vec3 vStone;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvStone = position;');
   sh.fragmentShader = 'varying vec3 vStone;\n' + weather + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-    { float up; vec2 q = faceOf(vStone, up); float row = floor(q.y / 0.0677); vec2 b = vec2(q.x / 0.203 + 0.5 * mod(row, 2.0), q.y / 0.0677), f = abs(fract(b) - 0.5);
-      float near = 1.0 - smoothstep(0.012, 0.05, length(fwidth(q))), joint = max(step(0.475, f.x), step(0.43, f.y));
+    { float up; vec2 q = faceOf(vStone, up); float row = floor(q.y / 0.0677); vec2 b = vec2(q.x / 0.203 + 0.5 * mod(row, 2.0), q.y / 0.0677), w = fwidth(q) / vec2(0.203, 0.0677) + 1e-4;
+      float near = 1.0 - smoothstep(0.012, 0.05, length(fwidth(q))), joint;
+      // (how much of the pixel is mortar, exactly: the joints thin out to their mean and never beat with the pixels)
+      { vec2 h = vec2(0.05, 0.14), a = b - w * 0.5 + h * 0.5, z = a + w; vec2 m = (floor(z) * h + min(fract(z), h) - floor(a) * h - min(fract(a), h)) / w; joint = m.x + m.y - m.x * m.y; }
       diffuseColor.rgb *= 0.86 + 0.28 * mix(0.5, speck(vec2(floor(b.x), row)), near);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.34), joint * near * 0.8) * (1.0 - 0.22 * wear(vStone)); }`);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.34), joint * 0.8) * (1.0 - 0.22 * wear(vStone)); }`);
 };
 export const glass = new THREE.MeshStandardMaterial({ color: 0x1b242b, roughness: 0.12, metalness: 0.5 });
 export const paint = finish(new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.55 }), false, 0.14, false);

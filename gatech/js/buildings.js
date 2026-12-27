@@ -719,8 +719,10 @@ function buildingMaterial() {
             glassC = gs < 0.4 ? vec3(0.16, 0.24, 0.29) : gs < 0.65 ? vec3(0.17, 0.26, 0.25) : gs < 0.88 ? vec3(0.2, 0.21, 0.23) : vec3(0.24, 0.21, 0.19);
             frameC = gs < 0.65 ? vec3(0.5, 0.52, 0.55) : vec3(0.62, 0.63, 0.64);
           }
-          vec3 wallC = S2L(ws);
           if (st == 4 && seed < 0.45) brickT = 1.0;
+          // (the light and the print push a red toward orange: brick starts a little greyer, and comes out as photographed)
+          if (brickT > 0.0) ws = mix(vec3(dot(ws, vec3(0.3, 0.59, 0.11))), ws, 0.64);
+          vec3 wallC = S2L(ws);
           vec3 trim = S2L(trimC), frame = S2L(frameC), glass = S2L(glassC);
           if (kind < 0.5) {
             // ------------------------------------------------ walls
@@ -735,7 +737,8 @@ function buildingMaterial() {
             float a0 = mix(s0, 0.06, shop), a1 = mix(s1, 0.92, shop);
             float winW = (curtain > 0.5 ? bayW : ww * bayW), winH = (a1 - a0) * storey;
             float ly = (fy - a0) * storey;                        // metres above the sill
-            float fade = smoothstep(0.25, 0.7, max(fwidth(u), fwidth((y - yb) / storey)));
+            // (bays and storeys are lost each at its own distance: a tower seen aslant keeps its floors as bands)
+            float fadeU = smoothstep(0.25, 0.7, fwidth(u)), fadeV = smoothstep(0.25, 0.7, fwidth((y - yb) / storey)), fade = max(fadeU, fadeV);
             float ok = step(0.7, gy) * step(yb, y) * step(fl, rowsN - 0.5) * step(y, H - 0.9) * step(1.6, len) * step(0.45, x) * step(x, len - 0.45) * step(0.01, ww);
             // antialiased edges: everything is measured in metres and smoothed over a pixel
             float ax = max(fwidth(lx), 1e-4), ay = max(fwidth(ly), 1e-4);
@@ -745,13 +748,13 @@ function buildingMaterial() {
             float inside = inX * inY * ok;
             float inner = (1.0 - smoothstep(winW * 0.5 - fw - ax, winW * 0.5 - fw + ax, abs(lx))) * smoothstep(fw - ay, fw + ay, ly) * headIn(head, lx, ly, winW, winH, -fw, head < 0.5 ? ay : aa);
             float fr = inside * (1.0 - inner) * step(0.001, fw);
-            float bar = 0.0;
+            float bar = 0.0, barFar = 0.18;
             if (sash > 0.5) bar = 1.0 - smoothstep(0.035 - ay, 0.035 + ay, abs(ly - winH * 0.52));
             if (ribbon > 0.5) { float d = abs(fract(x / 1.6) - 0.5) * 1.6; bar = smoothstep(0.75 - ax, 0.75 + ax, d); }
             if (curtain > 0.5) {
               float vx = smoothstep(bayW * 0.5 - 0.05 - ax, bayW * 0.5 - 0.05 + ax, abs(lx));
               float hy = 1.0 - smoothstep(0.12 * storey - ay, 0.12 * storey + ay, fy * storey);
-              bar = max(vx, hy);
+              bar = max(vx, hy); barFar = max(mix(vx, 0.1 / bayW, fadeU), mix(hy, 0.12, fadeV));
             }
             bar *= inside;
             // thin lines vanish into the average at a distance instead of shimmering
@@ -891,11 +894,9 @@ function buildingMaterial() {
             }
             // put the window in
             vec3 win = mix(g, frame, max(fr, bar));
-            float cover = ww * (a1 - a0) * ok;
-            vec3 avgWin = mix(glass * 1.05, frame, 0.18);
-            col = mix(col, win, inside * (1.0 - fade));
-            col = mix(col, mix(col, avgWin, cover), fade);
-            gGlass = inside * (1.0 - max(fr, bar)) * (1.0 - blind) * (1.0 - fade) + cover * fade * 0.8;
+            float cover = mix(inX, winW / bayW, fadeU) * mix(inY, a1 - a0, fadeV) * ok;
+            col = mix(col, mix(win, mix(glass * 1.05, frame, barFar), fade), cover);
+            gGlass = cover * mix((1.0 - max(fr, bar)) * (1.0 - blind), 0.8, fade);
             if (st == 7) gGlass = 0.0;
             // Slight bow and mounting differences break up the continuous sky reflection.
             paneSlope = (vec2(fract(u) - 0.5, ly / max(winH, 0.1) - 0.5)
@@ -1060,7 +1061,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-16';
+  m.customProgramCacheKey = () => 'gt-buildings-17';
   return m;
 }
 

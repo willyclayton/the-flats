@@ -42,7 +42,7 @@ What makes the picture, and where to change it. The stadium itself is in
 
 ## The veil (25 December 2026)
 
-- From outside the stadium stands in its real city at the end of an afternoon (17:48 on 26 September; a year with a documented
+- From outside the stadium stands in its real city at the end of an afternoon (16:36 on 26 September; a year with a documented
   game keeps that game's hour). The haze begins at the edge of its block (`EDGE`), lies low, and only the skyline rises out of it,
   so nothing beyond competes with the stadium. It replaced the cut-out on a plain backdrop, which had no sky, no bounce
   light and a fixed exposure: its shade was black.

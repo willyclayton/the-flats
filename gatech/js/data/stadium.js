@@ -505,6 +505,12 @@ export const GRANT_FIELD = {
     { id: 'names16', kind: 'front', what: 'names', y: 2016, g: 2019, how: 'read', src: ['cm_d47f1756fe9b'], look: { tone: 0xd8cdc0 } },
     { id: 'names19', kind: 'front', what: 'names', y: 2019, g: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0xcfcfca, ink: '#23344f', names: ['GARDNER', 'DODD', 'MORRIS', 'GASTON', 'BECK', 'RHINO', 'SWILLING'] } },
     { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', every: 14, names: ['GT COLLEGE HALL OF FAME', 'WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
+    // the north-east corner's walkway, the glazed room under its awning and the two blocks of seats over it (x 187 to 200): photographs
+    // of 16 November 2019 and August 2025, the heights through the second's camera; the rows over the room are not counted
+    { id: 'cornerNE03', kind: 'front', what: 'cornerNE', y: 2003, g: 2025, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], look: '' },
+    { id: 'cornerNE25', kind: 'front', what: 'cornerNE', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'], look: 'screen' },
+    { id: 'overNE03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], line: [[199.8, -65.6], [187, -65.6]], centre: [177, 14],
+      rows: 11, tread: 0.82, riser: 0.4, y0: 10.1, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[193.8, -65.6]], topWalk: 0.6, frame: { own: true, rail: false } },
     { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'placed', src: ['cm-fanning-aug-2025'] },
     // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
     // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
@@ -526,8 +532,8 @@ export const GRANT_FIELD = {
       rows: 16, tread: 0.82, riser: 0.44, y0: 10.9, front: 0.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6.5 },
     // Under the deck's front it is closed: a dark glazed band 12.1 to 15.5 m above the field along x 140 to 200 and a
     // fascia to 17.2 m (the same camera; 13.9 to 18.2 through that of 2008, so good to 1.5 m)
-    { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[136, -76.6], [184, -76.6]], w: 1.2, y0: 14.2, h: 17.3, look: BACK.pressbox, bay: 4 },
-    { id: 'sillN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], line: [[136, -76.5], [184, -76.5]], w: 1.4, y0: 11.8, h: 14.2, look: BACK.wall, bay: 8 },
+    { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[136, -76.6], [200, -76.6]], w: 1.2, y0: 14.2, h: 17.3, look: BACK.pressbox, bay: 4 },
+    { id: 'sillN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], line: [[136, -76.5], [200, -76.5]], w: 1.4, y0: 11.8, h: 14.2, look: BACK.wall, bay: 8 },
     { id: 'groundSW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
       ring: [[140.8, 77.5], [125, 77.5], [125, 93], [140.8, 93]] },
     // the paved way onto the field between the west stand and the south stand's slanted end (photograph of 2018)

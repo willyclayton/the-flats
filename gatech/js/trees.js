@@ -306,6 +306,10 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
         sh.vertexShader = canopyShader + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= canopyTint();');
         if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT).replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       }
+      // a card seen edge on is a streak, not leaves: it thins out as it turns away, and its neighbours fill the place
+      if (!bark && !m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `
+        { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= smoothstep(0.06, 0.3, abs(dot(fn, normalize(vViewPosition)))); }
+        #include <alphatest_fragment>`);
       // bark: dark grey-brown, furrowed up the trunk (linear albedo about 0.03 in the furrows, 0.1
       // on the ridges, an oak's or a pine's; until 4 December 2026 twice that, and the trunks and
       // limbs read in the sun as pale grey sticks; a little lighter again from 11 December, 0.045 to
@@ -319,7 +323,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
             diffuseColor.rgb = mix(vec3(0.045, 0.037, 0.03), vec3(0.16, 0.135, 0.11), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
-    m.customProgramCacheKey = () => `gt-tree4-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
+    m.customProgramCacheKey = () => `gt-tree5-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
   };
   patch(leafMat); patch(barkMat, true);
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });

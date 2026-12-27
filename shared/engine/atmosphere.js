@@ -81,7 +81,7 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
     `vec3 CustomToneMapping( vec3 color ) {
       vec3 c = ACESFilmicToneMapping( color );
       float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-      c = mix( vec3( l ), c, 1.07 );                       // a little richer colour
+      c = mix( vec3( l ), c, 1.0 );                       // a little richer colour
       c = mix( c, c * c * ( 3.0 - 2.0 * c ), 0.08 );       // gentle S-curve (0.18 until 11 December 2026: it crushed the shade)
       c *= vec3( 1.018, 1.0, 0.972 );                      // warm desert light
       return saturate( c );

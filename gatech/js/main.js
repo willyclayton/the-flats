@@ -494,6 +494,7 @@ class TheFlats extends SpotApp {
     this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
+    if (sunY > 0.06) CROWD.uSunAt.value.copy(this.sky.sunDir); else CROWD.uSunAt.value.set(0, -1, 0);   // (the benches' shade)
     BUILD.uNight.value = THREE.MathUtils.clamp((0.1 - sunY) / 0.16, 0, 1);
     // (late at night: from half past nine to half past midnight the lit rooms thin out; back from five)
     { const h = this.sky.hours ?? 15.5; BUILD.uLate.value = h >= 12 ? THREE.MathUtils.clamp((h - 21.5) / 3, 0, 1) : h < 5 ? 1 : THREE.MathUtils.clamp((6.5 - h) / 1.5, 0, 1); }

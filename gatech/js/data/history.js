@@ -981,13 +981,16 @@ export const STADIUM = {
     // ground and do not lean on it). East: aisles 10.6 m apart outside the block of gold chairs (z -9 to 37.9), which has
     // a mouth 2.2 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide that
     // runs down to the second row
-    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03',
+    // (at the north-east corner the rows stop at a railed walkway that cuts the corner on a slant in front of the light pole:
+    // photographs of 16 November 2019 and August 2025, the second through its camera, fits/cmfan2-2025.json, to about 1 m. The
+    // walkway itself and what stands behind it: cornerNE, fronts.js)
+    { side: 'E', y: 2002, rows: 19, cuts: [{ ring: [[212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [212, -90]] }], out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03',
       aisles: [-35.5, -25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9, 64.8].map((z) => [215, z]),
       voms: { rail: true, row: 5, rows: 4, w: 2.4, at: [[215, -1.1], [215, 13.9, { row: 2, rows: 7, w: 3.4 }], [215, 29.5]] } },
     // North: a cross-aisle 1.7 m wide at z -65 to -63.3 and two mouths 4.2 m wide and 5.4 m deep above it, at x 150.6
     // and 178.4; the rows above and below it are not counted (three steep rows below it and eight above keep the
     // survey's heights)
-    { side: 'N', y: 2002, rows: 28, out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
+    { side: 'N', y: 2002, rows: 28, cuts: [{ ring: [[186.5, -62.5], [212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [186.5, -90]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
       walks: [{ after: 20, w: 1.7 }], aisles: [150.9, 164.6, 178.6, 191.6, 202.5].map((x) => [x, -50]),
       // (and at the east end of the front a way onto the field 3.7 m wide through the first eight rows, x 203 to 206.6:
       // under a white cover on the photograph, which is not drawn)

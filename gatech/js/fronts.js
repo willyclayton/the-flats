@@ -269,7 +269,7 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
 
 // What stands round the field since 2002: the brick wall along each sideline, unbroken, with its pale coping (photographs of 2007 and 2016), and the glazed club under the
 // east deck's front (dark glass over a white sill, a post every 1.9 m; a balcony at each end, its lit board red in 2016: the words on it cannot be read, so none are drawn)
-const fieldBrick = new THREE.MeshStandardMaterial({ color: 0x9a6248, roughness: 0.92 });   // (redder than the street's)
+const fieldBrick = new THREE.MeshStandardMaterial({ color: 0x8c6152, roughness: 0.92 });   // (redder than the street's)
 fieldBrick.customProgramCacheKey = brick.customProgramCacheKey; fieldBrick.onBeforeCompile = brick.onBeforeCompile;
 const redLit = new THREE.MeshStandardMaterial({ color: 0x2a0806, emissive: 0xd8391f, emissiveIntensity: 0.75, roughness: 0.5 });
 export function fieldside(ox, oz, what) {
@@ -310,12 +310,48 @@ export function obelisk(ox, oz, ground, [x, z]) {
   return kit.group('Callaway obelisk');
 }
 
+// The north-east corner of the lower bowl since 2002: the walkway the rows stop at, with its concrete edge and a rail of upright bars, a ribbed grey
+// face where it cuts the corner over the lower rows, the stepped wall of the rows that go on up at x 186.5, the glazed room under a striped awning.
+// `screen`: the navy screen on its scaffold before the new building, and the sections' signs (August 2025)
+const ribbed = std(0x8b908f, 0.7, 0.25), galv = std(0x9ea3a3, 0.55, 0.45), signBlue = std(0x16294a, 0.7), deckFloor = finish(std(0x9b978d, 0.93), true, 0.3, false), awn = std(0xe4e4df, 0.8);
+const NEWALK = [[186.5, -62.5], [212, -62.5], [227.5, -45.5]], NEH = 7.15;
+export function cornerNE(ox, oz, ground, look) {
+  const kit = new Kit(), R = (q) => [q[0] - ox, q[1] - oz], F = course(NEWALK.map(R).reverse()), B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2 - ox, (y0 + y1) / 2, (c + d) / 2 - oz, Math.abs(b - a), y1 - y0, Math.abs(d - c));
+  // the floor, the edge, the face on the slant
+  const sh = new THREE.Shape([[186.5, -62.5], [212, -62.5], [227.5, -45.5], [229.6, -45.5], [229.9, -66.4], [200, -66.4], [200, -70], [186.5, -70]].map(R).map((q) => new THREE.Vector2(q[0], q[1])));
+  kit.add(deckFloor, new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, NEH, 0));
+  const slant = Math.hypot(15.5, 17), L = F.L;
+  F.put(kit, pier, 0, L, NEH - 0.62, NEH + 0.12, 0.02, 0.26);
+  F.put(kit, ribbed, 0, slant, 1.6, NEH - 0.6, -0.04, 0.12); for (let u = 0.2; u < slant; u += 0.42) F.put(kit, ribbed, u, u + 0.09, 1.6, NEH - 0.6, 0.02, 0.07);
+  B(pier, 227.4, 5.2, -45.5, 229.7, NEH, -45.3);                                  // (the step down to the east stand's walk)
+  // the rail along it, and along the east stand's walk as far as the deck's front
+  const rails = (C, s0, s1, y) => { for (const h of [0.14, 1.07]) C.put(kit, galv, s0, s1, y + h, y + h + 0.05, -0.05, 0.05); for (let u = s0 + 0.1; u < s1; u += 0.2) { const q = C.at(u); kit.box(galv, q.x - q.nx * 0.07, y + 0.6, q.z - q.nz * 0.07, 0.024, 0.92, 0.024); } for (let u = s0; u <= s1; u += (s1 - s0) / Math.round((s1 - s0) / 2.4)) { const q = C.at(Math.min(s1 - 0.01, u + 0.01)); kit.box(galv, q.x - q.nx * 0.07, y + 0.55, q.z - q.nz * 0.07, 0.06, 1.1, 0.06); } };
+  rails(F, 0, L, NEH + 0.12); const E = course([[227.6, -36], [227.6, -45.4]].map(R)); E.put(kit, pier, 0, E.L, 5.3, 5.78, 0.02, 0.2); rails(E, 0, E.L, 5.78);
+  // the wall beside the rows that go on up: its top climbs with them
+  const w = new THREE.Shape(); w.moveTo(62.5, 5.5); w.lineTo(62.5, 7.9); w.lineTo(65.2, 8.3); w.lineTo(73.9, 12.4); w.lineTo(73.9, 5.5); w.closePath();
+  kit.add(pier, new THREE.ExtrudeGeometry(w, { depth: 0.28, bevelEnabled: false }).rotateY(Math.PI / 2).translate(186.36 - ox, 0, -oz));
+  // the room: dark glass between pale posts, the striped awning
+  B(inside, 187, NEH, -72, 199.9, 10.1, -66.6); B(glass, 187, NEH + 0.1, -66.5, 199.9, 9.7, -66.4); for (let i = 0; i <= 8; i++) B(paint, 187 + 1.6 * i, NEH, -66.42, 187.1 + 1.6 * i, 9.75, -66.3); B(paint, 187, NEH, -66.45, 199.9, NEH + 0.14, -66.28); B(signBlue, 187, 9.72, -66.6, 199.9, 10.25, -65.75);
+  for (let i = 0; i < 26; i++) kit.add(i % 2 ? signBlue : awn, new THREE.BoxGeometry(0.498, 0.05, 1.25).rotateX(0.32).translate(187.25 + i * 0.4985 - ox, 9.62, -65.72 - oz));
+  if (look === 'screen') {
+    const x0 = 200.2, x1 = 229.6, z = -66.2; B(signBlue, x0, NEH, z - 0.1, 220, 9.75, z); B(awn, 220, NEH + 0.3, z - 0.1, x1, 9.4, z);
+    for (let x = x0; x <= x1 + 0.1; x += 2.45) { B(galv, x - 0.04, NEH, z + 0.02, x + 0.04, 10.5, z + 0.1); B(galv, x - 0.04, NEH, z + 1.2, x + 0.04, 10.3, z + 1.28); if (x + 2 < x1) bar(kit, galv, V(x - ox, 9.8, z + 1.24 - oz), V(x + 2.4 - ox, 10.35, z + 0.1 - oz), 0.05, 0.05); bar(kit, galv, V(x - ox, NEH + 0.4, z + 1.24 - oz), V(x - ox, 10.4, z + 0.06 - oz), 0.05, 0.05); }
+    for (const [y, d] of [[10.45, 0.06], [9.75, 0.06], [10.25, 1.24], [8.9, 1.24]]) B(galv, x0, y, z + d - 0.03, x1, y + 0.06, z + d + 0.03);
+  }
+  const out = kit.group('Corner walkway');
+  if (look === 'screen') {
+    words(out, 'GT', 3.4, 2.1, '#b3a369', 206 - ox, 8.5, -66.14 - oz); words(out, 'RAMBLINWRECK.COM', 9.6, 1.05, '#c9ccd0', 214.9 - ox, 8.35, -66.14 - oz); words(out, 'GT', 3, 1.7, '#b3a369', 224.9 - ox, 8.4, -66.14 - oz);
+    for (const [C, u, y, t] of [[F, L - 6.5, NEH, '118L'], [F, slant + 7, NEH, '119'], [F, slant * 0.5, NEH, '120'], [E, 5, 5.7, '121']]) { const q = C.at(u), b = plate('SECTION', t, 1.1, 1.1); b.position.set(q.x + q.nx * 0.06, y + 0.72, q.z + q.nz * 0.06); b.rotation.y = Math.atan2(q.nx, q.nz); out.add(b); }
+  }
+  return out;
+}
+
 // The Fanning Center on the Edge Center's ground, from the photographs of December 2024 to August 2025: no plan is published, so its
 // depths and the number of its bays are by eye. With the navy ramp tower beside it
 export function fanning(ox, oz, ground) {
   const kit = new Kit(), x0 = 222.5 - ox, x1 = 247.5 - ox, z0 = -123 - oz, z1 = -58 - oz, low = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1)) - 0.5, B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2, (y0 + y1) / 2, (c + d) / 2, Math.abs(b - a), Math.abs(y1 - y0), Math.abs(d - c));
   // (the way up to the deck's cut end)
-  const RX = 231 - ox, RZ = -52.6 - oz, rg = ground(RX, RZ);
+  const RX = 233 - ox, RZ = -51.5 - oz, rg = ground(RX, RZ);
   for (const a of [-3, 3]) for (const b of [-1.5, 1.5]) kit.box(steel, RX + a, (rg + 13) / 2, RZ + b, 0.3, 13 - rg + 0.4, 0.3);
   for (let y = rg + 2.6, k = 0; y < 13; y += 2.6, k++) { kit.box(steel, RX, y, RZ, 6.2, 0.25, 3.2); for (const h of [0.5, 1]) for (const b of [-1.5, 1.5]) kit.box(steel, RX, y + h, RZ + b, 6, 0.05, 0.05); bar(kit, steel, V(RX + (k % 2 ? 2.8 : -2.8), y - 2.5, RZ), V(RX + (k % 2 ? -2.8 : 2.8), y, RZ), 1.4, 0.14); }
   // brick bays along a front: M sets it (u along, out +z); a ground storey, then tall windows of four lights between piers up to y1

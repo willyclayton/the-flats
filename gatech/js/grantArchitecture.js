@@ -250,9 +250,10 @@ export function aisleSteps(s) {
       xs.push(x*side);
     }
     for (const u of xs) {
+      if (s.cutAt?.(u,z+d/2)) continue;
       if (s.mouthX?.some((m) => Math.abs(m.x-u)<m.w/2+0.6 && j>=m.row && j<m.row+m.rows)) continue;   // (a stair mouth here)
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
-      if(j%4===0 && j+3<s.rows) {
+      if(j%4===0 && j+3<s.rows && !s.cutAt?.(u,z+2.5*d)) {
         box(u,y+0.48,z+0.15,0.055,1,0.055,steel);
         box(u,y+h*2+0.48,z+2*d+0.15,0.055,1,0.055,steel);
         box(u,y+h+0.97,z+d+0.15,0.065,0.065,2.18*Math.hypot(d,h),steel,angle);
