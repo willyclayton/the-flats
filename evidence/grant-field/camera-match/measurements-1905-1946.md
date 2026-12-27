@@ -136,3 +136,12 @@ Proposed:
 { id:'towerE25', ..., line:[[212.8,134.5],[219.4,134.5]], w:5.5, bay:6.6 },
 { id:'front25',  ..., line:[[154.5,139],[212.8,139]] },   // eleven gateways: bay 5.3
 ```
+
+## Settled on 27 December 2026
+
+- The pale plane behind the west stand in `gta-021347` (1925) is the first stand's timber roof.
+- The scoreboard's facade is the south wall of the pool (the model's `poolfront39`, z -65.5), not the 47 m of the gymnasium's ring: five
+  bays, the end bays and the small windows all agree. Scaled on the bays (46 px a metre on the 2,000 px print), heights from the parapet
+  (12.05 m): clock panel x 176.5 to 180.5, 8.95 to 13.15 m; two name panels x 167.3 to 171.4; four digit slots x 171.8 to 175.9, 9.45 to
+  11.45 m; DOWN and YDS TO GO over PENALTY, x 181 to 190; horns at x 173.3, 175.3, 181.5, 183.7. Good to 0.3 m. The band "41 x 4.4 m" above is the wall itself.
+- The gallery is drawn at x 109.5 to 113.3 and agrees with `gta-67999` through its camera.

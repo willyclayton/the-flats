@@ -16,6 +16,7 @@ import { Humans, loadHumans } from './humans.js';
 import { Crowd } from './crowd.js';
 import { GameDay } from './gameday.js';
 import { nearField } from './data/scope.js';
+import { GRANT_FIELD } from './data/stadium.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { FloodGlow } from './floodglow.js';
@@ -93,6 +94,8 @@ class TheFlats extends SpotApp {
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
     // hill: Fowler Street behind it stays on the hill; and it reaches the south curve's front row)
     if (pitch) terrain.addFlat(obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), 34, 42, 26, 1913, { w: 19, s: -10 });
+    // (and the smaller level of 1905 before it, at the same height: data/stadium.js)
+    if (pitch) { const { box: [x0, z0, x1, z1], blend, y, g } = GRANT_FIELD.first; terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: terrain.flats[0].h }, 0, 0, blend, y, {}, g); terrain.bare = [x0, z0, x1, z1, GRANT_FIELD.first.bare]; }
     // the ballparks' fields lie level where the lidar measured them (the elevation model under the
     // softball field is older: the car park's slope, 3 m across it)
     for (const P of BALLPARKS) if (P.level) {

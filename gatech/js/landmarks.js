@@ -64,7 +64,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // the field's paint, sharp at any distance, in the look of the year (fieldPaint.js)
     const tilt = Math.asin(Math.max(-1, Math.min(1, F.ex * (F.ez > 0 ? -1 : 1))));
     const paint = fieldPaint((y) => { const c = fieldAt(y); return [c[0] - F.cx, 0.38, c[1] - F.cz]; }, -tilt);
-    world.add(paint); add(paint, 1913, 99999, 0.3).castShadow = false;
+    world.add(paint); add(paint, 1910, 99999, 0.3).castShadow = false;
     // before 2003: every stand, the track, the press box and the lights from the photographs and
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });

@@ -11,7 +11,7 @@ import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
 import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
 import { northFront, northRain, frontName, southWall, pavementFence } from './northAvenue.js';
-import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard } from './early.js';
+import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard, radioBox, rimRooms, frameGym } from './early.js';
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, namesBand, fieldside, techwoodNames } from './fronts.js';
@@ -737,14 +737,16 @@ function earlyPiece(p, { ox, oz, c, stands, land }) {
   if (p.kind === 'barrier') return p.lines.map((l) => barrier(l.map(([x, z]) => [x - ox, z - oz]), p.level === undefined ? land : () => p.level, p));
   if (p.kind === 'gridboard') { const o = gridBoard(p.w, p.h, p.top, p.dark); o.position.set(p.at[0] - ox, 0, p.at[1] - oz); return [o]; }
   if (p.kind === 'westfront') return [westFront(ox, oz, land, p.look)];
+  if (p.kind === 'rimrooms') return [rimRooms(ox, oz, p)];
+  if (p.kind === 'framegym') return [frameGym(p.ring[0] - ox, p.ring[1] - oz, p.ring[2] - ox, p.ring[3] - oz, land)];
   if (p.kind === 'westend') return [westEnd(ox, oz, land, {})];
   if (p.kind === 'pavefence') return [pavementFence(ox, oz, land)];
   if (p.kind === 'frontrain') return [northRain(ox, oz)];
   if (p.kind === 'frontname') return [frontName(ox, oz)];
   if (p.kind === 'southwall') return [southWall(S, c, p.x[0] - ox, p.x[1] - ox, S.top - 0.1, p.top, [145 - ox, 221.4 - ox])];
   if (p.kind === 'roof' && p.timber) return [timberRoof({ ...p.timber, x0: p.timber.x0 - ox, x1: p.timber.x1 - ox, z0: p.timber.z0 - oz, z1: p.timber.z1 - oz, post: { x: p.timber.post.x - ox, y: p.timber.post.y } })];
-  if (p.kind === 'hut' && (p.hip || p.gable)) {
-    const o = p.hip ? hipHut(p.len, p.h, p.w) : gableBox(p.len, p.w, p.h, p.ridge), x = p.at[0] - ox;
+  if (p.kind === 'hut' && (p.hip || p.gable || p.radio)) {
+    const o = p.radio ? radioBox(p.len, p.h, p.w, p.radio) : p.hip ? hipHut(p.len, p.h, p.w) : gableBox(p.len, p.w, p.h, p.ridge), x = p.at[0] - ox;
     o.position.set(x, p.y0, p.at[1] - oz); o.rotation.y = x < c[0] ? Math.PI / 2 : -Math.PI / 2; return [o];
   }
   return null;
@@ -763,12 +765,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const groundAt = (x, z) => terrain.heightAt(x + ox, z + oz) - gy;
   const outlines = [];
   const stands = {};
-  // A piece from before the field was graded (1913, the first of data.fields) stands on the
+  // A piece from before the county graded the field (1913) stands on the
   // hillside as it then was, not on the level of the field since: the highest ground along its
   // line in its own year (its feet go down to the rest). Until 9 December 2026 the stands of the
   // map of 1911 were set on today's level, and three of the four were under the slope, a roof
   // showing above it.
-  const graded = data.fields?.[0]?.y ?? 1913;
+  const graded = data.first?.g ?? 1913;
   const liftOf = (p) => {
     const q = p.on ? data.pieces.find((o) => o.id === p.on) || p : p;
     if (!(q.y < graded) || !q.line) return 0;
@@ -810,7 +812,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
     const old = earlyPiece(p, { ox, oz, c, stands, land: (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy });
     if (old) for (const o of old) hold(o, p);
     else if (p.kind === 'original') {
-      const west = originalWest(p.rows,p.id === 'westRemnant'), L13 = data.pieces.find((o) => o.id === 'west13').line;
+      const west = originalWest(p.rows,p.id === 'westRemnant',p.paint,p.benches), L13 = data.pieces.find((o) => o.id === 'west13').line;
       west.rotation.y = -Math.PI/2;
       west.position.set(L13[0][0]-ox,0,(L13[0][1]+L13[1][1])/2-oz);
       hold(west,p);
@@ -880,12 +882,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const S = stands[p.on];
       if (!S) continue;
       const tread = S.p.tread ?? 0.76, riser = S.p.riser ?? 0.4;
-      const o0 = S.depth - p.w, y0 = S.top + (p.up ?? 3);
+      const o0 = S.depth - p.w + (p.back ?? 0), y0 = S.top + (p.up ?? 3), o1 = o0 + p.w + (p.over ?? 0.4);
       const line = clipLine(S.pts, p.from ?? 0, p.to ?? 1);
-      const g = sweepBox(line, rel(S.p.centre || data.centre), o0, S.depth + (p.over ?? 0.4), y0, y0 + (p.t ?? 0.3), { look: BACK.boards, floor: true });
+      const g = sweepBox(line, rel(S.p.centre || data.centre), o0, o1, y0, y0 + (p.t ?? 0.3), { look: BACK.boards, floor: true });
       hold(new THREE.Mesh(g, roofing[p.tone || 'tar']), p);
       // the posts along its front edge, standing on the seats there
-      const posts = [], yb = S.top - Math.min(S.top, Math.floor((p.w - 0.4) / tread) * riser);
+      const posts = [], yb = S.top - Math.min(S.top, Math.max(0, Math.floor((p.w - (p.back ?? 0) - 0.4) / tread)) * riser);
       const d = [0]; for (let i = 1; i < line.length; i++) d.push(d[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
       const bays = Math.max(1, Math.round(d[d.length - 1] / (p.posts ?? 5)));
       const N = offsets(line, rel(S.p.centre || data.centre));
@@ -1109,14 +1111,15 @@ function earlyBank(h,steel,lamps,pale) {
   const bar = (a,b,t) => { const d = new THREE.Vector3().subVectors(b,a), q = new THREE.BoxGeometry(t,d.length(),t); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())); q.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2); bars.push(q); };
   const P = (k,y) => new THREE.Vector3([-1,1,1,-1][k%4]*wd/2,y,[-1,-1,1,1][k%4]*wd/2);
   for (let k=0;k<4;k++) { bar(P(k,0),P(k,h),0.1); for (let i=0;i<n;i++) { bar(P(k,i*h/n),P(k+1,(i+1)*h/n),0.05); bar(P(k,(i+1)*h/n),P(k+1,(i+1)*h/n),0.05); } }
-  const post = new THREE.Mesh(mergeBoxes(bars),steel);
-  // (the lamps hang apart on a frame of pipe, sky between them, a pale platform below: photographs of 1927-46)
-  const pipes = [[3.7,0.07,0,0.5],[3.7,0.07,0,-0.4],[0.07,1.7,-1.8,0],[0.07,1.7,1.8,0],[0.07,1.7,0,0]].map(([w,t,x,y]) => new THREE.BoxGeometry(w,t,0.07).translate(x,y,0));
+  for (let k=0;k<4;k++) bar(P(k,h-2.6),P(k,h-1.3).multiply(new THREE.Vector3(1.9,1,1.15)),0.07);      // (brackets under the platform)
+  const post = new THREE.Mesh(mergeBoxes(bars),pale);
+  // (the lamps hang apart on a frame of pipe 4.5 m by 2.5, sky between them, a pale platform below: photographs of 1927-46, gta-67999)
+  const pipes = [[4.5,0.07,0,1.22],[4.5,0.07,0,0.56],[4.5,0.07,0,-0.5],[0.07,2.5,-2.22,0],[0.07,2.5,2.22,0],[0.07,2.5,-0.74,0],[0.07,2.5,0.74,0]].map(([w,t,x,y]) => new THREE.BoxGeometry(w,t,0.07).translate(x,y,0));
   bank.add(new THREE.Mesh(mergeBoxes(pipes),steel));
-  const deck = new THREE.Mesh(mergeBoxes([new THREE.BoxGeometry(3.4,0.12,1.5),new THREE.BoxGeometry(3.4,0.05,0.05).translate(0,1,-0.72)]),pale); deck.position.y = h - 1.25; g.add(deck);
+  const deck = new THREE.Mesh(mergeBoxes([new THREE.BoxGeometry(4.3,0.12,1.5),new THREE.BoxGeometry(4.3,0.05,0.05).translate(0,1,-0.72)]),pale); deck.position.y = h - 1.25; g.add(deck);
   const lenses = [];
-  for (const x of [-1.35,-0.45,0.45,1.35]) for (const y of [-0.45,0.45]) {
-    const lens = new THREE.CylinderGeometry(0.39,0.32,0.26,12);
+  for (const x of [-1.65,-0.55,0.55,1.65]) for (const y of [-0.55,0.55]) {
+    const lens = new THREE.CylinderGeometry(0.42,0.34,0.26,12);
     lens.rotateX(Math.PI/2);
     lens.translate(x,y,0.24);
     lenses.push(lens);

@@ -181,3 +181,47 @@ export function gridBoard(w, h, top, black) {
   const n = Math.round(w / 0.9), m = Math.round(h / 0.6); for (let i = 0; i <= n; i++) kit.box(line, (i / n - 0.5) * w, y, 0.05, 0.035, h, 0.03); for (let j = 0; j <= m; j++) kit.box(line, 0, top - h * j / m, 0.05, w, 0.035, 0.03);
   return kit.group('Scoreboard');
 }
+
+// The two broadcasters' boxes on the west rim, 1939-46: white boards upright below, over them a band open between `n` pairs of posts, and a
+// thin pale roof that comes out all round (photographs of 1941). The front toward +z
+export function radioBox(len, h, w, n) {
+  const kit = new Kit(), sill = h * 0.46, z = w / 2;
+  kit.box(paint, 0, sill / 2, z, len, sill, 0.08); kit.box(paint, 0, h / 2, -z, len, h, 0.08); for (const s of [-1, 1]) kit.box(paint, s * len / 2, h / 2, 0, 0.08, h, w);
+  for (let q = -len / 2 + 0.3; q < len / 2 - 0.1; q += 0.3) kit.box(grey, q, sill / 2, z + 0.05, 0.03, sill, 0.02);
+  kit.box(dark, 0, (sill + h) / 2, -z + 0.06, len - 0.1, h - sill, 0.03); kit.box(dark, 0, 0.06, 0, len - 0.1, 0.1, w - 0.1);
+  kit.box(paint, 0, sill, z + 0.03, len + 0.1, 0.07, 0.24); kit.box(paint, 0, h - 0.13, z, len, 0.26, 0.1);
+  for (let i = 0; i <= n; i++) kit.box(paint, (i / n - 0.5) * (len - 0.12), h / 2, z, 0.14, h, 0.12);
+  kit.box(paint, 0, h + 0.07, 0, len + 1, 0.12, w + 1); kit.box(tar, 0, h + 0.14, 0, len + 0.9, 0.03, w + 0.9);
+  return kit.group('Broadcasting box');
+}
+
+// Under the gallery between them: a white boarded room before each arched way, a doorway in its middle, and dark boards behind the top row
+export function rimRooms(ox, oz, { doors, z: [z0, z1] }, x = 113.2, y = 9.35, top = 13) {
+  const kit = new Kit(), X = (q) => q - ox, Z = (q) => q - oz, h = top - y, W = 4.7, D = 1.7;
+  kit.box(dark, X(110.1), (11.3 + top) / 2, Z((z0 + z1) / 2), 0.06, top - 11.3, z1 - z0);
+  for (const d of doors) {
+    for (const s of [-1, 1]) { const w = (W - D) / 2; kit.box(paint, X(x), y + h / 2, Z(d) + s * (D + w) / 2, 0.08, h, w); kit.box(paint, X(x - 1.5), y + h / 2, Z(d) + s * W / 2, 3, h, 0.08); kit.box(grey, X(x + 0.05), y + 2.35, Z(d) + s * (D + w) / 2, 0.02, 0.05, w); }
+    kit.box(paint, X(x), top - 0.35, Z(d), 0.08, 0.7, D); for (const s of [-1, 1]) kit.box(grey, X(x + 0.05), y + (h - 0.7) / 2, Z(d) + s * D / 2, 0.04, h - 0.7, 0.1);
+  }
+  return kit.group('Rooms under the gallery');
+}
+
+// The frame gymnasium of 1925, burned about 1930: a gabled nave with a row of small windows over two lean-to aisles, dark boards edged in white,
+// a door between two windows in the south end
+export function frameGym(x0, z0, x1, z1, ground, { nave = 20, aisle = 4.2, eave = 7.8, ridge = 11 } = {}) {
+  const kit = new Kit(), xm = (x0 + x1) / 2, zm = (z0 + z1) / 2, L = z1 - z0, H = (x1 - x0) / 2, n = nave / 2;
+  const g = ground(xm, z1), foot = Math.min(...[x0, x1].flatMap((x) => [z0, z1].map((z) => ground(x, z)))) - 0.4 - g;
+  const e = new THREE.Shape(); [[-H, foot], [H, foot], [H, aisle], [n, aisle + 0.9], [n, eave], [0, ridge], [-n, eave], [-n, aisle + 0.9], [-H, aisle]].forEach(([x, y], i) => (i ? e.lineTo(x, y) : e.moveTo(x, y)));
+  for (const z of [z0, z1 - 0.2]) kit.add(timber, slab(e, 0.2, 1).translate(xm, g, z));
+  for (const s of [-1, 1]) {
+    kit.box(timber, xm + s * (H - 0.1), g + (foot + aisle) / 2, zm, 0.2, aisle - foot, L); kit.box(timber, xm + s * (n - 0.1), g + (aisle + eave) / 2, zm, 0.2, eave - aisle, L);
+    const roof = (mat, a, b, o) => bar(kit, mat, [xm + s * a[0], g + a[1] + o, zm], [xm + s * b[0], g + b[1] + o, zm], 0.14, L + 0.8);
+    roof(tar, [0, ridge], [n + 0.5, eave - 0.16], 0.1); roof(tar, [n, aisle + 0.9], [H + 0.4, aisle - 0.05], 0.1);
+    for (const z of [z0 - 0.42, z1 + 0.42]) { bar(kit, paint, [xm, g + ridge, z], [xm + s * (n + 0.5), g + eave - 0.16, z], 0.3, 0.06); bar(kit, paint, [xm + s * n, g + aisle + 0.9, z], [xm + s * (H + 0.4), g + aisle - 0.05, z], 0.3, 0.06); }
+    for (const z of [z0, z1]) for (const [x, a, b] of [[H, foot, aisle], [n, aisle + 0.9, eave]]) kit.box(paint, xm + s * x, g + (a + b) / 2, z, 0.26, b - a, 0.26);
+    for (let i = 0; i < 12; i++) { const z = z0 + L * (i + 0.5) / 12; kit.box(paint, xm + s * n, g + eave - 1, z, 0.1, 1.1, 1.9); kit.box(glass, xm + s * (n + 0.04), g + eave - 1, z, 0.06, 0.8, 1.6); }
+    kit.box(paint, xm + s * 3.4, g + 2.5, z1 + 0.04, 1.3, 3, 0.08); kit.box(glass, xm + s * 3.4, g + 2.5, z1 + 0.08, 0.8, 2.5, 0.06);
+  }
+  kit.box(paint, xm, g + 1.6, z1 + 0.04, 2.8, 3.2, 0.08); kit.box(inside, xm, g + 1.4, z1 + 0.08, 2.1, 2.7, 0.06);
+  return kit.group('Frame gymnasium');
+}

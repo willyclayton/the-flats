@@ -10,7 +10,7 @@ const YD = 0.9144, HW = 24.384, HL = 54.864, EZ = 9.144;
 const NAVY = '#0b2a4a', WHITE = '#faf9f2';
 
 
-// hash: distance in from each sideline; ticks: 'cross' (where the 5-yard lines meet the hash) or
+// grid: lines both ways, on a field of 110 yards without end zones; hash: distance in from each sideline; ticks: 'cross' (where the 5-yard lines meet the hash) or
 // 'yard' (every yard, and by the sidelines); numbers: 'plain' | 'modern'; ends: the end zones;
 // mid: 'four' (two GT, two ACC, none at midfield; 'four2' the same mirrored, as in 2008) | 'one' (GT at midfield), acc / atl:
 // the marks near the 25s; lime: 1 dry lime or whitewash (thick, wavering, scuffed) to 0 sprayed paint; worn: how far the
@@ -19,6 +19,7 @@ const NAVY = '#0b2a4a', WHITE = '#faf9f2';
 // (seen only on the photograph of 2008); rim: the strip of artificial turf round the grass, paler and bluer, a dashed line along
 // its edge (the county's photographs of 2007, 2010, 2012 and 2015, and the camera of 2016; gone on that of 2018)
 export const FIELD = [
+  { y: 1910, grid: 1, lime: 1, worn: 0.9 },                                                             // lines both ways every 5 yards, no end zones (gta-022251)
   { y: 1913, lime: 1, worn: 0.8 },
   { y: 1933, hash: 9.144, ticks: 'cross', lime: 1, worn: 0.7 },
   { y: 1936, hash: 9.144, ticks: 'cross', ends: 'diamonds', lime: 0.95, worn: 0.7 },                        // aerial of 1934-36
@@ -183,12 +184,15 @@ const FRAG = /* glsl */`
     float u5 = q.x - floor(q.x / 4.572 + 0.5) * 4.572, u1 = q.x - floor(q.x / 0.9144 + 0.5) * 0.9144, qa = abs(q.x), qv = abs(q.y);
     float inX = clamp((45.79 - qa) / b.x + 0.5, 0.0, 1.0), inY = clamp((24.48 - qv) / b.y + 0.5, 0.0, 1.0), endX = clamp((54.96 - qa) / b.x + 0.5, 0.0, 1.0);
     line = BOX(u5, hw, b.x) * inX * inY;
-    if (uHash.y > 0.0) {
+    if (uHash.y > 2.5) {
+      float v5 = q.y - floor(q.y / 4.572 + 0.5) * 4.572; inX = clamp((50.39 - qa) / b.x + 0.5, 0.0, 1.0); endX = inX;
+      line = max(BOX(u5, hw, b.x) * inY, BOX(v5, hw, b.y) * inY) * inX;
+    } else if (uHash.y > 0.0) {
       float hv = 24.384 - uHash.x;
       line = max(line, BOX(u5, 0.3, b.x) * BOX(qv - hv, hw, b.y) * inX);
       if (uHash.y > 1.5) line = max(line, BOX(u1, 0.05, b.x) * max(BOX(qv - hv - 0.305, 0.305, b.y), BOX(qv - 23.98, 0.305, b.y)) * clamp((45.5 - qa) / b.x, 0.0, 1.0));
     }
-    line = max(line, max(BOX(qv - 24.384, 0.1, b.y) * endX, BOX(qa - 54.864, 0.1, b.x) * inY));
+    line = max(line, max(BOX(qv - 24.384, 0.1, b.y) * endX, BOX(qa - (uHash.y > 2.5 ? 50.292 : 54.864), 0.1, b.x) * inY));
     if (uBorder.x > 0.0) {
       float side = BOX(qv - 24.384 - uBorder.x * 0.5, uBorder.x * 0.5, b.y) * clamp((min(uBorder.y, 54.864 + uBorder.x * uBorder.z) - qa) / b.x + 0.5, 0.0, 1.0);
       side = max(side, uBorder.z * BOX(qa - 54.864 - uBorder.x * 0.5, uBorder.x * 0.5, b.x) * clamp((24.384 + uBorder.x - qv) / b.y + 0.5, 0.0, 1.0));
@@ -211,7 +215,7 @@ const FRAG = /* glsl */`
     tc *= mix(1.0, 0.72 + 0.5 * blade, close);
     float a1 = ta * hold * gap * mix(0.95, 0.84, grass); fc = mix(fc, tc, a1 / max(a1 + fa * (1.0 - a1), 1e-4)); fa = a1 + fa * (1.0 - a1);
     // (what the sprayer or the lime cart let fall beside the line)
-    if (grass > 0.5) { vec2 f = b + 0.07; float spill = max(BOX(u5, 0.05, f.x) * inX * inY, max(BOX(qv - 24.384, 0.1, f.y) * endX, BOX(qa - 54.864, 0.1, f.x) * inY)); float s = spill * (0.10 + 0.22 * lime * n3) * mid; fc = mix(fc, white, s / max(s + fa * (1.0 - s), 1e-4)); fa = s + fa * (1.0 - s); }
+    if (grass > 0.5) { vec2 f = b + 0.07; float spill = max(BOX(u5, 0.05, f.x) * inX * inY, max(BOX(qv - 24.384, 0.1, f.y) * endX, BOX(qa - (uHash.y > 2.5 ? 50.292 : 54.864), 0.1, f.x) * inY)); float s = spill * (0.10 + 0.22 * lime * n3) * mid; fc = mix(fc, white, s / max(s + fa * (1.0 - s), 1e-4)); fa = s + fa * (1.0 - s); }
     // (the border is one thin coat over the grass: the turf shows through it)
     float a3 = bord * mix(0.86, 0.62, grass) * (0.8 + 0.2 * n2) * gap; fc = mix(fc, white, a3 / max(a3 + fa * (1.0 - a3), 1e-4)); fa = a3 + fa * (1.0 - a3);
     float a2 = broke * clamp(hold, 0.0, 1.0) * gap * 0.97; fc = mix(fc, white, a2 / max(a2 + fa * (1.0 - a2), 1e-4)); fa = a2 + fa * (1.0 - a2);
@@ -234,7 +238,7 @@ export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coars
       float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }`)
       .replace('#include <map_fragment>', FRAG);
   };
-  mat.customProgramCacheKey = () => 'gt-field-2';
+  mat.customProgramCacheKey = () => 'gt-field-3';
   const geo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * PW / 110 + 0.5, (uv.getY(i) - 0.5) * PH / (H / m) + 0.5);
   const mesh = new THREE.Mesh(geo, mat);
@@ -247,7 +251,7 @@ export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coars
     if (k === shown) return;
     shown = k;
     U.uLook.value.set(HW - (L.hash ?? 15), L.lime ?? 0, L.worn ?? 0, L.carpet ?? 0);
-    U.uHash.value.set(L.hash ?? 0, { cross: 1, yard: 2 }[L.ticks] ?? 0);
+    U.uHash.value.set(L.hash ?? 0, L.grid ? 3 : { cross: 1, yard: 2 }[L.ticks] ?? 0);
     U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0; U.uMore.value.z = L.rim ?? 0;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     paint(cv.getContext('2d'), W, H, m, L);

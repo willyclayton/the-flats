@@ -236,7 +236,7 @@ export class Explore {
     } else if (where === 'field') {
       // (by itself: near one end, looking up the field to the stand that closes the other: the south one to 1985)
       const [mx, mz] = this.middle(), B = app.cfg.walkBounds(), way = app.clock.year < 1986 ? -1 : 1, x = clamp(at ? at.x : mx + 6, B.x0, B.x1), z = clamp(at ? at.z : mz + 36 * way, B.z0, B.z1);
-      eye = new THREE.Vector3(x, app.terrain.heightAt(x, z) + 1.62, z);
+      eye = new THREE.Vector3(x, app.terrain.heightAt(x, z, 0, app.clock.year) + 1.62, z);
       // (facing the way one looked from outside; else the length of the field)
       const f = at && this.where === 'outside' ? controls.target.clone().sub(cur).setY(0).normalize() : new THREE.Vector3(-0.22, 0, -way).normalize();
       look = eye.clone().addScaledVector(f, 30); look.y += 2.6;

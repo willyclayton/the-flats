@@ -306,9 +306,9 @@ export function southGallery() {
 
 // HSR 2020, remnants below the 1947 west stand. A separate solid, with
 // no seat attributes, so game day never populates the buried terraces.
-export function originalWest(rows, buried) {
+export function originalWest(rows, buried, white, benches) {
   const {box,mesh} = assembly(buried ? 'Surviving west terraces' : 'Original west stairs');
-  const brick = 0x6d483c, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
+  const brick = white ? 0xd8d4c8 : 0x6d483c, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
   for (let r=0;r<rows;r++) {
     const h = 1.2+(r+1)*rise, z = (r+0.5)*tread;
     if (buried) box(0,h/2,z,110,h,tread,stone);
@@ -317,7 +317,7 @@ export function originalWest(rows, buried) {
       box(x,h+rise/4,z+tread/4,1.18,rise/2,tread/2,stone);
   }
   box(0,0.59,-0.12,110,1.18,0.24,brick);
-  if (!buried) for (const x of [-36.9,7.5,40.9]) for(let i=0;i<8;i++) {
+  if (!buried && !benches) for (const x of [-36.9,7.5,40.9]) for(let i=0;i<8;i++) {
     const h = 1.55-i*rise/2;
     box(x,h/2,-0.17-i*0.31,1.48,h,0.31,brick);
     box(x,h,-0.17-i*0.31,1.5,0.055,0.32,stone);

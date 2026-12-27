@@ -51,8 +51,17 @@ export const GRANT_FIELD = {
   // grass before the 2002 season (audit/e, f and g)
   // (before 1947 the field lay a little to the west: the texts say the field and the track were
   // moved east for the new west stand, by how much is not recorded)
+  // The first ground (audit/a, 1): levelled in 1905 on the block south of Kimball Street, bare earth at the foot of a bank
+  // on the photograph of that year, grass and lime lines on that of 1910. How far the level went, how high it lay and which
+  // way the field ran are not recorded: it is placed between the stands of the map of 1911, at the height of the later field.
+  // ([x0, z0, x1, z1]; bare: the last year the earth is seen; the county cut the whole ground from 1913)
+  first: { y: 1905, g: 1913, box: [151, 20, 240, 122], blend: 7, bare: 1905, how: 'placed', src: ['gta-vac001-133', 'gta-022251', 'sb11'] },
   fields: [
-    { y: 1913, g: 1947, c: [179, 24.7], how: 'placed' },
+    { y: 1905, g: 1913, c: [196, 71], how: 'placed' },
+    { y: 1913, g: 1925, c: [179, 24.7], how: 'placed' },
+    // (14 November 1925: the lines lie 13 m further south, clear of the bleachers of that autumn; to 3 m, fits/gta-021347.json)
+    { y: 1925, g: 1926, c: [179, 38.1], how: 'measured', src: ['gta-021347'] },
+    { y: 1926, g: 1947, c: [179, 24.7], how: 'placed' },
     { y: 1947, g: 1971, c: [180.5, 24.7], how: 'measured', src: ['a49', 'bp52'] },
     { y: 1971, g: 1995, c: [180.5, 24.7], synthetic: '#4a7a38', how: 'placed', src: ['GTAA 2020 turf'] },
     { y: 1995, g: 2002, c: [180.5, 24.7], how: 'placed', src: ['GTAA 2020 turf'] },
@@ -71,6 +80,13 @@ export const GRANT_FIELD = {
     { id: 'east11', kind: 'stand', y: 1908, g: 1913, how: 'measured', src: ['sb11', 'map 1908'], line: [[248, 40], [248, 82]], centre: [200, 60],
       rows: 6, tread: 0.8, riser: 0.4, y0: 0.3, front: 0.7, parapet: 0, seat: SEAT.timber, back: BACK.boards, bay: 2.4, aisle: 14 },
 
+    // the board fence, 12 ft high: "enclosed within board fence 12' high" on the map of 1911, which draws its line only from the
+    // grandstand to the platform and the north seats; elsewhere it is placed on the block's own lines (one running up and along
+    // the bank, on the photograph of 1910)
+    { id: 'fence11', kind: 'barrier', y: 1908, g: 1913, how: 'placed', src: ['sb11', 'gta-022251'], style: 'board', tone: 'pale', h: 3.66, lines: [[[145.5, 33.5], [165, 14.5], [183, 14.5]], [[219, 18.5], [253, 18.5], [253, 143], [106, 143], [105, 94]]] },
+    // the goals: a plain pair with tall uprights (the photograph of 1910), on the goal lines of a field of 110 yards
+    { id: 'goals10', kind: 'goals', y: 1910, g: 1913, how: 'placed', src: ['gta-022251'], x: 196, z: [71 - 50.29, 71 + 50.29] },
+
     // Documented temporary configurations only, without assuming continuous use.
     // (1948: eleven rows of dark planks on steel, the front at z -32.5, on the print of 2 October 1948)
     // 1945: on the aerial photograph of 1 December 1945 (fits/gsu-lane-13743.json) the front is at z -56 to 2 m, x 150 to
@@ -86,7 +102,10 @@ export const GRANT_FIELD = {
     // the aerial of 1945 (not the diagonal first drawn). Its rows are the west stand's; in timber by the text
     { id:'woodLink25', kind:'stand', y:1925, g:1947, how:'placed', src:['hsr'],
       line:[[XW-9.1,79.4],[XW-9.1,86.6]], rows:23, tread:0.762, riser:0.356, y0:0.1, front:1.1, seat:SEAT.timber, back:BACK.boards, parapet:0, aisle:27 },
-    { id: 'westStairs', kind: 'original', y: 1914, g: 1947, rows: 23, how: 'placed', src: ['hsr'] },
+    // (its front and raking ends brick; white in every picture from 1939 on. By 1941 benches stand along the foot of it, over the steps)
+    ...[[1914, 1939], [1939, 1941, 'white'], [1941, 1947, 'white', true]].map(([y, g, paint, benches]) => ({ id: 'westStairs' + (y > 1914 ? y - 1900 : ''), kind: 'original', y, g, rows: 23, paint, benches, how: 'placed', src: ['hsr', 'gta-67999', 'gta-67891', 'gsu-ajc-13502'] })),
+    { id: 'footRows41', kind: 'stand', y: 1941, g: 1947, how: 'counted', src: ['gsu-ajc-13502', 'gsu-ajc-8632', 'gsu-lane-13743'], line: [[XW - 6.3, -31], [XW - 6.3, 79]],
+      rows: 3, tread: 0.8, riser: 0.28, y0: 0.35, front: 0, parapet: 0, seat: SEAT.timber, back: BACK.boards, bay: 2.4, aisle: 40 },
     { id: 'westRemnant', kind: 'original', y: 1947, rows: 18, how: 'placed', src: ['hsr'] },
     // "Eight 80 ft towers, four a side" is the caption of 1929; no photograph shows a fourth on either side. On the
     // east three stand already on the high view of about 1932 (z -13.5, 25, 60) and in 1935, 1939, 1941 and 1946; on
@@ -110,7 +129,8 @@ export const GRANT_FIELD = {
     // its front on the street, seen whole on a photograph of 1914 from the campus: brick, arched ways in between piers banded with
     // stone, a white building at the north end. Two of the ways are in that picture, all four on the aerial of 1945 (z to 1.5 m,
     // fits/gsu-lane-13743.json); the wall is still there on the aerial of 1934-36, the roof over it gone (then its height is by eye)
-    ...[[1914, 1925, 12.45, true], [1925, 1947, 11.4, false]].map(([y, g, top, annex]) => ({ id: 'westFront' + (y - 1900), kind: 'westfront', y, g, how: 'counted', src: ['gt-015604', 'gsu-lane-13743', 'smartech-015201'],
+    // (the white building still there on 14 November 1925)
+    ...[[1914, 1926, 12.45, true], [1926, 1947, 11.4, false]].map(([y, g, top, annex]) => ({ id: 'westFront' + (y - 1900), kind: 'westfront', y, g, how: 'counted', src: ['gt-015604', 'gsu-lane-13743', 'smartech-015201'],
       look: { top, annex, doors: [-11.2, 11.3, 44.5, 67.2] } })),
     // (the pale walk along it, in the picture of 1914)
     { id: 'westWalk14', kind: 'strip', slab: true, y: 1914, g: 1947, how: 'counted', src: ['gt-015604', 'gsu-lane-13743'], ring: [[106.2, -14], [109.4, -14], [109.4, 79], [106.2, 79]] },
@@ -119,27 +139,29 @@ export const GRANT_FIELD = {
     // a timber bleacher south of it with the flight between (autumn 1922 to spring 1923): its far end is outside the picture
     { id: 'southBleacher22', kind: 'stand', y: 1922, g: 1925, how: 'placed', src: ['bp1923-p59a'], line: [[XW - 9.1, 82.5], [XW - 9.1, 95]],
       rows: 14, tread: 0.72, riser: 0.33, y0: 0.2, front: 1, parapet: 0, seat: SEAT.timber, back: BACK.boards, bay: 2.4, aisle: 30 },
-    // its timber cover of twenty-one bays over the top third: in the album pictures captioned 1914, last seen in 1922, gone on the panorama of
-    // 14 November 1925. It stopped short of the north end (Blue Print 1918, 1920); by how much is a guess
+    // its timber cover of twenty-one bays over the top third: in the album pictures captioned 1914, last seen on the aerial of 14 November
+    // 1925 (a pale plane x 107 to 117, z to its ends; the panorama of that day has it edge-on), gone by 1934-36. It stopped short of the north end (Blue Print 1918, 1920); by how much is a guess
     // (the panorama of Thanksgiving 1922 puts a post on the stand's south end and equal bays the whole length, 5.3 m to 0.4: 21 of
     // 5.24. It reaches from over the ninth row down to the street wall: photographs of 1914)
-    { id: 'cover15', kind: 'roof', on: 'west13', y: 1914, g: 1925, how: 'counted', src: ['hsr', 'bp1923-p117a', 'gt-015612'], timber: { x0: 120.5, x1: 109.3, z0: -31, z1: 79.5, y: 12.65, yb: 12.45, post: { x: 119.3, y: 6.5 }, bays: 21 } },
+    { id: 'cover15', kind: 'roof', on: 'west13', y: 1914, g: 1926, how: 'counted', src: ['hsr', 'bp1923-p117a', 'gt-015612', 'gta-021347'], timber: { x0: 120.5, x1: 109.3, z0: -31, z1: 79.5, y: 12.65, yb: 12.45, post: { x: 119.3, y: 6.5 }, bays: 21 } },
     // the press box of 1920: a small wooden hut on top of that roof, near its middle (gta-vac002-416)
     // the gallery on the west stand's rim, first seen at the Duke game of 1939: a flat roof on square white timber
     // posts 5.5 m apart, its top 13.7 m above the field over a top row at 9.4 m, x 109.5 to 113.3, z -42 to 85 (ends to
     // 2 m) on the aerial photograph of 1 December 1945; on it two white board-and-batten boxes, the south one (Georgia
     // Sports Network) z 29.3 to 39.9, the north one (WSB) z 11.5 to 23.5 (cameras: fits/gta-67999.json of 1939-43,
     // fits/gsu-lane-13743.json). When it was built is in no picture.
-    { id: 'rimGallery39', kind: 'roof', on: 'west13', y: 1939, g: 1947, how: 'measured', src: ['gsu-ajc-12682', 'gta-67999', 'gsu-lane-13743'], from: -0.1, to: 1.055, w: 3.8, up: 3.6, t: 0.7, posts: 5.5, tone: 'white', paint: 'white' },
-    { id: 'rimBoxS39', kind: 'hut', paint: 'white', y: 1939, g: 1947, how: 'measured', src: ['gta-67999', 'gsu-lane-13743'], at: [111.4, 34.6], w: 3, len: 10.6, h: 2.4, y0: 13.6, up: 0, on: 'west13' },
-    { id: 'rimBoxN39', kind: 'hut', paint: 'white', y: 1939, g: 1947, how: 'measured', src: ['gta-67999', 'gsu-lane-13743'], at: [111.4, 17.5], w: 3, len: 12, h: 2.5, y0: 13.2, up: 0, on: 'west13' },
+    { id: 'rimGallery39', kind: 'roof', on: 'west13', y: 1939, g: 1947, how: 'measured', src: ['gsu-ajc-12682', 'gta-67999', 'gsu-lane-13743'], from: -0.1, to: 1.055, w: 3.8, back: 4.5, over: 0, up: 3.6, t: 0.45, posts: 5.5, tone: 'white', paint: 'white' },
+    { id: 'rimBoxS39', kind: 'hut', paint: 'white', y: 1939, g: 1947, how: 'measured', src: ['gta-67999', 'gsu-lane-13743'], at: [111.4, 34.6], w: 3, len: 10.6, h: 2.4, y0: 13.6, radio: 4 },
+    { id: 'rimBoxN39', kind: 'hut', paint: 'white', y: 1939, g: 1947, how: 'measured', src: ['gta-67999', 'gsu-lane-13743'], at: [111.4, 17.5], w: 3, len: 12, h: 2.5, y0: 13.2, radio: 6 },
+    // (white boarded rooms with a dark doorway between two posts, one before each arched way: gsu-ajc-13502, -8632, gta-67999; dark boards behind the top row)
+    { id: 'rimRooms39', kind: 'rimrooms', y: 1939, g: 1947, how: 'counted', src: ['gsu-ajc-13502', 'gsu-ajc-8632', 'gta-67999'], doors: [-11.2, 11.3, 44.5, 67.2], z: [-31, 79] },
     { id: 'presshut20', kind: 'hut', y: 1920, g: 1925, how: 'placed', src: ['gta-vac002-416', 'bp1923-p117a', 'bp1923-p59b'], at: [115, 17], w: 3, len: 6.5, h: 1.95, y0: 12.85, hip: true },
     // the wooden east stand (hsr: "entirely of wood"). To 1915 a roofed one of 13 bays of 3 m, 14 posts, a white front of
-    // boards with one gap (photographs of 1912, 1914 and 1915): its length to 4 m, its place to 8 m, by the houses behind it
-    { id: 'east13', kind: 'stand', y: 1912, g: 1916, how: 'placed', src: ['gt-021433', 'bp1915-p117d', 'bp1915-p117h', 'bp1916-p118c'], line: [[XE + 2.2, 84.2], [XE + 2.2, 45]],
+    // boards with one gap (photographs of about 1912-13, 1914 and 1915; from 1913, the map of 1911's stands before it): its length to 4 m, its place to 8 m, by the houses behind it
+    { id: 'east13', kind: 'stand', y: 1913, g: 1916, how: 'placed', src: ['gt-021433', 'bp1915-p117d', 'bp1915-p117h', 'bp1916-p118c'], line: [[XE + 2.2, 84.2], [XE + 2.2, 45]],
       rows: 11, tread: 0.76, riser: 0.36, y0: 0.4, front: 1.5, parapet: 0, seat: SEAT.timber, back: BACK.boards, endBack: BACK.boards, bay: 3, aisle: 19 },
-    { id: 'eastRoof13', kind: 'roof', on: 'east13', y: 1912, g: 1916, how: 'counted', src: ['gt-021433', 'bp1915-p117d'], timber: { x0: 225, x1: 231.6, z0: 45, z1: 84.2, y: 8.7, yb: 8.4, post: { x: 225.7, y: 3.2 }, bays: 13, boards: 2.6, ends: 0.8 } },
-    { id: 'eastFront13', kind: 'barrier', y: 1912, g: 1916, how: 'counted', src: ['bp1915-p117d', 'bp1915-p117g'], style: 'board', tone: 'white', h: 1.1, level: 0.9, lines: [[[222.3, 45], [222.3, 66.6]], [[222.3, 68.6], [222.3, 84.2]]] },
+    { id: 'eastRoof13', kind: 'roof', on: 'east13', y: 1913, g: 1916, how: 'counted', src: ['gt-021433', 'bp1915-p117d'], timber: { x0: 225, x1: 231.6, z0: 45, z1: 84.2, y: 8.7, yb: 8.4, post: { x: 225.7, y: 3.2 }, bays: 13, boards: 2.6, ends: 0.8 } },
+    { id: 'eastFront13', kind: 'barrier', y: 1913, g: 1916, how: 'counted', src: ['bp1915-p117d', 'bp1915-p117g'], style: 'board', tone: 'white', h: 1.1, level: 0.9, lines: [[[222.3, 45], [222.3, 66.6]], [[222.3, 68.6], [222.3, 84.2]]] },
     // then an open one, twenty rows counted in 1921, the top seat 7.3 m up to 0.4, its north end at z -22, a low board front with pale rails and
     // white posts along its rim. It stood by 1919; whether from 1916, 1917 or 1918 is not known. In 1922 seats ran on south of it
     { id: 'east14', kind: 'stand', y: 1916, g: 1924, how: 'counted', src: ['hsr', 'gsu-ajc-2916', 'smartech-015611', 'bp1923-p117a'], line: [[XE + 1, 84], [XE + 1, -22]],
@@ -149,7 +171,7 @@ export const GRANT_FIELD = {
     // the fences. A white rail round the field, the crowd behind it (1912 to 1915; its distance from the lines by eye); a pale
     // board fence along the top of the east bank, dark boards on the west street north of the stand (1914, as far as they show)
     { id: 'rail13', kind: 'barrier', y: 1913, g: 1916, how: 'placed', src: ['gt-021433', 'gt-015614', 'bp1916-p118c'], style: 'rail', tone: 'white', h: 1.05, lines: [[[148.4, -34], [209.6, -34], [209.6, 83.4], [148.4, 83.4], [148.4, -34]]] },
-    { id: 'bankFence12', kind: 'barrier', y: 1912, g: 1916, how: 'placed', src: ['bp1915-p117d', 'bp1915-p117g', 'bp1916-p118c'], style: 'board', tone: 'pale', h: 1.9, lines: [[[247, -58], [247, 92]]] },
+    { id: 'bankFence12', kind: 'barrier', y: 1913, g: 1916, how: 'placed', src: ['bp1915-p117d', 'bp1915-p117g', 'bp1916-p118c'], style: 'board', tone: 'pale', h: 1.9, lines: [[[247, -58], [247, 92]]] },
     { id: 'streetFence14', kind: 'barrier', y: 1914, g: 1916, how: 'placed', src: ['gt-015604'], style: 'board', h: 2.3, lines: [[[109.8, -46.3], [111.2, -84]]] },
     // the open north end of 1921-22, through the camera of the photograph of 19 November 1921: pickets, a board ruled for the score
     // and one for the line-ups (to 4 m)
@@ -166,7 +188,12 @@ export const GRANT_FIELD = {
     // the goalposts: carried forward on arms over the goal line to 1922, plain pairs since (1926, 1929), on the end line from the
     // season of 1927 (the rule of that year; the photographs do not contradict it). 5.64 m apart, the bar at 3.05 m
     { id: 'goals13', kind: 'goals', y: 1913, g: 1923, how: 'counted', src: ['gt-021433', 'bp1915-p117d', 'smartech-015611', 'bp1923-p117a'], x: 179, z: [24.7 - 45.72, 24.7 + 45.72], neck: true },
-    { id: 'goals23', kind: 'goals', y: 1923, g: 1927, how: 'counted', src: ['bp1927-p13a'], x: 179, z: [24.7 - 45.72, 24.7 + 45.72] },
+    ...[[1923, 1925, 24.7], [1925, 1926, 38.1], [1926, 1927, 24.7]].map(([y, g, z]) => ({ id: 'goals' + (y - 1900), kind: 'goals', y, g, how: 'counted', src: ['bp1927-p13a', 'gta-021347'], x: 179, z: [z - 45.72, z + 45.72] })),
+    // two boards side by side over the bleachers of 1925, 8 m by 4 in all (how far behind them they stood is not on the picture), and the
+    // frame gymnasium north-east of the ground, burned about 1930: dark boards edged in white, a nave between two aisles (to 4 m)
+    { id: 'score25', kind: 'gridboard', y: 1925, g: 1926, how: 'placed', src: ['gta-021347'], at: [172.4, -48], w: 2.8, h: 4, top: 12 },
+    { id: 'score25b', kind: 'gridboard', y: 1925, g: 1926, how: 'placed', src: ['gta-021347'], at: [176.4, -48], w: 5.2, h: 4.2, top: 12.2, dark: true },
+    { id: 'framegym25', kind: 'framegym', y: 1925, g: 1930, how: 'measured', src: ['gta-021347', 'alum1925-north-end', 'bp1930-collage'], ring: [218, -137, 246, -95] },
     { id: 'goals27', kind: 'goals', y: 1927, g: 1947, how: 'counted', src: ['alum1929', 'gta-021243'], x: 179, z: [24.7 - 54.86, 24.7 + 54.86] },
 
     // ------------------------------------------------ the horseshoe: east 1924, south 1925
@@ -283,9 +310,12 @@ export const GRANT_FIELD = {
     // the press box on the east stand's rim (1932, 1936, 1938, 1945; last noted 1951)
     // (12 to 13 m long and 6 to 7 m across its eaves, its middle at x 243.5, z 35, on the oblique of 1949-51; a gabled
     // roof there, which is not drawn; 4.7 m deep on the high view of about 1932; still on a commencement print of 1950-55)
-    // (already there in 1926; a gabled shingle roof with its ridge along the stand, a plain front on the top rows, a band of openings
+    // (already there on 14 November 1925; a gabled shingle roof with its ridge along the stand, a plain front on the top rows, a band of openings
     // 1.2 m high in four lights: bp1927-p12a, p13a, bp1931-p83a, bp1934-p19a)
-    { id: 'pressE32', kind: 'hut', y: 1926, g: 1956, how: 'measured', src: ['bp1927-p12a', 'bp1933', '1945 aerial', 'gta-va195j'], at: [243.5, 35], w: 4.7, len: 12.5, y0: 10, h: 3.3, ridge: 5, gable: true },
+    { id: 'pressE32', kind: 'hut', y: 1925, g: 1956, how: 'measured', src: ['gta-021347', 'bp1927-p12a', 'bp1933', '1945 aerial', 'gta-va195j'], at: [243.5, 35], w: 4.7, len: 12.5, y0: 10, h: 3.3, ridge: 5, gable: true },
+    // five rows of open benches on the track along the west stand's wall, in view from its south end to about z -25 on the print of 25 July 1967; no other year shows them
+    { id: 'footRows67', kind: 'stand', y: 1967, g: 1968, how: 'counted', src: ['gta-va494'], line: [[144.2, -25], [144.2, 78]], centre: [180.5, 24.7],
+      rows: 5, tread: 0.72, riser: 0.2, y0: 0.35, front: 0, topWalk: 0, parapet: 0, seat: SEAT.dark, back: BACK.boards, bay: 2.4, aisle: 40, plan: false },
     { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
     // steel floodlight towers behind the east stand: three (their shadows on bp52, all three on the aerial
     // of 1957, two on bp61; taken down for the deck). Their height is not measured
@@ -316,6 +346,7 @@ export const GRANT_FIELD = {
     // (a panel on the gymnasium's south wall before it: 4.25 by 4.4 m, its top 1.2 m above the parapet, on the Lane
     // Brothers photograph of 1947 and a commencement print of 1950-55; scaled on the wall, not through a camera)
     { id: 'poolfront39', kind: 'mid', make: 'poolFront', y: 1939, g: 1995, how: 'measured', src: ['gsu-lane-13387'] },
+    { id: 'boardGym39', kind: 'mid', make: 'poolBoard', first: true, y: 1939, g: 1947, how: 'measured', src: ['gta-67651', 'gta-67579', 'gsu-lane-1685'] },
     { id: 'boardGym47', kind: 'mid', make: 'poolBoard', y: 1947, g: 1956, how: 'measured', src: ['gsu-lane-1856', 'gta-va1156', 'gsu-lane-13387'] },
     { id: 'north58f', kind: 'stand', y: 1958, g: 2001, how: 'measured', src: ['fulton', 'bp74'], line: [[157, -38.8], [204.5, -38.8]], centre: [180.5, 24.7],
       rows: 10, tread: 0.76, riser: 0.4, y0: 0.5, front: 1.2, topWalk: 0, parapet: 0, seat: SEAT.dark, back: BACK.steel, bay: 6, aisles: alongX(-38.8, [173, 188.6]), plan: false },
@@ -405,6 +436,8 @@ export const GRANT_FIELD = {
     { id: 'pressfloor67', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], line: [[109.3, -50], [109.3, 84]], w: 5, y0: 18, h: 19.2 },
     // (18 to 19.2 m, and a second edge at 15.7 to 16.8 m, through the camera of 25 July 1967)
     { id: 'pressfloor67b', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gta-va494'], line: [[110.3, -50], [110.3, 84]], w: 5, y0: 15.7, h: 16.8 },
+    // (behind those floors it is dark the length of the stand on the prints of 1967 and 1989, and nothing beyond shows through: a dark back wall, its place across not seen)
+    { id: 'pressback67', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'placed', src: ['gta-va494', 'gsu-ajc-9736'], line: [[105.6, -50], [105.6, 84]], w: 0.3, y0: 13.9, h: 22.7, look: BACK.dark, bay: 7.9 },
     // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
     // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
     // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967
@@ -510,6 +543,6 @@ export const GRANT_FIELD = {
     { id: 'apronS00', kind: 'ground', y: 1990, g: 2002, how: 'measured', src: ['fulton'], ring: [[140.6, 84.7], [220.3, 84.7], [220.3, 89.5], [140.6, 89.5]] },
     { id: 'poles05', kind: 'lights', style: 'pole', y: 2005, how: 'measured', src: ['lidar', 'fulton'],
       at: [[107.3, -73.6, 36.9], [110.2, 101.8, 34.8], [233.8, 93.0, 33.0], [224.5, -54.8, 31.2]] },
-  // (the north stand's planks were pale on concrete, 1974 and 1978: its dark tone kept only from 1986)
-  ].flatMap((p) => (p.id.startsWith('north58') ? [{ ...p, g: 1986, seat: SEAT.concrete }, { ...p, id: p.id + ' b', y: 1986 }] : [p])),
+  // (the north stand's planks were pale on concrete, 1974 and 1978: its dark tone kept only from 1986, and bright metal by September 1995: slide gta-vaua316-1166)
+  ].flatMap((p) => (p.id.startsWith('north58') ? [{ ...p, g: 1986, seat: SEAT.concrete }, { ...p, id: p.id + ' b', y: 1986, g: 1995 }, { ...p, id: p.id + ' c', y: 1995, seat: SEAT.aluminium }] : [p])),
 };

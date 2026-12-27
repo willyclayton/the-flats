@@ -252,8 +252,20 @@ export function poolFront({ ox, oz }) {
   return k.group('Pool front', ox, oz);
 }
 // its scoreboard, 1947-56: names and score at the left, a panel above the parapet (an advertiser's, left plain), downs at the right
-export function poolBoard({ ox, oz }) {
+export function poolBoard({ p, ox, oz }) {
   const g = new THREE.Group(), k = new Kit(), z = -65.02;
+  if (p.first) {
+    // (the same wall square-on, about 1940, its window bays the ruler and its parapet the level: a tall clock panel through the parapet, names and score left of it, downs right, four horns; the panel's colour is not known)
+    k.box(178.5, 11.05, z, 4, 4.2, 0.24, 0x9c978b); k.box(178.5, 10.95, z + 0.14, 0.24, 1.5, 0.05, PALE);
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; k.box(178.5 + Math.sin(a) * 1.1, 10.4 + Math.cos(a) * 1.1, z + 0.14, 0.17, 0.2, 0.04, PALE); }
+    for (const y of [11, 9.75]) k.box(169.35, y, z, 4.1, 0.7, 0.12, IRON);
+    for (let i = 0; i < 4; i++) k.box(172.27 + i * 1.07, 10.45, z, 0.93, 2, 0.12, IRON);
+    for (const [x, y, w] of [[184.65, 11, 0.6], [189.5, 11, 0.95], [186.3, 9.75, 1.1], [187.8, 9.75, 0.95], [189.5, 9.75, 0.95]]) k.box(x, y, z, w, 0.7, 0.12, IRON);
+    for (const x of [173.3, 175.3, 181.5, 183.7]) { const h = new THREE.CylinderGeometry(0.34, 0.1, 0.7, 12); h.rotateX(Math.PI / 2); h.translate(x, 12.45, z); k.add(h, IRON); k.box(x, 12.2, z - 0.25, 0.06, 0.5, 0.06, IRON); }
+    g.add(k.group('Gymnasium scoreboard'));
+    for (const [t, x, y, w] of [['DOWN', 182.4, 11, 2.75], ['YDS TO GO', 187.1, 11, 2.8], ['PENALTY', 183.15, 9.75, 4.2]]) { const b = board(t, w, 0.7); b.position.set(x, y, z); g.add(b); }
+    g.position.set(-ox, 0, -oz); return g;
+  }
   k.box(178.6, 10.6, z, 4.7, 4.1, 0.24, RED); k.box(178.6, 6.9, z + 0.1, 5.2, 2.3, 0.14, 0xd9d5c8); k.box(178.6, 6.9, z + 0.16, 4.95, 2.05, 0.1, IRON);
   for (let i = 0; i < 4; i++) k.box(172.45 + i * 1.06, 10, z, 0.96, 2.1, 0.12, IRON);
   for (const [x, y, w, h] of [[185, 10.5, 0.55, 0.75], [189.6, 10.5, 0.7, 0.75], [186, 9.15, 0.8, 0.8], [187.4, 9.15, 0.7, 0.8], [188.8, 9.15, 0.7, 0.8]]) k.box(x, y, z, w, h, 0.12, IRON);

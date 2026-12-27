@@ -278,7 +278,7 @@ export class Terrain {
   groundAt(x, z, year = Infinity) {
     let h = this.hf.at(x, z) + this.cutAt(x, z, year);
     for (const f of this.flats) {
-      if (year < f.from) continue;
+      if (year < f.from || (year >= f.to && f.to < Infinity)) continue;
       const dx = x - f.cx, dz = z - f.cz;
       const u = Math.abs(dx * f.ex + dz * f.ez) - f.L, v = Math.abs(-dx * f.ez + dz * f.ex) - f.W;
       const d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
@@ -305,24 +305,25 @@ export class Terrain {
   // (trim: metres taken off a side again, { n, s, w, e } for a rectangle whose long axis runs
   // north-south: the cut need not be the same on every side: a stand built against a hillside
   // has the hill behind it, not a level yard)
-  addFlat(O, padL, padW, blend, from = -Infinity, trim = {}) {
+  addFlat(O, padL, padW, blend, from = -Infinity, trim = {}, to = Infinity) {
     const h = O.h ?? this.hf.at(O.cx, O.cz);       // (O.h: a height measured, e.g. by the lidar)
     // the long axis (ex, ez) points south or north; the cross axis (-ez, ex) west or east
     const south = O.ez >= 0 ? 1 : -1;
     const tn = trim.n || 0, ts = trim.s || 0, tw = trim.w || 0, te = trim.e || 0;
     const du = south * (tn - ts) / 2, dv = south * (te - tw) / 2;
     this.flats.push({ cx: O.cx + O.ex * du - O.ez * dv, cz: O.cz + O.ez * du + O.ex * dv, ex: O.ex, ez: O.ez,
-      L: O.L + padL - (tn + ts) / 2, W: O.W + padW - (tw + te) / 2, h, blend, from });
+      L: O.L + padL - (tn + ts) / 2, W: O.W + padW - (tw + te) / 2, h, blend, from, to });
   }
-  // the hillside before a platform was cut: a patch of ground over it, drawn only before that year
+  // the ground before a platform was cut: a patch over it, drawn only before that year, with any
+  // smaller level cut before it (`to`: the year a flat gave way to the next)
   // (the main ground leaves the same rectangle out then: see the material's uPit)
   pitPatch() {
     const f = this.flats.find((q) => q.from > -Infinity);
     if (!f) return null;
-    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 4;
+    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 3;
     const ext = [Math.abs(f.ex) * hl + Math.abs(f.ez) * hw, Math.abs(f.ez) * hl + Math.abs(f.ex) * hw];   // (L runs along (ex, ez))
     const line = (c, e) => { const a = []; for (let v = c - e; v < c + e + step; v += step) a.push(v); return a; };
-    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.hf.at(x, z) + this.cutAt(x, z, f.from - 1));
+    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.groundAt(x, z, f.from - 1));
   }
 
   build(quality = 'high') {
@@ -489,6 +490,8 @@ export class Terrain {
       tCob: { value: TEX.cobble }, tCobN: { value: TEX.cobbleN }, tAsph: { value: TEX.asphalt },
       uPit: { value: new THREE.Vector4(f?.cx ?? 0, f?.cz ?? 0, f?.ex ?? 1, f?.ez ?? 0) },
       uPitS: { value: new THREE.Vector4(f ? f.L + f.blend : 0, f ? f.W + f.blend : 0, f ? f.from : -1e9, patch === true ? 1 : 0) },
+      // the first ground's bare earth: its box, and the last year of it (data/stadium.js)
+      uBare: { value: new THREE.Vector4(...(this.bare || [1, 1, 0, 0])) }, uBareTo: { value: patch === true && this.bare ? this.bare[4] : -1e9 },
       // the cut's box (inset a cell: the patches overlap the main ground by that much, drawn
       // behind it), and (its year, which mesh this is: 0 main, 1 today's patch, 2 the one before, 3 the hillside)
       uCut: { value: this.cut ? new THREE.Vector4(this.cut.x0 + this.cut.step, this.cut.z0 + this.cut.step, this.cut.x1 - this.cut.step, this.cut.z1 - this.cut.step) : new THREE.Vector4(1, 1, 0, 0) },
@@ -506,7 +509,7 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
           uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
-          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut; uniform vec2 uCutS;
+          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut, uBare; uniform vec2 uCutS; uniform float uBareTo;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
           vec2 pd = vWPos.xz - uPit.xy;
@@ -585,6 +588,11 @@ const ALBEDO = /* glsl */`
   pasture = mix(pasture, vec3(0.42, 0.42, 0.2), smoothstep(0.6, 0.8, nzp.a) * 0.4);                 // drier
   pasture = mix(pasture, vec3(0.5, 0.36, 0.24), smoothstep(0.72, 0.86, nzp.b) * 0.5);               // bare, trodden clay
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));
+  // (the ground convicts were still levelling in 1905: bare clay, and the bank they cut it from)
+  if (uYear < uBareTo + 0.99) {
+    vec2 e = max(uBare.xy - wp, wp - uBare.zw); float ed = max(e.x, e.y) + (nz2.g - 0.5) * 5.0, b = 1.0 - smoothstep(3.0, 9.0, ed);
+    wGrass *= 1.0 - b; col = mix(col, mix(soil, dirt, nz.g) * (0.78 + 0.4 * nzl.r) * mix(0.9, 1.1, nz3.r), b);
+  }
   // a running track or a pool with a recorded first year (AREA_FROM, data/history.js): the year
   // over the mark, both painted with the same edge; without one, a rule (not a record: guidebook
   // 4.23): the track's red surface from the 1960s, swimming pools from 1950. Ponds and the
