@@ -9,9 +9,9 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA, assembly as louvreKit } from './grantArchitecture.js';
+import { deckFrame, deckFeet, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA, assembly as louvreKit } from './grantArchitecture.js';
 import { northFront, northRain, frontName, southWall, pavementFence } from './northAvenue.js';
-import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard, radioBox, rimRooms, frameGym } from './early.js';
+import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard, radioBox, rimRooms, frameGym, cornerStair, gangway } from './early.js';
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, fieldBrick, techwoodNames } from './fronts.js';
@@ -79,7 +79,7 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
     if (leg) { r.c = seat < 0.5 ? vec3(0.44, 0.45, 0.46) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
     else {
       if (club) r.c = vec3(0.5, 0.44, 0.335);
-      else if (seat < 0.5) { r.c = vec3(0.735, 0.74, 0.745); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
+      else if (seat < 0.5) { r.c = vec3(0.669, 0.666, 0.655); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
       else if (seat < 1.5) r.c = vec3(0.47, 0.425, 0.355);
       else if (seat < 2.5) r.c = vec3(0.54, 0.455, 0.35);
       else r.c = vec3(0.285, 0.31, 0.285);
@@ -89,16 +89,16 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
       r.shade = face == 1.0 || face > 6.5 ? 1.0 : face == 2.0 ? 0.86 : 0.45;
     }
   } else {
-    vec3 floorC = seat < 0.5 ? vec3(0.565, 0.57, 0.57) : seat < 1.5 ? vec3(0.62, 0.61, 0.57) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
+    vec3 floorC = seat < 0.5 ? vec3(0.548, 0.545, 0.533) : seat < 1.5 ? vec3(0.55, 0.54, 0.505) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
     if (face == 5.0) {
-      r.c = has ? floorC : vec3(0.6, 0.59, 0.56) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.82 : 1.0);
+      r.c = has ? floorC : vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.82 : 1.0);
       // litter, spills and feet leave the middle of the step darker than its nose; the nose worn pale
       float o = at.x * TR.x;
       r.c *= 1.0 - 0.1 * smoothstep(0.03, 0.12, o) + 0.05 * (1.0 - smoothstep(0.0, 0.035, o));
       r.shade = has ? 1.0 - 0.62 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.3 * smoothstep(TR.x - 0.3, TR.x, o);
       if (seat > 1.5 && seat < 2.5) r.c *= 1.0 - 0.6 * fine * step(0.93, fract(o / 0.255));                    // (gaps between the foot boards)
     } else {
-      r.c = has ? floorC * 0.93 : vec3(0.55, 0.54, 0.51) * (seat > 1.5 ? 0.8 : 1.0);
+      r.c = has ? floorC * 0.93 : vec3(0.5, 0.49, 0.462) * (seat > 1.5 ? 0.8 : 1.0);
       if (seat > 1.5 && seat < 2.5) r.c *= at.y > 0.62 ? 1.0 : 0.3;                                          // (open under a timber row)
       r.shade = has ? 0.5 + 0.2 * smoothstep(0.75, 1.0, at.y) : 0.62 + 0.38 * at.y;
     }
@@ -145,17 +145,17 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float fwr = max(fwidth(vRow.x), 1e-4);
             if (seat < 0.5) {
               // aluminium bench seating, the riser edge in shadow
-              c = mix(vec3(0.6, 0.61, 0.62), vec3(0.4, 0.4, 0.39), smoothstep(0.7 - fwr, 0.7 + fwr, r));
+              c = mix(vec3(0.57, 0.568, 0.558), vec3(0.4, 0.4, 0.39), smoothstep(0.7 - fwr, 0.7 + fwr, r));
               c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.9, r) * 0.3;
-              c = mix(c, vec3(0.54, 0.55, 0.555), smoothstep(0.25, 0.6, fwr));
+              c = mix(c, vec3(0.52, 0.518, 0.508), smoothstep(0.25, 0.6, fwr));
               // the club chairs between the 25-yard lines of the lower east stand, gold
               if (vPlan.z < -0.5 && abs(vAlong) < vPlan.w) c = mix(c, vec3(0.62, 0.52, 0.33), 0.92 * mix(step(0.35, r), 0.8, smoothstep(0.25, 0.6, fwr)));
             } else if (seat < 1.5) {
               // concrete tiers, a plank bench along the back of each: weathered wood on pale concrete
               float plank = smoothstep(0.52 - fwr, 0.52 + fwr, r) * (1.0 - smoothstep(0.86 - fwr, 0.86 + fwr, r));
-              c = mix(vec3(0.63, 0.62, 0.58), vec3(0.42, 0.38, 0.32), plank);
+              c = mix(vec3(0.555, 0.545, 0.51), vec3(0.42, 0.38, 0.32), plank);
               c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.93, r) * 0.25;
-              c = mix(c, vec3(0.565, 0.55, 0.51), smoothstep(0.25, 0.6, fwr));
+              c = mix(c, vec3(0.515, 0.5, 0.46), smoothstep(0.25, 0.6, fwr));
             } else if (seat < 2.5) {
               // timber bleachers: a seat board and a foot board, the boards under them in shade between
               float board = step(r, 0.36) + step(0.55, r) * step(r, 0.9);
@@ -175,7 +175,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             }
           } else if (vRow.y > 0.4) {
             // a walkway: a cross-aisle or the concourse along the top
-            c = vec3(0.6, 0.59, 0.56);
+            c = vec3(0.54, 0.53, 0.5);
           } else if (vRow.y > 0.15) {
             // the risers between the rows
             // (a riser's first number: the rows below it, and how far up it: sweepStand)
@@ -184,10 +184,10 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             if (seat < 0.5) {
               float edge = smoothstep(0.55 - fwy, 0.55 + fwy, rh);
               // (closed: metal in the bench's shade. It was nearly black, and read as open air under every bench)
-              c = mix(vec3(0.53, 0.535, 0.54) * (1.0 - 0.2 * smoothstep(0.15, 0.55, rh)), vec3(0.74, 0.75, 0.76), edge);
-              c = mix(c, vec3(0.59, 0.595, 0.6), smoothstep(0.3, 0.8, fwy));
+              c = mix(vec3(0.51, 0.508, 0.5) * (1.0 - 0.2 * smoothstep(0.15, 0.55, rh)), vec3(0.669, 0.666, 0.655), edge);
+              c = mix(c, vec3(0.55, 0.548, 0.538), smoothstep(0.3, 0.8, fwy));
             } else if (seat < 1.5) {
-              c = vec3(0.5, 0.49, 0.455);
+              c = vec3(0.47, 0.46, 0.43);
             } else if (seat < 2.5) {
               c = mix(vec3(0.34, 0.285, 0.22), vec3(0.44, 0.37, 0.285), step(0.72, rh));
             } else if (seat > 3.5) {
@@ -252,14 +252,17 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             c = mix(vec3(0.27, 0.28, 0.295), vec3(0.42, 0.44, 0.45), clamp(col + brace + beam, 0.0, 1.0) * (1.0 - far));
             c = mix(c, vec3(0.31, 0.32, 0.335), far);
           } else if (back > 1.5) {
-            // a concrete wall: pilasters, a coping, a board-marked face
-            float bw = max(vLook.z, 2.0);
-            float u = fract(vAlong / bw);
-            float pil = step(u, 0.07) + step(0.93, u);
-            float cope = step(vLook.w - 0.45, vRow.x);
-            c = vec3(0.6, 0.59, 0.55) * (0.94 + 0.06 * step(0.5, fract(vRow.x / 1.2)));
-            c *= 1.0 + 0.1 * max(pil, cope);
-            c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 1.6, vRow.x));       // rain-stained at the foot
+            // a concrete wall: pilasters, a coping, the lines between its pours; under the coping the dark runs that rain
+            // leaves, uneven along the wall, and dirt splashed up its foot (vRow.x: height over the foot; vLook.w: the wall's)
+            float bw = max(vLook.z, 2.0), H = max(vLook.w, 0.3), wy = fwidth(vRow.x), wa = fwidth(vAlong);
+            float u = fract(vAlong / bw), down = H - vRow.x;
+            float pil = (step(u, 0.07) + step(0.93, u)) * step(1.5, H);
+            float cope = 1.0 - smoothstep(-wy, wy, down - min(0.45, H * 0.2));
+            c = vec3(0.53, 0.52, 0.485) * (1.0 + 0.07 * max(pil, cope));
+            c *= 1.0 - 0.2 * line(vRow.x / 1.2, 0.014 / 1.2, wy / 1.2) * step(1.5, H) - 0.35 * (1.0 - cope) * (1.0 - smoothstep(0.0, 0.05 + wy, down - min(0.45, H * 0.2))) * (1.0 - smoothstep(0.03, 0.15, wy));
+            float run = vnoise(vec2(vAlong * 2.1, vRow.x * 0.1)) * 0.65 + vnoise(vec2(vAlong * 6.3 + 9.0, vRow.x * 0.2)) * 0.35;
+            run = mix(smoothstep(0.42, 0.85, run), 0.3, smoothstep(0.08, 0.4, wa));
+            c *= 1.0 - 0.3 * run * (1.0 - cope) * exp(-max(0.0, down) / min(2.4, H * 0.6)) - 0.2 * (1.0 - smoothstep(0.0, min(1.4, H * 0.45), vRow.x + 0.25 * vnoise(vec2(vAlong * 1.3, 3.0))));
           } else if (back > 0.5) {
             // behind a street arcade (concourse.js): not a wall but a passage, looked into: its back 4 m in, square columns on an
             // inner line, a flat ceiling, the floor level with the pavement (Blue Print 1926; the print of 1 August 1946)
@@ -320,7 +323,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
             float fa = fwidth(aisleU);
             float aw = 1.0 - 1.26 / aisleEvery;                           // an aisle about 1.2 m wide
-            c = mix(c, vec3(0.6, 0.59, 0.56) * (seat > 1.5 && seat < 2.5 ? 0.75 : seat > 2.5 ? 0.7 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
+            c = mix(c, vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.7 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
             // vomitories: the dark mouths of the tunnels through the stand (vPlan: first row, rows, spacing)
             if (vPlan.w > 0.5) {
               float vr = vRow.x - vPlan.y;
@@ -328,8 +331,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               if (vr > 0.0 && vr < vPlan.z && vu < 1.5) c = mix(vec3(0.07, 0.07, 0.08), vec3(0.62, 0.61, 0.57), step(1.2, vu) + step(vPlan.z - 0.5, vr));
             }
           }
-          if (!gTraced && (vRow.y < 0.4 || vRow.y > 0.5)) c = mix(c, (seat < 0.5 ? (vPlan.z < -0.5 && abs(vAlong) < vPlan.w ? vec3(0.61, 0.52, 0.34) : vec3(0.545, 0.55, 0.555)) : c) * mix(1.0, 0.9, step(0.15, vRow.y)), gFar);
-          if (!gTraced && gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.26 / aisleEvery; c = mix(c, vec3(0.63, 0.62, 0.59), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
+          if (!gTraced && (vRow.y < 0.4 || vRow.y > 0.5)) c = mix(c, (seat < 0.5 ? (vPlan.z < -0.5 && abs(vAlong) < vPlan.w ? vec3(0.61, 0.52, 0.34) : vec3(0.525, 0.523, 0.513)) : c) * mix(1.0, 0.9, step(0.15, vRow.y)), gFar);
+          if (!gTraced && gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.26 / aisleEvery; c = mix(c, vec3(0.56, 0.55, 0.52), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
           if (!(seat < 0.5 && seating)) c *= aged(vSW);   // (board marks: not on extruded aluminium)
           // game day. Where the figures are drawn (crowd.js) the steps they sit on keep little light: legs, bags, coats and
           // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, a spectator
@@ -386,12 +389,12 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           if (!gTraced) gMetal = metal && (vRow.y > 0.5 || vRow.y < 0.4) ? 1.0 : 0.0;
         }`)
       // (extruded aluminium takes a long soft shine, concrete and wood none)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(mix(roughnessFactor, 0.5, gMetal) + (gWorn - 0.45) * 0.36, 0.2, 1.0);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = 0.35 * gMetal;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(mix(roughnessFactor, 0.68, gMetal) + (gWorn - 0.45) * 0.36, 0.2, 1.0);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = 0.22 * gMetal;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats26';
+  m.customProgramCacheKey = () => 'gt-seats28';
   return m;
 };
 
@@ -702,7 +705,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
         else if (b.kind === 'tread') { r0 = (b.row - 1) + (q === b ? 1 : 0); r1 = 1; }
         else if (b.kind === 'walk') { r0 = 0; r1 = 0.45; }
         else if (b.kind === 'riser') { r0 = b.row + (q === b ? 1 : 0); r1 = 0.3; }
-        else if (b.kind === 'riserPlain' || isFoot) { r0 = y - (isFoot ? gFront[j] : a.y); r1 = 0; lk = [BACK.wall, 3, pr.rim]; }
+        else if (b.kind === 'riserPlain' || isFoot) { r0 = y - (isFoot ? gFront[j] : a.y); r1 = 0; lk = [BACK.wall, 3, isFoot ? b.y - gFront[j] : b.y - a.y]; }
         else if (isBack) {
           // the back: height above its own foot, the wall's whole height, the distance along it
           const H = Math.max(0.5, pr.rim - gB[e]);
@@ -727,10 +730,14 @@ export function sweepStand(pts, centre, groundAt, spec) {
           for (const j of [0,2,5,7]) left[j]+=t*(right[j]-left[j]);
           return left;
         };
-        const T=(u)=>Math.max(0,Math.min(1,(u-lo)/(hi-lo)));
+        // (a row further back is longer or shorter where the stand's end is slanted or the line bends: each edge of the band by its own length)
+        const tx=(pts[i+1][0]-pts[i][0])/(hi-lo), tz=(pts[i+1][1]-pts[i][1])/(hi-lo), sl0=N[i][0]*tx+N[i][1]*tz, sl1=N[i+1][0]*tx+N[i+1][1]*tz;
+        const T=(u,o)=>Math.max(0,Math.min(1,(u-lo-sl0*o)/(hi+sl1*o-lo-sl0*o))), hole=(u,w,plain)=>[T(u-w,a.o),T(u+w,a.o),T(u-w,b.o),T(u+w,b.o),plain];
+        // (the benches stop a hand's breadth short of a stair's cheek walls: bare steps there, and nobody with a shoulder in the wall)
+        const beside=(u,hw)=>rowIndex<0?[]:[u-hw-0.275,u+hw+0.275].map((c)=>hole(c,0.275,true)).filter((c)=>c[1]>c[0]||c[3]>c[2]);
         if (holed) {
-          if (mouthU) { for (const m of mouthU) if (rowIndex >= (m.tunnel ? -1 : m.row) && rowIndex < m.row+m.rows && m.u+m.hw>lo && m.u-m.hw<hi) { const p=T(m.u-m.hw), q=T(m.u+m.hw); cut.push([p,q,p,q,false]); } }
-          else for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) { const p=T(u-1.51), q=T(u+1.51); cut.push([p,q,p,q,false]); }
+          if (mouthU) { for (const m of mouthU) if (rowIndex >= (m.tunnel ? -1 : m.row) && rowIndex < m.row+m.rows) cut.push(...[hole(m.u,m.hw,false)].filter((c)=>c[1]>c[0]||c[3]>c[2]), ...beside(m.u,m.hw)); }
+          else for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) cut.push(hole(u,1.51,false), ...beside(u,1.51));
         }
         const band=(p,q)=>{ if (Math.max(q[0]-p[0],q[1]-p[1])*(hi-lo)>0.01) quad(sample(a,p[0]),sample(a,q[0]),sample(b,p[1]),sample(b,q[1])); };
         cut.sort((p,q)=>p[0]+p[2]-q[0]-q[2]);
@@ -784,8 +791,57 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const backLine = [];
   for (let i = 0; i < n; i++) { const d = spanInfo[Math.min(i, n - 2)].pr.depth; backLine.push(at(i, d)); }
   const outline = [...pts.map((p) => [p[0], p[1]]), ...backLine.slice().reverse()];
-  return { geo: g, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
+  // (the line of the steps' edges, [out, y]: what a wall that climbs beside them follows)
+  const nose = full.P.filter((q) => q.kind === 'wall' || q.kind === 'riser' || q.kind === 'walk').map((q) => [q.o, q.y]);
+  return { geo: g, nose, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
 }
+
+// A low wall along the edge where rows stop: over any line across a stand its top keeps h above the edges of the steps, however
+// the line slants, and its foot hangs `down` under them, or stands at `foot`. nose: sweepStand's; out: how far a point lies
+// behind the front row. Straight runs come out as one piece, so a wall is some tens of triangles.
+export function edgeWall(nose, line, out, { h = 0.9, t = 0.2, down = 0.4, foot = null } = {}) {
+  const yAt = (o) => {
+    if (o <= nose[0][0]) return nose[0][1];
+    let i = 0; while (i < nose.length - 2 && nose[i + 1][0] < o) i++;
+    const [a, p] = nose[i], [b, q] = nose[i + 1];
+    return b - a < 1e-6 ? q : p + (q - p) * Math.max(0, Math.min(1, (o - a) / (b - a)));
+  };
+  const at = [];                                                    // [x, z, y, where along]
+  let run = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 0.12));
+    for (let k = i ? 1 : 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; at.push([x, z, yAt(out(x, z)), run + l * k / n, k === n || (!i && !k)]); }
+    run += l;
+  }
+  // (only the points the wall bends at: elsewhere within 6 cm of straight)
+  const keep = [0];
+  for (let i = 0; i < at.length - 1;) {
+    let j = i + 1;
+    while (j < at.length - 1 && !at[j][4]) {
+      const s = (at[j + 1][2] - at[i][2]) / (at[j + 1][3] - at[i][3]);
+      let ok = true; for (let k = i + 1; k <= j && ok; k++) ok = Math.abs(at[i][2] + s * (at[k][3] - at[i][3]) - at[k][2]) < 0.06;
+      if (!ok) break; j++;
+    }
+    keep.push(j); i = j;
+  }
+  const pos = [], P = keep.map((i) => at[i]), side = P.map((p, i) => {
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [-(b[1] - a[1]) / l * t / 2, (b[0] - a[0]) / l * t / 2];
+  });
+  const c = (i, s, up) => [P[i][0] + side[i][0] * s, up ? P[i][2] + h : foot ?? P[i][2] - down, P[i][1] + side[i][1] * s];
+  const quad = (p, q, r, s) => pos.push(...p, ...q, ...r, ...p, ...r, ...s);
+  for (let i = 0; i < P.length - 1; i++) {
+    const j = i + 1;
+    quad(c(i, 1, 0), c(j, 1, 0), c(j, 1, 1), c(i, 1, 1)); quad(c(j, -1, 0), c(i, -1, 0), c(i, -1, 1), c(j, -1, 1));
+    quad(c(i, 1, 1), c(j, 1, 1), c(j, -1, 1), c(i, -1, 1)); quad(c(i, -1, 0), c(j, -1, 0), c(j, 1, 0), c(i, 1, 0));
+  }
+  const e = P.length - 1;
+  quad(c(0, -1, 0), c(0, 1, 0), c(0, 1, 1), c(0, -1, 1)); quad(c(e, 1, 0), c(e, -1, 0), c(e, -1, 1), c(e, 1, 1));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  return g;
+}
+// how far a point lies behind a straight front row
+const behind = (pts) => { const [a, b] = [pts[0], pts.at(-1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return (x, z) => Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / l; };
 
 // a box swept along a line (a press box on a stand's rim, a wall, a fence): from `o0` to `o1`
 // out from the line, from y0 to y1
@@ -883,6 +939,8 @@ function clipX(pts, x0, x1) {
 // The pieces of 1912-46 and the North Avenue front that are neither a stand nor a wall (early.js, northAvenue.js): what to put up, or null
 function earlyPiece(p, { ox, oz, c, stands, land }) {
   const S = stands[p.on];
+  if (p.kind === 'cornerstair') return [cornerStair(ox, oz)];
+  if (p.kind === 'gangway') return [gangway(ox, oz)];
   if (p.kind === 'goals') return [goals(p.x - ox, p.z.map((z) => z - oz), p.neck)];
   if (p.kind === 'barrier') return p.lines.map((l) => barrier(l.map(([x, z]) => [x - ox, z - oz]), p.level === undefined ? land : () => p.level, p));
   if (p.kind === 'gridboard') { const o = gridBoard(p.w, p.h, p.top, p.dark); o.position.set(p.at[0] - ox, 0, p.at[1] - oz); return [o]; }
@@ -936,8 +994,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const steel = new THREE.MeshStandardMaterial({ color: 0x6f7376, roughness: 0.6, metalness: 0.4 });
   const timber = new THREE.MeshStandardMaterial({ color: 0x6b5b47, roughness: 0.95 });
   const white = new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: 0.6, metalness: 0.2 }); finish(white, false, 0.2, false);
-  const painted = finish(new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.6 }), false, 0.12, false);   // (white paint)
-  finish(concrete); finish(steel, false, 0.25, false); finish(timber);
+  const painted = finish(new THREE.MeshStandardMaterial({ color: 0xdedbd2, roughness: 0.72 }), false, 0.3, false);   // (white paint, some years old)
+  finish(concrete); finish(steel, false, 0.25, false); finish(timber, false, 0.3, 'sawn');
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
   const paved = new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -957,6 +1015,15 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
     const d = sAt - sf[i];
     return { x: L[i][0] + tx * d, z: L[i][1] + tz * d, tx, tz, nx: -tz, nz: tx };    // (the stand is on the right)
   };
+  // The legs that come down through a stand's rows (through: the deck's ids): where each stands the bench stops, and nobody sits
+  const legsThrough = (p) => (p.through || []).flatMap((id) => {
+    const d = data.pieces.find((o) => o.id === id), on = d.on ? data.pieces.find((o) => o.id === d.on) : d;
+    const row = orient(linePoints(on.line).map(rel), on.centre ? rel(on.centre) : centre), pts = d.on ? clipLine(row, d.from ?? 0, d.to ?? 1) : row, [a, b] = [pts[0], pts.at(-1)];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const pr = d.on ? null : profile(d), feet = d.on ? mid.piers47(len).map(([x, z, w, h]) => [x, z + d.o0, w, h]) : deckFeet(d, len, pr.depth, pr.top);
+    return feet.map(([x, z, w, h]) => ({ plain: true, y: d.y, g: d.g,
+      ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = x + i * (w / 2 + 0.22), o = z + j * (h / 2 + 0.2); return [m[0] + tx * u - tz * o, m[1] + tz * u + tx * o]; }) }));
+  });
   for (const p of data.pieces) {
     const c = p.centre ? rel(p.centre) : centre;
     const old = earlyPiece(p, { ox, oz, c, stands, land: (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy });
@@ -977,7 +1044,20 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const st = sweepStand(pts, c, gAt, spec);
       st.geo.dispose(); st.geo = null;
       stands[p.id] = { ...st, p };
-      asleep(() => sweepStand(pts, c, gAt, spec).geo, seats, p);
+      // (a cut may have years of its own, those of what stands there: the rows are made anew for each stretch of years between)
+      const dated = [...(spec.cuts || []), ...legsThrough(p)], T0 = p.y, T1 = p.g ?? 99999;
+      const turns = [...new Set([T0, T1, ...dated.flatMap((q) => [q.y ?? T0, q.g ?? T1])])].filter((y) => y >= T0 && y <= T1).sort((a, b) => a - b);
+      for (let i = 0; i < turns.length - 1; i++) {
+        const live = dated.filter((q) => (q.y ?? T0) <= turns[i] && (q.g ?? T1) >= turns[i + 1]);
+        asleep(() => sweepStand(pts, c, gAt, { ...spec, cuts: live }).geo, seats, turns.length === 2 ? p : { ...p, y: turns[i], g: turns[i + 1] });
+      }
+      // the walls that climb with the rows at a stand's ends, each named by the end of its front row
+      for (const e of p.rakes || []) {
+        const i = Math.hypot(st.pts[0][0] + ox - e.at[0], st.pts[0][1] + oz - e.at[1]) < 1 ? 0 : st.pts.length - 1, [a, n, b] = [st.pts[i], st.normals[i], st.pts[i ? i - 1 : 1]];
+        const l = Math.hypot(a[0] - b[0], a[1] - b[1]), w = [(a[0] - b[0]) / l * 0.1, (a[1] - b[1]) / l * 0.1], q = [a[0] + w[0], a[1] + w[1]];   // (half its thickness past the last seat)
+        const geo = edgeWall(st.nose, [q, [q[0] + n[0] * st.depth, q[1] + n[1] * st.depth]], behind([a, b]), e);
+        for (const [y, g, m] of [[p.y, e.paint ?? 99999, concrete], [e.paint ?? 99999, 99999, painted]]) { const y0 = Math.max(y, p.y), y1 = Math.min(g, T1); if (y1 > y0) hold(named(new THREE.Mesh(geo, m), 'End wall'), { ...p, y: y0, g: y1 }); }
+      }
       note(st.outline, p, p.deck ? 'deck' : 'stand');
       const S = stands[p.id];
       const tread = p.tread ?? 0.76, riser = p.riser ?? 0.4;
@@ -1021,7 +1101,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // (the line's two ends: a stand's line has a point at every measured aisle and mouth)
       const L0 = line[0], L1 = line[line.length-1];
       const q = { ...along(S,0), x: (L0[0]+L1[0])/2, z: (L0[1]+L1[1])/2 };
-      const gallery = (p.make ? mid[p.make] : p.open ? openGallery : p.style === 'slung' ? slungBox : p.style === 'band' ? floorBand : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay);
+      const gallery = (p.make ? mid[p.make] : p.open ? openGallery : p.style === 'slung' ? slungBox : p.style === 'band' ? floorBand : pressLevel)(Math.hypot(L1[0]-L0[0],L1[1]-L0[1]),p.h,p.w,p.bay,p.out);
       gallery.position.set(q.x+q.nx*o0,y0,q.z+q.nz*o0);
       gallery.rotation.y = Math.atan2(q.nx,q.nz);
       // (the words on the box's lower band, read on the photographs of 1989 and 2007; whether they were there before is not known)
@@ -1189,7 +1269,7 @@ const named = (m, name) => { m.name = name; return m; };
 // measured ones, cut through the steps, also the well's floor and the dark way in under the seats behind
 // it (into `wells`). S: what sweepStand returned; p: the stand's record
 const wellDark = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 1 });
-const bowlConcrete = new THREE.MeshStandardMaterial({ color: 0xb4b0a6, roughness: 0.9 });
+const bowlConcrete = finish(new THREE.MeshStandardMaterial({ color: 0xb4b0a6, roughness: 0.9 }));
 function mouthParts(S, p, walls, wells) {
   const v = p.voms;
   if (!v || v.walls === false) return;
@@ -1590,6 +1670,8 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         cuts:s.cuts?.map((c) => ({...c,ring:c.ring.map((q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,v.z]; })}))};
       st = sweepStand([[-half,0],[half,0]],[0,-50],()=>-8.4,spec);
       base.add(aisleSteps({...s,cutAt:spec.cuts && ((x,z) => spec.cuts.some((c) => inRing(c.ring,x,z))),aisleX:spec.aisles?.map((q) => q[0]),mouthX:spec.voms?.at.map((q) => ({x:q[0],row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(q[2]||{})}))}));
+      // where the rows stop short of the stand's end: a wall that climbs with them
+      for (const c of s.cuts || []) if (c.wall) base.add(named(new THREE.Mesh(edgeWall(st.nose,c.wall.map((q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,v.z]; }),behind(st.pts),{foot:-0.6,h:0.9}),bowlConcrete),'End wall'));
       if (side==='N') {
         const {aLook,aRow,position} = st.geo.attributes;
         // (whole triangles only: an end wall has corners on the back line too)
@@ -1599,16 +1681,20 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       }
       if (side==='N' || side==='S') {
         // (the padded wall: photographs of 2012, 2013 and 2020)
-        // (plain on the photograph of August 2025, and on the north they stop at the way on to the field, x 202.8, with brick beyond it)
+        // (plain on the photograph of August 2025, and on the north they stop at the way on to the field, x 202.8, with brick beyond it;
+        // only as far as the front row goes, where a cut takes its end)
+        let e0 = -half, e1 = half;
+        for (const c of s.cuts || []) if (c.wall) { const x = loc([c.wall[0][0],c.wall[0][1]])[0]; if (x > 0) e1 = Math.min(e1,x); else e0 = Math.max(e0,x); }
+        e0 += 0.2; e1 -= 0.2;
+        const wide = e1-e0, mid0 = (e0+e1)/2;
         const pads = (h,y0,y1,plain) => { const g = new THREE.Group(), w = Math.abs(h[1]-h[0]), bar = new THREE.Mesh(new THREE.BoxGeometry(w,1.4,0.16),padMat), f = endPads(w,1.4,plain); bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; g.add(bar,f); g.position.set((h[0]+h[1])/2,1,-0.14); base.add(g); add(g,y0,y1,0.01); return g; };
-        const e = s.len/2-0.2;
-        pads([-e,e],2012,2025);
+        pads([e0,e1],2012,2025);
         if (side==='N') {
-          const [a,b] = [202.8,206.8].map((x) => loc([x,-46,0])[0]), k = Math.sign(a-b), w = Math.abs(b+k*e);
-          pads([k*e,a],2025,99999,true); const end = named(new THREE.Mesh(new THREE.BoxGeometry(w,1.76,0.16).translate((b-k*e)/2,0.88,-0.14),fieldBrick),'Field wall by the way out'); base.add(end); add(end,2025,99999,0.01);
-        } else pads([-e,e],2025,99999,true);
+          const [a,b] = [202.8,206.8].map((x) => loc([x,-46])[0]), [west,east] = a>b ? [e1,e0] : [e0,e1];
+          pads([west,a],2025,99999,true); const end = named(new THREE.Mesh(new THREE.BoxGeometry(Math.abs(east-b),1.76,0.16).translate((b+east)/2,0.88,-0.14),fieldBrick),'Field wall by the way out'); base.add(end); add(end,2025,99999,0.01);
+        } else pads([e0,e1],2025,99999,true);
         // (white before that, with advertisers' marks left out: photographs of 2007 and 2008)
-        const white = named(new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.7,0.16),endWhite),'End wall'); white.position.set(0,0.95,-0.14); base.add(white);
+        const white = named(new THREE.Mesh(new THREE.BoxGeometry(wide,1.7,0.16),endWhite),'End wall'); white.position.set(mid0,0.95,-0.14); base.add(white);
         add(white,2007,2012,0.01);
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }

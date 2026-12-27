@@ -129,6 +129,7 @@ export function deckEast({ ox, oz, S }) {
 
 // ---- the press gallery of 1947: a thin roof drawn out to an edge, a balcony like a hull, piers with gaps under it
 // (len along x, +z away from the field; y 0 its floor's underside)
+export const piers47 = (len) => { const n = Math.round(len / 5.2); return Array.from({ length: n + 1 }, (_, j) => [(len - 0.6) * (j / n - 0.5), 3.6, 0.5, 0.7]); };   // (those that stand on the rows: along, back, wide, deep)
 export function gallery47(len, h, d) {
   const k = new Kit(), S = STONE, side = (pts, x, t, tone) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(...p))), { depth: t, bevelEnabled: false }); g.rotateY(-Math.PI / 2).translate(x + t, 0, 0); k.add(g, tone, cast); };
   const hull = [[-0.35, 1.12], [-0.3, 0.75], [0.7, -0.2], [2.4, -0.75], [d, -0.75], [d, 0.12], [0.75, 0.12], [-0.12, 1.12]];

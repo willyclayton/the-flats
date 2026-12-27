@@ -990,7 +990,9 @@ export const STADIUM = {
     // North: a cross-aisle 1.7 m wide at z -65 to -63.3 and two mouths 4.2 m wide and 5.4 m deep above it, at x 150.6
     // and 178.4; the rows above and below it are not counted (three steep rows below it and eight above keep the
     // survey's heights)
-    { side: 'N', y: 2002, rows: 28, cuts: [{ ring: [[186.5, -62.5], [212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [186.5, -90]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
+    { side: 'N', y: 2002, rows: 28, // (and at the north-west they stop at the way onto the field, along the edge of the corner's seats carried on to the front: `cornerNW03`)
+      cuts: [{ ring: [[186.5, -62.5], [212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [186.5, -90]] },
+        { ring: [[147.9, -45], [120.8, -78], [90, -78], [90, -45]], wall: [[147.6, -45.4], [123.9, -74.3]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
       walks: [{ after: 20, w: 1.7 }], aisles: [150.9, 164.6, 178.6, 191.6, 202.5].map((x) => [x, -50]),
       // (and at the east end of the front a way onto the field 3.7 m wide through the first eight rows, x 203 to 206.6:
       // under a white cover on the photograph, which is not drawn)
