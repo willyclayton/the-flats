@@ -37,7 +37,7 @@ const LEAF_COLOR = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.212
 const LEAF_LIGHT = `#include <lights_fragment_end>
   #if NUM_DIR_LIGHTS > 0
   { float nl = dot(geometryNormal, directionalLights[0].direction);
-    reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.15, 1.2, 0.55) * RECIPROCAL_PI * (0.10 + 0.34 * max(-nl, 0.0)) * smoothstep(0.2, 0.75, skyS.x); }
+    reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.15, 1.2, 0.55) * RECIPROCAL_PI * (0.13 + 0.5 * max(-nl, 0.0)) * smoothstep(0.2, 0.75, skyS.x); }
   #endif`;
 
 function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, flat = 1, kind = 'broad' }) {
@@ -132,13 +132,15 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
     const s = cardSize * (0.75 + rnd() * 0.5);
     // shade: the inside of the crown and its underside darker
     const under = THREE.MathUtils.clamp((p.y - (crown.y - crown.h)) / (crown.h * 2), 0, 1);
-    const shade = (0.6 + 0.4 * depth) * (0.82 + 0.18 * under);
+    // (and spray by spray a little lighter, yellower or duller, from the card's own number: no draw taken from `rnd`)
+    const shade = (0.42 + 0.62 * depth) * (0.74 + 0.28 * under), h1 = (i * 0.618 + seed * 0.37) % 1, h2 = (i * 0.755 + seed * 0.11) % 1;
+    const tone = shade * (0.8 + 0.42 * h1), sun = depth * under * h2;
     const tri = [0, 1, 2, 0, 2, 3];
     for (const kk of tri) {
       const [x, y, u, ww] = corners[kk];
       v.set(x * s, y * s, 0).applyQuaternion(q).add(p);
       n.copy(v).sub(C0).multiplyScalar(0.6).add(o.clone().multiplyScalar(0.4 * crown.r)); n.y *= 0.85; n.normalize();
-      pos.push(v.x, v.y, v.z); nrm.push(n.x, n.y, n.z); uv.push(u * 0.5 + atlasU, ww); colr.push(shade, shade, shade);
+      pos.push(v.x, v.y, v.z); nrm.push(n.x, n.y, n.z); uv.push(u * 0.5 + atlasU, ww); colr.push(tone * (0.94 + 0.3 * sun), tone * (0.97 + 0.1 * sun), tone * (1.02 - 0.3 * sun));
     }
   }
   const leaves = new THREE.BufferGeometry();
@@ -323,7 +325,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
             diffuseColor.rgb = mix(vec3(0.045, 0.037, 0.03), vec3(0.16, 0.135, 0.11), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
-    m.customProgramCacheKey = () => `gt-tree5-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
+    m.customProgramCacheKey = () => `gt-tree6-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
   };
   patch(leafMat); patch(barkMat, true);
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -355,6 +357,9 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       const sh = mv ? mh : s, sy = mv ? mv : s * (0.85 + rnd() * 0.3);
       const [h0, sat, l0] = spec.tint;
       col.setHSL(h0 + rnd() * 0.06, sat + rnd() * 0.15, l0 + rnd() * 0.3);
+      // no two trees the same green: one duller, one yellower, one in deep leaf (from its turn: no draw taken)
+      const a = (yaw * 13.7) % 1, b = (yaw * 41.3) % 1, lum = 0.66 + 0.62 * b;
+      col.r *= lum * (0.8 + 0.42 * a); col.g *= lum * (0.95 + 0.1 * a); col.b *= lum * (1.22 - 0.5 * a);
       const t = { x, y: footAt(x, z), z, yaw, sh, sy, r: col.r, g: col.g, b: col.b, year: Math.max(yr ?? 1885 + Math.pow(rnd(), 0.8) * 75, terrain.coverFrom ? terrain.coverFrom(x, z) : 0), shape };
       t.phase = name === 'pine' ? -1 : yaw / 6.28;
       far.push(t);
@@ -490,7 +495,7 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
       // (a card is seen from both sides with the one normal, out from the crown)
       if (!m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); nonPerturbedNormal = normal;');
     };
-    m.customProgramCacheKey = () => `gt-tree-far2-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
+    m.customProgramCacheKey = () => `gt-tree-far3-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
   }
   const out = [];
   for (const list of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {

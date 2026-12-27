@@ -259,7 +259,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   kg.computeVertexNormals();
   for (const k in kg.attributes) freeAfterUpload(kg.attributes[k], kg);
   freeAfterUpload(kg.index);
-  const km = new THREE.MeshStandardMaterial({ color: 0xb4afa6, roughness: 0.9, side: THREE.DoubleSide });
+  const km = new THREE.MeshStandardMaterial({ color: 0x99948a, roughness: 0.9, side: THREE.DoubleSide });
   km.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
@@ -458,7 +458,8 @@ function roadMaterial(cutYear) {
           // (the picture's own dark spots came round every 4 m as stains: two sizes of it, turned, evened out)
           vec3 as1 = texture2D(tRoad, wp / 4.0).rgb, as2 = texture2D(tRoad, mat2(0.8, 0.6, -0.6, 0.8) * wp / 9.7).rgb, asM = textureLod(tRoad, vec2(0.5), 12.0).rgb;
           vec3 asph = mix(asM, (as1 + as2) * 0.5, 0.62) * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
-          asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy));
+          asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy)) * vec3(1.02, 0.99, 0.94);
+          vec4 grit = clamp((texture2D(uNoise, wp / 13.0 + 0.11) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
           vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);
           vec3 col;
@@ -479,17 +480,28 @@ function roadMaterial(cutYear) {
               float per0 = max(1.0, floor(lanes / 2.0 + 0.01)), lw0 = (hw - 0.6) / per0;
               float lv = mod(abs(v), lw0) - lw0 * 0.5, tr = (abs(lv) - 0.85) / 0.38, dr = lv / 0.28;
               float inl = step(abs(v), hw - 0.6) * step(2.6, lw0);
-              top *= 1.0 - inl * (0.13 * exp(-tr * tr) + 0.07 * exp(-dr * dr)) * mix(0.6, 1.2, nz.b);
+              top *= 1.0 - inl * (0.17 * exp(-tr * tr) + 0.2 * exp(-dr * dr) * smoothstep(0.2, 0.9, grit.g)) * mix(0.6, 1.2, nz.b);
+              // the lanes were laid one beside the other: the joint opens first
+              top *= 1.0 - 0.22 * band(abs(v) - lw0 * floor(abs(v) / lw0 + 0.5), 0.0, 0.03) * (1.0 - smoothstep(0.05, 0.2, fwidth(v))) * grit.r;
+              // trenches cut for pipes and filled again: a darker or paler oblong with tarred edges, now and then
+              vec2 tc = vec2(floor(u / 17.0), floor(v / lw0)); float th = h21b(tc + w), tl = fract(th * 17.3), pw = max(fwidth(u), fwidth(v));
+              vec2 tq = abs(vec2(u - (tc.x + 0.5) * 17.0, v - (tc.y + 0.3 + 0.4 * tl) * lw0)) - vec2(mix(0.8, 4.5, tl), mix(0.45, 1.0, fract(th * 7.7)));
+              float te = max(tq.x, tq.y), told = step(0.55, th) * (1.0 - smoothstep(0.3, 1.0, pw)) * inl;
+              top *= 1.0 + told * ((th > 0.8 ? 0.14 : -0.24) * (1.0 - smoothstep(-pw, pw, te)) - 0.25 * (1.0 - smoothstep(0.03, 0.05 + pw, abs(te))));
+              // dust and grit lie where no wheel goes: toward the kerb
+              top *= 1.0 + 0.16 * smoothstep(hw - 2.2, hw - 0.7, abs(v)) * grit.b;
             }
             if (sf < 0.5) {
               // cracks sealed with tar: thin wandering lines, old streets only here and there
               float cr = texture2D(uNoise, wp / 17.0).g + 0.12 * texture2D(uNoise, wp / 2.3).r - 0.56, cw = fwidth(cr);
-              top *= 1.0 - 0.2 * (1.0 - smoothstep(cw * 0.5, cw * 1.5 + 0.002, abs(cr))) * smoothstep(0.012, 0.004, cw) * smoothstep(0.45, 0.6, texture2D(uNoise, wp / 71.0).b);
+              top *= 1.0 - 0.26 * (1.0 - smoothstep(cw * 0.5, cw * 1.5 + 0.002, abs(cr))) * smoothstep(0.012, 0.004, cw) * smoothstep(0.45, 0.6, texture2D(uNoise, wp / 71.0).b) * smoothstep(0.35, 0.65, grit.b);   // (in lengths: whole, the line closed into loops)
             }
             col = mix(dirt, top, max(paved, 0.0));
             // gutter and curb at the edges
             float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved * (1.0 - loose);
-            col = mix(col, conc * 0.85, gut);
+            col = mix(col, conc * mix(0.42, 0.72, grit.r), gut);
+            // the gutter's own dirt, and the shade under the kerb's face
+            col *= 1.0 - (0.5 * smoothstep(hw - 0.3, hw, abs(v)) + 0.12 * smoothstep(hw - 1.3, hw - 0.4, abs(v))) * step(code, 0.5) * paved * (1.0 - loose);
             float m = 0.0;
             vec3 pc = vec3(0.92);
             float away = smoothstep(5.0, 8.0, dj);
@@ -518,7 +530,7 @@ function roadMaterial(cutYear) {
             float jx = band(fract(su) * slabL, 0.0, 0.012) + band(fract(su) * slabL, slabL, 0.012);
             float jl = step(3.2, w) * band(v, 0.0, 0.012);
             float slab = h21b(vec2(floor(su), floor(v / max(hw, 0.1) + 2.0)));
-            vec3 cc = S2Lr(vec3(0.74, 0.72, 0.68)) * mix(0.9, 1.07, slab) * mix(0.93, 1.05, nz.g);
+            vec3 cc = S2Lr(vec3(0.655, 0.63, 0.585)) * mix(1.0, mix(0.8, 1.1, slab), 1.0 - smoothstep(0.3, 0.9, fwidth(su))) * mix(0.93, 1.05, nz.g) * mix(0.78, 1.08, grit.r * 0.6 + grit.a * 0.4);
             cc *= mix(1.0, 0.94 + 0.12 * texture2D(uNoise, wp * 1.7).r, near);                   // broom finish
             cc = mix(cc, cc * 1.08, smoothstep(hw - 0.1, hw - 0.04, abs(v)) * near);             // tooled border
             cc *= 1.0 - smoothstep(0.55, 0.9, texture2D(uNoise, wp / 9.0 + 0.3).b) * 0.16;          // stains
@@ -568,6 +580,6 @@ function roadMaterial(cutYear) {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-6';
+  m.customProgramCacheKey = () => 'gt-roads-7';
   return m;
 }
