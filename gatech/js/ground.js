@@ -521,7 +521,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-9';
+    m.customProgramCacheKey = () => 'gt-ground-10';
     return m;
   }
 }
@@ -573,12 +573,28 @@ const ALBEDO = /* glsl */`
   lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45 * (1.0 - 0.7 * kept));          // lusher, darker
   float walkNear = texture2D(tLand3, luv).g;
   lawn *= 1.0 - smoothstep(0.05, 0.4, walkNear) * 0.12;
+  // (off the field, which is matched to its photographs: no lawn here is one green. Tall and short, thin over the
+  // clay, fed and starved, at some 40, 15 and 5 m; worn through beside the walks, where people cut the corner)
+  float offField = 1.0 - step(140.0, wp.x) * step(wp.x, 215.0) * step(-60.0, wp.y) * step(wp.y, 125.0);
+  vec4 g1 = clamp((nz2 - 0.5) * 2.8 + 0.5, 0.0, 1.0), g2 = clamp((nzl - 0.5) * 2.8 + 0.5, 0.0, 1.0), g3 = clamp((nz3 - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+  vec3 rough = lawn * vec3(1.0, 0.95, 0.94) * mix(0.58, 1.2, clamp((g1.b * 0.4 + g2.b * 0.35 + g3.g * 0.25 - 0.5) * 2.4 + 0.5, 0.0, 1.0));
+  rough = mix(rough, rough * vec3(1.32, 1.08, 0.78), smoothstep(0.45, 0.95, g2.a * 0.6 + g1.g * 0.4) * 0.6);
+  float trod = smoothstep(0.02, 0.35, walkNear) * (1.0 - smoothstep(0.6, 0.95, walkNear)) * smoothstep(0.35, 0.8, g2.r * 0.55 + g3.r * 0.45);
+  rough = mix(rough, mix(soil, rough, 0.35) * 0.9, clamp(trod * 0.7 + smoothstep(0.7, 0.95, g1.r * 0.55 + g3.b * 0.45) * 0.45, 0.0, 0.8));
+  lawn = mix(lawn, rough, offField);
   yard = mix(yard, lawn, 0.6);
   col = yard;
   col = mix(col, lawn, wGrass);
   col = mix(col, dirt, road * (1.0 - paved));
   col = mix(col, grass * 0.9, park * (1.0 - lots));
-  col = mix(col, asph * vec3(0.93, 0.93, 0.96), wRoad);
+  // car parks: resealed in parts, and spotted where engines stood
+  asph *= vec3(0.96, 0.95, 0.93) * mix(0.78, 1.08, g1.g) * (1.0 - 0.28 * smoothstep(0.62, 0.85, g3.b) * smoothstep(0.4, 0.7, g2.g));
+  // paving: 1.5 m slabs, no two alike, dark in the joints (each gone before it is finer than a pixel), and stained
+  { vec2 q = wp / 1.5; float pq = max(fwidth(q.x), fwidth(q.y)); vec2 e = min(fract(q), 1.0 - fract(q));
+    float one = fract(sin(dot(floor(q), vec2(127.1, 311.7))) * 43758.5453);
+    pave *= vec3(0.80, 0.78, 0.74) * mix(0.8, 1.06, g2.b * 0.5 + g3.a * 0.5) * (1.0 + (one - 0.5) * 0.14 * (1.0 - smoothstep(0.3, 0.8, pq)))
+      * (1.0 - 0.35 * (1.0 - smoothstep(0.008, 0.012 + pq, min(e.x, e.y))) * (1.0 - smoothstep(0.06, 0.25, pq))); }
+  col = mix(col, asph, wRoad);
   col = mix(col, pave, wPave);
   // before the city reached here (the 1880s–1910s): pasture and old fields, not mown lawn
   float past = 1.0 - smoothstep(1898.0, 1930.0, uYear);
