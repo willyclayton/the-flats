@@ -20,6 +20,13 @@ float speck(vec2 p) {
   a += dot(a,a.yzx+33.33);
   return fract((a.x+a.y)*a.z);
 }
+// a line at every whole number, w of a period wide, averaged over the px periods a pixel takes in: far off it thins into
+// its own mean and never beats with the pixels
+float upTo(float x, float w) { return floor(x)*w+min(fract(x),w); }
+float line(float x, float w, float px) {
+  px = max(px,1e-4); x += .5*w;
+  return (upTo(x+.5*px,w)-upTo(x-.5*px,w))/px;
+}
 float aged(vec3 p) {
   vec3 n = abs(cross(dFdx(p),dFdy(p)));
   vec2 q = n.y>max(n.x,n.z) ? p.xz : vec2(n.x>n.z?p.z:p.x,p.y);
@@ -49,7 +56,8 @@ float wear(vec3 p) {
   float fine = mix(vnoise(q*5.3),.5,smoothstep(.05,.2,w));
   float streak = vnoise(vec2(q.x*2.6,q.y*.16))*vnoise(vec2(q.x*.7+3.,q.y*.09));
   streak = mix(streak,.25,smoothstep(.12,.5,w));
-  return clamp(patchy*.62+fine*.22+up*(streak-.2)*.6,0.,1.);
+  // (a floor or a roof is washed evenly: the same patches there, as strong as on a wall, read as blots)
+  return clamp(mix(.24+patchy*.17,patchy*.62,up)+fine*.22+up*(streak-.2)*.6,0.,1.);
 }
 // the relief of a cast or sawn face, in metres: pores and swells (nothing past the size of a pixel)
 float relief(vec3 p) {
@@ -66,14 +74,17 @@ vec3 tipped(vec3 at, vec3 n, float h, float side) {
 }
 `;
 
-// (dirt: how far wear darkens it; cast: the marks of the boards it was poured in, on concrete and sawn timber only)
+// (dirt: how far wear darkens it; cast: the marks of the boards it was poured in, on concrete and sawn timber only, and on
+// concrete, cast === true, the lines where one pour met the next, 1.2 m apart up a wall and 4.5 m over a floor or a roof)
 export function finish(mat, paving=false, dirt=.3, cast=!paving) {
-  mat.customProgramCacheKey = () => 'grant-finish3-'+paving+dirt+cast;
+  mat.customProgramCacheKey = () => 'grant-finish4-'+paving+dirt+cast;
   mat.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vStone;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvStone=position;');
     sh.fragmentShader = 'varying vec3 vStone;\n'+weather+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       ${cast ? 'diffuseColor.rgb *= aged(vStone);' : ''}
+      ${cast === true ? `{ float up; vec2 q = faceOf(vStone,up), w = fwidth(q);
+        diffuseColor.rgb *= 1.-.24*(up > .5 ? line(q.y/1.2,.012,w.y/1.2) : max(line(q.x/4.5,.004,w.x/4.5),line(q.y/4.5,.004,w.y/4.5))); }` : ''}
       float worn = wear(vStone);
       diffuseColor.rgb *= mix(vec3(1.09),vec3(1.-${dirt.toFixed(2)},1.-${(dirt*1.06).toFixed(3)},1.-${(dirt*1.18).toFixed(3)}),smoothstep(.2,.8,worn));
       ${paving ? `

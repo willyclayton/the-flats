@@ -34,6 +34,16 @@ function assembly(name) {
   return { box, mesh };
 }
 
+// where a deck's columns come down, [along, back, wide, deep] in the frame's own axes (the same rule as deckFrame below)
+export function deckFeet(p,len,depth,top) {
+  const F = p.frame || {}, start = p.y0-0.4, rise = top-2.6-start, bays = Math.max(1,Math.round(len/p.bay)), out = [];
+  for (let i=0; i<=bays && !F.own; i++) for (const f of F.cols || [0.37,0.91]) {
+    if (F.every && f<0.5 && i%F.every!==1) continue;
+    const t = Math.min(1.1,Math.max(0.46,(start+rise*f-0.65)/22));
+    out.push([(len-0.5)*(i/bays-0.5),depth*f,t,t*1.2]);
+  }
+  return out;
+}
 export function deckFrame(p,len,depth,top) {
   const {box,mesh} = assembly('Rakers and guardrails');
   const F = p.frame || {}, steel = F.tone ?? 0xaab4bb;      // (the decks' steel is pale: the report's figs 18, 25, 38)
@@ -126,12 +136,15 @@ export function pressLevel(len,h,d,bay) {
 
 // The box slung at the west deck's front edge: a white roof edge, a band of windows between posts, and a white band under
 // them that carries the lettering (the photograph of 26 August 1989, and that of 2007, where the shares of its height are read)
-export function slungBox(len,h,d,bay) {
+// (out: how far it stands before the deck's edge. Behind that only its lower part goes on, under the slab: whole, it came up
+// through the deck's first rows)
+export function slungBox(len,h,d,bay,out = d) {
   const {box,mesh} = assembly('Press gallery'), white = 0xe9ebe8;
-  box(0,h/2,d/2+0.2,len-0.1,h-0.1,d-0.4,0x5d5a55);
+  box(0,h/2,out/2+0.1,len-0.1,h-0.1,out-0.2,0x5d5a55);
+  if (out < d) box(0,h*0.2,(out+d)/2,len-0.1,h*0.4,d-out,0x5d5a55);
   box(0,h*0.14,0.1,len,h*0.28,0.24,white);
   box(0,h*0.5,0.06,len-0.4,h*0.44,0.1,glass);
-  box(0,h*0.86,d/2-0.25,len+0.4,h*0.28,d+0.7,white);
+  box(0,h*0.86,out/2-0.3,len+0.4,h*0.28,out+0.6,white);
   const n = Math.round(len/bay/1.5);
   for (let j=0;j<=n;j++) box((len-0.3)*(j/n-0.5),h*0.5,-0.02,0.14,h*0.46,0.16,white);
   return mesh();

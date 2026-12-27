@@ -7,9 +7,9 @@ import { plaster } from './northAvenue.js';
 
 const oldBrick = brick.clone(); oldBrick.color.set(0x6b5046); oldBrick.onBeforeCompile = brick.onBeforeCompile; oldBrick.customProgramCacheKey = brick.customProgramCacheKey;
 
-const timber = finish(new THREE.MeshStandardMaterial({ color: 0x6f6251, roughness: 0.95 })), dark = finish(new THREE.MeshStandardMaterial({ color: 0x3f3831, roughness: 0.96 }));
+const timber = finish(new THREE.MeshStandardMaterial({ color: 0x6f6251, roughness: 0.95 }), false, 0.3, 'sawn'), dark = finish(new THREE.MeshStandardMaterial({ color: 0x3f3831, roughness: 0.96 }), false, 0.3, 'sawn');
 const paint = finish(new THREE.MeshStandardMaterial({ color: 0xdad6ca, roughness: 0.75 }), false, 0.24, false), grey = finish(new THREE.MeshStandardMaterial({ color: 0xb6ae9d, roughness: 0.9 }), false, 0.3);
-const tar = finish(new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.95 }), false, 0.3, false), shingle = finish(new THREE.MeshStandardMaterial({ color: 0x55504a, roughness: 0.96 }));
+const tar = finish(new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.95 }), false, 0.3, false), shingle = finish(new THREE.MeshStandardMaterial({ color: 0x55504a, roughness: 0.96 }), false, 0.3, 'sawn');
 const stone = finish(new THREE.MeshStandardMaterial({ color: 0xc4bca9, roughness: 0.92 }), false, 0.35);
 const wire = new THREE.MeshStandardMaterial({ color: 0x7d807b, roughness: 0.6, metalness: 0.4, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
 
@@ -32,6 +32,25 @@ export function goal(kit, x, z, out, neck) {
   }
   kit.box(paint, x, B, f, W * 2, 0.11, 0.11); kit.box(paint, x, B, z, W * 2, 0.11, 0.11);
 }
+// Where two stands of different rows meet. The south-east corner (1961, from above): the east stand's cross-aisle ends at a short
+// flight between two raking cheeks, up to the south's; its four steps are what the two aisles' heights leave. The south-west
+// (1952, from the air): the south's cross-aisle runs back beside the west stand's end to the ramp, its upper rows stopping
+// short. x, y: from the front of the flight or the landing to its back; z: its two sides
+export function cornerStair(ox, oz) {
+  const kit = new Kit(), side = (pts, z, t) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((q) => new THREE.Vector2(...q))), { depth: t, bevelEnabled: false }); g.translate(0, 0, z); kit.add(stone, g); };
+  const [x0, x1, y0, y1, za, zb] = [233.12, 235.76, 5.67, 6.65, 78.1, 79.5], n = 4, r = (y1 - y0) / n;
+  for (let i = 0; i < n; i++) kit.box(grey, (x0 + i * 0.26 + x1) / 2, y0 + r * (i + 0.5) - (i ? 0 : 0.2), (za + zb) / 2, x1 - x0 - i * 0.26, r + (i ? 0 : 0.4), zb - za);
+  for (const z of [za, zb - 0.13]) side([[x0 - 0.05, y0 - 0.3], [x0 - 0.05, y0 + 0.5], [x0 + 0.12, y0 + 0.62], [x1, y1 + 0.92], [x1, y0 - 0.3]], z, 0.13);
+  return moved(kit.group('Corner stair'), ox, oz);
+}
+export function gangway(ox, oz) {
+  const kit = new Kit(), [x0, x1, y, za, zb] = [125.14, 119.75, 6.645, 79.55, 82.4];
+  kit.box(grey, (x0 + x1) / 2, y / 2 - 0.4, (za + zb) / 2, x0 - x1, y + 0.8, zb - za);
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape([[x0, y - 0.3], [x0, y + 0.55], [x1, y + 0.55 + (x0 - x1) / 0.66 * 0.245], [x1, y - 0.3]].map((q) => new THREE.Vector2(...q))), { depth: 0.16, bevelEnabled: false });
+  g.translate(0, 0, zb - 0.08); kit.add(stone, g);                                                          // (the rows' end, plain)
+  return moved(kit.group('Gangway'), ox, oz);
+}
+const moved = (g, ox, oz) => { g.position.set(-ox, 0, -oz); return g; };
 export function goals(x, zs, neck) { const kit = new Kit(); zs.forEach((z, i) => goal(kit, x, z, i ? 1 : -1, neck)); return kit.group('Goalposts'); }
 
 // A fence along points [x, z], its foot on the ground. style: board (upright boards, h high), picket, rail (posts and two rails),

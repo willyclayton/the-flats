@@ -38,6 +38,7 @@ const shiftX = (ring, dx) => ring.map((q) => ({ ...q, arc: [q.arc[0] + dx, ...q.
 
 // the steel north stand's frame: columns at the front and the back of its raised part, clear of the track beneath
 // (measured aisles and stair mouths: the places along a stand, off the county's photographs)
+const around = (x, z, w, d) => [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]];   // (a ring round a thing w by d)
 const alongZ = (x, zs) => zs.map((z) => [x, z]), alongX = (z, xs) => xs.map((x) => [x, z]);
 // (the south curve's aisles and mouths: every 12.2 m along its front row from the one read at x 186.6)
 const SOUTH_AISLES = [[219.92, 82.71], [217.67, 94.62], [209.46, 103.46], [198.47, 108.65], [186.55, 111.12], [174.36, 111.3], [162.37, 109.2], [151.15, 104.49], [142.26, 96.29]];
@@ -94,14 +95,16 @@ export const GRANT_FIELD = {
     // fit, to 3 m: fits/gta-021347.json): the front at z -30, x 137 to 215, about 17 m deep and 8 m high.
     ...[1944,1945,1948,1950].map(y => ({ id: 'temporaryNorth'+y, kind: 'stand', y, g:y+1, how:y===1945||y===1948?'measured':'placed',
       src:['hsr','Alumnus 1950','gsu-lane-13743','gsu-lane-13387'], line:y===1948?[[156.5,-32.5],[195,-32.5]]:y===1950?[[149,-62],[211,-62]]:[[150,-56],[205,-56]], rows:y===1950?20:y===1948?11:12,
-      seat:SEAT.timber, back:y===1948?BACK.steel:BACK.boards, tread:y===1948?0.95:0.72, riser:0.36, aisle:12.4, parapet:0 })),
+      seat:SEAT.timber, back:y===1948?BACK.steel:BACK.boards, tread:y===1948?0.95:0.72, riser:0.36, aisle:12.4, parapet:0,
+      ...(y===1950 && { cuts:[{ ring:around(176.75,-72.9,44.1,16) }] }) })),   // (none behind the swimming pool's front, which stood there)
     { id: 'temporaryNorth1925', kind: 'stand', y: 1925, g: 1926, how: 'measured', src: ['hsr', 'gta-021347'], line: [[137, -30], [215, -30]], rows: 22,
       seat: SEAT.timber, back: BACK.boards, tread: 0.76, riser: 0.36, aisle: 12.4, parapet: 0 },
     // the wooden stand that joined the west stand to the south curve (hsr; 'joined the west and south stands',
     // 1944): the west stand's front carried straight on to the curve's end, as the audit of 1925-46 reads
     // the aerial of 1945 (not the diagonal first drawn). Its rows are the west stand's; in timber by the text
     { id:'woodLink25', kind:'stand', y:1925, g:1947, how:'placed', src:['hsr'],
-      line:[[XW-9.1,79.4],[XW-9.1,86.6]], rows:23, tread:0.762, riser:0.356, y0:0.1, front:1.1, seat:SEAT.timber, back:BACK.boards, parapet:0, aisle:27 },
+      line:[[XW-9.1,79.4],[XW-9.1,86.6]], rows:23, tread:0.762, riser:0.356, y0:0.1, front:1.1, seat:SEAT.timber, back:BACK.boards, parapet:0, aisle:27,
+      cuts:[{ y:1925, g:1985.95, ring:around(126,83.2,12.8,7.5) }] },
     // (its front and raking ends brick; white in every picture from 1939 on. By 1941 benches stand along the foot of it, over the steps)
     ...[[1914, 1939], [1939, 1941, 'white'], [1941, 1947, 'white', true]].map(([y, g, paint, benches]) => ({ id: 'westStairs' + (y > 1914 ? y - 1900 : ''), kind: 'original', y, g, rows: 23, paint, benches, how: 'placed', src: ['hsr', 'gta-67999', 'gta-67891', 'gsu-ajc-13502'] })),
     { id: 'footRows41', kind: 'stand', y: 1941, g: 1947, how: 'counted', src: ['gsu-ajc-13502', 'gsu-ajc-8632', 'gsu-lane-13743'], line: [[XW - 6.3, -31], [XW - 6.3, 79]],
@@ -207,7 +210,14 @@ export const GRANT_FIELD = {
       // (twelve aisles 9.75 m apart and a mouth on every second one, as the aerial of 1949 and the county's
       // photograph of 2000 have them: "13 sections ... about 6 vomitories at every second aisle", bp52)
       aisle: 9.75, aisles: alongZ(XE, [-40.75, -31, -21.25, -11.5, -1.75, 8, 17.75, 27.5, 37.25, 47, 56.75, 66.5, 76.25]),
-      voms: { row: 17, rows: 6, w: 2.4, rake: true, at: alongZ(XE, [-31, -11.5, 8, 27.5, 47, 66.5]) } })),
+      voms: { row: 17, rows: 6, w: 2.4, rake: true, at: alongZ(XE, [-31, -11.5, 8, 27.5, 47, 66.5]) },
+      // what comes down through its rows: the deck's columns ('among the top rows' on the photograph of 1964), the press hut, the
+      // towers of 1947; and the stair at its south end (`stairSE25`)
+      through: y === 1924 ? ['east62'] : ['east62 b'],
+      cuts: [{ plain: true, y: 1925, g: 1956, ring: around(243.5, 35, 5.2, 13) }, ...[-16, 26.5, 59].map((z) => ({ plain: true, y: 1947, g: 1962, ring: around(244, z, 2.5, 2.7) })),
+        { y: 1925, g: 1985.95, ring: around(234.44, 78.85, 2.64, 1.5) }] })),
+    { id: 'stairSE25', kind: 'cornerstair', y: 1925, g: 1985.95, how: 'counted', src: ['bp1961-stands-from-above'] },
+    { id: 'gangwaySW47', kind: 'gangway', y: 1947, g: 1985.95, how: 'measured', src: ['bp1952-p6'] },
     // south: the front row is a half ellipse (13 points traced on the aerial of 1949 fit one to 1.5 m, a
     // half circle only to 2.5: the end was flatter than a semicircle) that runs on straight to the side
     // stands at z 79.5; the rows follow it and are cut off by the outer wall (a circle, 15 points to
@@ -216,7 +226,9 @@ export const GRANT_FIELD = {
     { id: 'south25', kind: 'stand', y: 1925, g: 1985.95, how: 'measured', src: ['a49', 'bp52'], line: [[XE, 79.5], { arc: [179.5, 88, 39.8, 90, 270], rz: 23.5 }, [XW, 79.5]], centre: [180, 60],
       rim: [{ arc: [177.2, 62.4, 68.8, 80, 236.3] }, [120, 99.5], [120, 79]], rows: 33, tread: 0.66, riser: 0.245, y0: 0.3, front: 1.2, walks: [{ after: 21, w: 1.6 }], seat: SEAT.dark, back: BACK.arcade, bay: 4.2, arcade: { bay: 4.2, w: 3.3, under: 1.55, lawn: 3.4, gap: [147.6, 219.1], rail: true },
       // (the high wall of the photographs stands only between the two towers, `southWall25`: beside them the rim is 1 m over the top row)
-      aisle: 12.2, aisles: SOUTH_AISLES, mark: [186.6, 111.5], voms: { row: 21, rows: 6, w: 2.4, rake: true, at: SOUTH_MOUTHS } },
+      aisle: 12.2, aisles: SOUTH_AISLES, mark: [186.6, 111.5],
+      // (the front's last 8.5 m do not run quite with the field, so the rows' ends are turned square to it: they meet the side stands' row for row, as in 1961)
+      skew: [0.1176, -0.1059], cuts: [{ y: 1947, ring: [[119, 79], [125.14, 79], [125.14, 82.4], [119, 82.4]] }], voms: { row: 21, rows: 6, w: 2.4, rake: true, at: SOUTH_MOUTHS } },
     // the wall behind its top row from tower to tower, 22 panels between flat pilasters under a coping (photographs of 1926, 1929 and
     // 1936; 2.7 to 3.5 m high by three cameras), and the raking walls that part this middle from the ends
     { id: 'southWall25', kind: 'southwall', on: 'south25', y: 1925, g: 1985.95, how: 'counted', src: ['alum1929', 'bp1927-p12a', 'bp1927-p12b', 'bp1937-p78a'], x: [153.3, 213.1], top: 12.9 },
@@ -263,7 +275,11 @@ export const GRANT_FIELD = {
       // (ten aisles 11.7 m apart, eleven sections; the five mouths 3 m wide and 5 m deep on the cross-aisle
       // at the first, third, fifth, seventh and ninth aisle: the county's photograph of 2018, to 0.3 m)
       aisle: 11.7, aisles: alongZ(XW, [-37.8, -26.1, -14.4, -2.7, 9, 20.7, 32.4, 44.1, 55.8, 67.5]),
-      voms: { row: 25, rows: 6, at: alongZ(XW, [-37.8, -14.4, 9, 32.4, 55.8]) } })),
+      voms: { row: 25, rows: 6, at: alongZ(XW, [-37.8, -14.4, 9, 32.4, 55.8]) },
+      // (a pale wall climbs with the rows at each end: both on the aerial photograph published in 1952, the south's in October 1985,
+      // both about 2018. About a metre high beside the people of 2018, and white by then)
+      rakes: [{ at: [XW, -50], paint: 2007 }, { at: [XW, south], paint: 2007 }],
+      through: ['press47'] })),
     { id: 'press47', kind: 'box', make: 'gallery47', to: 0.942, on: 'west47', y: 1947, g: 1966.9, how: 'measured', src: ['a49', 'bp52', 'alum1958-crowd-b'], o0: 25, w: 9.6, y0: 16, h: 4.2, bay: 5 },
     // a second deck on its roof, over the middle of the stand: not there in the winter of 1951-52,
     // there in the season of 1956 (its length off the photograph of 1958)
@@ -374,7 +390,8 @@ export const GRANT_FIELD = {
       // (eight mouths, an aisle through each, not evenly spaced: 14.6, 14.6, 19.6, 13.8, 19.6, 14.6, 14.6 m apart on
       // the county's photographs of 2000, 2010 and 2022 alike; that of 2018 is joined across the deck. Where the whole
       // set lies is good to 1.5 m: a deck 20 m up leans on a photograph)
-      aisles: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]), voms: { rail: true, row: 10, rows: 6, at: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]) } })),
+      aisles: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]), voms: { rail: true, row: 10, rows: 6, at: alongZ(230.9, [-40.1, -25.6, -11, 8.6, 22.4, 42, 56.6, 71.1]) },
+      cuts: [[1963, 1974, [-22, 19.7, 60]], [1974, undefined, [-20, 23, 57]]].flatMap(([y0, g0, zs]) => zs.flatMap((z) => [-2.45, 2.45].map((d) => ({ plain: true, y: y0, g: g0, ring: around(250.4, z + d, 0.9, 0.7) })))) })),   // (the lamp racks' front legs)
     // the deck's edges, and the two steel walkways to it (midcentury.js): neither's first or last year is recorded, so each is
     // shown from its first picture (autumn 1960; 1963) to its last (autumn 1981; the north-east one's second leg published in 1977)
     { id: 'edgesEast62', kind: 'mid', make: 'deckEast', on: 'east62', y: 1962, g: 1986, how: 'measured', src: ['gsu-ajc-14059', 'bp1974'] },
@@ -426,11 +443,11 @@ export const GRANT_FIELD = {
     { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 1992, how: 'measured', src: ['hsr', 'gsu-ajc-9736'], from: 0.455, to: 0.663, o0: 29.7, w: 4, h: 2.6, bay: 2.4 },
     { id: 'pressbox67', kind: 'box', make: 'slim67', on: 'west47', y: 1967, g: 1986, how: 'measured', src: ['bp1974', 'bp1982', 'gta-va494'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.5, h: 2.5, bay: 2.4 },
     // (a thin roof, a dark band and a sill on the aerials to 1981; the deep lettered box is on the print of 1989: the year between is not known)
-    { id: 'pressbox86', kind: 'box', style: 'slung', on: 'west47', y: 1986, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.7, h: 3.3, bay: 2.4 },
+    { id: 'pressbox86', kind: 'box', style: 'slung', on: 'west47', y: 1986, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], from: 0.4, to: 0.745, o0: 31.3, w: 4, out: 1.95, y0: 21.7, h: 3.3, bay: 2.4 },
     // (still there on a photograph of 2007 through its camera, fits/cm0584-2007.json: the white box z -1.7 to 46.3,
     // 21.4 to 24.8 m, the same one; later photographs were not measured, and no end is recorded)
-    { id: 'pressbox92', kind: 'box', style: 'slung', on: 'west47', y: 1992, g: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
-    { id: 'pressbox00', kind: 'box', style: 'slung', on: 'west03', y: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, y0: 21.4, h: 3.4, bay: 2.4 },
+    { id: 'pressbox92', kind: 'box', style: 'slung', on: 'west47', y: 1992, g: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, out: 1.95, y0: 21.4, h: 3.4, bay: 2.4 },
+    { id: 'pressbox00', kind: 'box', style: 'slung', on: 'west03', y: 2000, how: 'measured', src: ['cm_058476e73c9f'], from: 0.4, to: 0.745, o0: 31.3, w: 4, out: 1.95, y0: 21.4, h: 3.4, bay: 2.4 },
     // the upper floor's edge, painted navy the whole length on the photograph of 2007 (18.3 to 19.2 m by the box above it)
     { id: 'pressband07', kind: 'box', style: 'band', on: 'west03', y: 2007, how: 'measured', src: ['cm_058476e73c9f'], o0: 29.5, w: 0.3, y0: 18.3, h: 0.9, bay: 9 },
     { id: 'pressfloor67', kind: 'wall', plan: false, y: 1967, g: 1992, how: 'measured', src: ['gsu-ajc-9736'], line: [[109.3, -50], [109.3, 84]], w: 5, y0: 18, h: 19.2 },
@@ -496,7 +513,8 @@ export const GRANT_FIELD = {
     // the lower stand runs on under the deck to x 235, 8.3 m up (the cameras of 2016 and 2020, 1.5 m); its rows there are not
     // counted: the lower stand's tread and rise
     { id: 'eastUnder03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm_d47f1756fe9b', 'cm_c5a04808d222'], line: [[227.6, 74], [227.6, -36]], centre: [177, 14],
-      rows: 8, tread: 0.9, riser: 0.29, y0: 5.6, front: 0.06, topWalk: 0.4, seat: SEAT.aluminium, back: BACK.dark, bay: 8, frame: { own: true, rail: false } },
+      rows: 8, tread: 0.9, riser: 0.29, y0: 5.6, front: 0.06, topWalk: 0.4, seat: SEAT.aluminium, back: BACK.dark, bay: 8, frame: { own: true, rail: false },
+      cuts: [[-31, -40], [62, 80]].map(([a, b]) => ({ plain: true, ring: around(233.6, (a + b) / 2, 6.4, Math.abs(b - a)) })) },   // (no seats inside the club's balconies)
     { id: 'clubE03', kind: 'front', what: 'field', y: 2003, g: 2009, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'club' },
     { id: 'clubE09', kind: 'front', what: 'field', y: 2009, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'clubBoards' },   // (the boards were installed in 2009)
     // the names along the east deck's front: each look from the first year it was seen to the first year of the next
