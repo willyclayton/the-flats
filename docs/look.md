@@ -113,3 +113,13 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
   The walkers' full figures were 800,000 triangles behind the stands, sent whole by 200 m cells: 60 m now.
 - A phone draws at 0.75 of its resolution while the picture moves, whole when it stands (`keepStill`).
 - A whole picture, thousands of triangles: outside 1,094 to 536, the field 2,104 to 630, a seat 2,068 to 729, the street 2,225 to 859. Graphics memory about 310 to 180 MB.
+
+## A slow computer (27 December 2026)
+
+- Timed on an Intel MacBook Pro (Iris Plus 640, Retina): the whole picture took 180-290 ms. `govern()` then took away the contact shading, the pixels and the shadows a step at a time, and
+  taking the shadows away stood the page still for 27 s (all the shaders made again). The step now makes them ready first (`compileAsync`).
+- Such a computer (`slow`, `feelSlow` in `main.js`: 15 of 20 pictures over 50 ms) now keeps the still picture as a phone does, at 1.5 pixels to a point, and does not turn the model by itself. A faster one draws as before.
+- `layersFine` (`post.js`): the kept picture is put back with its depth, so the contact shading sees what moves. By day it is kept with and without the sun, and the sun's map of what
+  stands is kept too: only what moves is drawn into it again, and the kept picture darkened where the two maps differ. Against the whole picture 0.01-0.6% of the pixels differ, at thin edges and blades of grass.
+- From a seat only the bodies in the picture or a little beside it are drawn (`look`, `crowd.js`), on every device: about 300 of 635.
+- `?stills=1` makes any computer do this, `?stills=0` none.

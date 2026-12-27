@@ -27,6 +27,33 @@ export class Post {
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
     this.mLay = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'varying vec2 uv0; uniform sampler2D t; uniform highp sampler2D d; void main() { gl_FragColor = texture2D(t, uv0); gl_FragDepth = texture2D(d, uv0).r; }',
       uniforms: { t: V(null), d: V(null) }, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+    // the same on a computer, in the scene itself: the kept picture behind what moves, with the shadows of what moves on it
+    // (dark: the picture without the sun; was, now: the sun's map of what stands, and of all), and what stands put
+    // back into the sun's map, so that only what moves is drawn into it again
+    this.mBack = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: /* glsl */`
+      varying vec2 uv0; uniform sampler2D t, dark, was, now; uniform highp sampler2D d; uniform mat4 out1, sunM; uniform vec4 sh; uniform float shade;
+      #include <packing>
+      #include <shadowmap_pars_fragment>
+      bool same(vec2 p) { return all(equal(textureLod(was, p, 0.0), textureLod(now, p, 0.0))); }
+      void main() {
+        vec4 c = texture2D(t, uv0); float z = texture2D(d, uv0).r; gl_FragDepth = z;
+        if (shade > 0.5 && z < 1.0) {
+          vec3 D = texture2D(dark, uv0).rgb, S = c.rgb - D;
+          if (max(S.r, max(S.g, S.b)) > 0.0005) {
+            vec4 P = out1 * vec4(uv0 * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); P /= P.w; P.y += sh.y;
+            vec4 q = sunM * P; vec2 e = vec2(1.0 / sh.x);
+            if (all(greaterThan(q.xyz, vec3(0.0))) && all(lessThan(q.xyz, vec3(1.0))) && !(same(q.xy) && same(q.xy + e) && same(q.xy - e) && same(q.xy + vec2(e.x, -e.y)) && same(q.xy + vec2(-e.x, e.y)))) {
+              float a = getShadow(was, vec2(sh.x), 1.0, sh.z, sh.w, q), b = getShadow(now, vec2(sh.x), 1.0, sh.z, sh.w, q);
+              vec2 ed = smoothstep(vec2(0.0), vec2(0.06), q.xy) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - q.xy);
+              if (a > 0.01) c.rgb = D + S * mix(1.0, clamp(b / a, 0.0, 1.0), ed.x * ed.y);
+            }
+          }
+        }
+        gl_FragColor = c;
+      }`, uniforms: { t: V(null), d: V(null), dark: V(null), was: V(null), now: V(null), out1: V(new THREE.Matrix4()), sunM: V(new THREE.Matrix4()), sh: V(new THREE.Vector4()), shade: V(0) }, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+    this.mBack.shadowSide = THREE.DoubleSide;
+    this.back = new THREE.Mesh(this.quad.geometry, this.mBack); this.back.frustumCulled = false; this.back.renderOrder = -1e9; this.back.raycast = () => {};
+    this.back.customDepthMaterial = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: '#include <packing>\nuniform highp sampler2D t; void main() { vec4 c = texelFetch(t, ivec2(gl_FragCoord.xy), 0); gl_FragColor = c; gl_FragDepth = min(unpackRGBAToDepth(c), 1.0); }', uniforms: { t: V(null) }, depthFunc: THREE.AlwaysDepth });
     this.mSee = pass('varying vec2 uv0; uniform highp sampler2D d; void main() { float q = texture2D(d, vec2(uv0.x, 0.3)).r; gl_FragColor = vec4(q > 0.0 && q < 1.0 ? 1.0 : 0.0); }', { d: V(null) });
     this.eye = [half(1, 1), half(1, 1)]; this.eyeI = 0; this.fresh = true;
     this.mAO = pass(/* glsl */`
@@ -117,6 +144,7 @@ export class Post {
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
     this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.over?.dispose(); this.over = null; this.kept = false;
+    this.still?.depthTexture.dispose(); this.still?.dispose(); this.dark?.dispose(); this.still = this.dark = null;
     const depthTexture = this.ao || this.stills ? new THREE.DepthTexture(w, h, THREE.UnsignedIntType) : null;
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, depthTexture, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     if (this.ao) {
@@ -134,7 +162,44 @@ export class Post {
   cut() { this.fresh = true; }
   draw(r, m, to) { this.quad.material = m; r.setRenderTarget(to); r.render(this.scene, quadCam); }
 
+  // the same with the contact shading and the sun's shadows of what moves (a computer too slow to draw all of it each time). What is kept
+  // is copied out, so that the one large buffer serves for both. `caster`: the sun, where something that moves stands in it
+  layersFine(r, scene, camera, keep, live) {
+    const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, show = () => { for (const o of off) o.visible = true; off.length = 0; };
+    const sun = this.caster, S = r.shadowMap, u = this.mBack.uniforms, auto = r.autoClear, target = () => new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.rt.resolveDepthBuffer = true;
+    const whole = () => { r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); };
+    const copy = (to) => { this.mLay.uniforms.t.value = this.rt.texture; this.mLay.uniforms.d.value = this.rt.depthTexture; const need = S.needsUpdate; S.needsUpdate = false; this.draw(r, this.mLay, to); S.needsUpdate = need; };
+    if (keep === 'take') {
+      for (const o of live) hide(o);
+      if (sun) {
+        const k = sun.intensity; S.needsUpdate = true; sun.intensity = 0; whole(); sun.intensity = k;
+        copy(this.dark ??= target());
+      }
+      whole();
+      if (!this.still) { this.still = target(); this.still.depthBuffer = true; this.still.depthTexture = new THREE.DepthTexture(this.w, this.h, THREE.UnsignedIntType); }
+      copy(this.still); show(); this.kept = true;
+      if (sun) { const s = sun.shadow; this.map2 ??= s.map.clone(); [s.map, this.map2] = [this.map2, s.map]; }
+      if (this.sees === undefined) this.sees = this.depthReads(r);
+      if (!this.sees) { this.stills = this.kept = false; S.needsUpdate = true; whole(); return this.rt; }
+    }
+    u.t.value = this.still.texture; u.d.value = this.still.depthTexture; u.shade.value = sun ? 1 : 0;
+    if (sun) {
+      const s = sun.shadow; u.dark.value = this.dark.texture; u.was.value = this.back.customDepthMaterial.uniforms.t.value = this.map2.texture; u.now.value = s.map.texture;
+      u.out1.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.sunM.value.copy(s.matrix); u.sh.value.set(s.mapSize.x, s.normalBias, s.bias, s.radius);
+    }
+    const set = new Set(live), mw = scene.matrixWorldAutoUpdate, need = S.needsUpdate;
+    for (const o of scene.children) if (!set.has(o)) hide(o);
+    for (const o of live) if (o.visible) o.updateMatrixWorld();
+    // (first among them: the sun's map is drawn in this order)
+    this.back.castShadow = !!sun; scene.children.unshift(this.back); scene.matrixWorldAutoUpdate = false; S.needsUpdate = !!sun; r.autoClear = true;
+    whole();
+    scene.children.shift(); scene.matrixWorldAutoUpdate = mw; S.needsUpdate = need; r.autoClear = auto; show();
+    return this.rt;
+  }
+
   layers(r, scene, camera, keep, live) {
+    if (this.ao) return this.layersFine(r, scene, camera, keep, live);
     const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, back = () => { for (const o of off) o.visible = true; off.length = 0; };
     if (keep === 'take') {
       // (of a moving thing, the children marked `still` are kept as well)

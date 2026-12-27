@@ -59,7 +59,8 @@ const server = http.createServer((q, r) => {
   await get(() => app.clock.set(1970));
   ok(await until(() => app.explore.reseat === null && !app.explore.slide), 'the seat follows the year');
   ok(await get((s) => { const c = app.camera.position, n = app.explore.nearestSeat(c.clone().setY(c.y - 1.2)); return Math.hypot(n[0] - c.x, n[2] - c.z) < 0.3 && Math.hypot(c.x - s[0], c.z - s[2]) < 12; }, seat), 'and is still a seat');
-  // a seat across the field, by pointing at it
+  // a seat across the field, by pointing at it (once the eye's angle has done widening: at the edge of a stand a tenth of a degree is another seat, or none)
+  await until(() => { const now = performance.now(), v = window._view ??= {}, k = app.camera.fov + ',' + app.camera.position.toArray(); if (v.k !== k || app.fly) { v.k = k; v.t = now; } return now - v.t > 500; });
   const picked = await get(() => { for (let x = 0.2; x < 0.9; x += 0.1) for (let y = 0.3; y < 0.6; y += 0.05) { const p = app.explore.pick(innerWidth * x, innerHeight * y); if (p?.at === 'stands') return [innerWidth * x, innerHeight * y, ...p.seat]; } return null; });
   ok(!!picked, 'a seat can be pointed at');
   if (picked) { await get((p) => { const d = app.renderer.domElement; for (const t of ['pointerdown', 'pointerup']) d.dispatchEvent(new PointerEvent(t, { clientX: p[0], clientY: p[1], isPrimary: true, bubbles: true, pointerId: 1 })); }, picked); ok(await until((p) => app.walk.seated && Math.hypot(app.walk.seated.x - p[2], app.walk.seated.z - p[4]) < 20, picked), 'and sat in'); }

@@ -487,6 +487,7 @@ class TheFlats extends SpotApp {
     this.landmarks.models?.show(this.clock.year, this.camera.position);
     // (the crowd sits in the drawn stands: a Blender model of the year has none of its seats)
     if (this.crowd) this.crowd.group.visible = !this.landmarks.models?.at(this.clock.year);
+    if (this.crowd) this.crowd.view = this.camera;
     this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
@@ -549,15 +550,29 @@ class TheFlats extends SpotApp {
   // turned on a phone so slowed, it is drawn smaller; sharp again as soon as it stands. ?stills=0 turns both off
   // (from the field and the stands the walkers on the streets are behind the stands: kept with what stands still; the cars too, but
   // from high in the stands. So are the people in the seats more than 22 m off: crowd.js, stay)
+  // A computer whose graphics cannot keep up (15 of 20 pictures at over 50 ms: an Intel MacBook drew four a second) does the same, with the
+  // contact shading and the moving shadows kept, at 1.5 pixels to a point, and fewer only while the view moves. `slow`: for the visit; ?stills=1 says so at once
+  feelSlow(gap) {
+    if (this.coarse || this.slow || this.STILL || !this.post?.stills) return;
+    const set = () => { const R = this.renderer; if (this.slow && R.getPixelRatio() > 1.5) R.setPixelRatio(1.5); };
+    if (this.slow === undefined) { this.slow = this.params.get('stills') === '1'; try { this.slow ||= sessionStorage.getItem('flats-slow') === '1'; } catch (e) { /* ignore */ } this._gaps = []; return set(); }
+    if (gap > 1500 || document.hidden || this.rest || this.busy()) return;
+    const G = this._gaps; G.push(gap > 50); if (G.length > 20) G.shift();
+    if (G.length === 20 && G.filter(Boolean).length >= 15) { this.slow = true; set(); try { sessionStorage.setItem('flats-slow', '1'); } catch (e) { /* ignore */ } }
+  }
   movers() {
     const w = this.explore?.where, inside = w === 'field' || w === 'stands', eye = this.camera.position;
-    this.crowd?.stay(eye, 22);
+    this.crowd?.stay(eye, this.coarse ? 22 : Infinity);
+    // (by day the sun's shadows of what moves are drawn with it: post.js, layersFine)
+    const sun = this.sky.sun; this.post.caster = !this.coarse && sun.castShadow && sun.intensity > 0.01 ? sun : null;
     return [inside ? null : this.people, inside && eye.y < this.explore.gy + 16 ? null : this.traffic, this.humans?.group, this.crowd?.group, w === 'stands' ? null : this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group].filter(Boolean);
   }
   keepStill() {
-    if (!this.coarse || !this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
+    if (!this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
     const K = this._keep ??= { cam: new Float64Array(32), key: '', same: 0, last: 0, taken: 0, n: 0, sum: 0, slow: 0 }, now = performance.now(), gap = now - K.last, c = this.camera;
-    K.last = now; c.updateMatrixWorld();
+    K.last = now; this.feelSlow(gap);
+    if (!this.coarse && !this.slow) return null;
+    c.updateMatrixWorld();
     const far = this.state.mode === 'orbit' ? c.position.distanceTo(this.controls.target) : 1, was = K.cam, S = this.sky, h = S.horizon;
     const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
     let calm = !this.fly;
@@ -567,15 +582,15 @@ class TheFlats extends SpotApp {
     if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
     if (K.same < 6) {
       if (this.post.scale > 0.7 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
-      this.post.scale = K.calm >= 3 ? 1 : now < K.slow ? 0.62 : 0.75;
+      this.post.scale = K.calm >= 3 ? 1 : !this.coarse ? Math.max(0.5, Math.min(0.75, 1 / this.renderer.getPixelRatio())) : now < K.slow ? 0.62 : 0.75;
       return null;
     }
     this.post.scale = 1; K.n = K.sum = 0;
     // (the crowd painted on the far stands rises and sits: once each, not six pictures)
-    const joy = Math.round(CROWD.uJoy.value * 3);
+    const joy = this.coarse ? Math.round(CROWD.uJoy.value * 3) : 0;
     // (the sky's light, worked out anew over some forty frames, and the horizon's colour come all at once: one picture each)
     const light = `${this.skyvis?.made},${h?.r}`;
-    if (K.same === 6 || light !== K.light || now - K.taken > (joy !== K.joy ? 500 : 8000)) { K.taken = now; K.joy = joy; K.light = light; return 'take'; }
+    if (K.same === 6 || light !== K.light || now - K.taken > (joy !== K.joy ? 500 : this.coarse ? 8000 : 60000)) { K.taken = now; K.joy = joy; K.light = light; return 'take'; }
     return 'use';
   }
 
@@ -624,23 +639,25 @@ class TheFlats extends SpotApp {
     const now = performance.now();
     const gap = G.last ? (now - G.last) / 1000 : 0;
     G.last = now;
-    if (!gap || gap > 1.5 || document.hidden || this.rest) { G.t = 0; G.n = 0; return; }
+    if (!gap || gap > 1.5 || document.hidden || this.rest || (this.slow && !this.keeping)) { G.t = 0; G.n = 0; return; }
     if (G.wait > 0) { G.wait -= gap; return; }
     G.t += gap; G.n++;
     if (G.t < 3) return;
     const fps = G.n / G.t;
     G.t = 0; G.n = 0;
-    if (fps < (this.coarse ? 12 : 18) && G.level < 4) {
+    if (fps < (this.coarse ? 12 : this.slow ? 5 : 18) && G.level < 4) {
       this.lighten(G);
       try { sessionStorage.setItem('flats-gov2', String(G.level)); } catch (e) { /* ignore */ }
     }
   }
   lighten(G, quiet = false) {
+    // (a scene without shadows is other shaders, made ready beside the picture: it stood still for 27 s on an Intel MacBook)
+    const bare = () => { this.sky.sun.castShadow = false; if (this.sky.sunWide) this.sky.sunWide.castShadow = false; this.skyvis = null; SKYVIS.uSkyK.value.z = 0; };
     G.level++; G.wait = quiet ? 0 : 2.5;
     const R = this.renderer;
     if (G.level === 1 && this.post) this.post.ao = false;   // (the contact shading goes with the first pixels)
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
-    else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; if (this.sky.sunWide) this.sky.sunWide.castShadow = false; this.skyvis = null; SKYVIS.uSkyK.value.z = 0; }
+    else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); if (quiet || !R.compileAsync) bare(); else { const S = [this.sky.sun, this.sky.sunWide].filter((l) => l?.castShadow); for (const l of S) l.castShadow = false; const made = R.compileAsync(this.scene, this.camera); for (const l of S) l.castShadow = true; G.wait = 1e9; const on = () => { bare(); G.wait = 2.5; }; made.then(on, on); } }
     else if (G.level === 3) {
       // Preserve pedestrians within walking distance, including cells created later.
       for (const c of LOD.meshes) if (c.parent === this.people) c.far = Math.min(c.far, 75);

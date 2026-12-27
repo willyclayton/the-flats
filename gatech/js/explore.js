@@ -404,9 +404,9 @@ export class Explore {
     if (Math.abs(this.fov - want) > 0.05) { this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3); cam.fov = this.fov; cam.updateProjectionMatrix(); }
     if (this.hoursTo !== undefined && Math.abs(this.hours - this.hoursTo) > 0.004) { this.hours += (this.hoursTo - this.hours) * Math.min(1, dt * 3.2); if (Math.abs(this.hours - this.hoursTo) < 0.01) this.hours = this.hoursTo; app.setTime(this.hours); }
     if (this.where === 'outside') { const d = cam.position.distanceTo(app.controls.target) / this.far, b = document.body.classList; if (d < 0.92) b.add('near'); else if (d > 0.96) b.remove('near'); }
-    // the model turns slowly until it is touched, and while the years play; not on a phone, where a picture that stands still is
+    // the model turns slowly until it is touched, and while the years play; not on a phone or a slow computer, where a picture that stands still is
     // kept (keepStill, main.js) and one that turns, however slowly, is drawn whole every time
-    if (!app.coarse && (this.idle || this.playing) && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
+    if (!app.coarse && !app.slow && (this.idle || this.playing) && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
       const t = app.controls.target;
       cam.position.sub(t).applyAxisAngle(this._up ??= new THREE.Vector3(0, 1, 0), Math.min(dt, 0.1) * 0.045).add(t); cam.lookAt(t);
     }

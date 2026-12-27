@@ -400,7 +400,8 @@ export class Crowd {
     if (ball) { W.set(ball.position.x, ball.position.y, ball.position.z, 0.85); if (CROWD.uJoy.value < 0.02) Q.set(W.x, W.z, 0, Q.w); else { Q.x += (W.x - Q.x) * 0.03; Q.y += (W.z - Q.y) * 0.03; } } else W.w = 0;
     // the real bodies: chosen again only when the camera has moved (their own movement is the shader's)
     const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (waits ? Math.random() : '');
-    if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.choose(eye, Math.floor(year), live); this.stir = true; }
+    if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.choose(eye, Math.floor(year), live); this.faced = null; }
+    if (d && any) this.look(eye);
     if (d && any) this.move(Math.floor(year));
     if (any && this.shots) this.go(d, live, Math.floor(year));
     F.set(d && any ? this.near ?? 0 : 0, d && any ? this.near ?? 0 : 0, waits || !this.shots ? 0 : R2);
@@ -418,8 +419,18 @@ export class Crowd {
     if (at.length > this.cap) { R = at[this.cap][0]; at.length = this.cap; }
     // (but the seat one looks from, and those straight before it: a head there hides the field)
     const clear = ([D, c, i]) => { if (D < 0.5) return false; if (D > 1.7) return true; const q = i * 4, w = c.seat[q + 3], a = w > UP / 2 ? w - UP : w; return (c.seat[q] - eye.x) * Math.sin(a) + (c.seat[q + 2] - eye.z) * Math.cos(a) < 0.35; };
-    this.folk = at.filter(clear).map(([, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; return p; });
+    this.round = at.filter(clear).map(([D, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; p.off = D; return p; });
     return R;
+  }
+  // of those, the ones in the picture or a little beside it (a third of them, from a seat); the nearest always, for their shadows
+  look(eye) {
+    const cam = this.view, f = this._f ??= new THREE.Vector3(); if (cam) cam.getWorldDirection(f);
+    const half = cam ? Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.hypot(1, cam.aspect)) + 0.35 : 9;
+    if (this.faced && this.faced.dot(f) > 0.9945 && Math.abs(half - this.half) < 0.05) return;
+    (this.faced ??= new THREE.Vector3()).copy(f); this.half = half; this.stir = true;
+    const had = new Set(this.folk);
+    this.folk = this.round.filter((p) => p.lod === 0 || half > 3 || p.off < 2.5 || Math.acos(Math.max(-1, Math.min(1, ((p.x - eye.x) * f.x + (p.yy + 0.8 - eye.y) * f.y + (p.z - eye.z) * f.z) / p.off))) < half);
+    for (const p of this.folk) if (!had.has(p)) p.up = null;   // (as glad as the rest, not only now rising)
   }
   // the cloth's pattern, a beard, glasses: one number for the shader (humans.js), by the time's habit and not by count
   own(y, sex, body, r) {
