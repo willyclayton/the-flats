@@ -16,11 +16,13 @@ import { litByBanks } from './floodlight.js';
 import { Pools, peopleData, loadHumans, maskMaterial, handIn, shifted, WATCH, FT } from './humans.js';
 
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+// (the darkest tones were read off photographs, shade and all; no cloth or hair is so black: new black cotton sends back about 4%)
+const cloth = (h) => lin(h).map((v) => 0.036 + 0.964 * v);
 // Sixteen coats, shirts and dresses, as many of each as there were (tones by eye):
 const TOPS = [
   // gold, white and navy above all, with whatever else was in the wardrobe (cm_4ccc 2008, cm_0584 2007, cm_35f7 2018, cm_d6dc 2025)
   // (duller than they look up close: measured, a crowd here has half the chroma of new cloth; tests in cm_3254, cm_0584, cm_35f7, cm_c5a0)
-  [2003, ['#b09c72', '#c0b494', '#9c8c6a', '#485674', '#2a3450', '#d4d4d2', '#c6c8cc', '#dcdbd8', '#aeb6c2', '#1c2230', '#232a3a', '#171a22', '#26272c', '#85888e', '#7d8894', '#74403e']],
+  [2003, ['#b09c72', '#c0b494', '#9c8c6a', '#485674', '#2a3450', '#d4d4d2', '#c6c8cc', '#dcdbd8', '#aeb6c2', '#1c2230', '#2a3a5c', '#c2a468', '#26272c', '#85888e', '#7d8894', '#74403e']],
   [1985, ['#b89c62', '#ae9464', '#c8b68a', '#d6d6d4', '#dcdbd8', '#c9cacd', '#bcae9a', '#b2bcc8', '#20283a', '#2a3346', '#1c2230', '#85888e', '#72818f', '#80463e', '#525e50', '#2b2a2c']],
   [1968, ['#c6a25a', '#d0b888', '#ae8f58', '#e0dcce', '#e4e0d4', '#d6d2c4', '#dcd8cc', '#b8c6d2', '#8c6f54', '#5e4a3a', '#2a3346', '#23272f', '#8e4a3e', '#5d6e58', '#768ba4', '#7d7a74']],
   // light shirts and coats, dark suits among them (AJC negatives 14020 and 14085, 1962; Lane Brothers 1858, 1947)
@@ -59,17 +61,17 @@ const BLOCKS = {
 const OURS = new Set(['#e9e7e0', '#e6e4de']);
 const NB = 5, arr = (n) => ({ value: Array.from({ length: n }, () => new THREE.Vector3()) });
 // what the painted figures (stadium.js) and those here are dressed by; filled for the year by `dress`
-export const LOOKS = { uTop: arr(16), uLeg: arr(8), uSkinC: arr(8), uHairC: arr(8), uHatC: arr(8), uHatK: { value: 0 }, uBlock: { value: Array.from({ length: NB }, () => new THREE.Vector4()) }, uBlockY: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, uBlockC: arr(NB), uFrom: { value: new THREE.Vector4(0, 0, 0, 1) } };
+export const LOOKS = { uTop: arr(16), uLeg: arr(8), uSkinC: arr(8), uHairC: arr(8), uHatC: arr(8), uHatK: { value: 0 }, uBlock: { value: Array.from({ length: NB }, () => new THREE.Vector4()) }, uBlockY: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, uBlockC: arr(NB), uTopM: { value: new THREE.Vector3() }, uFrom: { value: new THREE.Vector4(0, 0, 0, 1) } };
 let dressed = null;
 function dress(year, gy) {
   const y = Math.floor(year); if (dressed === y + ':' + gy) return; dressed = y + ':' + gy;
-  const put = (u, l) => l.forEach((h, i) => u.value[i].set(...lin(h)));
-  put(LOOKS.uTop, COATS[y] ?? era(TOPS, y)); put(LOOKS.uLeg, era(LEGS, y)); put(LOOKS.uSkinC, y < 1963 ? SKINS0 : SKINS); put(LOOKS.uHairC, HAIR); put(LOOKS.uHatC, y < 1960 ? FELTS : CAPS); LOOKS.uHatK.value = hatted(y);
+  const put = (u, l, as = lin) => l.forEach((h, i) => u.value[i].set(...as(h)));
+  put(LOOKS.uTop, COATS[y] ?? era(TOPS, y), cloth); put(LOOKS.uLeg, era(LEGS, y), cloth); put(LOOKS.uSkinC, y < 1963 ? SKINS0 : SKINS); put(LOOKS.uHairC, HAIR); put(LOOKS.uHatC, y < 1960 ? FELTS : CAPS, cloth); LOOKS.uTopM.value.set(0, 0, 0); for (const v of LOOKS.uTop.value) LOOKS.uTopM.value.addScaledVector(v, 0.98 / 16); LOOKS.uHatK.value = hatted(y);
   for (let i = 0; i < NB; i++) { const b = BLOCKS[y]?.[i]; LOOKS.uBlockY.value[i].set(b ? gy + b[4] : 0, b ? gy + b[5] : 0, b ? b[7] + (OURS.has(b[6]) ? 2 : 0) : 0); if (b) { LOOKS.uBlock.value[i].set(b[0], b[1], b[2], b[3]); LOOKS.uBlockC.value[i].set(...lin(b[6])); } }
 }
 // (h: four numbers of the seat's own, p: where it is)
 export const LOOK = /* glsl */`
-  uniform vec3 uTop[16], uLeg[8], uSkinC[8], uHairC[8], uHatC[8], uBlockY[${NB}], uBlockC[${NB}]; uniform vec4 uBlock[${NB}]; uniform float uHatK; float guest;
+  uniform vec3 uTopM, uTop[16], uLeg[8], uSkinC[8], uHairC[8], uHatC[8], uBlockY[${NB}], uBlockC[${NB}]; uniform vec4 uBlock[${NB}]; uniform float uHatK; float guest;
   float fanHat() { return uHatK; }
   vec3 fanTop(vec4 h, vec3 p) {
     vec3 c = uTop[int(min(h.x * 16.0, 15.0))]; guest = step(0.94, fract(h.y * 17.3 + h.z * 6.1)) * step(uBlockY[0].z, 0.0); float own = fract(h.x * 13.7 + h.w * 5.1 + h.y * 3.3);
@@ -80,6 +82,60 @@ export const LOOK = /* glsl */`
   vec3 fanSkin(vec4 h) { return uSkinC[int(min(h.y * 8.0, 7.0))]; }
   vec3 fanHair(vec4 h) { return uHairC[h.y > 0.7 && uYear >= 1963.0 ? 4 : int(min(h.z * 8.0, 7.0))]; }
   vec3 fanCap(vec4 h) { return uHatC[int(min(h.w / max(uHatK, 0.01) * 8.0, 7.0))]; }`;
+// A spectator painted on the steps (stadium.js), for where no figure is drawn: four rounded bodies to a seat (head, shoulders, trunk,
+// lap), met by the line of sight itself, so that they stand up off the steps, hide those behind and have a side to the sun from
+// wherever they are seen. By the same rule of who has come, and in the same clothes, as the figures. Once a pixel takes in a good part of one,
+// their mean; once it takes in several, one tone for the lot, its difference from the rest less with their number, as an average's is.
+//  F: the place met, in rows and rises; T: a tread and a rise, metres; d: the line of sight, metres (into the stand, up, along);
+//  plan: the tunnels' rows and spacing; px: metres to a pixel. Out: the light it sends back, its normal, the share of the light that gets to it
+export const FANS = /* glsl */`
+  float fanBall(vec3 o, vec3 d, vec3 r) { o /= r; d /= r; float a = dot(d, d), b = dot(o, d), q = b * b - a * (dot(o, o) - 1.0); return q < 0.0 ? 1e5 : (-b - sqrt(q)) / a; }
+  bool fanIn(vec2 cell, float aU, float every, vec4 plan) {
+    if (cell.x < -0.5 || (0.5 - abs(fract(aU + 0.5) - 0.5)) * every < 0.62) return false;
+    if (plan.w > 0.5 && cell.x >= plan.y && cell.x < plan.y + plan.z && abs(fract((cell.y + 0.5) * 0.5 / plan.w + 0.5) - 0.5) * plan.w < 1.75) return false;
+    return hCrowd(cell) < uFill + min(uFill, 1.0 - uFill) * 0.85 * (hCrowd(vec2(cell.x + 3.0, floor(cell.y / 3.0))) + hCrowd(vec2(floor(cell.x / 5.0) + 91.0, floor(cell.y / 13.0))) - 1.0);
+  }
+  vec4 fanOwn(vec2 c) { return vec4(hCrowd(c + 17.0), hCrowd(c + 31.0), hCrowd(c + 53.0), hCrowd(c + 67.0)); }
+  float fans(vec2 F, vec2 T, vec3 d, float along, float aisleU, float every, vec4 plan, float px, float reach, vec3 at, out vec3 col, out vec3 n, out float lit) {
+    col = vec3(0.0); n = vec3(0.0, 1.0, 0.0); lit = 1.0;
+    float near = 1.0 - smoothstep(0.09, 0.26, px), K = 0.0, dir = d.x > 0.0 ? -1.0 : 1.0, k0 = floor(F.x + 0.002 * dir);
+    if (near > 0.0) {
+      float best = 1e4, dd = max(dot(d.xy, d.xy), 1e-3); vec4 own; vec3 hit = vec3(0.0), hr = vec3(1.0); float part = -1.0, up = 0.0;
+      // (looked at along the slope, heads stand before the steps five or six rows behind them: the five rows from the first head in the way)
+      float i0 = max(0.0, floor(1.42 / max(T.y - T.x * d.y / max(abs(d.x), 0.05), 0.17)) - 3.0) * step(0.0, d.x);
+      for (int i = 0; i < 5; i++) {
+        float k = k0 + dir * (i0 + float(i)); vec3 S = vec3((k + 0.7 - F.x) * T.x, (k - F.y) * T.y, 0.0);
+        float t = dot(S.xy + vec2(0.0, 0.85), d.xy) / dd; if (t < -reach || t > 0.6) continue;
+        vec2 cell = vec2(k, floor((along + d.z * t) / 0.5)); float mid = (cell.y + 0.5) * 0.5;
+        if (!fanIn(cell, aisleU + (mid - along) / every, every, plan)) continue;
+        vec4 h = fanOwn(cell); float h5 = fract(h.x * 7.7 + h.w * 3.1), h6 = fract(h.y * 9.1 + h.z * 4.3), stood = step(0.93, fract(h.x * 23.3 + h.w * 11.9)) * 0.42, big = 0.9 + 0.17 * h5;
+        S.z = mid - along + (fract(h.x * 9.7 + h.z * 5.3) - 0.5) * 0.16; S.x += (fract(h.y * 7.9 + h.w * 3.7) - 0.4) * 0.2; S.y += stood;
+        float lean = 0.2 * (h.x - 0.5) + 0.05 * sin(uBreeze * (0.5 + 0.9 * h6) + h5 * 40.0), bow = -0.16 * h6 * (1.0 - step(0.1, stood));
+        vec3 c[4], r[4];
+        c[0] = S + vec3(bow - 0.03, 1.2 * big, lean); r[0] = vec3(0.115, 0.14, 0.098);
+        c[1] = S + vec3(bow * 0.8, 0.93 * big, lean * 0.7); r[1] = vec3(0.125, 0.15, 0.222);
+        c[2] = S + vec3(bow * 0.4, 0.71 * big, lean * 0.35); r[2] = vec3(0.145, 0.32, 0.195);
+        c[3] = S + vec3(-0.2 + 0.2 * step(0.1, stood), 0.47 - stood, 0.0); r[3] = vec3(0.27 - 0.33 * stood, 0.12 + stood, 0.185);
+        for (int j = 0; j < 4; j++) { float q = fanBall(-c[j], d, r[j]); if (q < best && q > -reach && q < 0.02) { best = q; hit = d * q - c[j]; hr = r[j]; part = float(j); own = h; up = d.y * q - S.y + stood; } }
+      }
+      if (part > -0.5) {
+        K = near; n = normalize(hit / (hr * hr)); vec3 e = hit / hr, top = fanTop(own, at);
+        // (the face to the field, hair or hat over and behind it)
+        col = part < 0.5 ? (e.x < -0.12 && e.y < 0.42 && e.y > -0.9 || e.y < -0.55 ? fanSkin(own) : own.w < fanHat() ? fanCap(own) : fanHair(own)) : part < 2.5 ? top : fanLegs(own, top);
+        if (part > 2.5 && e.x > -0.75 && abs(abs(e.z) - 0.55) < 0.25 && own.z > 0.6) col = fanSkin(own);   // (hands and arms in the lap)
+        lit = mix(0.6, 1.06, smoothstep(0.35, 1.12, up));
+      }
+    }
+    if (near < 1.0) {
+      float g = exp2(max(0.0, floor(log2(px / 0.36)))); vec2 cell = vec2(k0, floor(along / 0.5)), many = floor(cell / g) * g;
+      if (fanIn(cell, aisleU, every, plan)) {
+        vec4 h = fanOwn(many); vec3 top = fanTop(h, at), mean = guest > 0.5 ? top : mix(uTopM, top, 1.0 / g);
+        vec3 far = mean * 0.66 + fanSkin(h) * 0.16 + fanHair(h) * 0.08 + fanLegs(h, top) * 0.1; float f = 1.0 - near, A = max(K + f, 1e-3);
+        col = (col * K + far * f) / A; n = normalize(n * K + (normalize(vec3(-d.x, 0.35 - d.y, -d.z))) * f); lit = (lit * K + 0.8 * f) / A; K = min(A, 1.0);
+      }
+    }
+    return K;
+  }`;
 // (the same for a real body)
 const pick = (l, h) => { const v = l[Math.min(l.length - 1, Math.floor(h * l.length))].value ?? l[Math.min(l.length - 1, Math.floor(h * l.length))]; return [v.x, v.y, v.z]; };
 let guest = 0;
@@ -244,12 +300,12 @@ function cardMaterial(shots) {
         float beat = uT * (4.6 + 2.6 * h5) + aHash.w * 40.0; bool stood = all_ || up > 0.5;
         float slow = step(0.62, fract(uT * (0.045 + 0.05 * h5) + h6)), frame = up > 0.5 ? 3.0 + step(0.0, sin(beat)) : all_ ? 2.0 : slow;
         float who = min(floor(fract(aHash.x * 5.7 + aHash.y * 3.3 + aHash.z * 1.9) * 5.0), 4.0) + (aHash.w < fanHat() ? 5.0 : 0.0), run = who * 5.0 + frame, flip = h6 < 0.5 ? -1.0 : 1.0;
-        vec2 size = frame < 1.5 ? vec2(1.62, -0.70) : frame < 2.5 ? vec2(1.98, -0.98) : vec2(2.42, -1.0); float grown = 0.93 + 0.13 * h5;
+        vec2 size = frame < 1.5 ? vec2(1.62, -0.70) : frame < 2.5 ? vec2(1.98, -0.98) : vec2(2.42, -1.0); float grown = 0.9 + 0.17 * h5;
         vTile = vec3(mod(run, 2.0) * 16.0 + lift * 8.0 + mod(flip * side, 8.0), floor(run * 0.5), flip);
         float hips = stood ? ${STANDS.toFixed(4)} * grown : ${SITS}, y = (size.y + position.y * size.x) * grown;
         hips += stood ? (all_ ? (kind > 1.5 ? 0.025 * sin(uT * 11.0 + h5 * 9.0) : 0.0) : -0.42 * (1.0 - smoothstep(0.5, 1.0, up))) + (frame > 2.5 ? 0.06 * max(0.0, sin(beat)) : 0.0) : 0.42 * smoothstep(0.0, 0.5, up);
         vHigh = max(hips + y, 0.0);
-        float x = position.x * size.x * 0.6666667 * grown * (0.95 + 0.14 * h6) + vHigh * (0.10 * (aHash.x - 0.5) + 0.028 * sin(uT * (0.5 + 0.9 * h6) + h5 * 40.0));
+        float x = position.x * size.x * 0.6666667 * grown * (0.95 + 0.14 * h6) + vHigh * (0.16 * (aHash.x - 0.5) + 0.028 * sin(uT * (0.5 + 0.9 * h6) + h5 * 40.0));
         vec3 transformed = fd > uFan.x && fd <= uFan.z ? S + vec3(0.0, hips, 0.0) + cR * x + cU * y + cF * 0.12 : vec3(0.0, -1e4, 0.0);
         vQ = vec2(position.x + 0.5, position.y); if (flip < 0.0) vQ.x = 1.0 - vQ.x;
         vLeg = fanLegs(aHash, vTop); vSkin = fanSkin(aHash); vHair = aHash.w < fanHat() ? fanCap(aHash) : fanHair(aHash);
@@ -261,13 +317,15 @@ function cardMaterial(shots) {
         float cov = A.a; if (cov < 0.08) discard;
         B /= cov; vec4 W = vec4(A.rgb / cov, 0.0); W.w = clamp(1.0 - W.x - W.y - W.z - B.w, 0.0, 1.0);
         cov = clamp((cov - 0.42) / max(fwidth(A.a), 0.12) + 0.5, 0.0, 1.0); if (cov < 0.2) discard;
-        diffuseColor.rgb = (W.x * vTop + W.y * vSkin * vec3(0.78, 0.76, 0.75) + W.z * vLeg + W.w * vHair + vec3(B.w)) * B.z * 2.0; diffuseColor.a = cov;
+        diffuseColor.rgb = (W.x * vTop + W.y * vSkin * vec3(0.96, 0.94, 0.92) + W.z * vLeg + W.w * vHair + vec3(B.w)) * B.z * 2.0; diffuseColor.a = cov;
         vec2 nn = B.xy * 2.0 - 1.0; cN = normalize(nn.x * vR + nn.y * vU + sqrt(max(0.05, 1.0 - dot(nn, nn))) * vF);`)
       .replace('#include <normal_fragment_maps>', 'normal = cN;')
-      // (packed together they keep the light from each other's laps and legs)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh); reflectedLight.indirectDiffuse *= mix(0.46, 1.28, vFA); reflectedLight.directDiffuse *= mix(0.4, 0.86, vFA);');
+      // (packed together they keep the light from each other's laps and legs. The folds' own shade is in the picture already, and the stands' in
+      // the shadow and the sky's share, so heads and shoulders get all the sun there is: they had 0.86 of it, and the laps 0.4.
+      // vFlat: a few pixels high, a round body's normals average to one that faces the eye, and it took a third more sun than it does near)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh), vFlat = smoothstep(0.015, 0.09, fwidth(vQ.y)); reflectedLight.indirectDiffuse *= mix(0.6, 1.35, vFA) * (1.0 - 0.1 * vFlat); reflectedLight.directDiffuse *= mix(0.5, 0.94, vFA) * (1.0 - 0.28 * vFlat);');
   };
-  m.customProgramCacheKey = () => 'gt-fan-card-7';
+  m.customProgramCacheKey = () => 'gt-fan-card-10';
   return m;
 }
 
@@ -447,7 +505,7 @@ export class Crowd {
     const other = y >= 1968 ? { mTee: COATS[y] ? ['mTee', 'mShirt'] : ['mTee', 'mShirt', 'mTee', 'mShorts'], mShirt: ['mShirt', 'mTee', 'mShirt'], mBig: ['mBig', 'mBig', 'mShirt'], fTee: ['fTee', 'fShorts', 'fTee'], fBig: ['fBig', 'fTee', 'fBig'] }[body] : null;
     const l = HEADS[sex], head = dark ? (sex === 'f' ? (r(1) < 0.6 ? 'f2' : 'f6') : r(1) < 0.6 || y < 1966 ? 'm3' : 'm4') : y < 1960 && sex === 'm' ? ['m0', 'm1', 'm2', 'm5'][Math.floor(r(1) * 4)] : hat && sex === 'f' ? head0 : l[Math.floor(r(1) * l.length)];
     const wide = 0.95 + 0.16 * r(4), tall = FT * (0.94 + 0.1 * r(5)) * (sex === 'f' ? 0.985 : 1), holds = r(6), rest = stands ? IDLE[Math.floor(r(2) * IDLE.length)] : SIT[Math.floor(r(2) * SIT.length)], glad = GLAD[Math.floor(r(3) * GLAD.length)];
-    const p = { y, x, yy: sy, z, yaw, h, sex, body: other ? other[Math.floor(r(7) * other.length)] : body, head, hat, early, top, w: { skin: pick(LOOKS.uSkinC.value, Math.min(0.99, h[1])).map((v, q) => v * [0.78, 0.76, 0.75][q]), pants: legs }, hair: pick(LOOKS.uHairC.value, dark ? 0.55 : Math.min(0.99, h[2])), hatC: pick(LOOKS.uHatC.value, Math.min(0.99, h[3] / Math.max(hats, 0.01))), wide, tall, rest, glad, sitting: SIT[Math.floor(r(2) * SIT.length)], stands, seed: r(8), up: null, guest: theirs, has: null, hasUp: null };
+    const p = { y, x, yy: sy, z, yaw, h, sex, body: other ? other[Math.floor(r(7) * other.length)] : body, head, hat, early, top, w: { skin: pick(LOOKS.uSkinC.value, Math.min(0.99, h[1])).map((v, q) => v * [0.96, 0.94, 0.92][q]), pants: legs }, hair: pick(LOOKS.uHairC.value, dark ? 0.55 : Math.min(0.99, h[2])), hatC: pick(LOOKS.uHatC.value, Math.min(0.99, h[3] / Math.max(hats, 0.01))), wide, tall, rest, glad, sitting: SIT[Math.floor(r(2) * SIT.length)], stands, seed: r(8), up: null, guest: theirs, has: null, hasUp: null };
     p.own = this.own(y, sex, p.body, r);
     // (what is in a hand: a programme on the knees; a shaker, a foam finger or, before them, a pennant when they are glad; a telephone held up since 2010)
     if (!stands && holds < 0.1 && rest[0].startsWith('lap')) { p.has = 'paper'; p.rest = [rest[0], rest[0]]; p.hasC = [0.72, 0.7, 0.64]; }

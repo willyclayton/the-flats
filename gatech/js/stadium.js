@@ -15,7 +15,7 @@ import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridB
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, techwoodNames } from './fronts.js';
-import { LOOK, LOOKS } from './crowd.js';
+import { LOOK, LOOKS, FANS } from './crowd.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
@@ -47,7 +47,7 @@ float board(vec2 p, vec2 d, vec4 box, out float face) {
   face = lo.x > lo.y ? (d.x > 0.0 ? 2.0 : 3.0) : (d.y < 0.0 ? 1.0 : 4.0);
   return t < min(hi.x, hi.y) ? t : 1e5;
 }
-bool benchAt(float u, float every) { return abs(fract(u + 0.5) - 0.5) * every > 0.63; }
+bool benchAt(float u, float every) { return (0.5 - abs(fract(u + 0.5) - 0.5)) * every > 0.63; }   // (an aisle is where u is a whole and a half)
 Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, float along, float aisleU, float every, vec2 TR, float seat, bool club, float fine) {
   // (F: a point of the line; into the profile where it crosses the noses)
   float s = (F.x - F.y) / max(d.x - d.y, 1e-3), q = F.x - s * d.x, k = floor(q), t0 = -s;
@@ -128,7 +128,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; attribute vec2 aKnot; attribute vec4 aProf; varying vec4 vProf; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan; vKnot = aKnot; vProf = aProf;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz; { vec3 w = (modelMatrix * vec4(sin(aProf.x), 0.0, cos(aProf.x), 0.0)).xyz; vProf.x = atan(w.x, w.z); }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0, gFar = 0.0; uniform float uField;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nvarying vec4 vProf; uniform vec3 uSunAt; float gSun = 1.0, gShade = 1.0; vec3 gN = vec3(0.0); bool gTraced = false;' + BENCHES)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0, gFar = 0.0; uniform float uField;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nvarying vec4 vProf; uniform vec3 uSunAt; float gSun = 1.0, gShade = 1.0; vec3 gN = vec3(0.0); bool gTraced = false; vec4 gFan = vec4(0.0);' + BENCHES + FANS)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -332,48 +332,16 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           if (!gTraced && gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.26 / aisleEvery; c = mix(c, vec3(0.63, 0.62, 0.59), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
           if (!(seat < 0.5 && seating)) c *= aged(vSW);   // (board marks: not on extruded aluminium)
           // game day. Where the figures are drawn (crowd.js) the steps they sit on keep little light: legs, bags, coats and
-          // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, a spectator
-          // painted on each seat taken: on the tread the legs, the lap and shoulders and the head from above; on the riser
-          // behind, the back and shoulders; on the front of the tread above, the head that stands over that riser.
+          // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, painted ones (crowd.js, FANS).
           if (uCrowd > 0.0 && seating && !(vRow.y > 0.4 && vRow.y < 0.5)) {
-            bool onTread = vRow.y > 0.5, drawn = distance(uEye, vSW) <= uFan.z;
-            float rid = floor(vRow.x - 0.0005), rr = vRow.x - rid;
-            bool below = !onTread || rr < 0.3;                 // (the one sitting a row down)
-            float own = below ? rid - 1.0 : rid;
-            float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
-            vec2 cell = vec2(own, floor(vAlong / 0.5));
-            float h = hCrowd(cell), h2 = hCrowd(cell + 17.0), h3 = hCrowd(cell + 31.0), h4 = hCrowd(cell + 53.0);
-            float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
-            float come = uFill + min(uFill, 1.0 - uFill) * 0.85 * (hCrowd(vec2(own + 3.0, floor(cell.y / 3.0))) + hCrowd(vec2(floor(own / 5.0) + 91.0, floor(cell.y / 13.0))) - 1.0);
-            bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
-              && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
-            float inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
-            if (drawn) { if (!tunnel) c *= 1.0 - 0.58 * inRow * uFill - 0.2 * (1.0 - inRow); }
-            else if (!tunnel && own > -0.5 && al < 1.0 - 1.1 / aisleEvery && h < come) {
-              vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
-              #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))
-              vec3 top0 = fanTop(own4, vSW), shirt = PAINTED(top0), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4, top0));
-              vec3 hair = own4.w < fanHat() ? PAINTED(fanCap(own4)) : PAINTED(fanHair(own4));
-              // Small asynchronous shifts in the rows, filtered out from afar.
-              float sway = 0.052 * sin(uBreeze * (1.2 + h2) + h * 38.0) * near;
-              float sx = abs(fract(vAlong / 0.5) - 0.5 + sway + (h4 - 0.5) * 0.16);   // (nobody sits dead centre)
-              vec3 p = c * 0.34; float tall = (h3 - 0.5) * 0.16;
-              if (!onTread) {
-                // the back: shoulders rounding in to the neck at the top of the riser
-                float wd = 0.46 - 0.24 * smoothstep(0.66 + tall, 0.98 + tall, rr);
-                if (sx < wd) p = shirt * (0.5 + 0.5 * rr);
-                if (rr > 0.84 + tall && sx < 0.13) p = skin;
-              } else if (rr < 0.3) {
-                // the head over the riser: the face low, the hair or the cap above
-                if (length(vec2(sx / 0.23, (rr - 0.06 - tall * 0.5) / 0.22)) < 1.0) p = rr < 0.11 + tall * 0.5 ? skin : hair;
-              } else {
-                float t = (rr - 0.3) / 0.7;
-                if (t < 0.42) { if (sx > 0.05 && sx < 0.34) p = legs * 0.6; }        // the two thighs
-                else if (sx < 0.47 - 0.14 * smoothstep(0.8, 1.0, t)) p = shirt * 0.85;   // lap and shoulders
-                if (t > 0.5 && t < 0.86 && length(vec2(sx / 0.21, (t - 0.68 - tall * 0.4) / 0.18)) < 1.0) p = hair;   // the head from above
-              }
-              // (far off the figures run together: a shirt, a face and the dark between them over the seat)
-              c = mix(mix(c * 0.4, shirt * 0.72 + skin * 0.12, 0.85), p, near);
+            float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
+            bool tunnel = vPlan.w > 0.5 && vRow.x >= vPlan.y && vRow.x < vPlan.y + vPlan.z && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
+            if (!tunnel) c *= 1.0 - (0.42 * inRow * uFill + 0.1 * (1.0 - inRow)) * smoothstep(0.1, 0.8, uFill);
+            if (distance(uEye, vSW) > uFan.z && vProf.z > 0.2) {
+              vec2 ox = vec2(sin(vProf.x), cos(vProf.x)), ax = vec2(ox.y, -ox.x); vec3 d3 = normalize(vSW - cameraPosition), fc, fn; float dist = distance(vSW, cameraPosition), lit;
+              gFan.a = fans(vRow.y > 0.5 ? vec2(vRow.x, floor(vProf.y + 0.5)) : vec2(floor(vProf.y + 0.5), vRow.x - 1.0), vProf.zw, vec3(dot(d3.xz, ox), d3.y, dot(d3.xz, ax)), vAlong, aisleU, aisleEvery, vPlan, dist * length(vec2(length(dFdx(d3)), length(dFdy(d3)))) * 0.75, dist - 0.1, vSW, fc, fn, lit);
+              c *= 1.0 - 0.45 * inRow * uFill * smoothstep(0.1, 0.8, uFill) * (1.0 - gFan.a);   // (no feet and bags are painted: their shade)
+              gFan.rgb = fc; gSun = mix(gSun, lit, gFan.a); gShade = mix(gShade, lit * 1.28, gFan.a); gMetal *= 1.0 - gFan.a; gN = normalize(mix(gN, vec3(fn.x * ox.x + fn.z * ax.x, fn.y, fn.x * ox.y + fn.z * ax.y), gFan.a) + vec3(0.0, 1e-4, 0.0));
             }
           }
           // the GT switch: Georgia Tech's stands, their frame in old gold
@@ -383,6 +351,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           gWorn = wear(vSW);
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
           diffuseColor.rgb *= mix(vec3(1.07), metal ? vec3(uYear > 2002.5 ? 0.93 : 0.86) : vec3(0.7, 0.685, 0.655) + (uYear > 2002.5 ? 0.12 : 0.0), smoothstep(0.2, 0.8, gWorn));
+          diffuseColor.rgb = mix(diffuseColor.rgb, gFan.rgb, gFan.a);   // (no dirt on the people)
           if (!gTraced) gMetal = metal && (vRow.y > 0.5 || vRow.y < 0.4) ? 1.0 : 0.0;
         }`)
       // (extruded aluminium takes a long soft shine, concrete and wood none)
@@ -391,7 +360,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats26';
+  m.customProgramCacheKey = () => 'gt-seats30';
   return m;
 };
 
@@ -1576,7 +1545,9 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         const run = new THREE.Group();
         run.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);
         run.rotation.y = Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
-        run.add(deckFrame(spec,len,st.depth,st.top),aisleSteps({...s,len}));
+        // (the measured aisles and mouths, along this length of the line: else the steps stood where the people sit)
+        const on = (l) => l?.map((q) => [((q[0]-run.position.x)*(b[0]-a[0])+(q[1]-run.position.z)*(b[1]-a[1]))/len,q[2]]).filter(([x]) => Math.abs(x)<len/2);
+        run.add(deckFrame(spec,len,st.depth,st.top),aisleSteps({...s,len,aisleX:on(spec.aisles)?.map((q) => q[0]),mouthX:on(spec.voms?.at)?.map(([x,o]) => ({x,row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(o||{})}))}));
         base.add(run);
       }
       ring = st.outline;
