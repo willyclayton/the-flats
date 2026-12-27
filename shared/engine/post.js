@@ -65,12 +65,15 @@ export class Post {
         vec3 P = at(uv0);
         if (P.z > 460.0) { gl_FragColor = vec4(1.0, P.z, 0.0, 1.0); return; }
         // the surface's normal, from whichever neighbours lie on the same surface
-        vec3 l = P - at(uv0 - vec2(px.x, 0.0)), r = at(uv0 + vec2(px.x, 0.0)) - P, d = P - at(uv0 - vec2(0.0, px.y)), u = at(uv0 + vec2(0.0, px.y)) - P;
+        // (far off a stand's steps are a few pixels each: the slope is taken over more than one of them and their own depth is let
+        // go, or steps and pixels beat together and the shading draws rings on the stand)
+        float w = P.z * proj.y * 2.0 * px.y, far = smoothstep(0.035, 0.08, w); vec2 e = px * mix(1.0, clamp(1.3 / w, 1.0, 16.0), far);
+        vec3 l = P - at(uv0 - vec2(e.x, 0.0)), r = at(uv0 + vec2(e.x, 0.0)) - P, d = P - at(uv0 - vec2(0.0, e.y)), u = at(uv0 + vec2(0.0, e.y)) - P;
         vec3 N = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u)); if (N.z > 0.0) N = -N;
         float a = ign(gl_FragCoord.xy) * 6.2831853, sum = 0.0;
         float R = radius * (1.0 + P.z / 49.0), rp = min(R / (P.z * proj.y * 2.0), 0.16);
         if (rp < px.y * 1.5) { gl_FragColor = vec4(1.0, P.z, 0.0, 1.0); return; }
-        float eps = 0.006 + P.z * 0.0012;
+        float eps = 0.006 + P.z * 0.0012 + 0.3 * far;
         for (int i = 0; i < 14; i++) {
           float t = (float(i) + 0.6) / 14.0, g = a + float(i) * 2.399963; t *= t;
           vec2 o = vec2(cos(g), sin(g)) * max(t * rp, px.y * 1.5); o.x *= px.x / px.y;

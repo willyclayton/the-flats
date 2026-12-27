@@ -1,5 +1,5 @@
 // First-person walking: mouse-look with pointer lock, WASD / arrow keys,
-// Shift to run, drag to look; or seated, looking only.  Collision and floor height come from a site-specific world:
+// Shift to run, drag to look, the wheel or a pinch to look closer; or seated, looking only.  Collision and floor height come from a site-specific world:
 //   world.resolve(feet: Vector3, dx, dz) -> { x, z, floor, ceiling } | null
 import * as THREE from 'three';
 import { typing } from './util.js';
@@ -39,21 +39,33 @@ export class WalkController {
       if (!this.enabled || document.pointerLockElement !== this.dom) return;
       this.look(e.movementX, e.movementY, 0.0022);
     });
-    // drag-to-look without pointer lock (and on touch, right side of screen)
-    let drag = null;
+    // drag-to-look without pointer lock: the scene goes with the pointer, as the model does seen from outside; two fingers look closer
+    let drag = null, two = null;
+    const fingers = new Map(), span = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
+    this.dom.addEventListener('wheel', (e) => {
+      if (!this.enabled) return;
+      e.preventDefault();
+      this.onZoom?.(Math.exp(-THREE.MathUtils.clamp(e.deltaY * (e.deltaMode === 1 ? 30 : 1), -120, 120) * (e.ctrlKey ? 0.01 : 0.002)));
+    }, { passive: false });
     this.dom.addEventListener('pointerdown', (e) => {
       if (!this.enabled) return;
-      if (e.pointerType === 'touch') this.touch = true;
+      if (e.pointerType === 'touch') { this.touch = true; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
+      if (fingers.size === 2) { two = span(); drag = null; return; }
       if (document.pointerLockElement === this.dom) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     addEventListener('pointermove', (e) => {
+      const f = fingers.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; }
+      if (two && fingers.size === 2 && this.enabled) { const d = span(); this.onZoom?.(d / two); two = d; return; }
       if (!drag || e.pointerId !== drag.id || !this.enabled) return;
-      this.look(e.clientX - drag.x, e.clientY - drag.y, e.pointerType === 'touch' ? 0.006 : 0.004);
+      this.look(e.clientX - drag.x, e.clientY - drag.y, -2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / Math.max(1, this.dom.clientHeight));
       drag.x = e.clientX; drag.y = e.clientY;
     });
-    addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) drag = null; });
-    addEventListener('pointercancel', () => { drag = null; });
+    const up = (e) => {
+      fingers.delete(e.pointerId); if (fingers.size < 2) two = null;
+      if (drag && e.pointerId === drag.id) { drag = null; this.onLooked?.(); }
+    };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
 
   look(dx, dy, k) {

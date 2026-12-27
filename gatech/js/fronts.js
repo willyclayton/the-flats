@@ -267,19 +267,26 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
   out.children.forEach((o) => o.applyMatrix4(new THREE.Matrix4().makeRotationY(turn * Math.PI / 180).setPosition(x, 0, z))); out.name = 'Gate ' + gate; return out;
 }
 
-// What stands round the field since 2002: the brick wall along each sideline with its pale coping, and the glazed club under the
-// east deck's front (dark glass over a white sill, a post every 1.9 m; a balcony north of z -36)
+// What stands round the field since 2002: the brick wall along each sideline, unbroken, with its pale coping (photographs of 2007 and 2016), and the glazed club under the
+// east deck's front (dark glass over a white sill, a post every 1.9 m; a balcony at each end, its lit board red in 2016: the words on it cannot be read, so none are drawn)
+const fieldBrick = new THREE.MeshStandardMaterial({ color: 0x9a6248, roughness: 0.92 });   // (redder than the street's)
+fieldBrick.customProgramCacheKey = brick.customProgramCacheKey; fieldBrick.onBeforeCompile = brick.onBeforeCompile;
+const redLit = new THREE.MeshStandardMaterial({ color: 0x2a0806, emissive: 0xd8391f, emissiveIntensity: 0.75, roughness: 0.5 });
 export function fieldside(ox, oz, what) {
   const kit = new Kit(), B = (mat, x0, y0, z0, x1, y1, z1) => kit.box(mat, (x0 + x1) / 2 - ox, (y0 + y1) / 2, (z0 + z1) / 2 - oz, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
-  if (what === 'club') {
+  if (what.startsWith('club')) {
     B(paint, 235.2, 7.6, -36, 234.7, 8.5, 78); B(glass, 235.2, 8.5, -36, 235, 11, 78); B(inside, 235.2, 11, -36, 234.9, 11.4, 78);
     for (let z = -36; z <= 78.1; z += 1.9) B(iron, 235, 8.5, z - 0.04, 234.86, 11, z + 0.04); B(iron, 235, 9.75, -36, 234.9, 9.81, 78);
-    B(inside, 235.2, 7.4, -48, 235, 11.2, -36); B(paint, 235, 7.5, -48, 231, 7.8, -36); for (const y of [8.3, 8.9]) B(paint, 231.05, y, -48, 231, y + 0.05, -36); for (let z = -48; z <= -36; z += 1.5) B(paint, 231.06, 7.8, z - 0.025, 231, 8.95, z + 0.025);
+    for (const [a, b, c, d] of [[-48, -31.5, -41.5, -33.8], [62.4, 73, 63.3, 71]]) {
+      if (a < -40) B(inside, 235.2, 7.4, a, 235, 11.2, -36); B(paint, 235, 7.5, a, 231, 7.8, b); for (const y of [8.3, 8.9]) B(paint, 231.05, y, a, 231, y + 0.05, b);
+      for (let z = a; z <= b; z += 1.5) B(paint, 231.06, 7.8, z - 0.025, 231, 8.95, z + 0.025);
+      if (what === 'clubBoards') { B(iron, 230.98, 7.9, c, 230.86, 8.9, d); B(redLit, 230.86, 7.96, c + 0.06, 230.84, 8.84, d - 0.06); }
+    }
     return kit.group('East club front');
   }
-  const [x, z0, z1, s] = what === 'east' ? [210.32, -45, 73.6, -1] : [140.69, -49.7, 77.2, 1];
-  B(brick, x - 0.12, 0, z0, x + 0.12, 1.14, z1); B(pier, x - 0.19, 1.14, z0, x + 0.19, 1.29, z1); B(pier, x + s * 0.14, 0, z0, x + s * 0.1, 0.42, z1);
-  for (let z = z0 + 4.6; z < z1 - 1; z += 9.1) B(pier, x + s * 0.17, 0, z - 0.3, x + s * 0.1, 1.14, z + 0.3);
+  const [x, z0, z1] = what === 'east' ? [210.32, -45, 73.6] : [140.69, -49.7, 77.2];
+  const top = what === 'east' ? 1.9 : 2.2;                     // (through the cameras of 2016 and 2007, each to 0.3 m)
+  B(fieldBrick, x - 0.12, 0, z0, x + 0.12, top - 0.14, z1); B(pier, x - 0.19, top - 0.14, z0, x + 0.19, top, z1);
   return kit.group('Sideline wall ' + what);
 }
 
@@ -287,10 +294,10 @@ export function fieldside(ox, oz, what) {
 // years. They read from the south (first) or from the north
 export function namesBand(ox, oz, { tone, ink, names = [], from = 'south', every = 9.6 }) {
   const out = new THREE.Group(), kit = new Kit(), mat = std(tone, 0.7), x = 230.05 - ox;
-  for (const [a, b] of [[-36, -21.4], [-13.7, 42.2], [49.9, 78]]) { const n = Math.round((b - a) / 4.8), w = (b - a) / n; for (let i = 0; i < n; i++) kit.box(mat, x, 10.9, a + w * (i + 0.5) - oz, 0.1, 1.36, w - 0.05); for (const y of [10.2, 11.6]) kit.box(paint, x - 0.02, y, (a + b) / 2 - oz, 0.16, 0.07, b - a); }
+  for (const [a, b] of [[-36, 78]]) { const n = Math.round((b - a) / 4.8), w = (b - a) / n; for (let i = 0; i < n; i++) kit.box(mat, x, 10.9, a + w * (i + 0.5) - oz, 0.1, 1.36, w - 0.05); for (const y of [10.2, 11.6]) kit.box(paint, x - 0.02, y, (a + b) / 2 - oz, 0.16, 0.07, b - a); }
   out.add(kit.group('Names band'));
   let z = from === 'south' ? 75.5 : -33.5; const d = from === 'south' ? -1 : 1;
-  for (const n of names) { const w = Math.min(every - 1.4, n.length * 0.52); let c = z + d * w / 2; if (c + w / 2 > 42.2 && c - w / 2 < 49.9) c = 42 - w / 2; if (d > 0 && c + w / 2 > -21.4 && c - w / 2 < -13.7) c = -13.4 + w / 2; words(out, n, w, 0.72, ink, x - 0.07, 10.9, c - oz, -Math.PI / 2); z = c + d * (w / 2 + 1.6); }
+  for (const n of names) { const w = Math.min(every - 1.4, n.length * 0.52); let c = z + d * w / 2; words(out, n, w, 0.72, ink, x - 0.07, 10.9, c - oz, -Math.PI / 2); z = c + d * (w / 2 + 1.6); }
   out.name = 'Names band'; return out;
 }
 

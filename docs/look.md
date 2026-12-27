@@ -114,6 +114,16 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - A phone draws at 0.75 of its resolution while the picture moves, whole when it stands (`keepStill`).
 - A whole picture, thousands of triangles: outside 1,094 to 536, the field 2,104 to 630, a seat 2,068 to 729, the street 2,225 to 859. Graphics memory about 310 to 180 MB.
 
+## The stands far off (27 December 2026)
+
+- Rings on the far stands came from the contact shading: a pixel there spans several rows. Far off its slope is now taken over about 1.3 m (`post.js`).
+- The rows' own lines fade out with distance; the aisles and the club's gold chairs are drawn over the fade (`gFar`, `stadium.js`).
+
+## Looking round (27 December 2026)
+
+- Inside, a drag takes the scene with it one to one, as outside; the wheel or a pinch narrows the lens up to four times (`zoom`, `explore.js`). The lens is in the camera's matrix, so
+  `keepStill` sees it change.
+
 ## A slow computer (27 December 2026)
 
 - Timed on an Intel MacBook Pro (Iris Plus 640, Retina): the whole picture took 180-290 ms. `govern()` then took away the contact shading, the pixels and the shadows a step at a time, and

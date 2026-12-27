@@ -64,10 +64,38 @@ const server = http.createServer((q, r) => {
   const picked = await get(() => { for (let x = 0.2; x < 0.9; x += 0.1) for (let y = 0.3; y < 0.6; y += 0.05) { const p = app.explore.pick(innerWidth * x, innerHeight * y); if (p?.at === 'stands') return [innerWidth * x, innerHeight * y, ...p.seat]; } return null; });
   ok(!!picked, 'a seat can be pointed at');
   if (picked) { await get((p) => { const d = app.renderer.domElement; for (const t of ['pointerdown', 'pointerup']) d.dispatchEvent(new PointerEvent(t, { clientX: p[0], clientY: p[1], isPrimary: true, bubbles: true, pointerId: 1 })); }, picked); ok(await until((p) => app.walk.seated && Math.hypot(app.walk.seated.x - p[2], app.walk.seated.z - p[4]) < 20, picked), 'and sat in'); }
+  // the arrows go from seat to seat, the wheel looks closer, a drag takes the scene with it, and the address keeps the seat
+  await until(() => app.walk.seated && !app.fly && !app.explore.slide);
+  const at = () => get(() => app.explore.anchor.toArray()), arrow = async (k) => { const a = await at(), y = await get(() => app.clock.whole); await page.waitForTimeout(200); await page.keyboard.press(k); await until(() => !app.explore.slide); const b = await at(); return { up: b[1] - a[1], along: Math.hypot(b[0] - a[0], b[2] - a[2]), year: (await get(() => app.clock.whole)) === y }; };
+  await get(() => app.explore.go('stands', null, true)); await until(() => !!app.walk.seated);
+  const back = await arrow('ArrowDown'), fore = await arrow('ArrowUp'), side = await arrow('ArrowRight');
+  ok(back.up > 0.1 && back.up < 1.2 && fore.up < -0.1 && fore.up > -1.2 && back.year, 'the arrows go up and down the rows, and leave the year alone');
+  ok(side.along > 1 && side.along < 8 && Math.abs(side.up) < 0.5, 'and along them');
+  const wheel = (d) => get((d) => app.renderer.domElement.dispatchEvent(new WheelEvent('wheel', { deltaY: d, bubbles: true, cancelable: true })), d);
+  const wide = await get(() => app.camera.fov);
+  for (let i = 0; i < 4; i++) await wheel(-100);
+  ok(await until((w) => app.camera.fov < w * 0.6, wide), 'the wheel looks closer from a seat');
+  for (let i = 0; i < 8; i++) await wheel(100);
+  ok(await until(() => app.explore.zoom === 1), 'and back, no wider than before');
+  ok(await get(() => {
+    const d = app.renderer.domElement, c = app.camera, v = c.position.clone().add(c.getWorldDirection(c.position.clone()).multiplyScalar(50)), fire = (t, x, o = d) => o.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: 300, isPrimary: true, bubbles: true, pointerId: 1 }));
+    fire('pointerdown', 200); fire('pointermove', 260); fire('pointerup', 260); app.walk.apply(); c.updateMatrixWorld();
+    const x = v.project(c).x * innerWidth / 2; return x > 50 && x < 75;
+  }), 'a drag takes the scene with it');
+  ok(await until(() => { const u = new URL(location.href).searchParams, a = app.explore.anchor, s = (u.get('spot') || '').split('~').map(Number); return u.get('at') === 'stands' && Math.abs(s[0] - a.x) < 0.2 && Math.abs(s[2] - a.z) < 0.2; }), 'the address keeps the seat');
+  const one = await at(); await press('[data-at=stands]');
+  ok(await until((a) => app.walk.seated && !app.fly && Math.hypot(app.walk.seated.x - a[0], app.walk.seated.y - a[1], app.walk.seated.z - a[2]) > 14, one), 'the button again goes on to another stand');
   await press('[data-at=field]');
   ok(await until(() => app.state.mode === 'walk' && !app.walk.seated && Math.abs(app.camera.position.x - 180) < 30), 'one can stand on the field');
+  const end = await get(() => app.walk.feet.z); await press('[data-at=field]');
+  ok(await until((z) => app.state.mode === 'walk' && Math.abs(app.walk.feet.z - z) > 60, end), 'and at its other end');
   await press('[data-at=outside]');
   ok(await until(() => app.cut.k === 0 && app.state.mode === 'orbit'), 'and go back out');
+  // the view one left is the one to come back to
+  await get(() => { app.explore.idle = false; app.camera.position.set(330, 90, 160); app.controls.target.set(176, -12, 0); app.controls.update(); });
+  await page.waitForTimeout(1500); const left = await get(() => app.camera.position.toArray());
+  await press('[data-at=field]'); await until(() => app.state.mode === 'walk'); await press('[data-at=outside]');
+  ok(await until((l) => app.state.mode === 'orbit' && !app.fly && Math.hypot(...app.camera.position.toArray().map((v, i) => v - l[i])) < 8, left), 'to the view one left');
   // under the stands: the drive behind the west stand, and the street before the arcade, neither through a wall
   for (const [n, x, z, tx] of [['under the west stand', 97, 20, 125], ['on Techwood Drive', 254, 20, 215]]) {
     await get(([x, z]) => app.explore.go('round', { x, z }, true), [x, z]);

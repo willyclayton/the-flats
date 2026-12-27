@@ -189,3 +189,19 @@ at 37 m the north deck's rim moves up to 4 m between years). Lidar 2018 (`gatech
 - 2016 (cmd47f): one mark at midfield (interlocking GT); the model's mark is of a different drawing.
 - 2020 (cmc5a0): gold "GEORGIA TECH" letters with a pale edge on green, GT at midfield, small ACC marks near the 25s (model: no ACC marks).
 - Goalposts on the 2007 vertical at (177, -44) and (177, 67.5).
+
+## 7. Drawn from the fitted photographs, 27 December 2026
+
+Each was compared with its photograph through that photograph's own camera (`tests/photo_match.js render`).
+
+- Sideline walls: unbroken brick, top 2.2 m west and 1.9 m east (measured again on cm0584, cmc5a0 and cmd47f; the 1.4 m of section 4 was low). The first
+  rows look into them, so no seat with its eye under 2.4 m is offered from 2002 (`lowest`, `explore.js`).
+- East side: the lower stand runs on under the deck to x 235, 8.3 m up (cmd47f, cmc5a0, 1.5 m). Its rows there are **not counted**: the lower stand's tread and
+  rise are used. A club with a balcony stands at both ends of the deck; the red lit boards over it (2016, 2018) are taken to be the two 24 ft boards
+  recorded in 2009. Their words cannot be read and are not drawn. The two blue ribbons drawn there before were these boards, wrongly placed.
+- East lamp racks: white by 2013; when they were painted is not recorded.
+- Field: an artificial strip round the grass with round corners, 2007-17; worn sidelines; end-zone letters white in 2014, gold in 2015, gold edged white in 2016.
+- South end: near-white base wall, a brick block stepping down past its west end; the scoreboard's 2007 face (its advertisements left plain); a row of
+  19 arch-topped plaques 2005-08; white end walls before the north and south stands, 2007-12.
+- Seen but left open: how the west suites looked in 2007; the towers beyond the block are plain. Tech Tower and a brick chimney show over the west deck
+  in 2007-08: the campus was cut on purpose, so they are not drawn.

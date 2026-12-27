@@ -16,7 +16,8 @@ const NAVY = '#0b2a4a', WHITE = '#faf9f2';
 // the marks near the 25s; lime: 1 dry lime or whitewash (thick, wavering, scuffed) to 0 sprayed paint; worn: how far the
 // grass is gone between the hash marks and by the benches (by eye from each era's photographs); border: a white
 // border [width, how far each way along the sidelines, round the ends too]; band: navy outside it; mown: bands of the mower
-// (seen only on the photograph of 2008)
+// (seen only on the photograph of 2008); rim: the strip of artificial turf round the grass, paler and bluer, a dashed line along
+// its edge (the county's photographs of 2007, 2010, 2012 and 2015, and the camera of 2016; gone on that of 2018)
 export const FIELD = [
   { y: 1913, lime: 1, worn: 0.8 },
   { y: 1933, hash: 9.144, ticks: 'cross', lime: 1, worn: 0.7 },
@@ -31,13 +32,14 @@ export const FIELD = [
   { y: 1993, hash: 18.288, ticks: 'yard', numbers: 'plain', carpet: 1 },
   { y: 1995, hash: 18.288, ticks: 'yard', numbers: 'plain', worn: 0.4 },
   { y: 2002, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', worn: 0.35 },         // (letters seen from 2006)
-  { y: 2007, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four', worn: 0.35, border: [1.83, 22.86, 0] },
-  { y: 2008, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.3, border: [1.83, 22.86, 0], mown: 1 },
-  { y: 2009, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.35, border: [1.83, 22.86, 0] },
-  { y: 2013, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'one', worn: 0.35, border: [1.83, 22.86, 0] },
-  { y: 2014, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one', worn: 0.35, border: [1.83, 60, 1] },
-  { y: 2016, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one', acc: 1, worn: 0.35, border: [1.83, 60, 1] },
-  { y: 2018, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'navy', mid: 'one', acc: 1, worn: 0.35, border: [1.83, 60, 1], band: 1.6 },
+  { y: 2007, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four', worn: 0.15, border: [1.83, 22.86, 0], rim: 1 },
+  { y: 2008, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.15, border: [1.83, 22.86, 0], mown: 1, rim: 1 },
+  { y: 2009, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'four2', worn: 0.15, border: [1.83, 22.86, 0], rim: 1 },
+  { y: 2013, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'one', worn: 0.15, border: [1.83, 22.86, 0], rim: 1 },
+  { y: 2014, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'white', mid: 'one', worn: 0.15, border: [1.83, 60, 1], rim: 1 },
+  { y: 2015, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'gold', mid: 'one', acc: 1, worn: 0.15, rim: 1 },                         // (the county's photograph of 2015)
+  { y: 2016, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'pale', mid: 'one', acc: 1, worn: 0.15, border: [1.83, 60, 1], rim: 1 },
+  { y: 2018, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'navy', mid: 'one', acc: 1, worn: 0.15, border: [1.83, 60, 1], band: 1.6 },
   { y: 2020, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'edged', mid: 'one', acc: 2, atl: 1, carpet: 1, border: [1.83, 32, 0] },
   { y: 2021, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'edged', mid: 'one', carpet: 1, border: [1.83, 32, 0] },
   { y: 2024, hash: 18.288, ticks: 'yard', numbers: 'modern', ends: 'dark', mid: 'one', carpet: 1, border: [1.83, 60, 1] },
@@ -70,7 +72,7 @@ const GLYPH = {
 
 function paint(c, W, H, m, L) {
   // (the gold as it lay on the grass: strong in 2013, pale in 2016, dull on the carpet of 2020, clear again in 2025)
-  const GOLD = { gold: '#bf9834', white: '#b3a068', navy: '#b3a068', edged: '#96835a', dark: '#bda15a' }[L.ends] || '#bf9834';
+  const GOLD = { gold: '#bf9834', white: '#b3a068', pale: '#b3a068', navy: '#b3a068', edged: '#96835a', dark: '#bda15a' }[L.ends] || '#bf9834';
   const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m;
   c.clearRect(0, 0, W, H);
   c.lineJoin = 'miter'; c.miterLimit = 3;
@@ -110,7 +112,7 @@ function paint(c, W, H, m, L) {
       c.stroke(); c.restore();
     } else if (L.ends) {
       if (L.ends === 'dark') { c.fillStyle = '#10233c'; c.fillRect(X(u0), Y(-HW), EZ * m, 2 * HW * m); }
-      const list = { gold: [[WHITE, 0.32], [NAVY, 0.17], [GOLD]], white: [[NAVY, 0.16], [WHITE]], navy: [[GOLD, 0.2], [WHITE, 0.15], [NAVY]], edged: [[WHITE, 0.2], [GOLD]], dark: [[WHITE, 0.2], [GOLD]] }[L.ends];
+      const list = { gold: [[WHITE, 0.32], [NAVY, 0.17], [GOLD]], white: [[NAVY, 0.16], [WHITE]], pale: [[WHITE, 0.22], [NAVY, 0.1], [GOLD]], navy: [[GOLD, 0.2], [WHITE, 0.15], [NAVY]], edged: [[WHITE, 0.2], [GOLD]], dark: [[WHITE, 0.2], [GOLD]] }[L.ends];
       words('GEORGIA TECH', end * (HL - EZ / 2), 0, 5.4, 47, end * Math.PI / 2, list);
     }
   }
@@ -147,6 +149,7 @@ function paint(c, W, H, m, L) {
 
 // ---------------------------------------------------------------- how it lies on the grass
 const FRAG = /* glsl */`
+    #define BOX(d, h, f) (clamp(((d) + (h)) / (f) + 0.5, 0.0, 1.0) - clamp(((d) - (h)) / (f) + 0.5, 0.0, 1.0))
   vec3 fc = vec3(0.0); float fa = 0.0;                    // what is laid on the turf so far, and how much of it
   {
     vec2 p = vF, w = max(fwidth(vF), vec2(1e-5)); float px = max(w.x, w.y), pa = sqrt(w.x * w.y), au = abs(p.x), av = abs(p.y);
@@ -155,6 +158,13 @@ const FRAG = /* glsl */`
     float grass = 1.0 - uLook.w;
     // bands of the mower, about 2.1 m wide, 20 degrees off the length of the field (2008)
     if (uMore.x > 0.0) { float q = (p.y + p.x * 0.36) / 2.0, f = fwidth(q); float s = smoothstep(-0.12 - f, 0.12 + f, sin(q * 3.14159)) - 0.5; fc = vec3(0.0); fa = max(0.0, -s) * 0.16 * step(au, 60.0) * step(av, 30.0); }
+    // the artificial turf round the grass, its corners round, and the dashes along its edge
+    if (uMore.z > 0.0) {
+      vec2 e = vec2(au - 56.2, av - 28.2) + 2.6; float d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 2.6, out_ = (1.0 - step(60.9, au)) * step(-32.4, p.y) * step(p.y, 33.1);
+      float rim = smoothstep(-0.5 * px, 0.5 * px + 0.04, d) * out_, along = au > av + 28.0 ? p.y : p.x;
+      float dash = BOX(d - 0.35, 0.05, px) * step(fract(along / 1.83), 0.5) * mid;
+      fc = mix(vec3(0.092, 0.150, 0.078) * (0.88 + 0.16 * n1 + 0.1 * (blade - 0.5) * close), vec3(0.6, 0.62, 0.58), dash * 0.8); fa = rim;
+    }
     // where the play is: between the hash marks, most toward midfield; and where the teams stand
     float in_ = 1.0 - smoothstep(uLook.x * 0.45, uLook.x * 1.25, av), at = in_ * (1.0 - smoothstep(24.0, 47.0, au)) + 0.8 * smoothstep(25.2, 26.4, av) * (1.0 - smoothstep(28.0, 30.5, av)) * (1.0 - smoothstep(16.0, 27.0, au));
     float bare = uLook.z * at * smoothstep(0.62 - 0.32 * uLook.z, 0.98, n1 * 0.42 + n2 * 0.38 + n3 * 0.2 + 0.22 * at);
@@ -170,7 +180,6 @@ const FRAG = /* glsl */`
     vec2 q = p + amp * vec2(pn(p.yx * vec2(0.9, 2.0)) - 0.5, pn(p * vec2(0.9, 2.0) + 40.0) - 0.5) * 2.0;
     vec2 b = w + close * 0.012 * grass;
     float hw = mix(0.052, 0.058, lime), line = 0.0, bord = 0.0;
-    #define BOX(d, h, f) (clamp(((d) + (h)) / (f) + 0.5, 0.0, 1.0) - clamp(((d) - (h)) / (f) + 0.5, 0.0, 1.0))
     float u5 = q.x - floor(q.x / 4.572 + 0.5) * 4.572, u1 = q.x - floor(q.x / 0.9144 + 0.5) * 0.9144, qa = abs(q.x), qv = abs(q.y);
     float inX = clamp((45.79 - qa) / b.x + 0.5, 0.0, 1.0), inY = clamp((24.48 - qv) / b.y + 0.5, 0.0, 1.0), endX = clamp((54.96 - qa) / b.x + 0.5, 0.0, 1.0);
     line = BOX(u5, hw, b.x) * inX * inY;
@@ -213,19 +222,19 @@ const FRAG = /* glsl */`
 // The mesh: a plane whose paint follows the year. `centre(year)` gives the middle of the field; fine: a computer's
 // (the canvas half as large again).
 export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coarse)').matches && innerWidth >= 900) {
-  const W = fine ? 3072 : 2048, PW = 124, PH = 62, m = W / 110, H = Math.round(49 * m), V = THREE.Vector4;
-  const U = { uLook: { value: new V() }, uHash: { value: new THREE.Vector2() }, uBorder: { value: new V() }, uMore: { value: new THREE.Vector2(0, 1 / m) } };
+  const W = fine ? 3072 : 2048, PW = 124, PH = 67, m = W / 110, H = Math.round(49 * m), V = THREE.Vector4;
+  const U = { uLook: { value: new V() }, uHash: { value: new THREE.Vector2() }, uBorder: { value: new V() }, uMore: { value: new THREE.Vector3(0, 1 / m, 0) } };
   const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, map: new THREE.Texture() });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vF; uniform vec4 uLook, uBorder; uniform vec2 uHash, uMore;
+      varying vec2 vF; uniform vec4 uLook, uBorder; uniform vec2 uHash; uniform vec3 uMore;
       float ph(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }`)
       .replace('#include <map_fragment>', FRAG);
   };
-  mat.customProgramCacheKey = () => 'gt-field-1';
+  mat.customProgramCacheKey = () => 'gt-field-2';
   const geo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * PW / 110 + 0.5, (uv.getY(i) - 0.5) * PH / (H / m) + 0.5);
   const mesh = new THREE.Mesh(geo, mat);
@@ -239,7 +248,7 @@ export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coars
     shown = k;
     U.uLook.value.set(HW - (L.hash ?? 15), L.lime ?? 0, L.worn ?? 0, L.carpet ?? 0);
     U.uHash.value.set(L.hash ?? 0, { cross: 1, yard: 2 }[L.ticks] ?? 0);
-    U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0;
+    U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0; U.uMore.value.z = L.rim ?? 0;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     paint(cv.getContext('2d'), W, H, m, L);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;

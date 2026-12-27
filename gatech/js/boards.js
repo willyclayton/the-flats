@@ -64,6 +64,17 @@ export function boardFace(late, px = 30) {
     if (!late) say(c, 'TECH', 25.6, 5.1, 1.1, GOLD);
   }, 1);
 }
+// the board before it, 20.2 by 15.2 m, as on the photograph of 24 November 2007 (img/yb/2007/cm_3254e08d8b70): a strip of red and
+// white on top, the score's row in orange, the picture under it, plain panels where advertisers' were, the champions' line
+export const stackFace = () => face(20.2, 15.2, 30, (c, w, h) => {
+  const R = (x, y, a, b, k) => { c.fillStyle = k; c.fillRect(x, y, a, b); };
+  R(0, 0, w, h, '#0d1626'); R(0.1, 0.1, 9.9, 2.4, '#a8283a'); R(10.1, 0.1, 10, 2.4, '#e9e6e0');
+  picture(c, 4.9, 6.4, 10.2, 7.2); R(4.9, 2.8, 10.2, 3.3, '#090d14');
+  for (const [v, x, y, s] of [['0', 6.2, 4.1, 1.4], ['15:00', 10, 4.1, 1.1], ['0', 13.8, 4.1, 1.4], ['1', 7.4, 5.5, 0.6], ['10', 9.4, 5.5, 0.6], ['35', 11.4, 5.5, 0.6]]) say(c, v, x, y, s, '#ff9a3c');
+  [[2.9, '#e8e6df'], [6.4, '#9c2434'], [10, '#a52a36']].forEach(([y, k]) => R(0.2, y, 4.4, 3.2, k));
+  R(15.4, 2.9, 4.6, 3.2, '#17294a'); R(15.4, 6.4, 4.6, 7.1, '#e8e8ea');
+  say(c, 'NATIONAL CHAMPIONS  1917, 1928, 1952, 1990', w / 2, 14.4, 0.5, PALE, 13);
+}, 1);
 // the lit wings beside it, 14.4 by 3.4 m
 export const wingFace = (late) => face(14.4, 3.4, 24, (c, w, h) => {
   if (late) { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d2a86'); g.addColorStop(1, '#1b49c4'); c.fillStyle = g; c.fillRect(0, 0, w, h); monogram(c, 2.4, h / 2, 3.2, GOLD, '#ffffff'); say(c, 'YELLOW JACKETS', 9, h / 2, 1.15, '#ffffff', 9); return; }

@@ -563,8 +563,11 @@ const ALBEDO = /* glsl */`
   // lawns: greener and drier patches (Atlanta's lawns are rarely even), a little darker by the walks
   vec4 nzl = texture2D(uNoise, wp / 17.0 + 0.61);
   vec3 lawn = grass * mix(0.85, 1.05, nz.g);
-  lawn = mix(lawn, lawn * vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55);        // drier, yellower
-  lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45);          // lusher, darker
+  // (the field itself since 1995 is one kept turf: even and deeper on the photographs of 2007 to 2018)
+  float kept = step(1994.5, uYear) * step(144.0, wp.x) * step(wp.x, 211.0) * step(-48.0, wp.y) * step(wp.y, 77.0);
+  lawn = mix(lawn, grass * vec3(0.80, 0.86, 0.84), kept);
+  lawn = mix(lawn, lawn * vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55 * (1.0 - 0.85 * kept));        // drier, yellower
+  lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45 * (1.0 - 0.7 * kept));          // lusher, darker
   float walkNear = texture2D(tLand3, luv).g;
   lawn *= 1.0 - smoothstep(0.05, 0.4, walkNear) * 0.12;
   yard = mix(yard, lawn, 0.6);

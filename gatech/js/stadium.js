@@ -16,7 +16,7 @@ import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, cal
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, namesBand, fieldside, techwoodNames } from './fronts.js';
 import { LOOK, LOOKS } from './crowd.js';
-import { boardFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
+import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
 export const CROWD = { uField: { value: 0 }, uFill: { value: 0.92 }, uBreeze: { value: 0 }, uSway: { value: 0 }, uCrowd: { value: 0 }, uJoy: { value: 0 },
@@ -42,7 +42,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; attribute vec2 aKnot; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan; vKnot = aKnot;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0; uniform float uField;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0, gFar = 0.0; uniform float uField;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -50,6 +50,9 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           float aisleEvery = vKnot.y > 0.5 ? vKnot.y : vPlan.x > 0.5 ? vPlan.x : 14.0;
           float aisleU = vKnot.y > 0.5 ? vKnot.x + 0.5 : vAlong / aisleEvery;   // (measured aisles: whole at each)
           bool seating = vRow.y > 0.15;
+          // (how much of a row a pixel takes in: once a row is a few pixels deep, tread and riser run into one tone and one
+          // slope, or their edges beat with the pixels and draw rings on the stand)
+          gFar = seating ? 0.98 * smoothstep(0.045, 0.11, length(vViewPosition) * length(dFdx(normalize(vViewPosition))) / 0.9) : 0.0;
           if (vRow.y > 0.5) {
             // treads in rows
             float r = fract(vRow.x);
@@ -217,6 +220,8 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
               if (vr > 0.0 && vr < vPlan.z && vu < 1.5) c = mix(vec3(0.07, 0.07, 0.08), vec3(0.62, 0.61, 0.57), step(1.2, vu) + step(vPlan.z - 0.5, vr));
             }
           }
+          if (vRow.y < 0.4 || vRow.y > 0.5) c = mix(c, (seat < 0.5 ? (vPlan.z < -0.5 && abs(vAlong) < vPlan.w ? vec3(0.61, 0.52, 0.34) : vec3(0.545, 0.55, 0.555)) : c) * mix(1.0, 0.9, step(0.15, vRow.y)), gFar);
+          if (gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.26 / aisleEvery; c = mix(c, vec3(0.63, 0.62, 0.59), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
           if (!(seat < 0.5 && seating)) c *= aged(vSW);   // (board marks: not on extruded aluminium)
           // game day. Where the figures are drawn (crowd.js) the steps they sit on keep little light: legs, bags, coats and
           // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, a spectator
@@ -269,15 +274,15 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           bool metal = seat < 0.5 && seating;
           gWorn = wear(vSW);
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
-          diffuseColor.rgb *= mix(vec3(1.07), metal ? vec3(0.86) : vec3(0.7, 0.685, 0.655), smoothstep(0.2, 0.8, gWorn));
+          diffuseColor.rgb *= mix(vec3(1.07), metal ? vec3(uYear > 2002.5 ? 0.93 : 0.86) : vec3(0.7, 0.685, 0.655) + (uYear > 2002.5 ? 0.12 : 0.0), smoothstep(0.2, 0.8, gWorn));
           gMetal = metal && (vRow.y > 0.5 || vRow.y < 0.4) ? 1.0 : 0.0;
         }`)
       // (extruded aluminium takes a long soft shine, concrete and wood none)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(mix(roughnessFactor, 0.5, gMetal) + (gWorn - 0.45) * 0.36, 0.2, 1.0);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = 0.35 * gMetal;')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));');
   };
-  m.customProgramCacheKey = () => 'gt-seats22';
+  m.customProgramCacheKey = () => 'gt-seats24';
   return m;
 };
 
@@ -779,6 +784,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const steel = new THREE.MeshStandardMaterial({ color: 0x6f7376, roughness: 0.6, metalness: 0.4 });
   const timber = new THREE.MeshStandardMaterial({ color: 0x6b5b47, roughness: 0.95 });
   const white = new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: 0.6, metalness: 0.2 }); finish(white, false, 0.2, false);
+  const painted = finish(new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.6 }), false, 0.12, false);   // (white paint)
   finish(concrete); finish(steel, false, 0.25, false); finish(timber);
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
@@ -827,7 +833,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const wells = [];
       mouthParts(S, p, geos, wells);
       if (wells.length) hold(named(new THREE.Mesh(mergeBoxes(wells), wellDark), 'Stair wells'), p);
-      if (geos.length) hold(named(new THREE.Mesh(mergeBoxes(geos), concrete), 'Stair mouths'), p);
+      // (their low walls are white on the photographs: the west's from 2007, the east deck's from 2016)
+      if (geos.length) {
+        const paint = /^west/.test(p.id) ? 2007 : /^east62/.test(p.id) ? 2016 : Infinity, to = p.g ?? 99999, geo = mergeBoxes(geos);
+        if (p.y < paint) hold(named(new THREE.Mesh(geo, concrete), 'Stair mouths'), { ...p, g: Math.min(to, paint) });
+        if (to > paint) hold(named(new THREE.Mesh(geo, painted), 'Stair mouths'), { ...p, y: Math.max(p.y, paint) });
+      }
       const land = (x, z) => terrain.heightAt(x + ox, z + oz) - gy;
       if (p.arcade) {
         // (a lawn outside the curve, level with the arches' feet and falling to the streets: the elevation model, 8 m between
@@ -842,7 +853,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const [e0, e1] = [st.backLine[0], st.backLine.at(-1)], along47 = [e0, e1].sort((q, r) => q[1] - r[1]);
         hold(openBack(along47[0], along47[1], c, land, st.top, p.back47), p);
       }
-      if (p.deck && S.sf.at(-1) - S.sf[0] > 3) {
+      if (p.deck && !(p.frame?.own && p.frame.rail === false && !p.voms) && S.sf.at(-1) - S.sf[0] > 3) {
         const len = S.sf.at(-1) - S.sf[0], q = along(S,(S.sf[0] + S.sf.at(-1)) / 2);   // (the middle, wherever the aisles are counted from)
         const truss = deckFrame(p,len,S.depth,S.top);
         truss.rotation.y = Math.atan2(q.nx,q.nz);
@@ -941,8 +952,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'early' ? earlyBank(h,steel,lamps,concrete) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, white, lamps, p.lamps, p.led, p.deep)
-          : p.style === 'trestle' ? trestle(h, p.paint === 'white' ? white : steel, lamps, p.lamps) : p.style === 'pole' ? pole(h, steel, lamps) : latticeTower(h, steel, lamps);
+        const t = p.style === 'early' ? earlyBank(h,steel,lamps,concrete) : p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'gantry' ? gantry(h, p.paint === 'white' ? painted : white, lamps, p.lamps, p.led, p.bank)
+          : p.style === 'trestle' ? trestle(h, p.paint === 'white' ? painted : steel, lamps, p.lamps) : p.style === 'pole' ? pole(h, steel, lamps) : latticeTower(h, steel, lamps);
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
         // (across the field; a corner's pole at the field's middle)
@@ -1185,21 +1196,22 @@ const lightGroup = (B, lens, mat, lampMat, name) => {
 // 1989, the photograph of 2018): a braced steel frame over the top rows and the walk behind them, two raked
 // sides leaning to the field, and on top a lamp frame 12 m wide leaning about 10 degrees, a grated catwalk
 // behind each tier and a ladder post. `lampsOf`: [lamps a row, rows]. Origin: the foot of the front legs.
-function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false, deep = false) {
+function gantry(h, mat, lampMat, [cols, rows] = [13, 3], led = false, bank = null) {
   // Through the cameras of 25 July 1967 (fits/gta-va494.json, 0.3 m), 1989 and 1995: two stub posts on the rim, two
   // girders 9.6 m apart running 8.1 m forward and rising 2.8 m, posts at their tips, and on the posts the lamp frame,
   // 11.4 m wide, its foot h above the rim, leaning 10 degrees. The origin is at the girders' tips, at the rim's level.
-  const B = barsOf(), lens = [], W = 9.6, back = -8.1, y1 = 1.6, tip = 4.4, bw = 11.4, f0 = deep ? 5 : h, bh = deep ? 6.7 : 5;
+  const B = barsOf(), lens = [], W = 9.6, back = -8.1, y1 = 1.6, tip = 4.4, bw = 11.4, [f0, bh] = bank || [h, 5], k = bank && bank[1] < 6 ? 1.4 : 1;   // (since 1998 a stouter frame: the photograph of 2007)
   for (const x of [-W / 2, W / 2]) {
-    B.bar([x, 0, back], [x, y1, back], 0.26);                                                    // the stub on the rim
-    B.bar([x, y1, back], [x, tip, 0], 0.3);                                                      // the girder
-    B.bar([x, tip, 0], [x, f0 + bh * 0.6, 0.9], 0.22);                                           // the post at its tip
+    B.bar([x, 0, back], [x, y1, back], 0.26 * k);                                                    // the stub on the rim
+    B.bar([x, y1, back], [x, tip, 0], 0.3 * k);                                                      // the girder
+    B.bar([x, tip, 0], [x, f0 + bh * 0.6, 0.9], 0.22 * k);                                       // the post at its tip
+    if (k > 1) B.bar([x, tip + 0.3, 0.1], [x * 0.62, f0, 0.95], 0.2);                            // a knee under the bank
     B.bar([x, y1 + 0.2, back], [x, -2.4, back - 0.5], 0.2);                                      // the bracket down the back of the deck
   }
-  for (const t of [0, 0.5, 1]) B.bar([-W / 2, y1 + (tip - y1) * t, back * (1 - t)], [W / 2, y1 + (tip - y1) * t, back * (1 - t)], 0.2);
+  for (const t of [0, 0.5, 1]) B.bar([-W / 2, y1 + (tip - y1) * t, back * (1 - t)], [W / 2, y1 + (tip - y1) * t, back * (1 - t)], 0.2 * k);
   for (const [a, b] of [[0, 0.5], [0.5, 1]]) for (const sgn of [-1, 1])
-    B.bar([-sgn * W / 2, y1 + (tip - y1) * a, back * (1 - a)], [sgn * W / 2, y1 + (tip - y1) * b, back * (1 - b)], 0.09);
-  for (let k = 0; k <= 8; k++) { const t = k / 8, y = y1 + (tip - y1) * t, z = back * (1 - t); B.bar([-W / 2, y, z], [-W / 2, y + 1, z], 0.04); }
+    B.bar([-sgn * W / 2, y1 + (tip - y1) * a, back * (1 - a)], [sgn * W / 2, y1 + (tip - y1) * b, back * (1 - b)], 0.09 * k);
+  for (let i = 0; i <= 8; i++) { const t = i / 8, y = y1 + (tip - y1) * t, z = back * (1 - t); B.bar([-W / 2, y, z], [-W / 2, y + 1, z], 0.04); }
   B.bar([-W / 2, y1 + 1, back], [-W / 2, tip + 1, 0], 0.04);                                     // the handrail up the north girder
   h = f0;
   const at = led ? lampRows(cols, rows, bw, 1.5, h + bh - 1.5, 1.2 + (bh - 1.5) * 0.17, 0.17, 0.2, B, lens) : lampRows(cols, rows, bw, bh, h, 1.2, 0.17, Math.min(0.36, bh / rows * 0.36), B, lens);
@@ -1287,6 +1299,7 @@ function carpet(era) {
 
 // Local x runs along a row. At the north end positive x points west.
 // Keep the same field rotation as the paint, independent of OSM ring winding.
+const endWhite = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.6 });
 const BOARD_X = -4.05, BOARD_X0 = -1.8, WARDLAW_X = -3.6;   // (east is -x here)
 export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = null) {
   const yaw = Math.atan2(-F.ez,F.ex);
@@ -1352,6 +1365,13 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   old.rotation.y = Math.PI-fieldYaw;
   frame.add(old);
   add(old,1995,2009);
+  // its face, and the row of white arch-topped plaques along the parapet, nine left of it and ten right (seen in 2005 and 2007,
+  // gone by 2012; their badges cannot be read)
+  southEnd(stackFace(),BOARD_X0,26.6,76.9,2005,2009);
+  const plaques = [], tab = (x) => { const a = new THREE.Shape(); a.moveTo(-0.9,0); a.lineTo(0.9,0); a.lineTo(0.9,1.1); a.absarc(0,1.1,0.9,0,Math.PI); a.lineTo(-0.9,0); plaques.push(new THREE.ShapeGeometry(a,8).translate(x,0,0)); };
+  for (let i = 0; i < 9; i++) tab(-34.6+i*2.75);
+  for (let i = 0; i < 10; i++) tab(9.6+i*2.75);
+  southEnd(named(new THREE.Mesh(mergeBoxes(plaques),endWhite),'Plaques'),WARDLAW_X,21.3,77.2,2005,2008);
   // a dark box on the roof at the centre on the aerial photograph of 27 June 1990 (fits/gsu-ajc-5253.json): 10 m wide,
   // from the roof to 32 m above the field; the stack stands in its place by September 1995
   const box90 = scoreboard('video',10,8.6,0);
@@ -1360,10 +1380,10 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   frame.add(box90);
   add(box90,1990,1995);
   // The ribbon boards on the two old decks' fronts (as installed in 2009: 150 ft on the west, two of 24 ft
-  // on the east. Their places along the decks are not measured: the west one is drawn in two halves clear
-  // of the press box). The decks
+  // on the east. The east ones hang on the balconies at the deck's two ends, red on the photograph of 2016 (fronts.js, 'club');
+  // the west one's place is not measured: it is drawn in two halves clear of the press box). The decks
   // themselves are pieces of data/stadium.js: they were not rebuilt in 2003
-  for (const [side,mid,y,out,runs] of [['W',2.3,23.28,69.66,[[-36,22.9],[36,22.9]]], ['E',-0.55,10.5,53.06,[[-32,7.3],[32,7.3]]]]) {
+  for (const [side,mid,y,out,runs] of [['W',2.3,23.28,69.66,[[-36,22.9],[36,22.9]]]]) {
     const turn = angles[side]-fieldYaw;
     for (const [at,len] of runs) {
       const strip = ribbon(len), lit = ribbonFace(len,0.96);
@@ -1427,6 +1447,9 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         const pads = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.4,0.16),padMat), f = endPads(s.len-0.4,1.4);
         bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; pads.add(bar,f); pads.position.set(0,0.7+0.3,-0.14); base.add(pads);
         add(pads,2012,99999,0.01);
+        // (white before that, with advertisers' marks left out: photographs of 2007 and 2008)
+        const white = named(new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.7,0.16),endWhite),'End wall'); white.position.set(0,0.95,-0.14); base.add(white);
+        add(white,2007,2012,0.01);
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }
       base.add(new THREE.Mesh(st.geo,seats));

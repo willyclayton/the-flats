@@ -289,8 +289,10 @@ export function southGallery() {
   // 76.6 m long, three glazed bands (10.2 to 12.7, 15 to 16.8, 18 to 21 m) between pale spandrels; the parapet's top
   // 23.3 m above the field. The origin is the middle of the base wall, 2.55 m behind its face.
   const {box,mesh} = assembly('South end glazing');
-  const pale = 0xb7b2a5;
-  box(0,5.1,0.8,83.8,10.2,3.5,pale);
+  // (the base wall near white and the spandrels a shade darker, a brick block past the west end stepping down outward: 2007)
+  const pale = 0xcbc6ba, brick = 0x94503a;
+  box(0,5.1,0.8,83.8,10.2,3.5,0xe6e3da);
+  for (const [a,b,h] of [[37.95,39.6,23.1],[39.6,41,22.2],[41,42.5,20.9]]) { box((a+b)/2,h/2,-0.6,b-a,h,3.2,brick); box((a+b)/2,h+0.12,-0.6,b-a+0.1,0.24,3.4,trim); }
   for (let x=-39;x<=39;x+=3) box(x,7.7,2.56,0.6,0.6,0.06,0x2a2f33);
   box(-0.4,16.75,-0.4,76.6,13.1,3.5,pale);
   for (const [a,b] of [[10.2,12.7],[15,16.8],[18,21]]) {
