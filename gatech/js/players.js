@@ -122,7 +122,7 @@ Put dressed() {
     F = (texture2D(uFold, q) - 0.5) * 8.0; L = texture2D(uLie, q); cloth = 1.0;
   } else L = texture2D(uLie, at * 1.3);
 #else
-  L.z = texture2D(uLie, at).z;
+  L = texture2D(uLie, at);
 #endif
   if (jersey) {
     if (kGlass > 0.5 && has(16384.0)) o.c = IS(R_SLEEVE) ? vec3(0.6) : vec3(0.42, 0.38, 0.29);      // (the light sweater-vest and shirt sleeves of 1941)
@@ -246,6 +246,13 @@ Put dressed() {
     float out1 = length(vec2(ax - 0.5, r.y - 1.55)); if (out1 > kHow.x && ax > 0.55) { o.c = vSkin * 0.95; o.rough = 0.46; cloth = 0.0; } else { o.c = kJersey; o.c = mix(o.c, kSleeve, band(r.y, 1.1, 1.2)); if (r.y < 0.44) o.c = kPants; across = 0.35; down = 0.2; }
   } else if (IS(R_FSKIRT)) { o.c = kPants * (0.82 + 0.25 * step(0.5, fract(atan(r.x, r.z) * 5.0))); o.c = mix(o.c, kSide, band(r.y, -0.98, -0.9)); o.g.x = 1.2 * sin(atan(r.x, r.z) * 31.4); down = 0.4; } else if (IS(R_FSHOE)) { o.c = kShoe * (r.y < -2.66 ? 0.8 : 1.0); o.rough = 0.5; }
   if (cloth > 0.5) { o.g += F.xy * across + F.zw * down; float hi = (L.x * across + L.y * down); o.c *= 0.92 + 0.2 * hi; o.c *= 0.95 + 0.09 * L.w; }
+#if NEAR > 1
+  // (from farther off the folds are too small to bend the light, but still darken the cloth between them)
+  if (jersey || pants) o.c *= 0.8 + 0.5 * (jersey ? mix(L.y, L.x, smoothstep(1.35, 0.8, r.y)) : L.x) * (0.5 + kTex.x);
+#endif
+  // (white kit gives back three quarters of the light, no more, or the sun leaves it no form; and low on the leg the ground
+  // takes half the sky away and gives a little green)
+  o.c *= mix(1.0, 0.74, smoothstep(0.4, 0.85, min(o.c.r, min(o.c.g, o.c.b)))) * mix(vec3(0.66, 0.72, 0.60), vec3(1.0), smoothstep(-2.95, -1.3, r.y));
   // the day's dirt: earth and grass where a man goes down
   // (rubbed on in streaks and flecks, the weave showing through, never the same on two men or two knees; mud and all in the print of 1985)
   float dirt = vWho.w * soil;
@@ -287,7 +294,7 @@ function material(U, near, coat) {
         float ha = clamp(vPos.w, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.2, 1.08, ha); reflectedLight.directDiffuse *= mix(0.6, 1.0, ha); reflectedLight.indirectSpecular *= ha;
         if (put.coat < 0.1 && put.metal < 0.1) reflectedLight.indirectDiffuse *= 1.0 + 0.55 * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);`);
   };
-  m.customProgramCacheKey = () => 'gt-player-4' + near + coat; return m;
+  m.customProgramCacheKey = () => 'gt-player-6' + near + coat; return m;
 }
 const NEARMAP = /* glsl */`
 #if NEAR < 2
@@ -316,7 +323,7 @@ export class Side {
     this.n = who.length; this.who = who; this.parent = parent; this.tall = tall; this.kit = kit; this.a = new Float32Array(ACROSS * 4 * this.n); this.shadow = shadow; this.small = small;
     this.tex = new THREE.DataTexture(this.a, ACROSS, this.n, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter;
     this.U = clothes(kit, small); this.U.uJoints.value = this.tex; this.mats = {}; this.depth = depthOf(this.U); this.cut = cutOf(kit); this.kind = kit.helmet ?? 'none';
-    this.sets = []; this.at = {}; this.hands = who.map(() => [new THREE.Vector3(), new THREE.Vector3()]); this.M = who.map(() => new THREE.Matrix4());
+    this.sets = []; this.at = {}; this.hands = who.map(() => [new THREE.Vector3(), new THREE.Vector3()]); this.M = who.map(() => new THREE.Matrix4()); this.feet = who.map(() => [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()]);
     const g = kit.gear ?? {}, helm = !['none', 'cap', 'tray'].includes(this.kind);
     who.forEach((w, i) => {
       const s = rnd(i + 3.7, (w.num ?? 0) + 1.3), big = w.big ?? 0, skin = Math.floor((w.skin ?? 0.5) * 5.99), c = SKINS[skin].clone(); if (skin === 2) c.lerp(SKINS[3], rnd(i, 4.4) * 0.8); let bits = 0;
@@ -339,6 +346,8 @@ export class Side {
     const w = this.who[i], big = w.big ?? 0, s = FT * (w.tall ?? this.tall) / 5.85, b = 1 + 0.03 * big, m = this.M[i];
     m.makeRotationFromEuler(E.set(v[P.tp], yaw, v[P.tr], 'YXZ')).scale(_x.set(s * b, s, s * b)).setPosition(x, y + v[P.up] * s, z);
     for (const h of this.hands[i]) h.applyMatrix4(m);
+    // where he bears on the ground, for the shade under him: the middle of each foot and of his trunk (w: how high it is off it, metres)
+    for (const k of [0, 1, 2]) { const f = this.feet[i][k], e = k === 2, q = k ? P.fr : P.fl, t = v[k ? P.fyr : P.fyl], r = e ? 0.7 * Math.sin(v[P.cp]) : 0.28; f.set(e ? v[P.hx] + r * Math.sin(v[P.cy]) : v[q] + r * Math.sin(t), 0, e ? v[P.hz] + r : v[q + 2] + r * Math.cos(t), 1).applyMatrix4(m); f.w = Math.max(0, (e ? v[P.hy] - 0.5 : v[q + 1] - 0.3)) * s; }
     // how far he is bent at the knees, hips and elbows, his arms raised, his trunk bowed: the cloth follows
     const way = (bone, d, k) => a[o + bone * 12 + k * 4] * d[0] + a[o + bone * 12 + k * 4 + 1] * d[1] + a[o + bone * 12 + k * 4 + 2] * d[2], turn = (b1, d1, b2, d2) => { let c = 0; for (let k = 0; k < 3; k++) c += way(b1, d1, k) * way(b2, d2, k); return Math.acos(Math.max(-1, Math.min(1, c))); }, e = o + W * 4, side = (d, l) => (l ? d : [-d[0], d[1], d[2]]);
     for (const l of [1, 0]) { const n = 1 - l; a[e + n] = turn(l ? 13 : 14, side(REST.leg[0], l), l ? 15 : 16, side(REST.leg[1], l)); a[e + 2 + n] = turn(0, [0, -1, 0], l ? 13 : 14, side(REST.leg[0], l)); a[e + 4 + n] = turn(l ? 7 : 8, side(REST.up[0], l), l ? 9 : 10, side(REST.up[1], l)); a[e + 6 + n] = Math.max(0, turn(2, [0, -1, 0], l ? 7 : 8, side(REST.up[0], l)) - 0.7); }

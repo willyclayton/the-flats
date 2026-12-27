@@ -46,15 +46,21 @@ export class GameDay {
     this.group.add(this.ball = ballMesh(year));
     this.ground = this.app.explore.gy; this.mid = this.app.explore.middle(year);
   }
-  // soft shade on the grass under each man: all he has on a phone and under the floodlights, a touch of it in the sun
+  // soft shade on the grass under each man: a dark place under each foot that is down, one under his trunk (the nearer the ground the
+  // darker), and round him what light his body keeps off: nearly all he has on a phone and under the floodlights
   spots() {
-    const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { k: { value: 0.4 } }, vertexShader: 'varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 q; uniform float k; void main() { float d = dot(q, q); if (d > 1.0) discard; gl_FragColor = vec4(0.0, 0.0, 0.0, k * (1.0 - d) * (1.0 - d)); }' });
-    const s = this.spot = new THREE.InstancedMesh(g, m, 140); s.frustumCulled = false; s.raycast = () => {}; s.name = 'shade'; s.renderOrder = 1; this.group.add(s);
+    const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, vertexShader: 'varying vec3 q; void main() { q = vec3(uv * 2.0 - 1.0, instanceMatrix[1][1]); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec3 q; void main() { float d = dot(q.xy, q.xy); if (d > 1.0) discard; gl_FragColor = vec4(0.0, 0.0, 0.0, q.z * (1.0 - d) * (1.0 - d)); }' });
+    const s = this.spot = new THREE.InstancedMesh(g, m, 480); s.frustumCulled = false; s.raycast = () => {}; s.name = 'shade'; s.renderOrder = 4; this.group.add(s);
   }
+  // (the strength goes in the matrix, as the height of a thing that has none)
   shade() {
-    const s = this.spot, sun = this.app.sky.sunDir, day = sun.y > 0.06, live = this.cast && day, l = day && !live ? Math.min(2.6, Math.hypot(sun.x, sun.z) / sun.y * 1.5) : 0, a = Math.atan2(sun.x, sun.z), M = this.m4 ??= new THREE.Matrix4(), e = this.eu ??= new THREE.Euler(), sc = this.sc ??= new THREE.Vector3(); let n = 0;
-    for (const k of ['0', '1', 'o', 'b0', 'b1', 'c', 'y']) { const G = this.sides[k]; if (G) for (const m of G.M) if (n < 140) { const p = m.elements; M.makeRotationFromEuler(e.set(0, a, 0)).scale(sc.set(1.05, 1, 1.05 + l)).setPosition(p[12] - Math.sin(a) * l / 2, this.ground + 0.045, p[14] - Math.cos(a) * l / 2); s.setMatrixAt(n++, M); } }
-    s.count = n; s.instanceMatrix.needsUpdate = true; s.material.uniforms.k.value = live ? 0.28 : day ? 0.6 : 0.42;
+    const s = this.spot, sun = this.app.sky.sunDir, eye = this.app.camera.position, day = sun.y > 0.06, live = this.cast && day, l = day && !live ? Math.min(2.6, Math.hypot(sun.x, sun.z) / sun.y * 1.5) : 0, a = Math.atan2(sun.x, sun.z), M = this.m4 ??= new THREE.Matrix4(), y = this.ground + 0.045, K = live ? 0.26 : day ? 0.55 : 0.42; let n = 0;
+    const put = (x, z, w, h, turn, k) => { if (n >= 480) return; const c = Math.cos(turn), q = Math.sin(turn); M.set(c * w, 0, q * h, x, 0, k, 0, y, -q * w, 0, c * h, z, 0, 0, 0, 1); s.setMatrixAt(n++, M); };
+    for (const k of ['0', '1', 'o', 'b0', 'b1', 'c', 'y']) { const G = this.sides[k]; if (G) for (let i = 0; i < G.n; i++) {
+      const p = G.M[i].elements, [fl, fr, hip] = G.feet[i], turn = Math.atan2(p[8], p[10]), low = clamp(1 - hip.w / 0.8, 0, 1); put(hip.x - Math.sin(a) * l / 2, hip.z - Math.cos(a) * l / 2, 1.1 + 0.2 * low, 1.1 + l + 0.9 * low, l ? a : turn, K + 0.4 * low);
+      if (Math.hypot(p[12] - eye.x, p[14] - eye.z) < 60) for (const f of [fl, fr]) { const d = clamp(1 - f.w / 0.3, 0, 1); if (d > 0.02) put(f.x, f.z, 0.26 + 0.16 * (1 - d), 0.46 + 0.16 * (1 - d), turn, 0.8 * d); }
+    } }
+    s.count = n; s.instanceMatrix.needsUpdate = true;
   }
   // a round worked out (some tens of milliseconds, once), with the men along the sides
   film(i) {

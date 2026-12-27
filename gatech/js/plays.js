@@ -40,15 +40,22 @@ const BOTH = [[74, 66, 55, 68, 77, 84, 86, 12, 27, 34, 42], [71, 63, 50, 61, 78,
 export const STATES = Object.keys(POSE);
 const ID = Object.fromEntries(STATES.map((k, i) => [k, i]));
 // how long he takes to come into each, seconds, and how much of a run's body and arms he keeps in it
-const INTO = { three: 0.7, four: 0.7, two: 0.6, under: 0.5, snap: 0.6, handsOnKnees: 0.6, huddle: 0.6, hips: 0.6, stand: 0.5, fold: 0.7, cock: 0.26, release: 0.11, through: 0.16, drop: 0.25, dive: 0.24, hit: 0.18, buckle: 0.2, rock: 0.18, fall: 0.26, fallback: 0.28, prone: 0.24, supine: 0.24, crawl: 0.5, sit: 0.5, knee: 0.5, crouch: 0.45, block: 0.2, reach: 0.24, basket: 0.3, pocket: 0.2, stiff: 0.16, stiffR: 0.16, plant: 0.2, kick: 0.1, follow: 0.16, scoop: 0.3, help: 0.45, strap: 0.5, call: 0.4, first: 0.35, drink: 0.6, clap: 0.25, cheer: 0.3, pump: 0.25, hug: 0.4 };
-const KEEP = { block: [0.15, 0], hit: [0.2, 0], drop: [0.3, 0], cock: [0.1, 0], release: [0, 0], through: [0.1, 0], reach: [0.6, 0], basket: [0.6, 0], pocket: [0.5, 0], stiff: [0.85, 0], stiffR: [0.85, 0], scoop: [0.1, 0], cheer: [0.7, 0], pump: [0.7, 0], hug: [0.3, 0], clap: [0.8, 0], signal: [0.8, 0], whistle: [0.8, 0.3], buckle: [0.3, 0], rock: [0.1, 0], under: [0.4, 0], plant: [0, 0], kick: [0, 0], follow: [0, 0], point: [0.8, 0], help: [0.4, 0], strap: [0.9, 0], call: [0.8, 0], first: [0.8, 0], drink: [0.8, 0], three: [1, 1] };
+const INTO = { guard: 0.22, three: 0.7, four: 0.7, two: 0.6, under: 0.5, snap: 0.6, handsOnKnees: 0.6, huddle: 0.6, hips: 0.6, stand: 0.5, fold: 0.7, cock: 0.26, release: 0.11, through: 0.16, drop: 0.25, dive: 0.24, hit: 0.18, buckle: 0.2, rock: 0.18, fall: 0.26, fallback: 0.28, prone: 0.24, supine: 0.24, crawl: 0.5, sit: 0.5, knee: 0.5, crouch: 0.45, block: 0.2, reach: 0.24, basket: 0.3, pocket: 0.2, stiff: 0.16, stiffR: 0.16, plant: 0.2, kick: 0.1, follow: 0.16, scoop: 0.3, help: 0.45, strap: 0.5, call: 0.4, first: 0.35, drink: 0.6, clap: 0.25, cheer: 0.3, pump: 0.25, hug: 0.4 };
+const KEEP = { guard: [0.3, 0.12], block: [0.15, 0], hit: [0.2, 0], drop: [0.3, 0], cock: [0.1, 0], release: [0, 0], through: [0.1, 0], reach: [0.6, 0], basket: [0.6, 0], pocket: [0.5, 0], stiff: [0.85, 0], stiffR: [0.85, 0], scoop: [0.1, 0], cheer: [0.7, 0], pump: [0.7, 0], hug: [0.3, 0], clap: [0.8, 0], signal: [0.8, 0], whistle: [0.8, 0.3], buckle: [0.3, 0], rock: [0.1, 0], under: [0.4, 0], plant: [0, 0], kick: [0, 0], follow: [0, 0], point: [0.8, 0], help: [0.4, 0], strap: [0.9, 0], call: [0.8, 0], first: [0.8, 0], drink: [0.8, 0], three: [1, 1] };
 const LOW = new Set(['dive', 'fall', 'fallback', 'prone', 'supine', 'crawl', 'sit']);
 const FLAT = new Set(['prone', 'supine', 'fall', 'fallback', 'dive']);
 const LOWI = new Set([...LOW].map((k) => ID[k])), BUSY = new Set([...LOW, 'hit', 'buckle', 'rock', 'crouch', 'knee', 'scoop', 'cock', 'release', 'through', 'plant', 'kick', 'follow', 'hold']);
 
 // half the men do a thing on the other hand; and each has a way of his own of standing
 const POSED = STATES.map((k) => POSE[k]), OTHER = STATES.map((k) => (/^(stand|hips|fold|knee|crouch|two|ready|handsOnKnees|huddle|block|hit|dive|fall|fallback|prone|supine|sit|crawl|pump|hug|clap|cheer|point|help|strap)$/.test(k) ? flip(POSE[k]) : POSE[k]));
-const poseOf = (st, i) => (rnd(i * 13 + 2) < 0.5 ? OTHER : POSED)[st];
+// and no two men stand quite alike: how wide, how low, which foot is back, where the hands hang; the same man always the same
+const VARY = { ready: 1, two: 0.6, three: 0.45, four: 0.3, stand: 0.8, hips: 0.7, fold: 0.6, handsOnKnees: 0.5, huddle: 0.5 }, OWN = new Map();
+function poseOf(st, i) {
+  const k = st * 64 + i; let v = OWN.get(k); if (v) return v; const p = (rnd(i * 13 + 2) < 0.5 ? OTHER : POSED)[st], a = VARY[STATES[st]]; if (!a) { OWN.set(k, p); return p; }
+  v = p.slice(); const q = (n, w) => (rnd(i * 17 + n) - 0.5) * 2 * w * a, z = q(1, 0.3), w = q(2, 0.13);
+  v[P.fl + 2] += z; v[P.fr + 2] -= z; v[P.fl] += w; v[P.fr] -= w; v[P.fyl] += q(3, 0.16); v[P.fyr] += q(4, 0.16); v[P.hy] += q(5, 0.16) - 0.04 * a; v[P.pp] += q(6, 0.08); v[P.cp] += q(7, 0.12); v[P.cy] += q(8, 0.1);
+  if (!v[P.hl]) { v[P.al] += q(9, 0.12); v[P.al + 1] += q(10, 0.3); v[P.al + 2] += q(11, 0.2); } if (!v[P.hr]) { v[P.ar] += q(12, 0.12); v[P.ar + 1] += q(13, 0.3); v[P.ar + 2] += q(14, 0.2); } OWN.set(k, v); return v;
+}
 
 // where the ball is held, in the chest's own frame, its long axis, and which hands are on it
 const HOLD = {
@@ -250,7 +257,8 @@ export function* working(plays, at, set) {
     if (t < (m.idle ?? 0)) { m.sp = 0; return; } let d = m.on;
     const scr = drops && t < passAt; if (d && (low(d) || (d.blk && d.blk.b !== m) || (!scr && c.y > d.y + 2.5 && hyp(c.x - d.x, c.y - d.y) > 3))) d = m.on = null;
     if (!d && !(m.seek > t)) { let bd = 13; for (const q of men) if (q.side === 1 - m.side && !q.blk && !low(q) && !(q.cool > t) && !q.way) { const a = hyp(q.x - m.x, q.y - m.y), b = hyp(q.x - c.x - c.vx * 0.6, q.y - c.y - c.vy * 0.6), w = a + 0.45 * b + (men.some((o) => o !== m && o.on === q) ? 4 : 0); if (w < bd) { bd = w; d = q; } } m.on = d; m.seek = t + 0.3; }
-    set2(m, 'ready', t);
+    // (hands up before him as soon as there is a man to meet)
+    set2(m, scr || (d && hyp(d.x - m.x, d.y - m.y) < 2.6) ? 'guard' : 'ready', t);
     if (d) {
       const l = 0.25, dx = c.x - d.x - d.vx * l, dy = c.y - d.y - d.vy * l, q = hyp(dx, dy) || 1, k = scr ? 1.25 : 1.0, D1 = hyp(d.x - m.x, d.y - m.y); let gx = d.x + d.vx * l + dx / q * k, gy = d.y + d.vy * l + dy / q * k; if (scr) { gy = Math.min(gy, m.y0 - 0.3); }
       go(m, gx, gy, scr ? 3.4 : m.fast * 0.92, scr || D1 < 3 ? Math.atan2(d.x - m.x, d.y - m.y) : null, scr); m.sharp = true;
@@ -364,7 +372,7 @@ export function* working(plays, at, set) {
       if (m.act) { const a = m.act; if (a.pose && !m.fallen && !(m.down && a.pose !== 'prone' && a.pose !== 'supine') && !(pile && pile.c === m)) { if (a.pose === 'dive' || a.pose === 'fall') m.locked = t; set2(m, a.pose, t); if (a.pose === 'prone' || a.pose === 'supine') { m.fallen = true; m.down ??= { t, up: whistle + 1.2 + rnd(m.i) }; } } if (a.still && !(m.fallen && !m.down)) slow(m, 9); }
       if (m.heavy || m.locked === t || m.sp < 0) continue;
       const dx = m.gx - m.x, dy = m.gy - m.y, d = hyp(dx, dy), v = hyp(m.vx, m.vy), want = m.sp <= 0 || d < 0.004 ? 0 : m.stop ? Math.min(m.sp, Math.sqrt(2 * 3.4 * d), d * 3.2) : m.sp; let ax = (d > 0.004 ? dx / d * want : 0) - m.vx, ay = (d > 0.004 ? dy / d * want : 0) - m.vy;
-      const a = hyp(ax, ay), along = v > 0.5 ? (ax * m.vx + ay * m.vy) / (a * v || 1) : 1, most = (along > 0.3 ? (m.sharp ? 7.4 : 5.2) * Math.max(0.25, 1 - v / 11.5) : m.sharp ? 7.6 : 5.5) * DT; if (a > most) { ax *= most / a; ay *= most / a; } m.vx += ax; m.vy += ay; m.sharp = false;
+      const a = hyp(ax, ay), along = v > 0.5 ? (ax * m.vx + ay * m.vy) / (a * v || 1) : 1, most = (along > 0.3 ? (m.sharp ? 9.6 : t < whistle ? 8.8 : 5.2) * Math.max(0.2, 1 - v / 11.5) : m.sharp ? 9 : t < whistle ? 7.6 : 5.5) * DT; if (a > most) { ax *= most / a; ay *= most / a; } m.vx += ax; m.vy += ay; m.sharp = false;
     }
     // no two in one place: they turn aside before it, and if they meet, give way
     for (let i = 0; i < all; i++) for (let j = i + 1; j < all; j++) {
@@ -426,7 +434,7 @@ function* apart(men, n, T0, whistle, pile, star, blocks, pl) {
 const smooth = (a, sg) => { const n = a.length - 1, R = Math.ceil(sg * 2.6), w = Array.from({ length: R + 1 }, (_, i) => Math.exp(-i * i / (2 * sg * sg))), o = new Float32Array(n + 1); let q = w[0]; for (let k = 1; k <= R; k++) q += 2 * w[k]; for (let i = 0; i <= n; i++) { let s = a[i] * w[0]; for (let k = 1; k <= R; k++) s += (a[i < k ? 0 : i - k] + a[i + k > n ? n : i + k]) * w[k]; o[i] = s / q; } return o; };
 const rate = (a) => { const n = a.length - 1, o = new Float32Array(n + 1); for (let i = 0; i <= n; i++) { const l = i ? i - 1 : 0, h = i < n ? i + 1 : n; o[i] = (a[h] - a[l]) / (h - l) * RATE; } return o; };
 function keep(m, n, kick = -1) {
-  m.X = smooth(m.X, 2.6); m.Y = smooth(m.Y, 2.6); m.H = smooth(m.H, 2.4); m.VX = rate(m.X); m.VY = rate(m.Y); m.AX = smooth(rate(m.VX), 3); m.AY = smooth(rate(m.VY), 3); m.n = n;
+  m.X = smooth(m.X, 1.9); m.Y = smooth(m.Y, 1.9); m.H = smooth(m.H, 2); m.VX = rate(m.X); m.VY = rate(m.Y); m.AX = smooth(rate(m.VX), 2.6); m.AY = smooth(rate(m.VY), 2.6); m.n = n;
   // (what he was in for less than a tenth of a second he was not in)
   m.seg = m.seg.filter((g, i, l) => i === 0 || i === l.length - 1 || l[i + 1][0] - g[0] > 3 || LOWI.has(g[1])).filter((g, i, l) => i === 0 || g[1] !== l[i - 1][1]);
   let c = 0; const idle = (i) => { while (c < m.seg.length - 1 && m.seg[c + 1][0] <= i) c++; while (c > 0 && m.seg[c][0] > i) c--; const p = poseOf(m.seg[c][1], m.i); return p[P.wl] > 0.5 ? p[P.hy] > 1.5 ? POSE.stand : POSE.ready : p; }, o = { wide: m.style.wide, pace: 0.92 + 0.16 * rnd(m.i * 9 + 4) };
@@ -452,7 +460,7 @@ export function state(out, st, u, run, now, i) {
 // a man at f thirtieths into the round: his pose, and into at: x, y, the way he faces
 export function figure(out, m, f, now, at) {
   f = clamp(f, 0, m.n); const { n } = m, x = lerp(m.X, f, n), y = lerp(m.Y, f, n), h = lerp(m.H, f, n), vx = lerp(m.VX, f, n) * 3, vy = lerp(m.VY, f, n) * 3, ax = lerp(m.AX, f, n), ay = lerp(m.AY, f, n), c = Math.cos(h), s = Math.sin(h);
-  const v = vx * s + vy * c, side = -vx * c + vy * s, sp = hyp(v, side), u = ss((sp - 1.2) / 6), cy = strideAt(m.S, f); carriage(R0, cy, v, side, m.style ?? STYLE0); at.x = x; at.y = y; at.h = h; at.v = sp;
+  const v = vx * s + vy * c, side = -vx * c + vy * s, sp = hyp(v, side), u = ss((sp - 1.2) / 6), cy = strideAt(m.S, f); carriage(R0, cy, v, side, m.style ?? STYLE0, sp > 1 ? Math.max(0, hyp(lerp(m.VX, Math.min(f + 9, n), n), lerp(m.VY, Math.min(f + 9, n), n)) * 3 - sp) : 0); at.x = x; at.y = y; at.h = h; at.v = sp;
   const G = m.seg; let i = 0; while (i < G.length - 1 && G[i + 1][0] <= f) i++;
   const a = Math.max(0, i - 2); state(out, G[a][1], u, R0, now, m.i);
   for (let j = a + 1; j <= i; j++) { const st = G[j][1]; let k = (f - G[j][0]) / RATE / (INTO[STATES[st]] ?? 0.32); if (k >= 1) state(out, st, u, R0, now, m.i); else { state(V1, st, u, R0, now, m.i); k = EASE.has(st) ? k * k * (1.6 - 0.6 * k) : ss(k); V2.set(out); blend(out, V2, V1, k); } }
@@ -463,7 +471,8 @@ export function figure(out, m, f, now, at) {
   if (FLATI.has(G[i][1]) && i) { const e = (f - G[i][0]) / RATE - 0.12; if (e > 0 && e < 0.9) { const b = Math.exp(-6 * e) * Math.sin(e * 15); out[P.hy] += 0.16 * Math.abs(b); out[P.cp] += 0.1 * b; out[P.fl + 1] += 0.5 * Math.abs(b); out[P.fr + 1] += 0.35 * Math.abs(b); } }
   // into the turn, and into the start and the stop; his hips go down before he turns, his shoulders turn after them
   { const g = Math.min(f + 4, n), a1 = lerp(m.AX, g, n), a2 = lerp(m.AY, g, n), lat = (-a1 * c + a2 * s), on = (a1 * s + a2 * c), q = sat((sp - 6) / 8) * (out[P.hy] > 2 ? 1 : 0); out[P.hy] -= q * Math.min(0.42, Math.abs(lat) * 0.034 + Math.max(0, -on - 2) * 0.03); out[P.cy] -= q * clamp(lat * 0.028, -0.3, 0.3); out[P.py] += q * clamp(lat * 0.016, -0.18, 0.18); }
-  const up = 1 - Math.max(out[P.wl], out[P.wr]) * (out[P.hy] < 1.9 ? 1 : 0), af = clamp((ax * s + ay * c) * 0.078, -0.42, 0.5) * up, as = clamp((-ax * c + ay * s) * 0.078, -0.55, 0.55) * up;
+  // (going backwards he keeps his chest over his feet, however hard he goes)
+  const up = 1 - Math.max(out[P.wl], out[P.wr]) * (out[P.hy] < 1.9 ? 1 : 0), af = clamp((ax * s + ay * c) * 0.078, -0.42, 0.5) * up * (ax * s + ay * c < 0 ? 1 - 0.85 * sat(-v / 2.5) : 1), as = clamp((-ax * c + ay * s) * 0.078, -0.55, 0.55) * up;
   out[P.pp] += af * 0.75; out[P.cp] += af * (af < 0 ? 0.6 : 0.95); out[P.pr] -= as * 0.75; out[P.cr] -= as * 0.95; out[P.hx] += as * 0.25;
   if (out[P.wl] < 1 || out[P.wr] < 1) { walk(out, m.S, f, x, y, h, hop); settle(out); }
   return out;

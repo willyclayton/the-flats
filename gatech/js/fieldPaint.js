@@ -148,14 +148,49 @@ function paint(c, W, H, m, L) {
   }
 }
 
+// ---------------------------------------------------------------- the blades
+// A piece of turf seen from above, made once: thousands of short blades laid one over another, the longest last. r: how light
+// the blade is (0.5 on the whole), g: how high it stands (0: the fill or the soil between), b and a: which way its face leans.
+// The mipmaps bring it to an even green by themselves, so it cannot shimmer. `size`: metres across; it repeats
+export const PILE = 0.64;
+let made = null;
+export function pile(px = 512, size = PILE) {
+  if (made) return made;
+  const o = new Uint8Array(px * px * 4); let s = 9176; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), k = px / size;
+  for (let i = 0; i < o.length; i += 4) { o[i] = 52; o[i + 1] = 0; o[i + 2] = o[i + 3] = 128; }
+  const N = Math.round(size * size * 40000);
+  for (let b = 0; b < N; b++) {
+    const h = b / N, a = rnd() * 6.2832, L = (0.010 + 0.016 * rnd()) * k, w = (0.0009 + 0.0008 * rnd()) * k, x0 = rnd() * px, y0 = rnd() * px, bend = (rnd() - 0.5) * 0.9, tone = 66 + 74 * h + 62 * (rnd() - 0.5), n = Math.ceil(L * 1.6), tilt = 34 + 60 * rnd(), side = rnd() < 0.5 ? 1 : -1;
+    for (let q = 0, x = x0, y = y0; q <= n; q++) {
+      const t = q / n, d = a + bend * t, c = Math.cos(d), e = Math.sin(d), hw = Math.max(0.5, w * (1 - 0.6 * t)); x += c * L / n; y += e * L / n;
+      for (let u = -Math.ceil(hw); u <= Math.ceil(hw); u++) {
+        if (Math.abs(u) > hw + 0.2) continue;
+        const i = ((((Math.round(y + c * u) % px) + px) % px) * px + (((Math.round(x - e * u) % px) + px) % px)) * 4;
+        o[i] = Math.max(0, Math.min(255, tone * (0.62 + 0.5 * t) * (u === 0 ? 1.08 : 0.94))); o[i + 1] = 255 * h * (0.45 + 0.55 * t); o[i + 2] = 128 - e * tilt * side; o[i + 3] = 128 + c * tilt * side;
+      }
+    }
+  }
+  // (evened out, so that far off the turf keeps the colour it was given)
+  let m = 0; for (let i = 0; i < o.length; i += 4) m += o[i]; m = 127.5 * px * px / m; for (let i = 0; i < o.length; i += 4) o[i] = Math.min(255, o[i] * m);
+  made = new THREE.DataTexture(o, px, px); made.wrapS = made.wrapT = THREE.RepeatWrapping; made.minFilter = THREE.LinearMipmapLinearFilter; made.magFilter = THREE.LinearFilter; made.generateMipmaps = true; made.anisotropy = 8; made.needsUpdate = true;
+  return made;
+}
+// two readings of it, turned and sized apart and mixed in patches, so that the piece is not seen to repeat
+export const PILE_GLSL = /* glsl */`
+  uniform sampler2D tPile;
+  vec4 pileAt(vec2 p, float n) { vec4 a = texture2D(tPile, p / ${PILE}), b = texture2D(tPile, mat2(0.809, 0.588, -0.588, 0.809) * p / ${(PILE * 1.23).toFixed(4)} + 0.37); return mix(a, b, smoothstep(0.42, 0.58, n)); }`;
+// (each blade's face takes the light its own way; wants `pl`, a reading of the pile, in the fragment before it)
+export const PILE_LEAN = 'normal = normalize(normal + mat3(viewMatrix) * vec3(pl.b - 0.5, 0.0, pl.a - 0.5) * 1.5);';
+
 // ---------------------------------------------------------------- how it lies on the grass
 const FRAG = /* glsl */`
     #define BOX(d, h, f) (clamp(((d) + (h)) / (f) + 0.5, 0.0, 1.0) - clamp(((d) - (h)) / (f) + 0.5, 0.0, 1.0))
-  vec3 fc = vec3(0.0); float fa = 0.0;                    // what is laid on the turf so far, and how much of it
+  vec3 fc = vec3(0.0); float fa = 0.0; vec4 pl;                    // what is laid on the turf so far, and how much of it
   {
     vec2 p = vF, w = max(fwidth(vF), vec2(1e-5)); float px = max(w.x, w.y), pa = sqrt(w.x * w.y), au = abs(p.x), av = abs(p.y);
     float close = 1.0 - smoothstep(0.004, 0.026, pa), mid = 1.0 - smoothstep(0.03, 0.25, pa);
-    float n1 = pn(p * 0.23), n2 = pn(p * 1.1 + 7.0), n3 = pn(p * 5.3 + 3.0), blade = pn(vec2(p.x * 95.0, p.y * 61.0)) * 0.6 + pn(p.yx * vec2(210.0, 150.0)) * 0.4;
+    float n1 = pn(p * 0.23), n2 = pn(p * 1.1 + 7.0), n3 = pn(p * 5.3 + 3.0), n4 = pn(p * 2.3 + 11.0), n5 = pn(p * 21.0 + 5.0);
+    pl = pileAt(vW, pn(p * 1.7 + 60.0)); float blade = clamp(0.5 + (pl.r - 0.5) * 1.5, 0.0, 1.0), high = pl.g;    // (the very blades of the turf below)
     float grass = 1.0 - uLook.w;
     // bands of the mower, about 2.1 m wide, 20 degrees off the length of the field (2008)
     if (uMore.x > 0.0) { float q = (p.y + p.x * 0.36) / 2.0, f = fwidth(q); float s = smoothstep(-0.12 - f, 0.12 + f, sin(q * 3.14159)) - 0.5; fc = vec3(0.0); fa = max(0.0, -s) * 0.16 * step(au, 60.0) * step(av, 30.0); }
@@ -166,20 +201,29 @@ const FRAG = /* glsl */`
       float dash = BOX(d - 0.35, 0.05, px) * step(fract(along / 1.83), 0.5) * mid;
       fc = mix(vec3(0.092, 0.150, 0.078) * (0.88 + 0.16 * n1 + 0.1 * (blade - 0.5) * close), vec3(0.6, 0.62, 0.58), dash * 0.8); fa = rim;
     }
+    // grass a camera can stand on: blades light and dark, tussocks and hollows (the more, the older the field), panels of the mower
+    float edge = (1.0 - smoothstep(57.0, 61.0, au)) * (1.0 - smoothstep(27.5, 32.0, av));
+    if (grass > 0.5) {
+      float seen = 1.0 - smoothstep(0.012, 0.05, pa), t = (n5 - 0.5) * (0.35 + 0.5 * uLook.z) * mid + (n3 - 0.5) * (0.25 + 0.5 * uLook.z) + (n1 - 0.5) * 0.3;
+      float s5 = sin(p.x * 0.687223), f5 = fwidth(p.x) * 0.69; if (uLook.y < 0.1) t += 0.22 * smoothstep(-0.05 - f5, 0.05 + f5, s5) - 0.11;
+      t += ((pl.r - 0.5) * 3.4 - 0.35 * smoothstep(0.3, 0.0, high)) * seen;
+      float g0 = clamp(abs(t) * 0.62, 0.0, t > 0.0 ? 0.6 : 0.8) * edge; vec3 g1 = t > 0.0 ? mix(vec3(0.20, 0.25, 0.085), vec3(0.29, 0.26, 0.12), clamp(n4 * uLook.z + n5 * 0.4, 0.0, 1.0)) : vec3(0.016, 0.024, 0.009);
+      fc = mix(fc, g1, g0 / max(g0 + fa * (1.0 - g0), 1e-4)); fa = g0 + fa * (1.0 - g0);
+    }
     // where the play is: between the hash marks, most toward midfield; and where the teams stand
     float in_ = 1.0 - smoothstep(uLook.x * 0.45, uLook.x * 1.25, av), at = in_ * (1.0 - smoothstep(24.0, 47.0, au)) + 0.8 * smoothstep(25.2, 26.4, av) * (1.0 - smoothstep(28.0, 30.5, av)) * (1.0 - smoothstep(16.0, 27.0, au));
     float bare = uLook.z * at * smoothstep(0.62 - 0.32 * uLook.z, 0.98, n1 * 0.42 + n2 * 0.38 + n3 * 0.2 + 0.22 * at);
-    float dry = uLook.z * at * (0.35 + 0.65 * n2) * 0.55;
+    float dry = max(uLook.z, 0.45) * at * (0.35 + 0.65 * n2) * 0.62;      // (dull along the whole middle in the photographs of the late 2010s too)
     // (cleats: small torn places, dark, thickest in the middle)
     float torn = grass * mid * at * smoothstep(0.74, 0.86, pn(p * 9.0 + 20.0)) * 0.4 * (0.4 + uLook.z);
     vec3 straw = vec3(0.205, 0.19, 0.075), soil = vec3(0.17, 0.115, 0.062) * (0.8 + 0.4 * n3);
     float ga = max(max(dry * 0.8, bare), torn) * grass; vec3 gc = mix(straw, soil, clamp(bare * 1.6 + torn * 2.0, 0.0, 1.0));
-    ga *= mix(1.0, 0.55 + 0.7 * blade, close);
+    ga *= mix(1.0, smoothstep(0.75, 0.2, high) * 1.15, close);                // (the soil shows between the blades, not on them)
     fc = mix(fc, gc, ga / max(ga + fa * (1.0 - ga), 1e-4)); fa = ga + fa * (1.0 - ga);
     // the lines: exact cover of the pixel; lime wanders and thins, paint breaks on the blades, a carpet's are sewn or crisp
     float lime = uLook.y, amp = 0.018 * lime + 0.006 * grass;
     vec2 q = p + amp * vec2(pn(p.yx * vec2(0.9, 2.0)) - 0.5, pn(p * vec2(0.9, 2.0) + 40.0) - 0.5) * 2.0;
-    vec2 b = w + close * 0.012 * grass;
+    vec2 b = w + close * mix(0.007, 0.012, grass);
     float hw = mix(0.052, 0.058, lime), line = 0.0, bord = 0.0;
     float u5 = q.x - floor(q.x / 4.572 + 0.5) * 4.572, u1 = q.x - floor(q.x / 0.9144 + 0.5) * 0.9144, qa = abs(q.x), qv = abs(q.y);
     float inX = clamp((45.79 - qa) / b.x + 0.5, 0.0, 1.0), inY = clamp((24.48 - qv) / b.y + 0.5, 0.0, 1.0), endX = clamp((54.96 - qa) / b.x + 0.5, 0.0, 1.0);
@@ -198,26 +242,28 @@ const FRAG = /* glsl */`
       side = max(side, uBorder.z * BOX(qa - 54.864 - uBorder.x * 0.5, uBorder.x * 0.5, b.x) * clamp((24.384 + uBorder.x - qv) / b.y + 0.5, 0.0, 1.0));
       bord = side;
     }
+    // (the dashes the teams stand behind, 2 m out, from 2002: boxes of the Blender kit stood here, and cast shadows)
+    float dv = q.x - floor(q.x / 2.05 + 0.5) * 2.05; if (uMore.w > 0.0) line = max(line, BOX(qv - 26.35, 0.045, b.y) * BOX(dv, 0.56, b.x) * step(qa, 21.5));
     if (uBorder.w > 0.0) {
       float o = uBorder.x, nb = max(BOX(qv - 24.384 - o - uBorder.w * 0.5, uBorder.w * 0.5, b.y) * clamp((54.864 + o + uBorder.w - qa) / b.x + 0.5, 0.0, 1.0), BOX(qa - 54.864 - o - uBorder.w * 0.5, uBorder.w * 0.5, b.x) * clamp((24.384 + o + uBorder.w - qv) / b.y + 0.5, 0.0, 1.0));
       nb *= 0.86; fc = mix(fc, vec3(0.012, 0.028, 0.06), nb / max(nb + fa * (1.0 - nb), 1e-4)); fa = nb + fa * (1.0 - nb);
     }
     // the letters and marks: the canvas's edges drawn sharp again where it is enlarged
     vec4 t = texture2D(map, vMapUv); vec3 tc = t.rgb / max(t.a, 0.004);
-    float k = clamp(px / uMore.y, 0.12, 1.0) * 0.5, ta = smoothstep(0.5 - k, 0.5 + k, t.a + (blade - 0.5) * 0.5 * close * grass) ;
+    float k = clamp(px / uMore.y, 0.12, 1.0) * 0.5, ta = smoothstep(0.5 - k, 0.5 + k, t.a + (high - 0.45) * 0.7 * close);
     ta = mix(ta, t.a, smoothstep(0.8, 1.6, px / uMore.y));
     // how the paint has held: thin where it is played on, and between the blades
     float hold = 1.0 - (0.10 + 0.25 * lime) * n2 - 0.38 * uLook.z * at * smoothstep(0.35, 0.9, n3 * 0.5 + n1 * 0.6) - 0.35 * lime * smoothstep(0.5, 0.9, n3);
-    float gap = mix(1.0, mix(1.0, smoothstep(0.16, 0.42, blade), 0.85), close * grass);
-    float broke = mix(line, smoothstep(0.22, 0.6, line + (blade - 0.5) * 0.55), close * grass);
-    vec3 white = mix(vec3(0.74, 0.74, 0.70), vec3(0.68, 0.66, 0.58), lime);
-    white *= mix(1.0, 0.72 + 0.5 * blade, close);
-    tc *= mix(1.0, 0.72 + 0.5 * blade, close);
+    float foot = clamp(0.55 * n3 + 0.45 * n5 + 0.3 * at, 0.0, 1.0), gap = mix(1.0 - 0.10 * foot, smoothstep(0.02, 0.34, high - 0.16 * foot) * 0.98, close);   // (paint takes on the tips; where feet have been, on fewer)
+    float broke = mix(line, smoothstep(0.25, 0.6, line + (high - 0.5) * 0.6), close);
+    vec3 white = mix(vec3(0.60, 0.585, 0.53), vec3(0.60, 0.575, 0.49), lime) * (1.0 - 0.16 * n2 * n3 - 0.12 * foot * mid);   // (warm and none too clean: 203, 199, 187 in the photograph of 2025)
+    white *= mix(1.0, 0.45 + 1.1 * blade, close);
+    tc *= mix(1.0, 0.45 + 1.1 * blade, close);
     float a1 = ta * hold * gap * mix(0.95, 0.84, grass); fc = mix(fc, tc, a1 / max(a1 + fa * (1.0 - a1), 1e-4)); fa = a1 + fa * (1.0 - a1);
     // (what the sprayer or the lime cart let fall beside the line)
     if (grass > 0.5) { vec2 f = b + 0.07; float spill = max(BOX(u5, 0.05, f.x) * inX * inY, max(BOX(qv - 24.384, 0.1, f.y) * endX, BOX(qa - (uHash.y > 2.5 ? 50.292 : 54.864), 0.1, f.x) * inY)); float s = spill * (0.10 + 0.22 * lime * n3) * mid; fc = mix(fc, white, s / max(s + fa * (1.0 - s), 1e-4)); fa = s + fa * (1.0 - s); }
     // (the border is one thin coat over the grass: the turf shows through it)
-    float a3 = bord * mix(0.86, 0.62, grass) * (0.8 + 0.2 * n2) * gap; fc = mix(fc, white, a3 / max(a3 + fa * (1.0 - a3), 1e-4)); fa = a3 + fa * (1.0 - a3);
+    float a3 = bord * mix(0.94, 0.62, grass) * (0.86 + 0.14 * n2) * mix(gap, 1.0, 0.45 * (1.0 - grass)); fc = mix(fc, white, a3 / max(a3 + fa * (1.0 - a3), 1e-4)); fa = a3 + fa * (1.0 - a3);
     float a2 = broke * clamp(hold, 0.0, 1.0) * gap * 0.97; fc = mix(fc, white, a2 / max(a2 + fa * (1.0 - a2), 1e-4)); fa = a2 + fa * (1.0 - a2);
   }
   diffuseColor = vec4(fc, clamp(fa, 0.0, 1.0));
@@ -227,18 +273,18 @@ const FRAG = /* glsl */`
 // (the canvas half as large again).
 export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coarse)').matches && innerWidth >= 900) {
   const W = fine ? 3072 : 2048, PW = 124, PH = 67, m = W / 110, H = Math.round(49 * m), V = THREE.Vector4;
-  const U = { uLook: { value: new V() }, uHash: { value: new THREE.Vector2() }, uBorder: { value: new V() }, uMore: { value: new THREE.Vector3(0, 1 / m, 0) } };
+  const U = { uLook: { value: new V() }, uHash: { value: new THREE.Vector2() }, uBorder: { value: new V() }, uMore: { value: new V(0, 1 / m, 0, 0) }, tPile: { value: pile(fine ? 512 : 256) } };
   const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, map: new THREE.Texture() });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position.xz;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vF, vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position.xz; vW = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vF; uniform vec4 uLook, uBorder; uniform vec2 uHash; uniform vec3 uMore;
+      varying vec2 vF, vW; uniform vec4 uLook, uBorder; uniform vec2 uHash; uniform vec4 uMore;
       float ph(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-      float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }`)
-      .replace('#include <map_fragment>', FRAG);
+      float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }${PILE_GLSL}`)
+      .replace('#include <map_fragment>', FRAG).replace('#include <normal_fragment_maps>', PILE_LEAN);
   };
-  mat.customProgramCacheKey = () => 'gt-field-3';
+  mat.customProgramCacheKey = () => 'gt-field-6';
   const geo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * PW / 110 + 0.5, (uv.getY(i) - 0.5) * PH / (H / m) + 0.5);
   const mesh = new THREE.Mesh(geo, mat);
@@ -252,7 +298,7 @@ export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coars
     shown = k;
     U.uLook.value.set(HW - (L.hash ?? 15), L.lime ?? 0, L.worn ?? 0, L.carpet ?? 0);
     U.uHash.value.set(L.hash ?? 0, L.grid ? 3 : { cross: 1, yard: 2 }[L.ticks] ?? 0);
-    U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0; U.uMore.value.z = L.rim ?? 0;
+    U.uBorder.value.set(B[0], B[1], B[2], L.band ?? 0); U.uMore.value.x = L.mown ?? 0; U.uMore.value.z = L.rim ?? 0; U.uMore.value.w = year >= 2002 ? 1 : 0;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     paint(cv.getContext('2d'), W, H, m, L);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
