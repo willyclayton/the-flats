@@ -16,6 +16,7 @@ import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, cal
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, techwoodNames } from './fronts.js';
 import { LOOK, LOOKS } from './crowd.js';
+import { pile, PILE_GLSL, PILE_LEAN } from './fieldPaint.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
@@ -1425,28 +1426,40 @@ function latticeTower(h, mat, lampMat) {
 }
 
 // Artificial turf: the pile lies one way and then the other in the rolls it is laid in (15 ft, across the field), so it is lighter
-// looked at along the lie; tufts, and the dark fill between them, close by. Since 2020 it runs from wall to wall (photographs
+// looked at along the lie; its blades (pile() in fieldPaint.js, the same the paint breaks on), the dark fill between them, and what a
+// season of feet leaves: dulled patches, fill kicked about, seams that do not quite close. Since 2020 it runs from wall to wall (photographs
 // of 2020 and 2025: darker beyond the lines in the one, a broad white border in the other).
 function carpet(era) {
-  const m = new THREE.MeshStandardMaterial({ color: era.synthetic, roughness: 0.94 });
+  const m = new THREE.MeshStandardMaterial({ color: era.synthetic, roughness: 0.88 });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vT; varying vec3 vTE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = position.xz; vTE = transpose(mat3(modelMatrix)) * (cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz);');
+    sh.uniforms.tPile = { value: pile() };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vT, vW; varying vec3 vTE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = position.xz; vW = (modelMatrix * vec4(position, 1.0)).xz; vTE = transpose(mat3(modelMatrix)) * (cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vT; varying vec3 vTE; float tz(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float tn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(tz(i), tz(i + vec2(1.0, 0.0)), f.x), mix(tz(i + vec2(0.0, 1.0)), tz(i + 1.0), f.x), f.y); }`)
+      varying vec2 vT, vW; varying vec3 vTE; float tz(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float tn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(tz(i), tz(i + vec2(1.0, 0.0)), f.x), mix(tz(i + vec2(0.0, 1.0)), tz(i + 1.0), f.x), f.y); }${PILE_GLSL}`)
       .replace('#include <map_fragment>', `
-        vec2 w = fwidth(vT); float px = max(w.x, w.y), far = length(vTE);
-        float roll = floor(vT.x / 4.572), lie = mod(roll, 2.0) * 2.0 - 1.0, along = normalize(vTE).z * lie;
-        float worn = tn(vT * 0.11) * 0.6 + tn(vT * 0.47 + 9.0) * 0.4;
-        diffuseColor.rgb *= 0.88 + 0.2 * worn + 0.035 * along + 0.03 * (tz(vec2(roll, 3.0)) - 0.5);
-        // tufts: long in the lie of the pile, gone where a pixel is wider than they are
-        float a = 1.0 - smoothstep(0.004, 0.022, px), b = 1.0 - smoothstep(0.03, 0.16, px);
-        float tuft = 0.5 * tn(mat2(0.8, 0.6, -0.6, 0.8) * vT * vec2(310.0, 150.0)) + 0.5 * tn(mat2(0.77, -0.64, 0.64, 0.77) * vT * vec2(270.0, 130.0) + 31.0), clump = tn(vT * 19.0) * 0.6 + tn(vT * 41.0 + 5.0) * 0.4;
-        diffuseColor.rgb *= mix(1.0, ${era.wall ? '0.35 + 1.3' : '0.66 + 0.68'} * tuft, a) * mix(1.0, 0.84 + 0.32 * clump, b);
-        ${era.wall ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.038, 0.03), a * 0.5 * smoothstep(0.42, 0.2, tuft));' : '/* (the short nylon carpet of 1971-94 had no fill) */'}
-        ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}`);
+        vec2 w = fwidth(vT); float px = max(w.x, w.y), pa = sqrt(w.x * w.y); vec3 E = normalize(vTE);
+        float roll = floor(vT.x / 4.572), lie = mod(roll, 2.0) * 2.0 - 1.0, along = E.z * lie, low = 1.0 - clamp(E.y, 0.0, 1.0);
+        float n1 = tn(vT * 0.11), n2 = tn(vT * 0.47 + 9.0), n3 = tn(vT * 2.1 + 4.0), n4 = tn(vT * 9.0 + 2.0), n5 = tn(vT * 31.0 + 5.0);
+        float a = 1.0 - smoothstep(0.004, 0.03, pa), b = 1.0 - smoothstep(0.012, 0.08, pa), c = 1.0 - smoothstep(0.04, 0.3, pa), d = 1.0 - smoothstep(0.15, 1.2, pa);
+        vec4 pl = pileAt(vW, tn(vT * 1.7 + 60.0));
+        // the lie of each roll, and its dye: one a little olive, the next a little blue
+        diffuseColor.rgb *= 1.0 + 0.11 * along * low + 0.05 * (tz(vec2(roll, 3.0)) - 0.5) + 0.03 * lie;
+        diffuseColor.rgb *= mix(vec3(1.05, 1.0, 0.93), vec3(0.94, 1.0, 1.09), lie * 0.3 + 0.5 + 0.4 * (n2 - 0.5));
+        // the seam between two rolls
+        float s = abs(fract(vT.x / 4.572 + 0.5) - 0.5) * 4.572; diffuseColor.rgb *= 1.0 - 0.3 * clamp((0.012 + 0.5 * w.x - s) / w.x, 0.0, 1.0) * min(1.0, 0.024 / w.x);
+        // feet: dull and flat where the play is and by the benches, in patches of every size
+        float av = abs(vT.y), au = abs(vT.x), at = max((1.0 - smoothstep(6.0, 17.0, av)) * (1.0 - smoothstep(28.0, 50.0, au)), 0.9 * smoothstep(25.6, 27.0, av) * (1.0 - smoothstep(30.0, 33.0, av)) * (1.0 - smoothstep(18.0, 34.0, au)));
+        float used = clamp(at * (0.35 + 0.5 * n2 + 0.3 * n3) + 0.25 * (n1 - 0.4), 0.0, 1.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(1.06, 1.0, 0.86), 0.38 * used);
+        diffuseColor.rgb *= 1.0 + 0.16 * (n1 - 0.5) + 0.16 * (n2 - 0.5) * d + 0.17 * (n3 - 0.5) * c + 0.22 * (n4 - 0.5) * b + 0.30 * (n5 - 0.5) * a;
+        // the blades, gone where a pixel is wider than they are; looked down on, the ground between them shows
+        diffuseColor.rgb *= mix(1.0, ${era.wall ? '0.10 + 1.8' : '0.28 + 1.44'} * pl.r, 1.0 - smoothstep(0.02, 0.06, pa));
+        ${era.wall ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.020, 0.017) * (0.6 + 0.9 * n5), clamp((1.0 - low) * 1.3 + 0.35, 0.0, 1.0) * (0.5 + 0.5 * used) * mix(0.16, smoothstep(0.42, 0.12, pl.g + 0.12 * (n4 - 0.5)), a));' : '/* (the short nylon carpet of 1971-94 had no fill) */'}
+        ${era.wall === 1 ? 'float outside = max(abs(vT.x) - 56.7, abs(vT.y) - 26.2); diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(-0.02, 0.02, outside));' : ''}`)
+      .replace('#include <normal_fragment_maps>', PILE_LEAN);
   };
-  m.customProgramCacheKey = () => 'gt-carpet-2-' + (era.wall || 0);
+  m.customProgramCacheKey = () => 'gt-carpet-4-' + (era.wall || 0);
   return m;
 }
 
@@ -1462,8 +1475,8 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
   // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
   // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
-  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4a7a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#5a7d50',all:true},
-    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#56703f'}, {y:2020,g:2025,synthetic:'#4d5f33',wall:1}, {y:2025,synthetic:'#54693a',wall:2}]) {
+  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4b5a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#525f42',all:true},
+    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#515b3b'}, {y:2020,g:2025,synthetic:'#465834',wall:1}, {y:2025,synthetic:'#4f5e35',wall:2}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
     const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
     const turf = new THREE.Mesh(era.all ? infield() : (era.wall ? new THREE.PlaneGeometry(120.4,73.2) : new THREE.PlaneGeometry(109.7,48.8)).rotateX(-Math.PI/2), carpet(era));

@@ -36,6 +36,8 @@ export const POSE = {
   snap: pose({ h: [0, 2.35, -0.2], p: [0.85, 0, 0], c: [1.3, 0, 0], n: [0.2, 0], l: [0.78, 0.3, 0.1, 0.1], r: [-0.78, 0.3, -0.1, 0.1], a: [0.6, 0.5, 0.9], b: [-0.05, 0.0, 1.75], gr: [-0.08, 0.42, 1.62], gl: [0.62, 1.4, 0.6] }),
   // hands inside, elbows in, the back flat, driving up through the man
   block: pose({ h: [0, 2.48, -0.05], p: [0.34, 0, 0], c: [0.55, 0, 0], n: [-0.02, 0], l: [0.72, 0.3, 0.45, 0], r: [-0.72, 0.42, -0.75, 0.45], a: [0.32, 1.5, 1.5], e: [0.8, -1, 0], b: [-0.32, 1.5, 1.5], f: [-0.8, -1, 0] }),
+  // waiting for him: hips down, back straight, both hands up before the chest
+  guard: pose({ h: [0, 2.42, -0.2], p: [0.28, 0, 0], c: [0.42, 0, 0], n: [-0.04, 0], l: [0.85, 0.3, 0.25, 0], r: [-0.85, 0.34, -0.35, 0.2], a: [0.5, 1.3, 1.15], e: [0.9, -1, -0.2], b: [-0.5, 1.3, 1.15], f: [-0.9, -1, -0.2] }),
   // the quarterback going back, the ball held high in both hands
   drop: pose({ h: [0, 2.86, 0], p: [0.05, -0.55, 0], c: [0.1, -0.75, 0], n: [0, 0.1], l: [0.4, 0.3, 0.45, 0], r: [-0.45, 0.32, -0.5, 0.1], a: [0.15, 1.5, 0.95], e: [0.7, -0.8, 0], b: [-0.3, 1.55, 0.85], f: [-0.7, -0.8, 0], y: [-0.3, -0.9] }),
   cock: pose({ h: [0, 2.82, -0.15], p: [-0.02, -0.95, 0], c: [-0.1, -1.15, -0.05], n: [0, 0.05], l: [0.35, 0.3, 0.75, 0], r: [-0.4, 0.32, -0.75, 0.05], a: [0.55, 1.75, 0.95], e: [1, -0.3, 0.3], b: [-1.15, 2.35, -0.35], f: [-1, -0.2, -0.4], y: [-0.2, -1.1] }),
@@ -117,15 +119,15 @@ const _f = [0, 0, 0];
 function swing(u, v, from, to) { const e = u * u * (3 - 2 * u), k = sat((v - 3) / 24), up = Math.sin(Math.PI * Math.pow(u, 0.82)); _f[0] = e; _f[1] = (0.1 + 0.16 * sat(v / 5) + 1.15 * k) * up * (1 - 0.18 * u); const top = mix(0.55, 1.4, sat(v / 20)); _f[2] = u < 0.3 ? mix(from, Math.max(from, top), ss(0, 0.3, u)) : mix(Math.max(from, top), to, ss(0.3, 0.92, u)); return _f; }
 
 // the body above the hips in a run: c through a stride (0 at the middle of the left foot's time down, 0.5 the right's), v feet a
-// second along his facing, side feet a second to his left, st his own way of it
-export function carriage(out, c, v, side = 0, st = STYLE0) {
+// second along his facing, side feet a second to his left, st his own way of it, go how hard he is starting (feet a second he is about to have)
+export function carriage(out, c, v, side = 0, st = STYLE0, go = 0) {
   const s = Math.hypot(v, side), k = sat(s / 25), w = sat(s / 6), a = Math.sin(c * TAU), b = Math.cos(c * TAU * 2), back = v < -1;
   out.set(POSE.stand);
   out[P.hy] = mix(3.0, 2.8, sat(s / 14)) - (s > 7 ? 0.09 : -0.05) * w * b * st.bob; out[P.hz] = 0.02;
-  out[P.pp] = back ? 0.16 : 0.06 + 0.14 * k; out[P.py] = 0.2 * a * w * (0.4 + 0.6 * k); out[P.pr] = 0.055 * Math.cos(c * TAU) * w;
-  out[P.cp] = (back ? 0.34 : 0.07 + 0.2 * k + st.lean); out[P.cy] = -(0.12 + 0.14 * k) * a * w; out[P.cr] = -0.03 * Math.cos(c * TAU) * w; out[P.np] = 0.02 + 0.05 * k; out[P.ny] = 0;
+  out[P.pp] = back ? 0.3 : 0.06 + 0.14 * k; out[P.py] = 0.2 * a * w * (0.4 + 0.6 * k); out[P.pr] = 0.055 * Math.cos(c * TAU) * w;
+  out[P.cp] = (back ? 0.42 : 0.07 + 0.2 * k + st.lean); out[P.cy] = -(0.12 + 0.14 * k) * a * w; out[P.cr] = -0.03 * Math.cos(c * TAU) * w; out[P.np] = 0.02 + 0.05 * k; out[P.ny] = 0;
   const arm = (o, e, sd, q) => {      // q from -1 (behind) to 1 (before)
-    const t = (q * w * st.arms + 1) / 2, j = sat((s - 5) / 7);      // (hanging in a walk, bent at the elbow in a run)
+    const t = (q * w * st.arms + 1) / 2, j = sat((s + go - 5) / 7);      // (hanging in a walk, bent at the elbow in a run, and from the first step of a start)
     out[o] = sd * mix(1.12, mix(1.0, 0.42, t), j); out[o + 1] = mix(0.32 + 0.12 * t, mix(0.62, 1.72, t), j); out[o + 2] = mix(mix(-0.35, 0.8, t), mix(-0.6, 1.2, t), j);
     out[e] = sd * mix(0.45, 0.75, j); out[e + 1] = -0.1; out[e + 2] = -1;
   };
@@ -186,7 +188,7 @@ export function steps(tr, idle, k, { wide = 0, pace = 1, first = -1 } = {}) {
       const j0 = I(tm - 1.5), j1 = I(tm + 1.5), ux = X[j1] - X[j0], uy = Y[j1] - Y[j0], ul = Math.hypot(ux, uy) || 1, fwd = (ux * q + uy * c) / ul, sd = Math.abs(ux * c - uy * q) / ul;
       const w = (mix(0.4, 0.16, sat(vm / 18)) + wide + 0.55 * sd * sat(vm / 5)) * (s ? -1 : 1), z = 0.22 * sat(vm / 8) * Math.sign(fwd || 1) + 0.1;
       // (he leans the way he is speeding up or turning: the foot is out from under him the other way)
-      let ax = AX[i], ay = AY[i]; const al = Math.hypot(ax, ay), lim = Math.min(1, 5 / (al || 1)); ax *= -0.16 * lim; ay *= -0.16 * lim;
+      let ax = AX[i], ay = AY[i]; const al = Math.hypot(ax, ay), lim = Math.min(1, 5 / (al || 1)) * (0.16 - 0.1 * sat(-fwd * 1.5)); ax *= -lim; ay *= -lim;      // (going backwards he keeps them under him)
       let x = at(tm, X) + (-w * c + z * q) / k + ax, y = at(tm, Y) + (w * q + z * c) / k + ay, yaw = h - (s ? -0.1 : 0.1), p = 0.06 * sat((vm - 12) / 10); const st = 1 - sat((vm - 0.8) / 4);
       if (st > 0) { rest(tm + 4, s, r); x += (r[0] - x) * st; y += (r[1] - y) * st; yaw += (r[2] - yaw) * st; p += (r[3] - p) * st; }
       f[1] = Math.max(f[0] + Math.min(3, T * 0.5), td - 2 * T * (1 - d)); if (f[1] > td - 3) f[1] = td - 3; f[7] = v;

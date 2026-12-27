@@ -63,15 +63,8 @@
     "from": 2020
   },
   {
-    "file": "border.glb",
-    "mode": "add",
-    "to": 99999,
-    "distance": 345,
-    "turn": 0.154,
-    "from": 2025
-  },
-  {
     "file": "team-area.glb",
+    "without": "white",
     "mode": "add",
     "to": 99999,
     "distance": 165,

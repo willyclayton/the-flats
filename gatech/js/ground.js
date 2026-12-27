@@ -521,7 +521,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-9';
+    m.customProgramCacheKey = () => 'gt-ground-10';
     return m;
   }
 }
@@ -587,6 +587,7 @@ const ALBEDO = /* glsl */`
   vec3 pasture = mix(vec3(0.33, 0.4, 0.17), vec3(0.22, 0.31, 0.12), smoothstep(0.3, 0.7, nzp.r)) * mix(0.88, 1.08, nzp.g);
   pasture = mix(pasture, vec3(0.42, 0.42, 0.2), smoothstep(0.6, 0.8, nzp.a) * 0.4);                 // drier
   pasture = mix(pasture, vec3(0.5, 0.36, 0.24), smoothstep(0.72, 0.86, nzp.b) * 0.5);               // bare, trodden clay
+  pasture *= 0.62 * clamp(grass.g / max(textureLod(tGrass, wp, 9.0).g * 0.8, 0.02), 0.3, 1.9);                // (the lawn's own blades: it was a bare flat colour underfoot, and pale)
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));
   // (the ground convicts were still levelling in 1905: bare clay, and the bank they cut it from)
   if (uYear < uBareTo + 0.99) {
