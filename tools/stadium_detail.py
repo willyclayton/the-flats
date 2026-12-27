@@ -333,7 +333,7 @@ for h,u in [(13.2,-66.15),(15.75,-67.75)]:
         box('glass',u,y,h+1.35,.038,4.77,1.52)
         for k in [-2.4,0,2.4]: box('silver',u+.06,y+k,h+1.35,.08,.061,1.62)
 
-kit('board-truss',2009,reach=165,focus=[0,19,78],turn=.154)
+kit('board-truss',2009,reach=165,focus=[0,19,78],turn=.154,east=40)      # (its run on the east deck is not on the photographs)
 for x in [-13,-6.5,0,6.5,13]:
     for k in range(4):
         a=14+k*4

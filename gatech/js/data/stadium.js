@@ -498,20 +498,21 @@ export const GRANT_FIELD = {
     { id: 'eastUnder03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm_d47f1756fe9b', 'cm_c5a04808d222'], line: [[227.6, 74], [227.6, -36]], centre: [177, 14],
       rows: 8, tread: 0.9, riser: 0.29, y0: 5.6, front: 0.06, topWalk: 0.4, seat: SEAT.aluminium, back: BACK.dark, bay: 8, frame: { own: true, rail: false } },
     { id: 'clubE03', kind: 'front', what: 'field', y: 2003, g: 2009, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'club' },
-    { id: 'clubE09', kind: 'front', what: 'field', y: 2009, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'clubBoards' },   // (the boards were installed in 2009)
+    { id: 'clubE09', kind: 'front', what: 'field', y: 2009, g: 2025, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'clubBoards' },   // (the boards were installed in 2009)
+    { id: 'clubE25', kind: 'front', what: 'field', y: 2025, how: 'measured', src: ['cm_35f70dfc0271', 'cm-fanning-aug-2025'], look: 'clubDark' },     // (unlit in August 2025)
     // the names along the east deck's front: each look from the first year it was seen to the first year of the next
     { id: 'names06', kind: 'front', what: 'names', y: 2006, g: 2010, how: 'read', src: ['photo-survey'], look: { tone: 0xddd8c8 } },
     { id: 'names10', kind: 'front', what: 'names', y: 2010, g: 2016, how: 'read', src: ['photo-survey'], look: { tone: 0xb89a55 } },
     { id: 'names16', kind: 'front', what: 'names', y: 2016, g: 2019, how: 'read', src: ['cm_d47f1756fe9b'], look: { tone: 0xd8cdc0 } },
     { id: 'names19', kind: 'front', what: 'names', y: 2019, g: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0xcfcfca, ink: '#23344f', names: ['GARDNER', 'DODD', 'MORRIS', 'GASTON', 'BECK', 'RHINO', 'SWILLING'] } },
-    { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', every: 14, names: ['GT COLLEGE HALL OF FAME', 'WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
+    { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', hall: true, names: ['WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
     // the north-east corner's walkway, the glazed room under its awning and the two blocks of seats over it (x 187 to 200): photographs
     // of 16 November 2019 and August 2025, the heights through the second's camera; the rows over the room are not counted
     { id: 'cornerNE03', kind: 'front', what: 'cornerNE', y: 2003, g: 2025, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], look: '' },
     { id: 'cornerNE25', kind: 'front', what: 'cornerNE', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'], look: 'screen' },
     { id: 'overNE03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], line: [[199.8, -65.6], [187, -65.6]], centre: [177, 14],
       rows: 11, tread: 0.82, riser: 0.4, y0: 10.1, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[193.8, -65.6]], topWalk: 0.6, frame: { own: true, rail: false } },
-    { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'placed', src: ['cm-fanning-aug-2025'] },
+    { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'] },
     // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
     // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
     // the south-west an opening at the field's level between the west and south stands

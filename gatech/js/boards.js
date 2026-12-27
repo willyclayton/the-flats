@@ -34,6 +34,8 @@ export function monogram(c, x, y, w, colour, edge) {
   c.restore();
 }
 
+export const monogramFace = (w, h, colour, edge) => face(w, h, 64, (c) => { c.translate(w / 2, h / 2); c.scale(1, h / w * 1.52); monogram(c, 0, 0, w * 0.94, colour, edge); });
+
 // the picture on the screen: the field from the press box, out of focus (what it showed on 31 October 2020)
 function picture(c, x, y, w, h) {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
@@ -88,13 +90,16 @@ export const ribbonFace = (len, h = 1) => face(len, h, 28, (c, w) => {
 // dark capitals on the parapet either side of the board, gold on the base wall (2012: 'Georgia Tech'; 2020: the institute's name)
 export const lettering = (s, w, h, colour) => face(w, h * 1.5, 40, (c) => say(c, s, w / 2, h * 0.75, h, colour, w * 0.97, '700'));
 // the pads along the wall under the end stands: navy vinyl in sections, pale roundels between (advertisers' marks left out)
-export const endPads = (len, h) => face(len, h, 22, (c, w) => {
+// `plain`: no marks, as in August 2025
+export const endPads = (len, h, plain = false) => face(len, h, 22, (c, w) => {
   c.fillStyle = '#12263f'; c.fillRect(0, 0, w, h);
   const n = Math.round(w / 2.44);
   for (let i = 0; i < n; i++) { const x = i * w / n; c.fillStyle = `rgba(0,0,0,${0.08 + 0.12 * ((i * 7) % 3) / 2})`; c.fillRect(x, 0, w / n, h); c.fillStyle = 'rgba(190,205,225,0.16)'; c.fillRect(x + 0.05, 0, 0.05, h); }
   c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(0, 0, w, 0.07); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, h - 0.12, w, 0.12);
+  if (plain) return;
   const m = Math.max(2, Math.round(w / 9));
   for (let i = 0; i < m; i++) { const x = (i + 0.5) * w / m; if (i % 2 === 0) { monogram(c, x, h / 2, h * 1.05, GOLD, '#ffffff'); continue; } c.fillStyle = PALE; c.beginPath(); c.ellipse(x, h / 2, h * 0.8, h * 0.42, 0, 0, 7); c.fill(); c.fillStyle = NAVY; c.font = `800 ${h * 0.4}px Arial`; say(c, 'TECH', x, h / 2, h * 0.3, NAVY); }
 });
 // a gate's board: two lines, white on dark brown in a white edge (Gates 8, 9 and 10, photographs of 2012 and 2013)
-export const plate = (a, b, w, h) => face(w, h, 160, (c) => { c.fillStyle = '#e8e4d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#8c4a2c'; c.fillRect(w * 0.05, w * 0.05, w * 0.9, h - w * 0.1); say(c, a, w / 2, h * 0.27, h * 0.2, '#f1ede2', w * 0.66); say(c, b, w / 2, h * 0.64, h * 0.36, '#f1ede2', b.length > 1 ? w * 0.5 : w * 0.26); });
+// (tone: the sections' boards of 2025 are navy)
+export const plate = (a, b, w, h, tone = '#8c4a2c') => face(w, h, 160, (c) => { c.fillStyle = '#e8e4d8'; c.fillRect(0, 0, w, h); c.fillStyle = tone; c.fillRect(w * 0.05, w * 0.05, w * 0.9, h - w * 0.1); say(c, a, w / 2, h * 0.27, h * 0.2, '#f1ede2', w * 0.66); say(c, b, w / 2, h * 0.64, h * 0.36, '#f1ede2', b.length > 1 ? w * 0.5 : w * 0.26); });

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const steel = 0x586067, trim = 0xd6d3c9, glass = 0x263947, shadow = 0x26282b;
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
 finish(material, false, 0.22, false);
-function assembly(name) {
+export function assembly(name) {
   const pos = [], colors = [], indices = [];
   const cube = new THREE.BoxGeometry(), v = new THREE.Vector3(), color = new THREE.Color();
   function box(x,y,z,w,h,d,tone,angle = 0,roll = 0) {
@@ -290,12 +290,12 @@ export function southGallery() {
   // 76.6 m long, three glazed bands (10.2 to 12.7, 15 to 16.8, 18 to 21 m) between pale spandrels; the parapet's top
   // 23.3 m above the field. The origin is the middle of the base wall, 2.55 m behind its face.
   const {box,mesh} = assembly('South end glazing');
-  // (the base wall near white and the spandrels a shade darker, a brick block past the west end stepping down outward: 2007)
-  const pale = 0xcbc6ba, brick = 0x94503a;
+  // (the base wall near white and the spandrels a shade darker, two joints to a band. The brick that steps down past the west end is the end wall, fronts.js)
+  const pale = 0xcbc6ba;
   box(0,5.1,0.8,83.8,10.2,3.5,0xe6e3da);
-  for (const [a,b,h] of [[37.95,39.6,23.1],[39.6,41,22.2],[41,42.5,20.9]]) { box((a+b)/2,h/2,-0.6,b-a,h,3.2,brick); box((a+b)/2,h+0.12,-0.6,b-a+0.1,0.24,3.4,trim); }
   for (let x=-39;x<=39;x+=3) box(x,7.7,2.56,0.6,0.6,0.06,0x2a2f33);
   box(-0.4,16.75,-0.4,76.6,13.1,3.5,pale);
+  for (const y of [13.45,14.2,17.2,17.6,21.75,22.5]) box(-0.4,y,1.352,76.6,0.03,0.01,0x8f8b80);
   for (const [a,b] of [[10.2,12.7],[15,16.8],[18,21]]) {
     box(-0.4,(a+b)/2,1.4,76.2,b-a,0.14,glass);
     for(let j=-20;j<=20;j++) box(-0.4+j*1.9,(a+b)/2,1.5,0.105,b-a,0.1,steel);

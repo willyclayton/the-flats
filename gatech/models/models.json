@@ -92,6 +92,7 @@
   {
     "file": "board-truss.glb",
     "mode": "add",
+    "east": 40,
     "to": 99999,
     "distance": 165,
     "focus": [

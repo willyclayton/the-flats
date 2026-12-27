@@ -26,11 +26,12 @@ function underCrowd(material) {
 
 // Blender linked duplicates share mesh and material. Collapse them per kit
 // without touching arbitrary replacement scenes (skins, animations etc.).
-function instanceKit(scene, seats = false) {
+// (east: what stands farther east than this is left out)
+function instanceKit(scene, seats = false, east = Infinity) {
   const sets = new Map();
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.matrixWorld.elements[12] > east) return;
     const k = o.geometry.uuid + o.material.uuid;
     if (!sets.has(k)) sets.set(k, []);
     sets.get(k).push(o);
@@ -97,7 +98,7 @@ export class Models {
       const path = this.base + m.file;
       const hash = globalThis.__dataV?.[path];
       let { scene } = await new GLTFLoader().loadAsync(hash ? path + "?v=" + hash : path);
-      if (m.mode === 'add') scene = instanceKit(scene, /^seats-/.test(m.file));
+      if (m.mode === 'add') scene = instanceKit(scene, /^seats-/.test(m.file), m.east);
       scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } if (o.isLight || o.isCamera) o.visible = false; });
       if (m.scale) scene.scale.setScalar(m.scale);
       if (m.turn) scene.rotation.y = -m.turn * Math.PI / 180;       // (degrees clockwise from above)

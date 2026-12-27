@@ -9,12 +9,12 @@ import { finish, weather } from './grantFinish.js';
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { LOD } from './cells.js';
-import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA } from './grantArchitecture.js';
+import { deckFrame, pressLevel, slungBox, floorBand, openGallery, pressHut, scoreboard, ribbon, southBoard, aisleSteps, lampFrame, southGallery, originalWest, southPA, assembly as louvreKit } from './grantArchitecture.js';
 import { northFront, northRain, frontName, southWall, pavementFence } from './northAvenue.js';
 import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard, radioBox, rimRooms, frameGym } from './early.js';
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
-import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, techwoodNames } from './fronts.js';
+import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, fieldBrick, techwoodNames } from './fronts.js';
 import { LOOK, LOOKS } from './crowd.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -1507,6 +1507,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // (x is the field's own here, east negative: the words of the left as one looks at it are on its positive side)
   southEnd(lettering('WELCOME TO BOBBY DODD STADIUM',20.7,1,'#3d3b36'),WARDLAW_X+24.8,22.2,77.4,2009);
   southEnd(lettering('AT HISTORIC GRANT FIELD',18.2,1,'#3d3b36'),WARDLAW_X-26,22.2,77.4,2009);
+  { const {box,mesh} = louvreKit('Base wall louvres'); for (const x of [3.6,8.2,12.6]) { box(x,7.9,0,3,1.8,0.04,0x5f5349); for (let y=7.1;y<8.8;y+=0.2) box(x,y,0.03,2.9,0.1,0.06,0x8a7a69); } southEnd(mesh(),WARDLAW_X,0,76.27,2012); }    // (three louvred panels in the base wall)
   southEnd(lettering('Georgia Tech',11,1.7,'#a8843c'),WARDLAW_X+6,8.9,76.25,2009,2020);
   southEnd(lettering('GEORGIA INSTITUTE OF TECHNOLOGY',32,1.35,'#8d7a4d'),WARDLAW_X+1.4,8.9,76.25,2020);
   for (const [x,len] of [[27,21.4],[-23.2,25]]) southEnd(ribbonFace(len,1.3),WARDLAW_X+x,13.85,77.05,2009);
@@ -1598,9 +1599,14 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       }
       if (side==='N' || side==='S') {
         // (the padded wall: photographs of 2012, 2013 and 2020)
-        const pads = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.4,0.16),padMat), f = endPads(s.len-0.4,1.4);
-        bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; pads.add(bar,f); pads.position.set(0,0.7+0.3,-0.14); base.add(pads);
-        add(pads,2012,99999,0.01);
+        // (plain on the photograph of August 2025, and on the north they stop at the way on to the field, x 202.8, with brick beyond it)
+        const pads = (h,y0,y1,plain) => { const g = new THREE.Group(), w = Math.abs(h[1]-h[0]), bar = new THREE.Mesh(new THREE.BoxGeometry(w,1.4,0.16),padMat), f = endPads(w,1.4,plain); bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; g.add(bar,f); g.position.set((h[0]+h[1])/2,1,-0.14); base.add(g); add(g,y0,y1,0.01); return g; };
+        const e = s.len/2-0.2;
+        pads([-e,e],2012,2025);
+        if (side==='N') {
+          const [a,b] = [202.8,206.8].map((x) => loc([x,-46,0])[0]), k = Math.sign(a-b), w = Math.abs(b+k*e);
+          pads([k*e,a],2025,99999,true); const end = named(new THREE.Mesh(new THREE.BoxGeometry(w,1.76,0.16).translate((b-k*e)/2,0.88,-0.14),fieldBrick),'Field wall by the way out'); base.add(end); add(end,2025,99999,0.01);
+        } else pads([-e,e],2025,99999,true);
         // (white before that, with advertisers' marks left out: photographs of 2007 and 2008)
         const white = named(new THREE.Mesh(new THREE.BoxGeometry(s.len-0.4,1.7,0.16),endWhite),'End wall'); white.position.set(0,0.95,-0.14); base.add(white);
         add(white,2007,2012,0.01);
