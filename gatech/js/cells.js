@@ -16,7 +16,8 @@ export const CELL = 200;
 // meshes: those with a range
 // far: the cells of a split mesh that are not drawn beyond a distance (`splitMesh`'s `far`)
 // outside: (sphere) => is it wholly outside the cut-out model (cutout.js)
-export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [], far: [], outside: null };
+// uTree: the same for the trees, but far overhead while `inside` (a seat, the field: the stands hide the near trees): all stand-ins
+export const LOD = { uEye: { value: new THREE.Vector3() }, uTree: { value: new THREE.Vector3() }, inside: false, meshes: [], far: [], outside: null };
 // the edge of what is drawn (x0, z0, x1, z1), for the shaders the clipping planes do not reach: the lights
 export const CUT = { uCut: { value: new THREE.Vector4(-1e6, -1e6, 1e6, 1e6) } };
 export const CUT_GL = 'uniform vec4 uCut; bool cutAway(vec2 p) { return p.x < uCut.x || p.y < uCut.y || p.x > uCut.z || p.y > uCut.w; }';
@@ -68,9 +69,10 @@ export function cell(parent, sphere, near, far, make, era = null, box = null) {
 // each frame: the camera's place to the shaders, and each cell's mesh on or off
 export function updateCells(camera, year) {
   const e = LOD.uEye.value.copy(camera.position);
+  LOD.uTree.value.copy(e); if (LOD.inside) LOD.uTree.value.y += 1e4;
   for (const c of LOD.meshes) {
     const d = e.distanceTo(c.sphere.center);
-    const on = (c.box ? c.box.distanceToPoint(e) : d - c.sphere.radius) < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
+    const on = !(c.near < 0 && LOD.inside) && (c.box ? c.box.distanceToPoint(e) : d - c.sphere.radius) < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
     if (on && !c.mesh) {
       const m = c.mesh = c.make();
       if (m.isInstancedMesh) m.boundingSphere = c.sphere;

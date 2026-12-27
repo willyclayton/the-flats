@@ -55,10 +55,9 @@ but much of it is about the campus and is no longer here.
 
 - Frame: x east, z south, metres from Tech Tower (180 m west of the field, itself not drawn). Midfield:
   179, 24.7 to 1946; 180.5, 24.7 to 2001; 177.1, 14.45 from 2002.
-- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full, buildings of 9 m and more to the east
-  and south as skyline (`r.sky`). `buildCatalog` filters by it.
-- The data files were cut to it once by `tools/trim_flats.mjs`. To widen the block, take the full
-  files from gatech-history again, change `scope.js`, delete `data/ghosts.json` and run it.
+- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full; ground, streets, trees and people to `AROUND` (the blocks round it); beyond, only the
+  buildings that rise over the stands (`data/skyline.js`, `r.sky`). The owner wants nothing drawn that cannot be seen from the stadium (27 December 2026): `docs/look.md`.
+- The data files were cut to it by `tools/trim_flats.mjs`, then `tools/trim_near.mjs`. To widen it, take the files of c3060b4f, change `scope.js` and run the second again.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
 - The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
   built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.
@@ -71,7 +70,7 @@ but much of it is about the campus and is no longer here.
 - After changing plays or how players move: `node tests/plays_test.mjs`. Games' weather and hours: `data/skies.js`.
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.
 - Frame rates on a real device: `gatech/?bench` (six views, a table to copy), `?bench=parts`, `?fps=1` (`shared/app/fps.js`).
-- Graphics memory on a phone is the limit (an iPhone lost the picture at about 440 MB, 25 December 2026; now about 310): the ground's maps cover 2,550 m,
+- Graphics memory on a phone is the limit (an iPhone lost the picture at about 440 MB, 25 December 2026; about 180 since 27 December): the ground's maps cover 1,024 m,
   far buildings carry no trim (`fineOf`), some textures are halved. A lost picture loads again by itself (`onLost`, `shell.js`).
 - The owner's iPhone slows itself to a third after 10-25 s of drawing the whole picture, at 15 frames a second too (27 ms a frame to 85-100, 25 December 2026; left alone with the kept picture it held 30). So on a phone a picture
   that stands still is kept and only what moves is drawn over it (`keepStill`, `movers` in `main.js`; `layers` in `post.js`): anything new that moves goes in `movers()`,

@@ -6,6 +6,7 @@
 // The clock changes the ground too: before about 1925 the streets are dirt,
 // parking lots are yards until the 1940s, and the Downtown Connector only
 // cuts through after the mid-1950s.
+import { AROUND } from './data/scope.js';
 import * as THREE from 'three';
 import { HeightField, gridLines, gridGeometry, skirtGeometry } from '../../shared/engine/heightfield.js';
 import { TEX } from '../../shared/engine/materials.js';
@@ -16,15 +17,17 @@ import { obb } from './buildings.js';
 // the painted area
 // the mapped area (OpenStreetMap's buildings and streets): the campus and the city round it,
 // Midtown, Downtown to Five Points and the Capitol, Atlantic Station, Home Park, English Avenue
-export const MAPPED = { x0: -2100, x1: 1800, z0: -2300, z1: 2800 };
+// (cut to the stadium's surroundings, 27 December 2026: data/scope.js)
+export const MAPPED = { x0: AROUND.x0, x1: AROUND.x1, z0: AROUND.z0, z1: AROUND.z1 };
 // the ground's own mesh (the elevation model reaches a little further); beyond it the far ring
-export const GRID = { x0: -2900, x1: 2600, z0: -2500, z1: 3000 };
+export const GRID = { x0: AROUND.x0 - 260, x1: AROUND.x1 + 260, z0: AROUND.z0 - 260, z1: AROUND.z1 + 260 };
+const MID = [180, 25];
 // the land-cover maps cover it (square)
 // (it was 5,100 m, the whole campus's, and three such maps took 64 MB of a phone's graphics memory; past its edge the shader
 // draws yards, lost in the haze. The same metres to the pixel as before)
-export const LAND = { x0: 180 - 1275, z0: 25 - 1275, size: 2550 };
+export const LAND = { x0: 180 - 512, z0: 25 - 512, size: 1024 };
 // the campus and the streets round it, where street life is drawn in full (outside it, thinner)
-export const CORE = { x0: -1450, x1: 1050, z0: -1450, z1: 650 };
+export const CORE = AROUND;
 export const inCore = (x, z) => x > CORE.x0 && x < CORE.x1 && z > CORE.z0 && z < CORE.z1;
 const ROADW = {
   motorway: 23, motorway_link: 8, trunk: 15, trunk_link: 7, primary: 14, primary_link: 7, secondary: 12.5, secondary_link: 6,
@@ -328,8 +331,8 @@ export class Terrain {
     const zs = gridLines(GRID.z0, GRID.z1, MAPPED.z0, MAPPED.z1, fine);
     const h = (x, z) => this.heightAt(x, z);
     const geometry = gridGeometry(xs, zs, h);
-    const skirt = this.far ? ringGeometry(xs, zs, (x, z) => this.landAt(x, z), [-150, 250])
-      : skirtGeometry(xs, zs, h, { center: [-150, 250], yFar: () => -160 });
+    const skirt = this.far ? ringGeometry(xs, zs, (x, z) => this.landAt(x, z), MID)
+      : skirtGeometry(xs, zs, h, { center: MID, yFar: () => -160 });
     // (the far land's samples are dropped once the trees past the rim stand: main.js)
     return { geometry, skirt };
   }
@@ -339,7 +342,7 @@ export class Terrain {
   // today's paving, are known not to have been there before the year y (data/history.js)
   paint(osm, quality = 'high', nearYear = () => 1945, from = {}) {
     // (three of these maps: 2048 px only on 'high' (desktops); phones lose the picture with the memory)
-    const N = quality === 'high' ? 2048 : 1024;
+    const N = 1024;
     const k = N / LAND.size, S = osm.scale;
     const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); return [c, g]; };
     const [c1, g1] = mk(), [c2, g2] = mk(), [c3, g3] = mk();

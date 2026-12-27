@@ -14,6 +14,7 @@
 // windows by storey and bay fitted to each wall, trim, plinth and parapet,
 // brick texture close up, glass that reflects the sky; flat roofs (gravel,
 // membrane, green or solar), and hipped, gabled or pyramid roofs.
+import { PLACE } from './data/skyline.js';
 import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 
@@ -448,7 +449,7 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   records.forEach((r, i) => {
     const hi = r.partOf ? idxOf.get(r.partOf) ?? i : i;
     // a building's parts share its colouring (seed) and its highlight when selected
-    const seed = ((Math.sin(hi * 12.9898 + records[hi].cx * 0.0137) * 43758.5453) % 1 + 1) % 1;
+    const seed = ((Math.sin((PLACE[records[hi].id] ?? hi) * 12.9898 + records[hi].cx * 0.0137) * 43758.5453) % 1 + 1) % 1;
     const look = [LOOKS.indexOf(r.look), seed, r.storey, hi];
     const o = i * 16;
     data.set([lifeX(r), lifeY(r), r.base, total[hi] || r.h], o);

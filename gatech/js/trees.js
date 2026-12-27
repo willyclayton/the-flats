@@ -266,24 +266,6 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   }
 
   }
-  // Past the mapped area, for 500 m: trees by rule, thinning outwards, so that the map does not end
-  // in a line from the air and a low view at the rim looks into trees. No survey of them is read
-  // (canopy.json ends at the rim): they stand for the canopy the ground is painted as out there,
-  // about as many to the hectare as the survey's crowns just inside (one to 500 m2), of usual
-  // sizes; no house or street is drawn among them, as none is known to the model.
-  {
-    const want = quality === 'low' ? 2500 : quality === 'medium' ? 5000 : 9000, B = 500;
-    const w = MAPPED.x1 - MAPPED.x0 + 2 * B, d = MAPPED.z1 - MAPPED.z0 + 2 * B;
-    for (let n = 0, tries = 0; n < want && tries < want * 12; tries++) {
-      const x = MAPPED.x0 - B + rnd() * w, z = MAPPED.z0 - B + rnd() * d;
-      const out = Math.hypot(Math.max(MAPPED.x0 - x, 0, x - MAPPED.x1), Math.max(MAPPED.z0 - z, 0, z - MAPPED.z1));
-      if (out <= 0 || out >= B || rnd() > Math.pow(1 - out / B, 1.2)) continue;
-      const sp = rnd() < 0.2 ? 'pine' : 'oak', h = sp === 'pine' ? 18 + rnd() * 10 : 11 + rnd() * 13;
-      const sv = h / TOP[sp];
-      pts.push([x, z, 1, sp, sv * (0.8 + rnd() * 0.5), sv, rnd() < 0.6 ? 1860 : 1885 + rnd() * 60]);
-      n++;
-    }
-  }
   // (past the ground's own mesh a tree stands on the far ring, whose triangles are coarse: its
   // foot a little in the ground)
   const footAt = (x, z) => (x < GRID.x0 || x > GRID.x1 || z < GRID.z0 || z > GRID.z1) && terrain.landAt ? terrain.landAt(x, z) - 1.2 : terrain.heightAt(x, z) - 0.15;
@@ -292,13 +274,13 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   const lowQ = quality === 'low', medQ = quality === 'medium';
   // the full tree fades into its stand-in between these distances from the camera (m)
   // (on a phone sooner: from outside, 400 m off, the full trees were half of all that was drawn, some ten pixels high each)
-  const F0 = lowQ ? 110 : medQ ? 150 : 430, F1 = F0 + (lowQ || medQ ? 40 : 90);
+  const F0 = lowQ ? 60 : medQ ? 80 : 320, F1 = F0 + (lowQ || medQ ? 25 : 80);
   const fadeV = `vFar = distance(FOOT, uEye);`;
   const leafMat = new THREE.MeshStandardMaterial({ map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
   const patch = (m, bark = false) => {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uBreeze = breeze;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uTree; sh.uniforms.uBreeze = breeze;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
         .replace('#include <color_vertex>', bark ? '#include <color_vertex>\n  vColor = vec3(1.0); vBark = aBuv;' : '#include <color_vertex>')
@@ -395,7 +377,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
         year[o++] = t.year;
       }
       const sphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 30);
-      cell(group, sphere, 0, F1 + 5, () => {
+      cell(group, sphere, -1, F1 + 5, () => {
         const g = new THREE.Group();
         for (let k = 0; k < runs.length; k += 3) {
           const sh = shapes[runs[k]], o0 = runs[k + 1], n = runs[k + 2];
@@ -484,7 +466,7 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide });
   for (const m of [mat, depth]) {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uEye;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uTree;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute vec3 aBase, aTint; attribute vec4 aDim; attribute float aYear, aTop; uniform float uYear; uniform vec3 uEye; varying float vFar; varying vec3 vTint;')
         .replace('#include <uv_vertex>', `#include <uv_vertex>\n  vMapUv = vec2((uv.x + aDim.w) / ${NV.toFixed(1)}, uv.y); vTint = aTint;`)
@@ -498,12 +480,13 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
       if (!m.isMeshDepthMaterial) {
         sh.uniforms.uFoliage = foliage;
         sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
-        if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT).replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
+        // (no gloss: a card's one normal, out from the crown, often faces away from the eye, and against a low sun the crowns shone like pale rock)
+        if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT + '\n  reflectedLight.directSpecular *= 0.06; reflectedLight.indirectSpecular *= 0.3;').replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       }
       // (a card is seen from both sides with the one normal, out from the crown)
       if (!m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); nonPerturbedNormal = normal;');
     };
-    m.customProgramCacheKey = () => `gt-tree-far-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
+    m.customProgramCacheKey = () => `gt-tree-far2-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
   }
   const out = [];
   for (const list of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {

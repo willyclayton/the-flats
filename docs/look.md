@@ -102,3 +102,14 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - The sky's light (`skyvis.js`, some forty frames) and the horizon's colour each ask for one new picture when they are done (`light` in `keepStill`), not one a frame meanwhile.
 - The horizon is read back without waiting (`lazy` in `sky.js`): the wait was up to half a second a year. While the years play the weather of each year's game is left out.
 - Full trees to 150-190 m, their stand-ins beyond (320-410 before); a cell's full trees are sent by the box of their feet. Triangles at 1967 from outside: 2.28 to 1.45 million with the shadows.
+
+## The map cut to the stadium's surroundings (27 December 2026)
+
+- The owner: "map could literally be the stadium and the surrounding blocks", nothing "you can't see from the stadium seats". `tools/seen_from_seats.js` tests what shows from
+  20 seats, the field and ten places on the streets in seven years; `tools/trim_near.mjs` cut the data by it: 3,482 building records to 685. Beyond `AROUND` (`data/scope.js`) only the
+  135 buildings that rise over the stands stay (`data/skyline.js`; it also keeps each building's tint as it was).
+- Ground, streets, trees, cars and walkers end at `AROUND`; the far ring (`far.png`) goes on to the horizon.
+- From a seat or the field the trees are all stand-ins (`LOD.inside`, `cells.js`), and the grass blades, and low down the walkers, are not drawn: the stands hide them.
+  The walkers' full figures were 800,000 triangles behind the stands, sent whole by 200 m cells: 60 m now.
+- A phone draws at 0.75 of its resolution while the picture moves, whole when it stands (`keepStill`).
+- A whole picture, thousands of triangles: outside 1,094 to 536, the field 2,104 to 630, a seat 2,068 to 729, the street 2,225 to 859. Graphics memory about 310 to 180 MB.

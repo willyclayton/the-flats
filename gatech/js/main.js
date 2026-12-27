@@ -523,7 +523,7 @@ class TheFlats extends SpotApp {
     this.draw(camera);
   }
   onFrame(dt) {
-    this.lod = LOD;
+    this.lod = LOD; LOD.inside = this.explore?.where === 'stands' || this.explore?.where === 'field';
     updateCells(this.camera, this.clock?.year ?? 2026);
     // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
     if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar);
@@ -534,7 +534,9 @@ class TheFlats extends SpotApp {
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.govern();
     this.cut.update();
-    this.grass?.update(this.camera, true);
+    // (from a seat neither the grass blades nor, low down, the people in the streets behind the stands can be seen)
+    { const w = this.explore?.where, sit = w === 'stands', low = w === 'field' || sit && this.camera.position.y < this.explore.gy + 16; if (this.grass) this.grass.mesh.visible = !sit; if (this.people && (this.govLevel || 0) < 3) this.people.visible = !low; }
+    if (this.grass?.mesh.visible) this.grass.update(this.camera, true);
     this.clouds?.update(!!this.STILL);
     this.clock.update(dt);
     this.syncLighting();
@@ -564,8 +566,8 @@ class TheFlats extends SpotApp {
     K.calm = calm ? (K.calm || 0) + 1 : 0;
     if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
     if (K.same < 6) {
-      if (this.post.scale === 1 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
-      this.post.scale = now < K.slow && K.calm < 3 ? 0.62 : 1;
+      if (this.post.scale > 0.7 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
+      this.post.scale = K.calm >= 3 ? 1 : now < K.slow ? 0.62 : 0.75;
       return null;
     }
     this.post.scale = 1; K.n = K.sum = 0;

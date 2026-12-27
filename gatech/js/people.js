@@ -503,7 +503,7 @@ function attrs(g, n, list) {
 const WALK = { W: 64, step: 2.5 };   // routes of up to 157 m, to and fro
 export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [], benches = [], stands = [] }) {
   const S = osm.scale, rnd = mulberry32(1888);
-  const scale = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
+  const scale = quality === 'low' ? 0.22 : quality === 'medium' ? 0.36 : 0.55;
   const FAR = quality === 'low' ? 320 : quality === 'medium' ? 420 : 600;
   // (a figure 1.8 m high is some 40 pixels from 45 m on a phone: beyond, its hands and round limbs do not show)
   const NEAR = quality === 'low' ? 45 : quality === 'medium' ? 60 : 90;
@@ -641,7 +641,8 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       }
       mid.push([(x0 + x1) / 2, (z0 + z1) / 2]); ext.push([[x0, y0, z0], [x1, y1 + 2, z1]]);
     }
-    const order = byCell([...Array(N).keys()], (k) => mid[k]);
+    // (small cells: the full figures of a whole 200 m were drawn for the few within reach, 800,000 triangles behind the stands)
+    const order = byCell([...Array(N).keys()], (k) => mid[k], 60);
     const big = [];
     for (const name in g.attributes) {
       const a = g.attributes[name], sz = a.itemSize, out = new Float32Array(N * sz);
