@@ -156,18 +156,27 @@ export function hairpin(w, len, y, gLand, gFoot, { side = 1, painted = false } =
   return kit.group('Hairpin ramp');
 }
 
-// a bank of grass from a wall's foot out to where the ground is reached; free(x, z): where it may lie
+// a bank of grass from a wall's foot out to where the ground is reached; free(x, z): where it may lie. Rays go out from the wall, and
+// fan round past an end of it as far as down the map (z); the way out is evened, so that no crease is left where one stops short of the next
 export function lawnOutside(pts, c, ground, foot, free) {
-  const d = lengths(pts), n = Math.ceil(d.at(-1) / 2.5), K = 6, pos = [], idx = [];
-  for (let i = 0; i <= n; i++) {
-    const [x, z] = pointAt(pts, d, d.at(-1) * i / n), [xa, za] = pointAt(pts, d, Math.max(0, d.at(-1) * i / n - 1)), [xb, zb] = pointAt(pts, d, Math.min(d.at(-1), d.at(-1) * i / n + 1));
+  const d = lengths(pts), D = d.at(-1), n = Math.ceil(D / 2), K = 8, FAN = 7, rays = [], pos = [], idx = [];
+  const out = (s) => {
+    const [xa, za] = pointAt(pts, d, Math.max(0, s - 1)), [xb, zb] = pointAt(pts, d, Math.min(D, s + 1)), [x, z] = pointAt(pts, d, s);
     let nx = zb - za, nz = xa - xb; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-    if (nx * (x - c[0]) + nz * (z - c[1]) < 0) { nx = -nx; nz = -nz; }
-    let R = 0; while (R < 17 && free(x + nx * (R + 0.5), z + nz * (R + 0.5))) R += 0.5;
-    const far = Math.max(ground(x + nx * R, z + nz * R), ground(x + nx * (R + 2), z + nz * (R + 2))) + 0.05;
-    for (let k = 0; k <= K; k++) { const o = R * k / K, t = k / K; pos.push(x + nx * o, Math.max(foot + (far - foot) * t * t * (3 - 2 * t), ground(x + nx * o, z + nz * o) + 0.04), z + nz * o); }
-  }
-  for (let i = 0; i < n; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    return nx * (x - c[0]) + nz * (z - c[1]) < 0 ? [x, z, -nx, -nz] : [x, z, nx, nz];
+  };
+  for (let i = 0; i <= n; i++) rays.push(out(D * i / n));
+  const low = rays[0][1] > rays.at(-1)[1] ? 0 : n, [x0, z0, ax, az] = rays[low], turn = Math.atan2(ax, az), fan = [];
+  for (let k = 1; k <= FAN; k++) { const a = turn * (1 - k / FAN); fan.push([x0, z0, Math.sin(a), Math.cos(a)]); }
+  if (low) rays.push(...fan); else rays.unshift(...fan.reverse());
+  const reach = rays.map(([x, z, nx, nz]) => { let R = 0; while (R < 32 && free(x + nx * (R + 0.25), z + nz * (R + 0.25))) R += 0.25; return R; });
+  const far = rays.map(([x, z, nx, nz], i) => ground(x + nx * reach[i], z + nz * reach[i]) + 0.05);
+  const even = (a, i) => { let s = 0, w = 0; for (let k = -3; k <= 3; k++) { const v = a[Math.min(a.length - 1, Math.max(0, i + k))], q = 4 - Math.abs(k); s += v * q; w += q; } return s / w; };
+  rays.forEach(([x, z, nx, nz], i) => {
+    const R = Math.min(reach[i], even(reach, i)), f = even(far, i);
+    for (let k = 0; k <= K; k++) { const o = R * k / K, t = k / K; pos.push(x + nx * o, k === K ? ground(x + nx * o, z + nz * o) - 0.1 : Math.max(foot + (f - foot) * t * t * (3 - 2 * t), ground(x + nx * o, z + nz * o) + 0.04), z + nz * o); }
+  });
+  for (let i = 0; i < rays.length - 1; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const N = g.attributes.normal; let up = 0; for (let i = 0; i < N.count; i++) up += N.getY(i);
   if (up < 0) { for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]]; g.setIndex(idx); g.computeVertexNormals(); }

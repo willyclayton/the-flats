@@ -19,6 +19,7 @@ import { LOOK, LOOKS } from './crowd.js';
 import { BENCHES, HASH } from '../../shared/render/rows.js';
 import { FANS } from '../../shared/render/people.js';
 import { edgeWall } from '../../shared/render/edge.js';
+import { turf as lawnOf } from '../../shared/render/turf.js';
 import { pile, PILE_GLSL, PILE_LEAN } from './fieldPaint.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -841,9 +842,9 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   finish(concrete); finish(steel, false, 0.25, false); finish(timber, false, 0.3, 'sawn');
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
-  const paved = new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const paved = new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); finish(paved, false, 0.34, false);
   const cinder = new THREE.MeshStandardMaterial({ color: 0x4a4541, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const turf = new THREE.MeshStandardMaterial({ color: 0x55662f, roughness: 1, side: THREE.DoubleSide }); finish(turf, false, 0.3, false);
+  const turf = lawnOf(new THREE.MeshStandardMaterial({ color: 0x59653a, roughness: 1, side: THREE.DoubleSide }), { worn: 0.6 });
   const slabs = finish(new THREE.MeshStandardMaterial({ color: 0xa7a296, roughness: 0.93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true);
   const surfaced = cinder.clone(); surfaced.color.set(0x40322a);
   const lanes = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -921,7 +922,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const lawn = p.arcade.lawn, foot = lawn && st.rim - p.arcade.under - lawn;
         const runs = p.arcade.gap ? [clipX(st.backLine, -Infinity, p.arcade.gap[0] - ox), clipX(st.backLine, p.arcade.gap[1] - ox, Infinity)] : [st.backLine];
         for (const run of runs) hold(streetArcade(run, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, p.arcade), { ...p, g: p.arcade.g ?? p.g });
-        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, (x, z) => x + ox < 249 && x + ox > 113 && z + oz < 135.8 && !(x + ox > 142 && x + ox < 224 && z + oz > 128.5)), turf); m.receiveShadow = true; hold(m, p, 0.3); }
+        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, (x, z) => x + ox < 250.2 && x + ox > 113 && z + oz < 128 && 2 * (x + ox) + z + oz < 608), turf); m.receiveShadow = true; hold(m, p, 0.3); }
       }
       if (p.back47) {
         // (its walk, louvres and columns: the wall drawn at the stand's back is the dark behind them)
@@ -1514,7 +1515,8 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         run.rotation.y = Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
         // (the measured aisles and mouths, along this length of the line: else the steps stood where the people sit)
         const on = (l) => l?.map((q) => [((q[0]-run.position.x)*(b[0]-a[0])+(q[1]-run.position.z)*(b[1]-a[1]))/len,q[2]]).filter(([x]) => Math.abs(x)<len/2);
-        run.add(deckFrame(spec,len,st.depth,st.top),aisleSteps({...s,len,aisleX:on(spec.aisles)?.map((q) => q[0]),mouthX:on(spec.voms?.at)?.map(([x,o]) => ({x,row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(o||{})}))}));
+        const steps = aisleSteps({...s,len,aisleX:on(spec.aisles)?.map((q) => q[0]),mouthX:on(spec.voms?.at)?.map(([x,o]) => ({x,row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(o||{})}))});
+        run.add(deckFrame(spec,len,st.depth,st.top)); if (steps.geometry.attributes.position.count) run.add(steps);   // (no aisle is measured on the short west wing)
         base.add(run);
       }
       ring = st.outline;
