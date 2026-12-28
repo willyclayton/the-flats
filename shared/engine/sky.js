@@ -86,12 +86,13 @@ const TWILIGHT = /* glsl */`
 // (`env`) without the sun's disc and the glare close round it (the sun is a light of its own), with
 // ground below the horizon, and a little less blue than it looks, as a camera set for daylight sees it
 // (the sky as seen, not as it lights: Preetham's is a pale cyan; a camera's is blue, deepest away from the sun and high up.
-// Matched to photographs of 13 October 2007 and November 2016: evidence/grant-field/fits/cm0584-2007, cmd47f-2016)
+// Matched to photographs of 13 October 2007 and November 2016: evidence/grant-field/fits/cm0584-2007, cmd47f-2016; and muted on
+// 27 December 2026 to that of August 2025, cmfan2-2025: 85, 125, 179 high up and 110, 152, 198 low down, of 255)
 const SKY_SEEN = `{
         float k = smoothstep( 0.02, 0.32, vSunDirection.y ), up = smoothstep( -0.06, 0.34, direction.y ), off = 0.5 - 0.5 * dot( direction, vSunDirection );
         float g = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ), deep = up * ( 0.45 + 0.55 * off );
-        vec3 c = max( mix( vec3( g ), retColor, 1.0 + 0.35 * k ), 0.0 );
-        c *= mix( vec3( 0.98, 0.93, 1.06 ), vec3( 0.38, 0.40, 0.72 ), deep );
+        vec3 c = max( mix( vec3( g ), retColor, 1.0 + 0.10 * k ), 0.0 );
+        c *= mix( vec3( 0.86, 0.83, 0.90 ), vec3( 0.35, 0.345, 0.55 ), deep );
         retColor = mix( retColor, c, k ); }`;
 // (an overcast sky, uGrey 1: no sun to be seen, brighter toward the horizon's gaps and mottled by the cloud's own thickness)
 const OVERCAST = `
@@ -176,7 +177,7 @@ export class SkySystem {
 
     this.interior = 0;           // 0 outdoors .. 1 deep inside (eye adaptation)
     this.exposureBase = 0.62;
-    this.envDay = 0.62;       // (0.46 until 11 December 2026: shade under a clear sky was near black)
+    this.envDay = 0.54;       // (0.46 until 11 December 2026: shade under a clear sky was near black; 0.62 until 27 December: shade was as light as an overcast day)
     this.date = new Date();
     this.hours = 15.5;
     this.updateOffset();
@@ -349,5 +350,7 @@ export class SkySystem {
     cam.updateProjectionMatrix();
     light.shadow.normalBias = texel * 1.2;
     light.shadow.bias = -0.00015;
+    // (the map's width against its depth: how wide a shadow's edge gets, light.js sunSoft; 0 leaves it hard)
+    if (this.sunWide) light.shadow.radius = this.soft === false ? 0 : (2 * r) / (cam.far - cam.near);
   }
 }

@@ -61,7 +61,7 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
     vec3 fogCol = fogColor;
     #ifdef FOG_EXP2
     // (the veil: a cool blue grey, so that the brick and the crowd stand warm before it, and a little of the hour's own light)
-    { float fl = dot( fogColor, vec3( 0.3333 ) ); fogCol = mix( fogCol, vec3( fl ) * vec3( 0.17, 0.23, 0.32 ), fTint ); }
+    { float fl = dot( fogColor, vec3( 0.3333 ) ); fogCol = mix( fogCol, vec3( fl ) * vec3( 0.108, 0.168, 0.275 ), fTint ); }
     #endif
     #if defined( STANDARD ) && NUM_DIR_LIGHTS > 0
       vec3 sunC = directionalLights[ 0 ].color;
@@ -75,6 +75,10 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
       }
     #endif
     gl_FragColor.rgb = mix( gl_FragColor.rgb, fogCol, fogFactor );
+    // (haze lies before the corners: they must not darken it, light.js)
+    #if defined( STANDARD ) && defined( OPAQUE )
+      gl_FragColor.a = mix( gl_FragColor.a, 1.0, fogFactor );
+    #endif
   #endif`;
   C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }',

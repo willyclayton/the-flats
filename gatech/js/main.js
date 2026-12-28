@@ -37,7 +37,7 @@ const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707
 
 const CONFIG = {
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
-  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 24, k: 0.012 } },
+  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 26, k: 0.0075 } },
   date: new Date(2026, 8, 26), hour: HOURS.day,        // (a Saturday in September: the light of a game)
   fogDensity: 0.00023,
   // the views ?bench measures (shared/app/fps.js), a game on in each: what a visitor sees. `at`: explore.js, go()
@@ -502,6 +502,8 @@ class TheFlats extends SpotApp {
     if (this.landmarks.crownMat) this.landmarks.crownMat.emissiveIntensity = 0.08 + 1.5 * BUILD.uNight.value;
     // the crowns lit at night
     for (const m of this.landmarks.litMats || []) m.emissiveIntensity = 0.9 * BUILD.uNight.value;
+    // (the grass sends green light up on whoever stands on it, and less of it than concrete does: light.js)
+    { const F = this.terrain.field, at = this.explore?.middle(this.clock.year) ?? (F && [F.cx, F.cz]); if (at) { Object.assign(SKYVIS.uFloor.value, { x: at[0], y: at[1], z: 27, w: 60 }); Object.assign(SKYVIS.uFloorC.value, { x: 0.36, y: 0.62, z: 0.30, w: this.terrain.heightAt(F.cx, F.cz) }); } }
     if (this.floods) {
       const y = this.clock.year;
       const strength = y >= 2020 ? 1 : y >= 1947 ? 0.82 : y >= 1929 && y < 1932 ? 0.38 : 0;
@@ -659,7 +661,7 @@ class TheFlats extends SpotApp {
     const bare = () => { this.sky.sun.castShadow = false; if (this.sky.sunWide) this.sky.sunWide.castShadow = false; this.skyvis = null; SKYVIS.uSkyK.value.z = 0; };
     G.level++; G.wait = quiet ? 0 : 2.5;
     const R = this.renderer;
-    if (G.level === 1 && this.post) this.post.ao = false;   // (the contact shading goes with the first pixels)
+    if (G.level === 1) { this.sky.soft = false; if (this.post) this.post.ao = false; }   // (the contact shading and the soft edges of the shadows go with the first pixels)
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
     else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); if (quiet || !R.compileAsync) bare(); else { const S = [this.sky.sun, this.sky.sunWide].filter((l) => l?.castShadow); for (const l of S) l.castShadow = false; const made = R.compileAsync(this.scene, this.camera); for (const l of S) l.castShadow = true; G.wait = 1e9; const on = () => { bare(); G.wait = 2.5; }; made.then(on, on); } }
     else if (G.level === 3) {
