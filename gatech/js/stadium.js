@@ -15,7 +15,10 @@ import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridB
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
 import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, fieldside, fieldBrick, techwoodNames } from './fronts.js';
-import { LOOK, LOOKS, FANS } from './crowd.js';
+import { LOOK, LOOKS } from './crowd.js';
+import { BENCHES, HASH } from '../../shared/render/rows.js';
+import { FANS } from '../../shared/render/people.js';
+import { edgeWall } from '../../shared/render/edge.js';
 import { pile, PILE_GLSL, PILE_LEAN } from './fieldPaint.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -33,92 +36,6 @@ export const SEAT = { aluminium: 0, concrete: 1, timber: 2, dark: 3 };
 export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbox: 5, bank: 6, gates: 7, stucco: 8, dark: 9 };
 // (dark: the unlit inside of a stand, behind louvres)
 
-// The benches, worked out in the seats' shader and not built: the stands are steps, and on every step stands a board on
-// legs, with the dark under it and its shadow on the step. A stand is one profile, the same in every row, so the line of
-// sight is followed in that profile alone: down through the line of the rows' noses to a tread or a riser, past the
-// boards of the rows before it. Four lines to a pixel, spread over what the pixel takes in; once that is a whole row they
-// give its true mean, so rows run into one tone far off by themselves and never beat with the pixels.
-// (uv: along the profile in rows and rises; all lengths in metres)
-export const BENCHES = /* glsl */`
-struct Row { vec3 c, n; float sun, shade, metal; };
-// where a line meets a board (normalised profile): the distance and the face, 1 top, 2 front, 3 back, 4 under
-float board(vec2 p, vec2 d, vec4 box, out float face) {
-  vec2 inv = 1.0 / d, a = (box.xy - p) * inv, b = (box.zw - p) * inv, lo = min(a, b), hi = max(a, b);
-  float t = max(lo.x, lo.y);
-  face = lo.x > lo.y ? (d.x > 0.0 ? 2.0 : 3.0) : (d.y < 0.0 ? 1.0 : 4.0);
-  return t < min(hi.x, hi.y) ? t : 1e5;
-}
-bool benchAt(float u, float every) { return (0.5 - abs(fract(u + 0.5) - 0.5)) * every > 0.63; }   // (an aisle is where u is a whole and a half)
-Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, float along, float aisleU, float every, vec2 TR, float seat, bool club, float fine) {
-  // (F: a point of the line; into the profile where it crosses the noses)
-  float s = (F.x - F.y) / max(d.x - d.y, 1e-3), q = F.x - s * d.x, k = floor(q), t0 = -s;
-  float tTread = d.y < 0.0 ? (q - k) / -d.y : 1e5, tRise = d.x > 0.0 ? (k + 1.0 - q) / d.x : 1e5, t = min(tTread, tRise), face = tTread < tRise ? 5.0 : 6.0;
-  vec2 mid = vec2(0.7, 0.125 / TR.x);
-  vec4 B = vec4(mid.x - mid.y, (seat > 1.5 && seat < 2.5 ? 0.40 : 0.395) / TR.y, mid.x + mid.y, 0.44 / TR.y);
-  vec4 K = vec4(mid.x + mid.y + 0.01 / TR.x, 0.46 / TR.y, mid.x + mid.y + 0.05 / TR.x, 0.84 / TR.y);   // (a chair's back)
-  float row = k, dir = d.x > 0.0 ? -1.0 : 1.0; vec2 p = vec2(q - k);
-  bool leg = false;
-  for (int i = 0; i < 3; i++) {
-    float j = float(i) * dir, f; vec2 pj = p - j;
-    if (k + j < -0.5) continue;
-    float h = board(pj, d, B, f);
-    if (h < t && h - t0 > -reach && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = f; row = k + j; leg = false; }
-    if (club) { h = board(pj, d, K, f); if (h < t && h - t0 > -reach) { float a = along + dAlong * (h + t0); if (abs(fract(a / 0.5) - 0.5) < 0.45 && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 7.0 + step(0.5, abs(f - 1.0)); row = k + j; leg = false; } } }
-    // its legs, every 1.5 m: flat bars under the middle of the board
-    if (fine > 0.0 && abs(d.x) > 1e-3) {
-      h = (mid.x - pj.x) / d.x; float y = pj.y + d.y * h;
-      if (h < t && h - t0 > -reach && y > 0.0 && y < B.y && abs(fract((along + dAlong * (h + t0)) / 1.5) - 0.5) < 0.02 && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 2.0; row = k + j; leg = true; }
-    }
-  }
-  vec2 at = p + d * t - (row - k);                     // (in the row's own cell: 0 to 1 along the tread, up from it)
-  float al = along + dAlong * (t + t0), aU = aisleU + dAlong * (t + t0) / every; bool has = benchAt(aU, every);
-  Row r; r.metal = 0.0; r.shade = 1.0; r.sun = 1.0;
-  float plankId = hCrowd(vec2(floor(al / 3.66 + row * 0.37), row)), wood = seat > 0.5 ? 1.0 : 0.0;
-  bool onBoard = face < 4.5 || face > 6.5;
-  r.n = face == 1.0 || face == 5.0 || face == 7.0 ? vec3(0.0, 1.0, 0.0) : face == 3.0 ? vec3(1.0, 0.0, 0.0) : face == 4.0 ? vec3(0.0, -1.0, 0.0) : vec3(-1.0, 0.0, 0.0);
-  if (onBoard) {
-    if (leg) { r.c = seat < 0.5 ? vec3(0.44, 0.45, 0.46) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
-    else {
-      if (club) r.c = vec3(0.5, 0.44, 0.335);
-      else if (seat < 0.5) { r.c = vec3(0.669, 0.666, 0.655); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
-      else if (seat < 1.5) r.c = vec3(0.47, 0.425, 0.355);
-      else if (seat < 2.5) r.c = vec3(0.54, 0.455, 0.35);
-      else r.c = vec3(0.285, 0.31, 0.285);
-      r.c *= 1.0 + (plankId - 0.5) * mix(0.07, 0.3, wood);
-      if (wood > 0.5) r.c *= 1.0 + (hCrowd(vec2(floor(at.x * TR.x / 0.012), floor(al / 0.7) + row)) - 0.5) * 0.16 * fine;
-      if (face == 1.0) r.c *= 1.0 - 0.45 * fine * step(abs(fract(al / 3.66 + row * 0.37) - 0.5), 0.0016) ;      // (where two boards meet)
-      r.shade = face == 1.0 || face > 6.5 ? 1.0 : face == 2.0 ? 0.86 : 0.45;
-    }
-  } else {
-    vec3 floorC = seat < 0.5 ? vec3(0.548, 0.545, 0.533) : seat < 1.5 ? vec3(0.55, 0.54, 0.505) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
-    if (face == 5.0) {
-      r.c = has ? floorC : vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.82 : 1.0);
-      // litter, spills and feet leave the middle of the step darker than its nose; the nose worn pale
-      float o = at.x * TR.x;
-      r.c *= 1.0 - 0.1 * smoothstep(0.03, 0.12, o) + 0.05 * (1.0 - smoothstep(0.0, 0.035, o));
-      r.shade = has ? 1.0 - 0.62 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.3 * smoothstep(TR.x - 0.3, TR.x, o);
-      if (seat > 1.5 && seat < 2.5) r.c *= 1.0 - 0.6 * fine * step(0.93, fract(o / 0.255));                    // (gaps between the foot boards)
-    } else {
-      r.c = has ? floorC * 0.93 : vec3(0.5, 0.49, 0.462) * (seat > 1.5 ? 0.8 : 1.0);
-      if (seat > 1.5 && seat < 2.5) r.c *= at.y > 0.62 ? 1.0 : 0.3;                                          // (open under a timber row)
-      r.shade = has ? 0.5 + 0.2 * smoothstep(0.75, 1.0, at.y) : 0.62 + 0.38 * at.y;
-    }
-  }
-  // the sun: past the row's own board, the two toward it, and the noses above
-  if (sun.y > 0.0) {
-    vec2 l = vec2(sun.x, sun.y); vec2 o = at + r.n.xy * 0.004 / TR; float f;
-    if (dot(r.n.xy, sun.xy * TR) <= 0.0) r.sun = 0.0;
-    else for (int i = 0; i < 2; i++) {
-      float j = float(i) * (l.x > 0.0 ? 1.0 : -1.0), h = board(o - j, l, B, f);
-      if (onBoard && i == 0) continue;
-      if (h > 0.0 && h < 1e4 && benchAt(aU + sunAlong * h / every, every)) r.sun = 0.0;
-      if (club) { h = board(o - j, l, K, f); if (h > 0.0 && h < 1e4) r.sun = 0.0; }
-    }
-    if (l.x > 0.0 && o.y + (1.0 - o.x) * l.y / l.x < 1.0) r.sun = 0.0;
-  }
-  return r;
-}`;
-
 export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85,
     side: THREE.DoubleSide, shadowSide: THREE.BackSide });   // (a face seen from behind is still there; its shadow as before)
@@ -129,7 +46,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; attribute vec2 aKnot; attribute vec4 aProf; varying vec4 vProf; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan; vKnot = aKnot; vProf = aProf;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz; { vec3 w = (modelMatrix * vec4(sin(aProf.x), 0.0, cos(aProf.x), 0.0)).xyz; vProf.x = atan(w.x, w.z); }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0, gFar = 0.0; uniform float uField;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nvarying vec4 vProf; uniform vec3 uSunAt; float gSun = 1.0, gShade = 1.0; vec3 gN = vec3(0.0); bool gTraced = false; vec4 gFan = vec4(0.0);' + BENCHES + FANS)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + weather + LOOK + '\nuniform float uBreeze, uCrowd, uGT, uFill; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan; varying vec2 vKnot;\nfloat gWorn = 0.5, gMetal = 0.0, gFar = 0.0; uniform float uField;\n' + HASH + '\nvarying vec4 vProf; uniform vec3 uSunAt; float gSun = 1.0, gShade = 1.0; vec3 gN = vec3(0.0); bool gTraced = false; vec4 gFan = vec4(0.0);' + BENCHES + FANS)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -766,50 +683,6 @@ export function sweepStand(pts, centre, groundAt, spec) {
   return { geo: g, nose, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
 }
 
-// A low wall along the edge where rows stop: over any line across a stand its top keeps h above the edges of the steps, however
-// the line slants, and its foot hangs `down` under them, or stands at `foot`. nose: sweepStand's; out: how far a point lies
-// behind the front row. Straight runs come out as one piece, so a wall is some tens of triangles.
-export function edgeWall(nose, line, out, { h = 0.9, t = 0.2, down = 0.4, foot = null } = {}) {
-  const yAt = (o) => {
-    if (o <= nose[0][0]) return nose[0][1];
-    let i = 0; while (i < nose.length - 2 && nose[i + 1][0] < o) i++;
-    const [a, p] = nose[i], [b, q] = nose[i + 1];
-    return b - a < 1e-6 ? q : p + (q - p) * Math.max(0, Math.min(1, (o - a) / (b - a)));
-  };
-  const at = [];                                                    // [x, z, y, where along]
-  let run = 0;
-  for (let i = 0; i < line.length - 1; i++) {
-    const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 0.12));
-    for (let k = i ? 1 : 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; at.push([x, z, yAt(out(x, z)), run + l * k / n, k === n || (!i && !k)]); }
-    run += l;
-  }
-  // (only the points the wall bends at: elsewhere within 6 cm of straight)
-  const keep = [0];
-  for (let i = 0; i < at.length - 1;) {
-    let j = i + 1;
-    while (j < at.length - 1 && !at[j][4]) {
-      const s = (at[j + 1][2] - at[i][2]) / (at[j + 1][3] - at[i][3]);
-      let ok = true; for (let k = i + 1; k <= j && ok; k++) ok = Math.abs(at[i][2] + s * (at[k][3] - at[i][3]) - at[k][2]) < 0.06;
-      if (!ok) break; j++;
-    }
-    keep.push(j); i = j;
-  }
-  const pos = [], P = keep.map((i) => at[i]), side = P.map((p, i) => {
-    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [-(b[1] - a[1]) / l * t / 2, (b[0] - a[0]) / l * t / 2];
-  });
-  const c = (i, s, up) => [P[i][0] + side[i][0] * s, up ? P[i][2] + h : foot ?? P[i][2] - down, P[i][1] + side[i][1] * s];
-  const quad = (p, q, r, s) => pos.push(...p, ...q, ...r, ...p, ...r, ...s);
-  for (let i = 0; i < P.length - 1; i++) {
-    const j = i + 1;
-    quad(c(i, 1, 0), c(j, 1, 0), c(j, 1, 1), c(i, 1, 1)); quad(c(j, -1, 0), c(i, -1, 0), c(i, -1, 1), c(j, -1, 1));
-    quad(c(i, 1, 1), c(j, 1, 1), c(j, -1, 1), c(i, -1, 1)); quad(c(i, -1, 0), c(j, -1, 0), c(j, 1, 0), c(i, 1, 0));
-  }
-  const e = P.length - 1;
-  quad(c(0, -1, 0), c(0, 1, 0), c(0, 1, 1), c(0, -1, 1)); quad(c(e, 1, 0), c(e, -1, 0), c(e, -1, 1), c(e, 1, 1));
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-  return g;
-}
 // how far a point lies behind a straight front row
 const behind = (pts) => { const [a, b] = [pts[0], pts.at(-1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return (x, z) => Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / l; };
 
