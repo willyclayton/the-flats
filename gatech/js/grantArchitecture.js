@@ -49,7 +49,7 @@ export function deckFrame(p,len,depth,top) {
   const F = p.frame || {}, steel = F.tone ?? 0xaab4bb;      // (the decks' steel is pale: the report's figs 18, 25, 38)
   const start = p.y0 - 0.4, rise = top - 2.6 - start;
   const angle = -Math.atan2(rise,depth), length = Math.hypot(depth,rise);
-  const bays = Math.max(1,Math.round(len/p.bay));
+  const bays = Math.max(1,Math.round(len/p.bay)), from = F.from || 0;      // (from: where along its depth the rakers begin)
   // frame: { cols: where the columns stand (fractions of the depth), rear: false, rail: false }
   const cols = F.cols || (p.voms?.offset ? [0.15,0.37,0.65,0.91] : [0.37,0.91]);
   const low = F.clear ?? 2.5;      // (nothing crosses below this: people and cars pass under)
@@ -59,7 +59,7 @@ export function deckFrame(p,len,depth,top) {
     // Web and flanges follow the sloping underside of the slab.
     const deep = start > 9 ? 1.6 : 1;   // (a high deck's rakers are deeper)
     for (const [drop,w,h] of [[0.53*deep,0.14*deep,0.95*deep],[0.1,0.46*deep,0.1],[deep,0.46*deep,0.1]])
-      box(x,start+rise/2-drop,depth/2,w,h,length,steel,angle);
+      box(x,start+rise*(1+from)/2-drop,depth*(1+from)/2,w,h,length*(1-from),steel,angle);
     for (const f of cols) {
       if (F.every && f<0.5 && i%F.every!==1) continue;      // (the front rows' columns stand a few bays apart)
       const y = start+rise*f-0.65;
@@ -93,10 +93,25 @@ export function deckFrame(p,len,depth,top) {
     }
   }
   if (F.rail===false) return mesh();
-  for (const y of [0.45,0.95]) box(0,start+2.2+y,0.04,len,0.06,0.06,trim);
+  // (a deck whose frame is drawn elsewhere has its rail on its own first row, whatever that row's height; its ends climb by the rows and their walks)
+  const lip = F.own ? p.y0+(p.front ?? 1.1)+p.riser-1.18 : start;
+  for (const y of [0.45,0.95]) box(0,lip+2.2+y-(F.own ? 1.0 : 0),0.04,len,0.06,0.06,trim);
   for (let i=0; i<=bays*5; i++)
-    box((len-0.1)*(i/(bays*5)-0.5),start+2.55,0.04,0.055,1.25,0.055,trim);
-  for (const sign of [-1,1]) {
+    box((len-0.1)*(i/(bays*5)-0.5),lip+(F.own ? 1.65 : 2.55),0.04,0.055,F.own ? 1.05 : 1.25,0.055,trim);
+  if (F.own) for (const [k,sign] of [[0,-1],[1,1]]) {
+    if (!F.ends?.[k]) continue;
+    const x = sign*(len/2-0.08), stops = [0,...(p.walks||[]).map((w) => w.after),p.rows];
+    let z = 0, y = p.y0+(p.front ?? 1.1)+p.riser;
+    for (let j=1;j<stops.length;j++) {
+      const n = stops[j]-stops[j-1], w = (p.walks||[]).find((q) => q.after===stops[j-1]);
+      if (w) { box(x,y-p.riser+0.97,z+w.w/2,0.07,0.07,w.w,trim); z += w.w; y += w.up||0; }
+      const run = n*p.tread, climb = n*p.riser;
+      for (const h of [0.42,0.97]) box(x,y-p.riser/2+climb/2+h,z+run/2,0.07,0.07,Math.hypot(run,climb),trim,-Math.atan2(climb,run));
+      for (let i=0;i<n;i+=2) box(x,y+i*p.riser+0.5,z+(i+0.3)*p.tread,0.06,1.05,0.06,trim);
+      z += run; y += climb;
+    }
+  }
+  for (const sign of F.own ? [] : [-1,1]) {
     const x = sign*(len/2-0.08);
     const run = p.rows*p.tread, climb = p.rows*p.riser;
     for (const h of [0.42,0.97])
@@ -219,20 +234,17 @@ export function scoreboard(style,w,h,leg = 1) {
   return mesh();
 }
 
-// South board and flanking panels, proportions from the 2012 Senior Day photograph.
+// The south board's case, wings and steel, from 2009: a T, the sides 4.9 m wide and short, through the camera of a photograph of 2009 to
+// 2012 (fits/cm-o3-2010.json); 16.75 to 31.6 m above the field, the steel 3 m deep behind it by the survey
 export function southBoard() {
-  const {box,mesh} = assembly('South video board');
-  box(0,-1.65,0,28,14.5,1.5,0x101e32);      // (17 to 31.5 m above the field: the same camera)
-  box(0,0,0.81,18.29,12.19,0.22,0x1c334a);      // (60 by 40 ft)
+  const {box,mesh} = assembly('South video board'), rim = 0x101e32;
+  box(0,2.98,0,28.8,8.9,1,rim); box(0,-4.45,0,19,5.96,1,rim);
   for (const sign of [-1,1]) {
-    // (the lit wings 14.5 m long, 23.8 to 27.2 m above the field, and small panels between them and the screen:
-    // the photograph of 31 October 2020 through its camera)
-    box(sign*21.8,-0.4,0,14.8,3.6,0.75,steel);
-    box(sign*21.8,-0.4,0.4,14.4,3.4,0.1,0x1c334a);
-    box(sign*11.7,1.65,0.4,4.5,7.3,0.1,[trim,0xb3a369][(sign+1)/2]);
-    box(sign*11,0,0.81,0.22,16,0.13,0xb3a369);
-    for(let j=0;j<4;j++) box(sign*(4+j*6),-6,-0.65,0.42,15,0.54,steel);
+    box(sign*21.8,0.8,0.1,14.8,4,0.7,steel);
+    for (const x of [15.5,19.5,23.5,27.5]) { box(sign*x,-1.6,-0.3,0.22,1.2,0.22,steel); box(sign*x,0.6,-1.6,0.16,3.4,0.16,steel); box(sign*x,-0.6,-0.9,0.12,0.12,1.5,steel); }
   }
+  for (const x of [-13,-8,-3,3,8,13]) { box(x,2,-2.9,0.3,10.8,0.3,steel); for (const y of [-3,1,5,7]) if (Math.abs(x)<9||y>0) box(x,y,-1.7,0.18,0.18,2.4,steel); }
+  for (const y of [-3,1,5,7]) box(0,y,-2.9,y<0?16:26.2,0.2,0.2,steel);
   return mesh();
 }
 
@@ -252,6 +264,14 @@ export function aisleSteps(s) {
   let y = (s.y0||0)+(s.front ?? 1.1);
   for(let j=0; j<s.rows; j++) {
     const h = s.steeper && j>=s.steeper.from ? s.steeper.riser : s.riser, angle = -Math.atan2(h,d);
+    const over = (s.walks||[]).find((w) => w.after===j && w.up);
+    if (over) {
+      // (up the wall behind the walk: a flight in front of it, unless a stair mouth opens there)
+      const back = j*d+(s.walks||[]).filter((w) => w.after<=j).reduce((q,w) => q+w.w,0), n = Math.round(over.up/0.26);
+      for (const u of s.aisleX||[]) if (!s.cutAt?.(u,back) && !s.mouthX?.some((m) => Math.abs(m.x-u)<m.w/2+0.6 && j>=m.row && j<m.row+m.rows))
+        for (let k=1;k<n;k++) box(u,y+over.up*k/n/2,back-(n-k)*0.28/2,1.22,over.up*k/n,(n-k)*0.28,0xaaa79d);
+      y += over.up;
+    }
     y += h;
     const z = j*d + (s.walks||[]).filter((w) => w.after<=j).reduce((q,w) => q+w.w,0);
     // (measured aisles: s.aisleX, their places along the stand from its middle)
@@ -266,7 +286,7 @@ export function aisleSteps(s) {
       if (s.cutAt?.(u,z+d/2)) continue;
       if (s.mouthX?.some((m) => Math.abs(m.x-u)<m.w/2+0.6 && j>=m.row && j<m.row+m.rows)) continue;   // (a stair mouth here)
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
-      if(j%4===0 && j+3<s.rows && !s.cutAt?.(u,z+2.5*d)) {
+      if(j%4===0 && j+3<s.rows && !(s.walks||[]).some((w) => w.after>j && w.after<j+3) && !s.cutAt?.(u,z+2.5*d)) {
         box(u,y+0.48,z+0.15,0.055,1,0.055,galvanised);
         box(u,y+h*2+0.48,z+2*d+0.15,0.055,1,0.055,galvanised);
         for (const up of [0.97,0.5]) box(u,y+h+up,z+d+0.15,0.05,0.05,(up>0.6 ? 2.18 : 2)*Math.hypot(d,h),galvanised,angle);
@@ -295,42 +315,21 @@ export function lampFrame(w,h,leg) {
   return mesh();
 }
 
-// Only the stadium-facing elevation below the video board. The campus
-// building renderer owns the volume behind this wall.
-export function southGallery() {
-  // The Wardlaw Center's north front through two cameras (September 1995 and 27 June 1990; 1 m up, 1.5 m in z): a
-  // blank base wall 83.8 m long and 10.2 m high with a row of small square windows at 7.7 m; over it, 1.2 m back and
-  // 76.6 m long, three glazed bands (10.2 to 12.7, 15 to 16.8, 18 to 21 m) between pale spandrels; the parapet's top
-  // 23.3 m above the field. The origin is the middle of the base wall, 2.55 m behind its face.
-  const {box,mesh} = assembly('South end glazing');
-  // (the base wall near white and the spandrels a shade darker, two joints to a band. The brick that steps down past the west end is the end wall, fronts.js)
-  const pale = 0xcbc6ba;
-  box(0,5.1,0.8,83.8,10.2,3.5,0xe6e3da);
-  for (let x=-39;x<=39;x+=3) box(x,7.7,2.56,0.6,0.6,0.06,0x2a2f33);
-  box(-0.4,16.75,-0.4,76.6,13.1,3.5,pale);
-  for (const y of [13.45,14.2,17.2,17.6,21.75,22.5]) box(-0.4,y,1.352,76.6,0.03,0.01,0x8f8b80);
-  for (const [a,b] of [[10.2,12.7],[15,16.8],[18,21]]) {
-    box(-0.4,(a+b)/2,1.4,76.2,b-a,0.14,glass);
-    for(let j=-20;j<=20;j++) box(-0.4+j*1.9,(a+b)/2,1.5,0.105,b-a,0.1,steel);
-  }
-  for(let i=-6;i<=6;i++) box(-0.4+i*6.1,11.45,1.75,0.39,2.5,0.4,trim);
-  box(-0.4,23.2,-0.4,77,0.2,3.9,trim);
-  return mesh();
-}
-
 // HSR 2020, remnants below the 1947 west stand. A separate solid, with
 // no seat attributes, so game day never populates the buried terraces.
 export function originalWest(rows, buried, white, benches) {
   const {box,mesh} = assembly(buried ? 'Surviving west terraces' : 'Original west stairs');
   const brick = white ? 0xd8d4c8 : 0x6d483c, stone = 0xbdb6a8, tread = 0.762, rise = 0.3556;
+  // (what is left under the stand of 1947 ends inside it: no aerial shows it past the stand's end)
+  const W = buried ? 105 : 110;
   for (let r=0;r<rows;r++) {
     const h = 1.2+(r+1)*rise, z = (r+0.5)*tread;
-    if (buried) box(0,h/2,z,110,h,tread,stone);
-    for (const sign of [-1,1]) box(sign*55.12,h/2,z,0.24,h,tread,brick);
+    if (buried) box(0,h/2,z,W,h,tread,stone);
+    for (const sign of [-1,1]) box(sign*(W/2+0.12),h/2,z,0.24,h,tread,brick);
     if (r+1<rows) for (const x of [-48.2,-37.5,-26.8,-16.1,-5.4,5.4,16.1,26.8,37.5,48.2])
       box(x,h+rise/4,z+tread/4,1.18,rise/2,tread/2,stone);
   }
-  box(0,0.59,-0.12,110,1.18,0.24,brick);
+  box(0,0.59,-0.12,W,1.18,0.24,brick);
   if (!buried && !benches) for (const x of [-36.9,7.5,40.9]) for(let i=0;i<8;i++) {
     const h = 1.55-i*rise/2;
     box(x,h/2,-0.17-i*0.31,1.48,h,0.31,brick);

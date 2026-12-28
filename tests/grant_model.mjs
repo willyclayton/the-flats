@@ -21,7 +21,7 @@ for (const year of [2003,2023,2024,2026]) {
   for(const p of bowl) assert(p.xyz.every(v=>v[2]>5),p.name+' skirt');
   // the north deck: its wing's far corner at the west, the end the county's photographs show at the east
   const xs = bowl.find(p=>p.name.startsWith('N2')).xyz.map(v=>v[0]);
-  assert(Math.abs(Math.min(...xs)+81.6)<0.6,'N2 west '+Math.min(...xs));
+  assert(Math.abs(Math.min(...xs)+82.7)<0.6,'N2 west '+Math.min(...xs));
   assert(Math.abs(Math.max(...xs)-(year<2024 ? 41 : 19))<0.6,'N2 east '+Math.max(...xs));
   // (two rows of suites and the press box at the deck's front)
   assert.equal(season(year).filter(p=>p.part==='Press gallery').length,3);
@@ -40,19 +40,23 @@ assert.equal(season(1929).filter(p=>p.part==='Eight floodlights').length,6);
 assert(!season(1986).some(p=>p.name==='east24'));
 assert(!season(1952).some(p=>p.name.startsWith('temporaryNorth')));
 
-for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,3,1],[2023,3,1],[2024,3,1],[2026,3,1]]) {
+// (the lower stands: east, its bend to the south-east, south, north, and the north-west)
+for (const [y,lower,upper] of [[2001,0,0],[2002,5,0],[2003,5,2],[2023,5,2],[2024,5,2],[2026,5,2]]) {
   const visible = outlines.filter(p=>p.from<=y && y<p.to);
   assert.equal(visible.filter(p=>p.kind==='stand').length,lower);
   assert.equal(visible.filter(p=>p.kind==='deck').length,upper);
   for(const p of visible) {
     assert(p.ring.length>=4);
     assert(p.ring.flat().every(Number.isFinite));
-    const side = p.id[1]==='0' ? p.id[0] : p.id.slice(0,2);
-    const seat = season(y).find(m=>!m.part && m.name===side+' '+p.from);
-    // (the bent stand ends in cuts through its rows, at the walkway and at the north-west wall, where no corner of a row
-    // need lie: exact along its front, and within a row and a quarter, 1.1 m, along the cuts)
-    const bend = STADIUM.stands.find(s=>(s.key||s.side)+s.y===p.id)?.turn, exact = bend ? bend.line.length-1 : p.ring.length;
-    p.ring.forEach(([x,z],i)=>assert(seat.xyz.some(v=>Math.hypot(v[0]-x,v[1]+z)<(i<exact ? 0.001 : 1.1)),p.id));
+    // (the north stand ends in cuts through its rows, at the corner's walkway and at the way out in the north-west, where no corner of a row
+    // need lie: exact along its front, and within a row and a half, 1.1 m, along the rest)
+    const s = STADIUM.stands.find(s=>(s.key||s.side)+s.y===p.id), exact = s.ring ? s.line.length : p.ring.length;
+    // (two stands of one side and year, the east one and its bend, carry the same name)
+    const seats = season(y).filter(m=>!m.part && m.name===s.side+' '+p.from), seat = {xyz:seats.flatMap(m=>m.xyz)};
+    assert(seats.length,p.id);
+    // (and a way out cut through the front wall takes its corners with it: there the nearest is half its width off)
+    const open = (x,z)=>(s.voms?.at||[]).some(([a,b,o])=>o?.tunnel && Math.hypot(a-177-x,b-14-z)<(s.voms.w/2)+0.7);
+    p.ring.forEach(([x,z],i)=>assert(seat.xyz.some(v=>Math.hypot(v[0]-x,v[1]+z)<(open(x,z) ? 2.2 : i<exact ? 0.001 : 1.1)),p.id));
   }
 }
 console.log('Modern Blueprint footprints match stand geometry');
@@ -66,12 +70,9 @@ for(const ez of [-1,1]) {
   frame.position.set(177,-18,14);
   frame.rotation.y = Math.atan2(-ez,0);
   buildBowl(STADIUM.stands,frame,()=>{},new THREE.MeshBasicMaterial(),{cx:177,cz:14,ex:0,ez},plan);
-  const first = id=>plan.find(p=>p.id===id).ring[0];
-  assert(Math.abs(first('E032002')[0]-210.3)<1e-6);
-  // (the bend at the north-east corner is given on the map, so only its own end is the same whichever way the field is wound)
-  assert(plan.find(p=>p.id==='N032002').ring.some(q=>q.every((v,i)=>Math.abs(v-[210.4,-36.1][i])<1e-6)));
-  assert(Math.abs(first('N22024')[1]+75.9)<1e-6);
-  assert(Math.abs(first('S032002')[1]-73.35)<1e-6);
+  // (every line is given on the map, so the front rows are the same whichever way the field is wound)
+  for (const [id,x,z] of [['E032002',211.2,-30.25],['ES032002',211.2,70],['N032002',211.2,-30.25],['N032002',207.4,-45.4],['N22024',196,-75.9],['N22003',218,-75.9],['S032002',203,73.8],['NW2003',143.7,-57.3],['NU2002',186.5,-64.4]])
+    assert(plan.find(p=>p.id===id).ring.some(q=>Math.hypot(q[0]-x,q[1]-z)<1e-6),id+' '+ez);
 }
 console.log('World translation and both field windings passed');
 

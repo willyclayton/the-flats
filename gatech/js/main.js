@@ -7,7 +7,7 @@ import { loadTextures, stamped } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, FIELD, YEAR1 } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
-import { Terrain, LAND, inCore } from './ground.js';
+import { Terrain, LAND, inCore, TODAY, SOUTH } from './ground.js';
 import { Grass } from './grass.js';
 import { buildFurniture } from './furniture.js';
 import { buildClouds } from './clouds.js';
@@ -17,6 +17,7 @@ import { Crowd } from './crowd.js';
 import { GameDay } from './gameday.js';
 import { nearField } from './data/scope.js';
 import { GRANT_FIELD } from './data/stadium.js';
+import { YARDS } from './data/yards.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { FloodGlow } from './floodglow.js';
@@ -69,10 +70,10 @@ class TheFlats extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, canopy, inventory, factbook, sanborn, pitched, streetMaps, cut, signals, structures, airread, ghosts, models] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, canopy, inventory, factbook, sanborn, pitched, streetMaps, cut, signals, structures, airread, ghosts, models, today] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/canopy.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/ghosts.json'), opt('models/models.json'),
+      opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/ghosts.json'), opt('models/models.json'), opt('data/today.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/', quality === 'high' ? [] : ['grass', 'soil', 'cobble']),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -105,6 +106,7 @@ class TheFlats extends SpotApp {
       terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: P.level.y }, 0, 0, P.level.blend ?? 10);
     }
     terrain.keepStreets(osm.roads, osm.scale);
+    terrain.setToday(today);
     const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread });
     this.records = records;
     this.index = this.makeIndex(records);
@@ -203,6 +205,7 @@ class TheFlats extends SpotApp {
       const g = terrain.cutPatch(which === 'before');
       if (g) { const one = new THREE.Mesh(g, terrain.material(which)); one.receiveShadow = true; one.name = 'terrain-cut-' + which; const m = splitMesh(one, 400, 4, freeCell); scene.add(m); (this.cutMeshes ||= {})[which] = m; }
     }
+    for (const which of ['today', 'south']) { const g = terrain.todayPatch(which === 'south'); if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.name = 'terrain-' + which; scene.add(m); (this.laterMeshes ||= {})[which] = m; } }
     // Fifth Street's park deck: its lawn on the bridge (guidebook 4.27.1)
     const deckTop = terrain.deckPatch();
     if (deckTop) { const m = new THREE.Mesh(deckTop, terrain.material('deck')); m.receiveShadow = true; m.name = 'terrain-deck'; scene.add(m); }
@@ -265,7 +268,7 @@ class TheFlats extends SpotApp {
       }
       return parts;
     }).concat(OLD_STREETS);
-    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround });
+    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
     scene.add(this.roads);
     delete this.roads.userData.names;
@@ -321,7 +324,7 @@ class TheFlats extends SpotApp {
     this.clouds = buildClouds(this.renderer, this.sky, this.quality === 'high' && !this.STILL ? 1024 : 512);
     scene.add(this.clouds.mesh);
     // how much of the sky each place sees (shared/engine/skyvis.js)
-    if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.heightAt(x, z, false) });
+    if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.heightAt(x, z, false, terrain.now) });
     scene.add(this.stars = buildStars());
     this.floodGlow = new FloodGlow(this);
 
@@ -407,10 +410,12 @@ class TheFlats extends SpotApp {
   }
 
   onYear(year) {
+    this.terrain.now = year;   // (the ground one stands on is that of the year shown)
     // the city's glow in the night sky, by the year (by rule: its brightness is not recorded)
     { const c = Math.round(THREE.MathUtils.smoothstep(year, 1895, 1995) * 20) / 20; if (this.sky && c !== this.sky.city) { this.sky.city = c; this.sky.apply(); } }
     // (the Connector's ground before and after: the shader shows one of the two; the other is
     // not sent to be drawn at all, 270 thousand triangles; a year's margin for the change itself)
+    if (this.laterMeshes) { this.laterMeshes.today.visible = year > TODAY - 1; this.laterMeshes.south.visible = year > SOUTH - 1 && year < TODAY; }
     if (this.cutMeshes) { const cy = this.terrain.cut?.year ?? -1e9; if (this.cutMeshes.now) this.cutMeshes.now.visible = year >= cy - 1; if (this.cutMeshes.before) this.cutMeshes.before.visible = year < cy + 1; }
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
@@ -503,7 +508,7 @@ class TheFlats extends SpotApp {
     // (late at night: from half past nine to half past midnight the lit rooms thin out; back from five)
     { const h = this.sky.hours ?? 15.5; BUILD.uLate.value = h >= 12 ? THREE.MathUtils.clamp((h - 21.5) / 3, 0, 1) : h < 5 ? 1 : THREE.MathUtils.clamp((6.5 - h) / 1.5, 0, 1); }
     // the pencil building's crown is lit yellow-orange at night
-    if (this.landmarks.crownMat) this.landmarks.crownMat.emissiveIntensity = 0.08 + 1.5 * BUILD.uNight.value;
+    if (this.landmarks.crownMat) this.landmarks.crownMat.emissiveIntensity = 1.5 * BUILD.uNight.value;
     // the crowns lit at night
     for (const m of this.landmarks.litMats || []) m.emissiveIntensity = 0.9 * BUILD.uNight.value;
     // (the grass sends green light up on whoever stands on it, and less of it than concrete does: light.js)
@@ -530,7 +535,7 @@ class TheFlats extends SpotApp {
   renderYear(year, camera) {
     this.syncYear(year);
     this.renderer.shadowMap.needsUpdate = true;
-    this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.heightAt(this.controls.target.x, this.controls.target.z, false), this.skyKey(), { now: true });
+    this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.heightAt(this.controls.target.x, this.controls.target.z, false, this.terrain.now), this.skyKey(), { now: true });
     this.sky.fitWide(this.controls.target, this.skyKey());
     this.draw(camera);
   }

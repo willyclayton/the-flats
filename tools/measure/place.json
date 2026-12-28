@@ -1,0 +1,5 @@
+{
+  "about": "The frame every tool here measures in: x east, z south, metres from lat0/lon0; heights are the survey's metres less h0. Another place: change these numbers only.",
+  "lat0": 33.77263, "lon0": -84.39477, "metres_per_degree_lat": 110857.0, "h0": 298.0,
+  "lidar": ["GA_Statewide_B3_2018", "GA_Statewide_B2_2018"], "timezone": -5
+}

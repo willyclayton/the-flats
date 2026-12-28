@@ -414,7 +414,7 @@ export const GRANT_FIELD = {
     // 24.9 m at x 251, from z -48.5 to 78.5. Thirty rows and eight sections (hsr)
     // (its benches are dark planks on the photographs of 1967, 1968 and 1970; when they became aluminium is not recorded: shown so from 1986, the year the lower stand's had)
     ...[[1962, 1986, SEAT.dark], [1986, 2003, SEAT.aluminium], [2003, undefined, SEAT.aluminium]].map(([y, g, seat]) => ({ id: { 1962: 'east62', 1986: 'east62 b', 2003: 'east62 c' }[y], kind: 'stand', deck: true, y, g, how: 'measured', src: ['lidar', 'hsr', 'bp74'], line: [[230.9, 78.5], [230.9, -48.5]],
-      rows: 30, tread: 0.67, riser: 0.44, y0: 10.15, front: 1.1, seat, back: BACK.steel, bay: 4.885, aisle: 15.875, frame: { cols: [y === 2003 ? 0.25 : 0.13, 0.33, 0.53, 0.73], clear: 11.6, ...(y === 1962 && { tone: 0x8f9290, every: 3 }) },
+      rows: 30, tread: 0.67, riser: 0.433, y0: 10.45, front: 1.1, ...(y === 2003 && { fascia: 0.4 }), seat, back: BACK.steel, bay: 4.885, aisle: 15.875, frame: { cols: [y === 2003 ? 0.25 : 0.13, 0.33, 0.53, 0.73], clear: 11.6, ...(y === 2003 && { from: 0.06 }), ...(y === 1962 && { tone: 0x8f9290, every: 3 }) },
       // (four rows of columns, the rear one on the arcade's line with one to every arch: 26 bays; the other three rows' places are not recorded;
       // since the club of 2003 none stands before its glass: photographs of 2016 and 2018)
       // (eight mouths, an aisle through each, not evenly spaced: 14.6, 14.6, 19.6, 13.8, 19.6, 14.6, 14.6 m apart on
@@ -440,8 +440,8 @@ export const GRANT_FIELD = {
     // is the survey's (33.2 m above the field). Rows and lamps after 1968 are not resolved on any picture.
     // (about 1963 they stood a little otherwise: two photographs through their cameras, to 2 m. By 1974 where the survey has them; the change is not dated)
     { id: 'racks63', kind: 'lights', style: 'trestle', y: 1963, g: 1974, how: 'measured', src: ['bp1964', 'gsu-ajc-14059'], lamps: [10, 2], at: [[250.4, -22, 5.8, 24.4], [250.4, 19.7, 5.8, 24.4], [250.4, 60, 5.8, 24.4]] },
-    // (white on the photographs of 2013 and 2016; when they were painted is not recorded)
-    ...[[1974, 2013], [2013, undefined, 'white']].map(([y, g, paint]) => ({ id: y === 1974 ? 'racks62' : 'racks62 b', kind: 'lights', style: 'trestle', y, g, paint, how: 'measured', src: ['bp74', 'lidar', 'fulton', 'cm_d47f1756fe9b'], lamps: [10, 2],
+    // (white on the photographs of 2007, 2013 and 2016; when they were painted is not recorded)
+    ...[[1974, 2007], [2007, undefined, 'white']].map(([y, g, paint]) => ({ id: y === 1974 ? 'racks62' : 'racks62 b', kind: 'lights', style: 'trestle', y, g, paint, how: 'measured', src: ['bp74', 'lidar', 'fulton', 'cm_d47f1756fe9b'], lamps: [paint ? 12 : 10, 2],
       at: [[250.4, -20.0, 5.8, 24.4], [250.4, 23.0, 5.8, 24.4], [250.4, 57.0, 5.8, 24.4]] })),
     // the west upper deck of 1967 (twelve bays, seven vomitories: hsr), over Fowler Street: it still
     // stands, so its size is the survey's of 2018: the front edge at x 107.3, the first row 23.9 m above
@@ -524,14 +524,23 @@ export const GRANT_FIELD = {
     { id: 'canopy03', kind: 'techwood', y: 2003, g: 2008, how: 'measured', src: ['hsr', 'fulton'], look: { only: 'canopy' } },
     // the west concourse of 1992, the Richards Festival: its posts' form from one photograph, their places not recorded
     { id: 'festival92', kind: 'festival', y: 1992, how: 'placed', src: ['guide2003'], at: [-39.4, -28.1, -16.8, -5.5, 5.8, 17.1, 28.4, 39.7, 51, 62.3].map((z) => [96.2, z]) },
-    // Callaway Plaza: dedicated 26 April 1996, last seen on the aerial of 2000, not on that of 2007; and the paving since
-    { id: 'callaway96', kind: 'callaway', first: true, y: 1996, g: 2001, how: 'measured', src: ['gta-vaua316-1169', 'fulton'] },
-    { id: 'callaway03', kind: 'callaway', y: 2003, how: 'measured', src: ['fulton', 'hsr'] },
+    // Callaway Plaza: dedicated 26 April 1996, last seen on the aerial of 2000, not on that of 2007; the paving since is data/yards.js'
+    { id: 'callaway96', kind: 'callaway', y: 1996, g: 2001, how: 'measured', src: ['gta-vaua316-1169', 'fulton'] },
     // Gate 4 West's board across the north end of the drive (the report's photograph of early 2020)
     { id: 'gate4w', kind: 'signs', y: 2020, how: 'counted', src: ['hsr'], at: [['GATE 4 WEST', 96.2, -51.4, 13, 5.2, 0.5, 180]] },
     // Outsides since 1988 (fronts.js; what each is read from, and what is placed: evidence/grant-field/concourse.md)
     { id: 'wardlaw88', kind: 'front', what: 'wardlaw', y: 1988, how: 'measured', src: ['lidar', 'fulton', 'fl9211348449', 'cm-anclien'] },
-    { id: 'anclien13', kind: 'front', what: 'anclien', y: 2013, how: 'measured', src: ['fulton', 'cm-anclien'] },
+    // the walls, stairs and ramps round the paving of the south side (data/yards.js, js/yards.js): the aerials, the photograph of 27 June 1990, the survey
+    { id: 'yards88', kind: 'front', what: 'yards', y: 1988, how: 'measured', src: ['lidar', 'fulton', 'gsu-ajc-5253'] },
+    { id: 'bankS90', kind: 'front', what: 'southBank', y: 1990, g: 1995, how: 'measured', src: ['gsu-ajc-5253', 'gta-vaua316-940'] },
+    { id: 'bushesS90', kind: 'front', what: 'southBank', y: 1990, g: 2002, how: 'measured', src: ['gsu-ajc-5253', 'fulton'], look: true },
+    { id: 'yardNW03', kind: 'front', what: 'yardNW', y: 2003, how: 'measured', src: ['lidar', 'fulton'] },
+    { id: 'plantNW10', kind: 'front', what: 'yardNW', y: 2010, look: true, how: 'measured', src: ['lidar', 'fulton'] },
+    { id: 'fanStair12', kind: 'front', what: 'fanStair', y: 2012, how: 'measured', src: ['lidar', 'fulton'] },
+    { id: 'hedges16', kind: 'front', what: 'fanStair', y: 2016, how: 'measured', src: ['fulton'], look: true },
+    { id: 'gateTen88', kind: 'front', what: 'gateOld', y: 1988, g: 2010, how: 'measured', src: ['fulton', 'gsu-ajc-5253'], look: true },
+    { id: 'gateTen10', kind: 'front', what: 'anclien', y: 2010, g: 2013, how: 'measured', src: ['fulton', 'cm-anclien'] },
+    { id: 'anclien13', kind: 'front', what: 'anclien', y: 2013, how: 'measured', src: ['fulton', 'cm-anclien'], look: true },
     { id: 'northFrame03', kind: 'front', what: 'northDeck', y: 2003, g: 2024, how: 'counted', src: ['cm-north-2012'], look: { east: 218 } },
     { id: 'northFrame24', kind: 'front', what: 'northDeck', y: 2024, how: 'counted', src: ['cm-north-2012', 'cm_ca1d69153914'], look: { east: 196 } },
     { id: 'gate8', kind: 'front', what: 'portal', y: 2012, g: 2024, how: 'placed', src: ['cm-north-2012'], look: { at: [247.6, -48], turn: 90, w: 7, h: 4.6, tone: 'navy', gate: '8', sign: 'STAMPS FAMILY GATE', bays: 3 } },
@@ -540,62 +549,57 @@ export const GRANT_FIELD = {
     { id: 'obelisk19', kind: 'front', what: 'obelisk', y: 2019, how: 'placed', src: ['cm-obelisk-2019'], look: [178, -101.5] },
     { id: 'wallE02', kind: 'front', what: 'field', y: 2002, how: 'measured', src: ['fulton', 'cm_c5a04808d222'], look: 'east' },
     { id: 'wallW03', kind: 'front', what: 'field', y: 2003, how: 'measured', src: ['fulton', 'cm_c5a04808d222'], look: 'west' },
-    // the lower stand runs on under the deck to x 235, 8.3 m up (the cameras of 2016 and 2020, 1.5 m); its rows there are not
-    // counted: the lower stand's tread and rise
-    { id: 'eastUnder03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm_d47f1756fe9b', 'cm_c5a04808d222'], line: [[227.6, 74], [227.6, -36]], centre: [177, 14],
-      rows: 8, tread: 0.9, riser: 0.29, y0: 5.6, front: 0.06, topWalk: 0.4, seat: SEAT.aluminium, back: BACK.dark, bay: 8, frame: { own: true, rail: false },
-      cuts: [[-31, -40], [62, 80]].map(([a, b]) => ({ plain: true, ring: around(233.6, (a + b) / 2, 6.4, Math.abs(b - a)) })) },   // (no seats inside the club's balconies)
+    // the club under the deck, its white wall right behind the last row (x 231.3)
     { id: 'clubE03', kind: 'front', what: 'field', y: 2003, g: 2009, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'club' },
     { id: 'clubE09', kind: 'front', what: 'field', y: 2009, g: 2025, how: 'measured', src: ['cm_35f70dfc0271', 'cm_d47f1756fe9b'], look: 'clubBoards' },   // (the boards were installed in 2009)
     { id: 'clubE25', kind: 'front', what: 'field', y: 2025, how: 'measured', src: ['cm_35f70dfc0271', 'cm-fanning-aug-2025'], look: 'clubDark' },     // (unlit in August 2025)
     // the names along the east deck's front: each look from the first year it was seen to the first year of the next
     { id: 'names06', kind: 'front', what: 'names', y: 2006, g: 2010, how: 'read', src: ['photo-survey'], look: { tone: 0xddd8c8 } },
-    { id: 'names10', kind: 'front', what: 'names', y: 2010, g: 2016, how: 'read', src: ['photo-survey'], look: { tone: 0xb89a55 } },
+    { id: 'names07', kind: 'front', what: 'names', y: 2010, g: 2016, how: 'read', src: ['cm-o1-2010', 'photo-survey'], look: { gold: true } },
+    { id: 'signs07', kind: 'front', what: 'signs', y: 2008, how: 'read', src: ['cm-o1-2010', 'photo-survey'] },
     { id: 'names16', kind: 'front', what: 'names', y: 2016, g: 2019, how: 'read', src: ['cm_d47f1756fe9b'], look: { tone: 0xd8cdc0 } },
     { id: 'names19', kind: 'front', what: 'names', y: 2019, g: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0xcfcfca, ink: '#23344f', names: ['GARDNER', 'DODD', 'MORRIS', 'GASTON', 'BECK', 'RHINO', 'SWILLING'] } },
     { id: 'names25', kind: 'front', what: 'names', y: 2025, how: 'read', src: ['photo-survey'], look: { tone: 0x14243f, ink: '#eceae2', from: 'north', hall: true, names: ['WILLIAM ALEXANDER', 'JOHN HEISMAN', 'BUCK FLOWERS'] } },
     // the north-east corner's walkway, the glazed room under its awning and the two blocks of seats over it (x 187 to 200): photographs
     // of 16 November 2019 and August 2025, the heights through the second's camera; the rows over the room are not counted
-    { id: 'cornerNE03', kind: 'front', what: 'cornerNE', y: 2003, g: 2025, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], look: '' },
+    { id: 'cornerNE03', kind: 'front', what: 'cornerNE', y: 2003, g: 2008, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: '' },
+    { id: 'cornerNE08', kind: 'front', what: 'cornerNE', y: 2008, g: 2020, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'white' },
+    { id: 'cornerNE20', kind: 'front', what: 'cornerNE', y: 2020, g: 2022, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'navy' },
+    { id: 'cornerNE22', kind: 'front', what: 'cornerNE', y: 2022, g: 2025, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'sheet' },
     { id: 'cornerNE25', kind: 'front', what: 'cornerNE', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'], look: 'screen' },
-    { id: 'overNE03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], line: [[199.8, -65.6], [187, -65.6]], centre: [177, 14],
-      rows: 11, tread: 0.82, riser: 0.4, y0: 10.1, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[193.8, -65.6]], topWalk: 0.6, frame: { own: true, rail: false } },
+    { id: 'overNE03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], line: [[199.8, -67.6], [187, -67.6]], centre: [177, 14],
+      rows: 12, tread: 0.69, riser: 0.264, y0: 8.85, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[193.8, -67.6]], topWalk: 0.6, frame: { own: true, rail: false } },
+    // The building on the corner before it, by blocks (edge.js); the Rice Center of 1996 on its west, of which the north deck of 2003 left the north end
+    { id: 'edge82', kind: 'front', what: 'edge', y: 1982, g: 2024, how: 'measured', src: ['lidar', 'fulton', 'gsu-ajc-5253', 'factbook'] },
+    { id: 'edgeRamp90', kind: 'front', what: 'edge', y: 1990, g: 1996, how: 'placed', src: ['gsu-ajc-5253'], look: 'ramp' },
+    { id: 'edgeBridge90', kind: 'front', what: 'edge', y: 1990, g: 2024, how: 'measured', src: ['lidar', 'gsu-ajc-5253'], look: 'bridge' },
+    { id: 'rice96', kind: 'front', what: 'edge', y: 1996, g: 2003, how: 'measured', src: ['fulton', 'factbook'], look: 'rice' },
+    { id: 'rice03', kind: 'front', what: 'edge', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], look: 'low' },
     { id: 'fanning25', kind: 'front', what: 'fanning', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'] },
-    // the ground between the stands, off the survey of 2018 (paved on the county's photographs): at the
-    // north-west a slope from the field's corner up to the walk behind the west stand, 0.29 m a metre; at
-    // the south-west an opening at the field's level between the west and south stands
-    { id: 'groundNW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
-      ring: [[140.6, -50, 0.2], [111, -50, 9.1], [108, -53, 9.9], [108, -66, 9.9], [114.6, -71.6, 8]] },
-    // The north-west corner is seats, not paving: rows at 45 degrees between the west stand's north end and the north
-    // stand, over a way onto the field about 8 m wide and 3.5 m high. Its outline on the county's photograph of 2018
-    // (free edge 120, -64.5 to 133, -51.5; to 1 m), the heights off the survey (4.7 m at the front, 10 to 12 m at the
-    // back), the opening through the camera of a photograph of 2008 (fits/cm4ccc-2008.json). The rows are not counted:
-    // the bowl's tread. Seen in 2005, 2008 and 2018.
-    { id: 'cornerNW03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['lidar', 'fulton', 'cm_4ccc1a34ad43'], line: [[133, -51.5], [138.5, -56]], centre: [177, 14],
-      rows: 20, tread: 0.9, riser: 0.33, y0: 4.5, front: 0.2, seat: SEAT.aluminium, back: BACK.wall, bay: 7 },
+    // Above the walk in the south-east corner a wedge of rows across the bend (the survey and the photograph of 2018; seen from 2005, not yet in early 2003)
+    { id: 'wedgeSE05', kind: 'stand', deck: true, y: 2005, how: 'measured', src: ['lidar', 'fulton'], line: [[228.9, 77.7], [227, 82.3], [221.7, 87.6]], centre: [177, 14],
+      rows: 12, tread: 0.69, riser: 0.21, y0: 6.45, front: 0.75, fascia: 0.7, seat: SEAT.aluminium, back: BACK.wall, endBack: BACK.wall, bay: 7, frame: { own: true, rail: false } },
     // The north deck's seats come down in front of its front line at the east end: x 200 to 219.5, a front edge at
     // z -62, 10.4 to 11.5 m above the field, rising to the deck's front (the camera of a photograph of 2018,
     // fits/cm35f7-2018.json; the survey; the county's photograph). Rows not counted: the deck's tread. Gone with the
     // deck's east end in 2024.
-    { id: 'lowNE03', kind: 'stand', deck: true, y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton', 'cm_35f70dfc0271'], line: [[219.5, -62], [200, -62]], centre: [177, 14],
-      rows: 16, tread: 0.82, riser: 0.44, y0: 10.9, front: 0.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6.5 },
+    { id: 'lowNE03', kind: 'stand', deck: true, y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton', 'cm_35f70dfc0271'], line: [[219.5, -62.2], [200, -62.2]], centre: [177, 14],
+      rows: 17, tread: 0.835, riser: 0.41, y0: 10.9, front: 0.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6.5 },
     // Under the deck's front it is closed: a dark glazed band 12.1 to 15.5 m above the field along x 140 to 200 and a
     // fascia to 17.2 m (the same camera; 13.9 to 18.2 through that of 2008, so good to 1.5 m)
     { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[136, -76.6], [200, -76.6]], w: 1.2, y0: 14.2, h: 17.3, look: BACK.pressbox, bay: 4 },
     { id: 'sillN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], line: [[136, -76.5], [200, -76.5]], w: 1.4, y0: 11.8, h: 14.2, look: BACK.wall, bay: 8 },
-    { id: 'groundSW03', kind: 'ground', y: 2003, how: 'measured', src: ['lidar', 'fulton'],
-      ring: [[140.8, 77.5], [125, 77.5], [125, 93], [140.8, 93]] },
-    // the paved way onto the field between the west stand and the south stand's slanted end (photograph of 2018)
     // the paved walk at the foot of the west stand: on the county's photographs of 2005 to 2020, gone by that of 2022,
     // when the carpet runs to the wall (2003 is too soft to say)
     { id: 'walkW05', kind: 'ground', y: 2005, g: 2020, how: 'measured', src: ['fulton', 'cm_058476e73c9f'], ring: [[140.7, -50], [144.8, -50], [144.8, 73], [140.7, 73]] },
-    { id: 'walkSW03', kind: 'ground', y: 2003, how: 'measured', src: ['fulton'], ring: [[140.6, 68], [145.4, 73.4], [141.2, 84], [138, 98], [130, 98], [133, 84], [140.6, 84]] },
-    // (it runs on south at the field's level, x 130 to 138, to z 98 at least: the survey)
     // the paved apron round the field after the track was taken up: there on the aerial photograph of 27 June 1990, cars
     // parked on it in 1995 and on the county's photograph of 2000; what lay there from 1986 to 1990 is not recorded
-    { id: 'apronW00', kind: 'ground', y: 1990, g: 2002, how: 'measured', src: ['gsu-ajc-5253', 'fulton'], ring: [[140.6, -39], [148.7, -39], [148.7, 84.7], [140.6, 84.7]] },
-    { id: 'apronE00', kind: 'ground', y: 1990, g: 2002, how: 'measured', src: ['fulton'], ring: [[212.3, -39], [220.3, -39], [220.3, 84.7], [212.3, 84.7]] },
-    { id: 'apronS00', kind: 'ground', y: 1990, g: 2002, how: 'measured', src: ['fulton'], ring: [[140.6, 84.7], [220.3, 84.7], [220.3, 89.5], [140.6, 89.5]] },
+    { id: 'apronW00', kind: 'ground', y: 1990, g: 1995, how: 'measured', src: ['gsu-ajc-5253', 'fulton'], ring: [[140.6, -39], [148.7, -39], [148.7, 84.7], [140.6, 84.7]] },
+    { id: 'apronE00', kind: 'ground', y: 1990, g: 1995, how: 'measured', src: ['fulton'], ring: [[212.3, -39], [220.3, -39], [220.3, 84.7], [212.3, 84.7]] },
+    { id: 'apronS00', kind: 'ground', y: 1990, g: 1995, how: 'measured', src: ['fulton'], ring: [[140.6, 84.7], [220.3, 84.7], [220.3, 89.5], [140.6, 89.5]] },
+    // (and as the green carpet of 1995 left it: the aerial of 2000)
+    { id: 'apronW95', kind: 'ground', y: 1995, g: 2002, how: 'measured', src: ['fulton'], ring: [[140.6, 20], [140.6, -39], [149.8, -39], [149.6, -32], [148.6, -20], [148.1, -3.8], [147.1, -3.6], [146.9, 44], [147.6, 44.2], [147.6, 76.5], [142.2, 85.5], [140.6, 87.2]] },
+    { id: 'apronE95', kind: 'ground', y: 1995, g: 2002, how: 'measured', src: ['fulton'], ring: [[220.3, 20], [220.3, 87.9], [218.8, 87.8], [216.5, 84], [212.4, 76.4], [212.6, 43.5], [213.2, 43.3], [213.2, -3.6], [212.8, -3.8], [212.9, -20], [211.8, -32], [209.8, -39], [220.3, -39]] },
     { id: 'poles05', kind: 'lights', style: 'pole', y: 2005, how: 'measured', src: ['lidar', 'fulton'],
       at: [[107.3, -73.6, 36.9], [110.2, 101.8, 34.8], [233.8, 93.0, 33.0], [224.5, -54.8, 31.2]] },
   // (the north stand's planks were pale on concrete, 1974 and 1978: its dark tone kept only from 1986, and bright metal by September 1995: slide gta-vaua316-1166)

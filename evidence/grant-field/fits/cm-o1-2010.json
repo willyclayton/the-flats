@@ -1,0 +1,194 @@
+{
+ "image": "Wikimedia Commons, not kept here",
+ "size": [
+  1900,
+  1424
+ ],
+ "year": "2009-2012",
+ "model_year": 2010,
+ "source": "Wikimedia Commons (from Panoramio), CC BY-SA 3.0. The camera clock says 2007-01-01 12:01 and was never set: the camera (Kodak Z8612 IS) was sold from about August 2007, and the picture's sisters show the video board of 2009 as it stood until 2012",
+ "field_y": -18.14,
+ "points": [
+  {
+   "px": [
+    1690,
+    1025
+   ],
+   "xz": [
+    229.6,
+    77.7
+   ],
+   "y": -5.64,
+   "on": 12.5,
+   "what": "south end of the white club wall",
+   "err_px": 10.8,
+   "miss_px": [
+    10.7,
+    -1.2
+   ]
+  },
+  {
+   "px": [
+    1553,
+    843
+   ],
+   "xz": [
+    251,
+    78.2
+   ],
+   "y": 6.36,
+   "on": 24.5,
+   "what": "south top corner of the east deck",
+   "err_px": 19.5,
+   "miss_px": [
+    -11.6,
+    15.7
+   ]
+  },
+  {
+   "px": [
+    782.9,
+    1292.3
+   ],
+   "xz": [
+    210.85,
+    21.7
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "front row's middle",
+   "err_px": 25.4,
+   "miss_px": [
+    25.3,
+    1.8
+   ]
+  },
+  {
+   "px": [
+    782.9,
+    1262.0
+   ],
+   "xz": [
+    211.2,
+    21.6
+   ],
+   "y": -16.24,
+   "on": 1.9,
+   "what": "field wall, top",
+   "err_px": 25.4,
+   "miss_px": [
+    22.9,
+    -10.9
+   ]
+  },
+  {
+   "px": [
+    660.7,
+    1328.4
+   ],
+   "xz": [
+    201.5,
+    14.2
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "sideline and yard line",
+   "err_px": 15.2,
+   "miss_px": [
+    -15.1,
+    -1.7
+   ]
+  },
+  {
+   "px": [
+    782.9,
+    837.7
+   ],
+   "xz": [
+    250.3,
+    23.3
+   ],
+   "y": 6.41,
+   "on": 24.55,
+   "what": "deck's top row",
+   "err_px": 9.4,
+   "miss_px": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "px": [
+    782.9,
+    1023.3
+   ],
+   "xz": [
+    229.7,
+    21.4
+   ],
+   "y": -5.59,
+   "on": 12.55,
+   "what": "deck's parapet",
+   "err_px": 6.1,
+   "miss_px": [
+    -6.1,
+    -0.3
+   ]
+  },
+  {
+   "px": [
+    1143.8,
+    174.8
+   ],
+   "xz": [
+    799.45,
+    196.42
+   ],
+   "y": 324.26,
+   "on": 342.4,
+   "what": "Bank of America Plaza, tip",
+   "err_px": 20.8,
+   "miss_px": [
+    1.2,
+    -20.8
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   116.45,
+   -6.43,
+   13.48
+  ],
+  "R": [
+   [
+    -0.15573,
+    -0.001128,
+    0.987799
+   ],
+   [
+    0.161267,
+    -0.986612,
+    0.024297
+   ],
+   [
+    0.974547,
+    0.163083,
+    0.153827
+   ]
+  ],
+  "fx": 1970.96,
+  "fy": 1970.96,
+  "cx": 950.0,
+  "cy": 712.0,
+  "fov_v_deg": 39.72,
+  "looking_az_deg": 99.0,
+  "looking_down_deg": -9.4,
+  "residual_px": {
+   "median": 17.4,
+   "max": 25.4
+  },
+  "points_used": "8 with both coordinates, 12 with one"
+ },
+ "note": "The east stand and the city, empty, from the west stand; the original is 3264 x 2448, coordinates here are of a copy 1900 wide. THE LENS WAS READ FROM THE EXIF (36 mm equivalent, about 39.7-41 degrees high) and the fit held near it. A first fit left it free, on the stand alone: it came to 35 degrees and stood 19 m too far back, and the whole skyline looked too tall. Bank of America Plaza (heights from the lidar survey of 2018) settles it. Besides the points listed, which have both coordinates, the fit used the sides of six mouths and three light racks."
+}

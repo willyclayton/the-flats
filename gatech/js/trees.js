@@ -11,6 +11,7 @@
 // woods along the creeks did; lone trees in yards came in 1898-1965, street
 // trees 1905-1960, each growing for fifteen years. The survey's "trees" that are masts, roof
 // plant and the like (looked at on the photograph of 2018: data/canopy.js) are left out.
+import { noTrees } from './data/yards.js';
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from '../../shared/engine/util.js';
@@ -18,7 +19,7 @@ import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
 import { HDR } from '../../shared/engine/light.js';
 import { inRing } from './catalog.js';
-import { inCore, MAPPED, GRID, WOODS } from './ground.js';
+import { inCore, MAPPED, GRID, WOODS, TODAY_GL, NOW } from './ground.js';
 import { plant } from '../../shared/render/woods.js';
 import { pictures, cards } from '../../shared/render/standins.js';
 import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell, CUT, CUT_GL } from './cells.js';
@@ -223,7 +224,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       const sv = h / TOP[sp], sh = Math.min(Math.max(r / SPECIES[sp].crown.r, sv * (sp === 'pine' ? 0.55 : 0.7)), sv * 1.8);
       const n = around(x0, z0), q = rnd();
       // (after the draw, so that the other trees keep their years)
-      if (notTree(x0, z0)) continue;
+      if (notTree(x0, z0) || noTrees(x, z)) continue;
       let yr = street ? 1905 + q * 55 : n >= 14 ? (q < 0.8 ? 1860 : 1885 + q * 30) : n >= 6 ? 1880 + Math.pow(q, 0.9) * 55 : 1898 + q * 67;
       // not in a street of the old maps while it was there
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);
@@ -275,6 +276,8 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   // (past the ground's own mesh a tree stands on the far ring, whose triangles are coarse: its
   // foot a little in the ground)
   const footAt = (x, z) => (x < GRID.x0 || x > GRID.x1 || z < GRID.z0 || z > GRID.z1) && terrain.landAt ? terrain.landAt(x, z) - 1.2 : terrain.heightAt(x, z) - 0.15;
+  // (and how much higher the ground lies there from 2002 on: Terrain.setToday)
+  const lifted = (x, z) => { const n = terrain.todayAt?.(x, z, NOW); return n == null ? 0 : n - terrain.heightAt(x, z); };
   // one instanced mesh per species, shape and cell (cells.js): the full tree is drawn only near
   // the camera; farther off, a card with its picture stands for it (below)
   const lowQ = quality === 'low', medQ = quality === 'medium';
@@ -288,10 +291,10 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uTree; sh.uniforms.uBreeze = breeze;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
+        .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute vec2 aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
         .replace('#include <color_vertex>', bark ? '#include <color_vertex>\n  vColor = vec3(1.0); vBark = aBuv;' : '#include <color_vertex>')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          float tk = cutAway(instanceMatrix[3].xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0);      // (rooted beyond the model's edge: not drawn)
+          float tk = cutAway(instanceMatrix[3].xz) ? 0.0 : clamp((uYear - aYear.x) / 15.0, 0.0, 1.0);      // (rooted beyond the model's edge: not drawn)
           ${fadeV.replace('FOOT', 'instanceMatrix[3].xyz')}
           transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
           // Bend in world space so random tree rotations do not reverse the wind.
@@ -304,7 +307,8 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
             vec2 wind = vec2(1.0,0.36) * bend;
             vec2 axis = instanceMatrix[0].xz;
             transformed.xz += vec2(dot(wind,axis),dot(wind,instanceMatrix[2].xz)) / max(dot(axis,axis),0.001);
-          }`);
+          }
+          transformed.y += ${TODAY_GL('instanceMatrix[3].z')} * aYear.y / instanceMatrix[1].y;      // (on the ground of 2002 on)`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; ${DITHER}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() < smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
       if (!bark && !m.isMeshDepthMaterial) {
@@ -329,7 +333,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
             diffuseColor.rgb = mix(vec3(0.045, 0.037, 0.03), vec3(0.16, 0.135, 0.11), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
-    m.customProgramCacheKey = () => `gt-tree7-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
+    m.customProgramCacheKey = () => `gt-tree9-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
   };
   patch(leafMat); patch(barkMat, true);
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -364,7 +368,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       // no two trees the same green: one duller, one yellower, one in deep leaf (from its turn: no draw taken)
       const a = (yaw * 13.7) % 1, b = (yaw * 41.3) % 1, lum = 0.66 + 0.62 * b;
       col.r *= lum * (0.8 + 0.42 * a); col.g *= lum * (0.95 + 0.1 * a); col.b *= lum * (1.22 - 0.5 * a);
-      const t = { x, y: footAt(x, z), z, yaw, sh, sy, r: col.r, g: col.g, b: col.b, year: Math.max(yr ?? 1885 + Math.pow(rnd(), 0.8) * 75, terrain.coverFrom ? terrain.coverFrom(x, z) : 0), shape };
+      const t = { x, y: footAt(x, z), z, yaw, sh, sy, r: col.r, g: col.g, b: col.b, year: Math.max(yr ?? 1885 + Math.pow(rnd(), 0.8) * 75, terrain.coverFrom ? terrain.coverFrom(x, z) : 0), shape, up: lifted(x, z) };
       t.phase = name === 'pine' ? -1 : yaw / 6.28;
       far.push(t);
       return t;
@@ -376,7 +380,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   // heap megabytes: guidebook 8.5.)
   {
     const phases = new Float32Array(far.length);
-    const mats = new Float32Array(far.length * 16), cols = new Float32Array(far.length * 3), year = new Float32Array(far.length);
+    const mats = new Float32Array(far.length * 16), cols = new Float32Array(far.length * 3), year = new Float32Array(far.length * 2);
     let o = 0;
     for (const list of byCell(far, (t) => [t.x, t.z])) {
       list.sort((a, b) => a.shape - b.shape);
@@ -387,7 +391,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
         m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh)).toArray(mats, o * 16);
         cols.set([t.r, t.g, t.b], o * 3);
         phases[o] = t.phase;
-        year[o++] = t.year;
+        year[o * 2] = t.year; year[o * 2 + 1] = t.up; o++;
       }
       const sphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 30);
       cell(group, sphere, -1, F1 + 5, () => {
@@ -398,7 +402,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
           im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
           im.instanceColor = new THREE.InstancedBufferAttribute(cols.subarray(o0 * 3, (o0 + n) * 3), 3);
           im.geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases.subarray(o0, o0 + n), 1));
-          im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year.subarray(o0, o0 + n), 1));
+          im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year.subarray(o0 * 2, (o0 + n) * 2), 2));
           im.castShadow = true; im.receiveShadow = true;
           im.customDepthMaterial = dm;
           im.name = sh.name;
@@ -445,31 +449,31 @@ function standIns(renderer, shapes, leaves, sets, px) {
     for (const m of [mat, depth]) {
       m.onBeforeCompile = (sh) => {
         sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uTree;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${CUT_GL}\nattribute float aYear; uniform float uYear; uniform vec3 uEye; varying float vFar;
-          float grownBy(vec3 foot) { vFar = distance(foot, uEye); float tk = cutAway(foot.xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0); return tk < 0.01 || vFar < ${(F0 - 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk; }`);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${CUT_GL}\nattribute vec2 aYear; uniform float uYear; uniform vec3 uEye; varying float vFar;
+          float grownBy(vec3 foot) { vFar = distance(foot, uEye); float tk = cutAway(foot.xz) ? 0.0 : clamp((uYear - aYear.x) / 15.0, 0.0, 1.0); return tk < 0.01 || vFar < ${(F0 - 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk; }`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; ${DITHER}`)
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() >= smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
-        seen.patch(sh, { grown: 'grownBy(aBase)' });
+        seen.patch(sh, { grown: 'grownBy(aBase)', foot: `(aBase + vec3(0.0, ${TODAY_GL('aBase.z')} * aYear.y, 0.0))` });
         if (m.isMeshDepthMaterial) return;
         sh.uniforms.uFoliage = foliage;
         sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
         // (hardly any gloss: against a low sun the crowns shone like pale rock)
         if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT + '\n  reflectedLight.directSpecular *= 0.06; reflectedLight.indirectSpecular *= 0.3;').replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       };
-      m.customProgramCacheKey = () => `gt-tree-far4-${shapes.length}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
+      m.customProgramCacheKey = () => `gt-tree-far7-${shapes.length}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
     }
     for (const list of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {
       const g = cards(THREE), n = list.length;
-      const base = new Float32Array(n * 3), dim = new Float32Array(n * 4), tint = new Float32Array(n * 3), year = new Float32Array(n);
+      const base = new Float32Array(n * 3), dim = new Float32Array(n * 4), tint = new Float32Array(n * 3), year = new Float32Array(n * 2);
       list.forEach((t, i) => {
         const s = shapes[t.shape];
-        base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, 0, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i] = t.year;
+        base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, 0, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i * 2] = t.year; year[i * 2 + 1] = t.up || 0;
       });
       g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(Float32Array.from(list, t => t.phase), 1));
       g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 3));
       g.setAttribute('aDim', new THREE.InstancedBufferAttribute(dim, 4));
       g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3));
-      g.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
+      g.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 2));
       g.instanceCount = n;
       g.boundingSphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 22);
       const mesh = new THREE.Mesh(g, mat);

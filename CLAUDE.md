@@ -22,6 +22,8 @@ and `evidence/grant-field/accuracy-audit.md` (the stands measured against lidar 
 The field's paint by year is `gatech/js/fieldPaint.js`. The concourses, gates and street fronts by year are `gatech/js/concourse.js`, `northAvenue.js` (1925-85), `midcentury.js` (1939-85) and `fronts.js` (1986 on)
 (`evidence/grant-field/concourse.md`); where one can walk under and round the stands is `gatech/js/ways.js`.
 
+**What was learned, for the next place** (the owner, 28 December 2026, will do the rest of the campus in another repo): `docs/next-place.md`, with portable tools in `tools/measure/`. Add every lesson to it as it is learned.
+
 Read before stadium work: `evidence/grant-field/chronology.md` (dates, and where sources disagree),
 `gatech/js/data/stadium.js` (each piece and how far to trust its shape), `docs/playbook.md` (the
 method). `docs/campus-guidebook.md` is the original's long how-to: code comments cite its sections,
@@ -60,6 +62,8 @@ but much of it is about the campus and is no longer here.
   buildings that rise over the stands (`data/skyline.js`, `r.sky`) and trees planted by rule (`trees.js`). The owner wants nothing drawn that cannot be seen from the stadium (27 December 2026): `docs/look.md`.
 - The nine halls east of the field: `halls.js`, `hallParts.js`, `data/halls.js` (`evidence/facades/halls.md`).
 - The data files were cut to it by `tools/trim_flats.mjs`, then `tools/trim_near.mjs`. To widen it, take the files of c3060b4f, change `scope.js` and run the second again; `tools/add_near.mjs` put the near buildings back.
+- The ground of 2002 on is the survey's (`data/today.json`, made by `tools/gen_today.py`), south of z 76 from 1988: **ask heights with a year** (`terrain.heightAt(x, z, 0, year)`; none gives the old ground), and `terrain.floorAt` for the
+  paving over it. Terraces, courts, ramps: `data/yards.js` (zones with years), their walls `js/yards.js`; the Edge and Rice Centers `edge.js`. All measured in `evidence/grant-field/present-day.md`.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
 - The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
   built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.

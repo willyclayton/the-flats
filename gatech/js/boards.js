@@ -48,23 +48,28 @@ function picture(c, x, y, w, h) {
   c.restore();
 }
 
-// 28 by 17 m; `late`: as in 2020 (the picture down to the score line, sides in panels), else as in 2012
+// 28.8 by 14.85 m, the sides 4.9 m wide and only 8.9 m deep (fits/cm-o3-2010.json): `late`, as in 2020 (the picture down to the score line, sides
+// in panels), else as in 2012
+export const BOARD_T = [[-14.4, 7.43], [14.4, 7.43], [14.4, -1.47], [9.5, -1.47], [9.5, -7.43], [-9.5, -7.43], [-9.5, -1.47], [-14.4, -1.47]];
 export function boardFace(late, px = 30) {
-  return face(28, 17, px, (c, w, h) => {
+  const o = face(28.8, 14.85, px, (c, w, h) => {
     c.fillStyle = NAVY; c.fillRect(0, 0, w, h);
-    const x0 = 4.86, sw = 18.29;
-    say(c, 'GEORGIA TECH', 4.6, 1.15, 0.95, GOLD, 7.6); say(c, 'YELLOW JACKETS', 23, 1.15, 0.95, GOLD, 8.8);
-    picture(c, x0, 2.3, sw, late ? 11.6 : 10);
-    const y = late ? 13.9 : 12.3; c.fillStyle = '#070c16'; c.fillRect(x0, y, sw, 2);
+    const x0 = 4.95, sw = 18.9;
+    say(c, 'GEORGIA TECH', 4.6, 0.68, 0.8, GOLD, 7.4); say(c, 'YELLOW JACKETS', 23.8, 0.68, 0.8, GOLD, 8.8);
+    picture(c, x0, 1.3, sw, 10.4);
+    const y = 11.7; c.fillStyle = '#070c16'; c.fillRect(x0, y, sw, 2);
     const cells = [['1', 0.8, 'DOWN'], ['10', 2.7, 'TO GO'], ['35', 4.6, 'BALL ON'], ['1', 6.5, 'QTR'], ['15:00', 9.1, ''], ['0', 12.4, 'GA TECH'], ['0', 16.8, 'GUEST']];
     for (const [v, x, n] of cells) { c.strokeStyle = '#c9c6bb'; c.lineWidth = 0.07; const hw = v.length > 2 ? 1.25 : 0.72; c.strokeRect(x0 + x + 0.3 - hw + 0.4, y + 0.55, hw * 2, 1.2); say(c, v, x0 + x + 0.7, y + 1.15, 0.8, '#ffc45a'); if (n) say(c, n, x0 + x + 0.7, y + 0.3, 0.26, '#e6e3d8'); }
-    if (!late) { say(c, 'NATIONAL CHAMPIONS  1917, 1928, 1952, 1990', w / 2, 15.4, 0.62, PALE, 16); }
+    if (!late) say(c, 'NATIONAL CHAMPIONS  1917, 1928, 1952, 1990', w / 2, 14.28, 0.62, PALE, 17);
     // the side panels: the monogram on the left; plain where advertisers' were
-    const P = (x, yy, hh, k) => { c.fillStyle = k; c.fillRect(x, yy, 4.3, hh); };
-    P(0.25, 2.3, 5.6, '#13274a'); monogram(c, 2.4, 5.1, 3.5, GOLD, '#ffffff'); P(0.25, 8.1, 5.6, late ? '#24466f' : '#a65a3c');
-    P(23.45, 2.3, 5.6, late ? '#b06a35' : '#13274a'); P(23.45, 8.1, 5.6, late ? '#1a2c49' : '#cfccc2');
-    if (!late) say(c, 'TECH', 25.6, 5.1, 1.1, GOLD);
+    const P = (x, yy, hh, k) => { c.fillStyle = k; c.fillRect(x, yy, 4.4, hh); };
+    P(0.25, 1.5, 3.6, '#13274a'); monogram(c, 2.45, 3.3, 3.3, GOLD, '#ffffff'); P(0.25, 5.3, 3.4, late ? '#24466f' : '#a65a3c');
+    P(24.15, 1.5, 3.6, late ? '#b06a35' : '#13274a'); P(24.15, 5.3, 3.4, late ? '#1a2c49' : '#cfccc2');
+    if (!late) say(c, 'TECH', 26.35, 3.3, 1.1, GOLD);
   }, 1);
+  const g = new THREE.ShapeGeometry(new THREE.Shape(BOARD_T.map(([x, y]) => new THREE.Vector2(x, y)))), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 28.8 + 0.5, p.getY(i) / 14.85 + 0.5);
+  o.geometry.dispose(); o.geometry = g; return o;
 }
 // the board before it, 20.2 by 15.2 m, as on the photograph of 24 November 2007 (img/yb/2007/cm_3254e08d8b70): a strip of red and
 // white on top, the score's row in orange, the picture under it, plain panels where advertisers' were, the champions' line
@@ -78,17 +83,34 @@ export const stackFace = () => face(20.2, 15.2, 30, (c, w, h) => {
   say(c, 'NATIONAL CHAMPIONS  1917, 1928, 1952, 1990', w / 2, 14.4, 0.5, PALE, 13);
 }, 1);
 // the lit wings beside it, 14.4 by 3.4 m
-export const wingFace = (late) => face(14.4, 3.4, 24, (c, w, h) => {
+export const wingFace = (late) => face(14.6, 3.9, 24, (c, w, h) => {
   if (late) { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d2a86'); g.addColorStop(1, '#1b49c4'); c.fillStyle = g; c.fillRect(0, 0, w, h); monogram(c, 2.4, h / 2, 3.2, GOLD, '#ffffff'); say(c, 'YELLOW JACKETS', 9, h / 2, 1.15, '#ffffff', 9); return; }
   ['#a83a36', '#dcd9d0', '#274a80'].forEach((k, i) => { c.fillStyle = k; c.fillRect(i * w / 3 + 0.06, 0.06, w / 3 - 0.12, h - 0.12); });
 }, late ? 1 : 0.62);
 // a ribbon: blue diodes with the school's name running along it (pale blue on the photographs of 2023 and 2025)
 export const ribbonFace = (len, h = 1) => face(len, h, 28, (c, w) => {
   const g = c.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, i % 2 ? '#58b4ee' : '#1660c4'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  const n = Math.max(1, Math.round(w / 9)); for (let i = 0; i < n; i++) say(c, i % 2 ? 'YELLOW JACKETS' : 'GEORGIA TECH', (i + 0.5) * w / n, h / 2, h * 0.52, '#ffffff');
+  const n = Math.max(1, Math.floor(w / Math.max(9, h * 6.4))); for (let i = 0; i < n; i++) say(c, i % 2 ? 'YELLOW JACKETS' : 'GEORGIA TECH', (i + 0.5) * w / n, h / 2, h * 0.52, '#ffffff', w / n * 0.9);
 }, 1);
 // dark capitals on the parapet either side of the board, gold on the base wall (2012: 'Georgia Tech'; 2020: the institute's name)
 export const lettering = (s, w, h, colour) => face(w, h * 1.5, 40, (c) => say(c, s, w / 2, h * 0.75, h, colour, w * 0.97, '700'));
+// a length of the gold band of names (seen in 2009-12): white slanted capitals edged dark, the first name small over the last, two white stripes with a dark line between one
+// name and the next, their ends slanted. names: [first, last, where along it, width]; from `end` on it is white
+export const goldBand = (len, h, ground, names, end) => face(len, h, 52, (c, w) => {
+  c.fillStyle = ground; c.fillRect(0, 0, w, h); c.fillStyle = '#dfe0de'; c.fillRect(end, 0, w, h);
+  const word = (s, x, y, l, size) => {
+    c.save(); c.translate(x, y); c.transform(1, 0, -0.32, 1, 0, 0); c.font = '900 10px "Arial Black", Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
+    c.scale(l / c.measureText(s).width, size / 7.16); c.strokeStyle = '#4b3d3c'; c.lineWidth = 2.6; c.strokeText(s, 0, 0); c.fillStyle = '#f2f0ea'; c.fillText(s, 0, 0); c.restore();
+  };
+  names.forEach(([a, b, x, l], i) => {
+    if (x > -8 && x < w + 8) { word(b, x, h * 0.86, l, h * 0.42); if (a) word(a, x - l / 2 + Math.min(l * 0.8, a.length * 0.235) / 2 + 0.3, h * 0.36, Math.min(l * 0.8, a.length * 0.235), h * 0.2); }
+    const n = names[i + 1]; if (!n) return;
+    const p = x + l / 2 + 0.35, q = n[2] - n[3] / 2 - 0.3, m = (p + q) / 2, r = Math.min(1, (q - p) / 2);
+    if (r > 0.3) for (const [y0, y1] of [[0.36, 0.52], [0.58, 0.74]]) { c.beginPath(); c.moveTo(m - r + 0.1, h * y0); c.lineTo(m + r + 0.1, h * y0); c.lineTo(m + r - 0.05, h * y1); c.lineTo(m - r - 0.05, h * y1); c.closePath(); c.fillStyle = '#f2f0ea'; c.fill(); }
+  });
+});
+// a section's sign: white on brown, a white edge
+export const signFace = (s, w, h) => face(w, h, 90, (c) => { c.fillStyle = '#e8e4da'; c.fillRect(0, 0, w, h); c.fillStyle = '#8f5236'; c.fillRect(0.03, 0.03, w - 0.06, h - 0.06); say(c, 'SECTION', w / 2, h * 0.24, h * 0.12, '#f4f0e6', w * 0.6); say(c, s, w / 2, h * 0.62, h * 0.4, '#f4f0e6', w * 0.78); });
 // the pads along the wall under the end stands: navy vinyl in sections, pale roundels between (advertisers' marks left out)
 // `plain`: no marks, as in August 2025
 export const endPads = (len, h, plain = false) => face(len, h, 22, (c, w) => {

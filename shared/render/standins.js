@@ -38,15 +38,15 @@ export function pictures(THREE, renderer, shapes, { leaves, bark = 0x4a3f36, px 
   renderer.setRenderTarget(keep.target); renderer.setClearColor(keep.color, keep.alpha); renderer.autoClear = keep.auto; renderer.shadowMap.autoUpdate = keep.shadow;
   for (const [, mats] of looks) for (const m of mats) m.dispose();
 
-  // grown: a GLSL expression, how big the thing is (0: not drawn). Declares vTint, vC (where in the pictures), vR, vT (the card's right, and toward the eye)
-  const patch = (sh, { grown = '1.0' } = {}) => {
+  // grown: a GLSL expression, how big the thing is (0: not drawn). foot: another, where it stands (aBase, or that lifted). Declares vTint, vC (where in the pictures), vR, vT (the card's right, and toward the eye)
+  const patch = (sh, { grown = '1.0', foot = 'aBase' } = {}) => {
     sh.uniforms.tFacing = { value: facing.texture };
     const lit = sh.fragmentShader.includes('#include <normal_fragment_begin>');
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aBase, aTint; attribute vec4 aDim; varying vec3 vTint; varying vec2 vC; flat varying vec3 vCell; flat varying vec3 vR, vT;')
       .replace('#include <begin_vertex>', `
         float grown = ${grown};
-        vec3 mid = aBase + vec3(0.0, 0.5 * aDim.y * grown, 0.0); bool sunward = projectionMatrix[3][3] > 0.5;      // (the shadow's camera: no perspective)
+        vec3 mid = ${foot} + vec3(0.0, 0.5 * aDim.y * grown, 0.0); bool sunward = projectionMatrix[3][3] > 0.5;      // (the shadow's camera: no perspective)
         vec3 toEye = sunward ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : normalize(-(transpose(mat3(viewMatrix)) * viewMatrix[3].xyz) - mid);
         toEye = normalize(vec3(toEye.x, max(toEye.y, 0.0), toEye.z) + vec3(1e-4, 0.0, 1e-4));
         float up_ = asin(clamp(toEye.y, 0.0, 1.0)), at_ = clamp(up_ / ${(STEP * Math.PI / 180).toFixed(5)}, 0.0, ${(LEVELS - 1).toFixed(1)}), turn = fract(aBase.x * 0.37 + aBase.z * 0.73) < 0.5 ? -1.0 : 1.0;

@@ -289,15 +289,9 @@ export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.9
 }
 
 // Callaway Plaza. first: as dedicated on 26 April 1996 (slide of May 1996): a tan wall falling both ways from a black
-// granite middle, an obelisk before it and nine flags. Else the paving since 2003, off the county's photograph of 2012
-export function callaway(ox, oz, ground, first) {
+// granite middle, an obelisk before it and nine flags. The paving since 2003 is data/yards.js'
+export function callaway(ox, oz, ground) {
   const kit = new Kit();
-  if (!first) {
-    const dark = pavingDark, rows = [[-136.5, -133.8], [-132.1, -127], [-125.1, -121.5], [-119.9, -114.7]], cols = [[146.5, 153.8], [162.6, 167.3], [169, 173.8], [175.4, 180.2], [189.6, 196.8]];
-    const lay = (mat, x0, x1, z0, z1, up) => { const nx = Math.ceil((x1 - x0) / 2.5), nz = Math.ceil((z1 - z0) / 2.5); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = x0 + (x1 - x0) * i / nx, b = x0 + (x1 - x0) * (i + 1) / nx, c = z0 + (z1 - z0) * j / nz, d = z0 + (z1 - z0) * (j + 1) / nz, P = [[a, c], [a, d], [b, c], [b, c], [a, d], [b, d]].flatMap(([x, z]) => [x - ox, ground(x - ox, z - oz) + up, z - oz]), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); kit.add(mat, g); } };
-    cols.forEach(([x0, x1], i) => rows.forEach(([z0, z1], k) => { const mid = i > 0 && i < 4 && k % 2; if (mid) { lay(redPaving, x0, x1, z0, z1, 0.17); const c = (z0 + z1) / 2; lay(dark, x0 + 0.35, x1 - 0.35, z0 + 0.35, c - 0.15, 0.18); lay(dark, x0 + 0.35, x1 - 0.35, c + 0.15, z1 - 0.35, 0.18); } else lay(dark, x0, x1, z0, z1, 0.17); }));
-    return kit.group('Callaway Plaza');
-  }
   const X = 170 - ox, Z = -135 - oz, g = ground(X, Z), w = new THREE.Shape(); w.moveTo(-11, g - 0.4); w.lineTo(11, g - 0.4); w.lineTo(11, g + 0.7); w.lineTo(2.3, g + 3); w.lineTo(-2.3, g + 3); w.lineTo(-11, g + 0.7); w.closePath();
   kit.add(tan, slab(w, 0.45).translate(X, 0, Z)); kit.box(granite, X, g + 1.55, Z - 0.05, 4.4, 2.5, 0.2);
   kit.box(tan, X, g + 0.3, Z - 4.2, 20, 0.8, 0.4); for (const s of [-1, 1]) kit.box(tan, X + s * 10, g + 0.55, Z - 4.2, 0.9, 1.3, 0.9);
@@ -307,7 +301,6 @@ export function callaway(ox, oz, ground, first) {
   const out = kit.group('Callaway Plaza of 1996'), b = board('CALLAWAY PLAZA', 3.4, 0.42); b.position.set(X, g + 2.1, Z - 0.2); b.rotation.y = Math.PI; out.add(b);
   return out;
 }
-const pavingDark = finish(new THREE.MeshStandardMaterial({ color: 0x687166, roughness: 0.92, side: THREE.DoubleSide }), true, 0.2), redPaving = new THREE.MeshStandardMaterial({ color: 0x8d5348, roughness: 0.92, side: THREE.DoubleSide });
 const tan = finish(new THREE.MeshStandardMaterial({ color: 0xc2a48a, roughness: 0.85 }), false, 0.15, false), granite = new THREE.MeshStandardMaterial({ color: 0x131018, roughness: 0.18, metalness: 0.2 }), gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.8 });
 
 // The Richards Festival, the west concourse of 1992: pale square posts with quarter-round arms like a station canopy's, a ring in

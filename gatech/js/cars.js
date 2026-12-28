@@ -9,7 +9,7 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
-import { inCore } from './ground.js';
+import { inCore, todayFrom, NOW } from './ground.js';
 import { carBody, BODIES } from './carbody.js';
 import { LOD, CELL, byCell, shareGeometry, sphereOf, cell, shadowOf, CUT, CUT_GL } from './cells.js';
 
@@ -378,8 +378,9 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       for (const list of byCell(items, (t) => [t.x, t.z], size)) {
         const n = list.length, o0 = o, pts = [];
         for (const t of list) {
-          years[o] = t.y0; gone[o] = t.y1;
-          const y = terrain.heightAt(t.x, t.z) + 0.05;
+          // (a lot that lies on other ground from 2002 on, Terrain.setToday: its cars go with the old)
+          const y = terrain.heightAt(t.x, t.z, 0, t.y0) + 0.05, far = t.y0 < todayFrom(t.z) && Math.abs(terrain.heightAt(t.x, t.z, 0, NOW) + 0.05 - y) > 0.3;
+          years[o] = t.y0; gone[o] = far ? Math.min(t.y1, todayFrom(t.z)) : t.y1;
           pts.push([t.x, y, t.z]);
           m4.compose(pv.set(t.x, y, t.z), q.setFromAxisAngle(up, t.a), sc.set(t.s, 1, t.s)).toArray(mats, o * 16);
           col.setRGB(t.c[0], t.c[1], t.c[2], THREE.SRGBColorSpace).toArray(cols, o * 3);
@@ -448,7 +449,7 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
     let o = 0;
     for (const list of byCell(pts, (p) => p)) {
       const n = list.length, o0 = o, at = [];
-      for (const [x, z, y0] of list) { const y = terrain.heightAt(x, z); years[o] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, o * 16); o++; }
+      for (const [x, z, y0] of list) { const y = terrain.heightAt(x, z, 0, y0); years[o] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, o * 16); o++; }
       cell(group, sphereOf(at, 3), 0, FAR, () => {
         const im = new THREE.InstancedMesh(shareGeometry(geo), mat, n);
         im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
@@ -476,8 +477,9 @@ function lampLight(pts, terrain) {
   const R = 8;                                  // the pool's half-width (m)
   const at = new Float32Array(n * 4), hs = new Float32Array(n * 4);
   pts.forEach(([x, z, y0], i) => {
-    at.set([x, terrain.heightAt(x, z), z, y0], i * 4);
-    hs.set([terrain.heightAt(x - R, z - R), terrain.heightAt(x + R, z - R), terrain.heightAt(x + R, z + R), terrain.heightAt(x - R, z + R)], i * 4);
+    const H = (x, z) => terrain.heightAt(x, z, 0, y0);
+    at.set([x, H(x, z), z, y0], i * 4);
+    hs.set([H(x - R, z - R), H(x + R, z - R), H(x + R, z + R), H(x - R, z + R)], i * 4);
   });
   const quad = (slope) => {
     const q = new THREE.InstancedBufferGeometry();

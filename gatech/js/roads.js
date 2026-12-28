@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD, freeAfterUpload } from './buildings.js';
-import { inCore, MAPPED } from './ground.js';
+import { inCore, MAPPED, TODAY_GL, NOW } from './ground.js';
 import { inRing } from './catalog.js';
 import { splitMesh } from './cells.js';
 
@@ -168,6 +168,22 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       return { ...r, p: back(q) };
     }).filter((q) => long(q.p));
   });
+  // (the stadium's paving of 2003 on, data/yards.js: its rings to the drawn kerbs, a pavement ending on the kerb's own top)
+  const last = (from, dx, dz) => { let [x, z] = from, on = false; for (let i = 0; i < 600; i++, x += dx, z += dz) { const s = !!within(STREETS, x, z) || inCorner(x, z); if (s) { on = true; break; } } return on ? [x, z] : from; };
+  const K = { n: (x) => last([x, 131], 0, 0.02)[1] - 0.16, t: (z) => last([244, z], 0.02, 0)[0] - 0.16, b: (x) => last([x, -131], 0, -0.02)[1] + 0.16 };
+  const cornerAt = (x, z, dz) => { const C = CORNERS.reduce((a, c) => (Math.hypot(c.x - x, c.z - z) < Math.hypot((a?.x ?? 1e6) - x, (a?.z ?? 0) - z) ? c : a), null); return C ? C.arc.map(([u, v]) => [u - 0.11, v + dz]).sort((a, b) => a[1] - b[1]) : []; };
+  K.corner = cornerAt(247, 139, -0.11); K.cornerN = cornerAt(252, -137, 0.11);
+  const yards = (terrain.today && old.yards) || [];
+  for (const Z of yards) { Z.flat = typeof Z.ring === 'function' ? Z.ring(K) : Z.ring; Z.x0 = Math.min(...Z.flat.map((p) => p[0])); Z.x1 = Math.max(...Z.flat.map((p) => p[0])); }
+  if (yards.length) terrain.yards = yards;
+  const pavedFrom = (x, z) => yards.reduce((y, Z) => (x > Z.x0 && x < Z.x1 && (!y || Z.y < y) && inRing(Z.flat, x, z) ? Z.y : y), 0);
+  // (a mapped walk ends where the paving is laid over it)
+  const ribbons = pieces.flatMap((r) => {
+    const code = CLS[r.c]?.[1];
+    if ((code !== 2 && code !== 4) || r.fw === 'crossing' || r.gone || r.bridge || !yards.length || !r.p.some(([x, z]) => inCore(x / S, z / S))) return [r];
+    const cut = cutBy(r.p.map(([x, z]) => [x / S, z / S]), pavedFrom);
+    return cut.length === 1 && !cut[0].is ? [r] : cut.filter((q) => len(q.p) > 0.05).map((q) => ({ ...r, p: q.p.map(([x, z]) => [x * S, z * S]), till: q.is || undefined }));
+  });
   // where streets meet, paint stops short of the other one's edge; where a marked crossing lies, of the crossing. Two ways that only carry each other
   // on are no junction
   const arms = new Map(), crossed = new Set();
@@ -189,15 +205,18 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
   // (dy: how much higher the ground lay before the freeway was cut, at each point of a street
   // older than it: the ribbon is laid on today's ground and lifted by this before the cut's year)
+  // (and beside it the same for the ground of 2002 on round the stadium, Terrain.setToday: how much higher a point lies from then. The streets keep the
+  // line they have; walks, drives and sheets lie on the new ground as it is)
   const dy = [], kDy = [], eDy = [], cutYear = terrain.cut?.year ?? -1e9;
+  const newer = (x, z, y, whole) => { const t = terrain.todayAt?.(x, z, NOW); return t == null ? 0 : t - (whole ? terrain.heightAt(x, z) : y); };
   // the named streets, for their name tags (streetnames.js): points, and the year each point's
   // street is there, as drawn here
   const names = [];
   const kPos = [], kYr = [], kIdx = [];          // kerbs
-  const ePos = [], eYr = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
+  const ePos = [], eYr = [], eGn = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
   const tips = new Map();                       // the ends of the ways at each node, to close the notch between two that meet at an angle
   let nth = 0;
-  for (const r of pieces) {
+  for (const r of ribbons) {
     const c = CLS[r.c];
     // (a footbridge is not on the ground: buildBridges, fronts.js)
     if (!c || skip(r) || (r.bridge && !r.fw && (r.c === 'footway' || r.c === 'path') && inCore(r.p[0][0] / S, r.p[0][1] / S))) continue;
@@ -331,7 +350,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
           for (const [o, up] of [[0, 0], [0, top], [0.18, top]]) {
             const x = P[i][0] + nx * side * (w / 2 + o) * k, z = P[i][1] + nz * side * (w / 2 + o) * k;
             kPos.push(x, Hl(x, z) + lift + up, z);
-            kYr.push(y0); kDy.push(Dl(x, z));
+            kYr.push(y0); kDy.push(Dl(x, z), newer(x, z, 0, true));
           }
         }
         if (i > 0) for (const base6 of [0, 3]) for (const q of st[base6 / 3] === 1 || prevSt[base6 / 3] === 1 ? [] : [0, 1]) {
@@ -347,7 +366,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
           const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
           const g = Hl(x, z);
           ePos.push(x, g + lift, z, x, g - 0.08, z);
-          eYr.push(y0, y0); { const d = Dl(x, z); eDy.push(d, d); }
+          eYr.push(y0, y0); eGn.push(r.till || 99999, r.till || 99999); { const d = Dl(x, z), t = newer(x, z, g); eDy.push(d, t, d, t); }
         }
         if (prevE >= 0) for (const o of [0, 2]) { const a = eb + o, a0 = prevE + o; eIdx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
         prevE = eb;
@@ -357,14 +376,14 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         pos.push(x, Hl(x, z) + lift, z);
         uvs.push(s[i], side * w / 2);
         rd.push(w, code + major * 10, side && st[side > 0 ? 1 : 0] === 1 ? -4 : dj, lanes);
-        yr.push(y0); gn.push(r.gone || 99999); dy.push(Dl(x, z));
+        yr.push(y0); gn.push(r.gone || r.till || 99999); dy.push(Dl(x, z), newer(x, z, Hl(x, z), code < 2));
       }
       if (i > 0) for (let q = 0; q < A - 1; q++) { const v = base + i * A + q, u = v - A; idx.push(u, v, u + 1, u + 1, v, v + 1); }
       prevSt = st;
       if (onGround && (code === 0 || code === 2) && (i === 0 || i === P.length - 1)) {
         const f = i === 0 ? 1 : -1, k2 = key(r.p[i === 0 ? 0 : r.p.length - 1]);
         if (!tips.has(k2)) tips.set(k2, []);
-        tips.get(k2).push({ a: Math.atan2(dz * f, dx * f), code, w, rd: [w, code + major * 10, -4, lanes], x: P[i][0], z: P[i][1], y0, lift });
+        tips.get(k2).push({ a: Math.atan2(dz * f, dx * f), code, w, rd: [w, code + major * 10, -4, lanes], x: P[i][0], z: P[i][1], y0, lift, till: r.till || 99999 });
       }
     }
   }
@@ -389,7 +408,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     ring.push([x + nb[0] * B.w / 2, z + nb[1] * B.w / 2]);
     const v = pos.length / 3, y0 = Math.max(A.y0, B.y0);
     for (const [px, pz] of ring) {
-      const h = high(px, pz, undefined, !!code); pos.push(px, h + Math.max(A.lift, B.lift), pz); uvs.push(0.6, code ? 0.2 : 0.3); rd.push(...A.rd); yr.push(y0); gn.push(99999); dy.push(terrain.cut ? high(px, pz, cutYear - 1, !!code) - h : 0);
+      const h = high(px, pz, undefined, !!code); pos.push(px, h + Math.max(A.lift, B.lift), pz); uvs.push(0.6, code ? 0.2 : 0.3); rd.push(...A.rd); yr.push(y0); gn.push(Math.min(A.till, B.till)); dy.push(terrain.cut ? high(px, pz, cutYear - 1, !!code) - h : 0, newer(px, pz, h, !code));
     }
     for (let i = 1; i < ring.length - 1; i++) idx.push(v, v + i, v + i + 1);
   }
@@ -404,10 +423,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (nx * (x - C.in[0]) + nz * (z - C.in[1]) < 0) { nx = -nx; nz = -nz; }
       for (const t of [0, 0.5, 1 - Math.min(0.4, 0.6 / L), 1]) {
         const px = C.in[0] + (x - C.in[0]) * t, pz = C.in[1] + (z - C.in[1]) * t, h = high(px, pz);
-        pos.push(px, h + lift, pz); uvs.push(s, W / 2 - (1 - t) * L); rd.push(W, code + major * 10, 0, 2); yr.push(y0); gn.push(99999); dy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0);
+        pos.push(px, h + lift, pz); uvs.push(s, W / 2 - (1 - t) * L); rd.push(W, code + major * 10, 0, 2); yr.push(y0); gn.push(99999); dy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0, newer(px, pz, 0, true));
       }
       if (i) for (let q = 0; q < 3; q++) { const c = v + i * 4 + q, u = c - 4; idx.push(u, c, u + 1, u + 1, c, c + 1); }
-      for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) { const px = x + nx * o, pz = z + nz * o, h = high(px, pz); kPos.push(px, h + lift + up, pz); kYr.push(y0); kDy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0); }
+      for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) { const px = x + nx * o, pz = z + nz * o, h = high(px, pz); kPos.push(px, h + lift + up, pz); kYr.push(y0); kDy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0, newer(px, pz, 0, true)); }
       if (i) for (const q of [0, 1]) { const c = kb + i * 3 + q; kIdx.push(c - 3, c, c - 2, c - 2, c, c + 1); }
     });
   }
@@ -439,10 +458,46 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) { t[1] = c; t[2] = b; }
       const v = pos.length / 3;
       for (const [x, z] of t) {
-        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999); dy.push(0);
+        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999); dy.push(0, newer(x, z, 0, true));
       }
       idx.push(v, v + 1, v + 2);
     }
+  }
+  // the stadium's paving of 2003 on: decks at their own height, the rest cut at the ground's own triangles so that it lies on them
+  const smooth = [];
+  for (const Z of yards) {
+    const T = terrain.today, ground = Z.old ? (x, z) => terrain.heightAt(x, z, 0, Z.y) : (x, z) => terrain.todayAt(x, z, NOW) ?? terrain.heightAt(x, z, 0, NOW), lay = Z.h ? (x, z) => Z.h(x, z, ground) : (x, z) => ground(x, z) + Z.up + (Z.over ? Z.over(x, z) : 0);
+    const cos = Math.cos(Z.turn || 0), sin = Math.sin(Z.turn || 0), [ox, oz] = Z.o || Z.flat[0];
+    const put = (P) => {
+      const v = pos.length / 3;
+      for (const [x, z] of P) {
+        pos.push(x, lay(x, z), z); uvs.push((x - ox) * cos + (z - oz) * sin, (z - oz) * cos - (x - ox) * sin); rd.push(1000, 2, 100, Z.surf); yr.push(Z.y); gn.push(Z.g || 99999); dy.push(0, 0);
+        const d = 0.8, n = new THREE.Vector3(lay(x - d, z) - lay(x + d, z), 2 * d, lay(x, z - d) - lay(x, z + d)).normalize(); smooth.push(pos.length / 3 - 1, n.x, n.y, n.z);
+      }
+      for (let i = 2; i < P.length; i++) idx.push(v, v + i - 1, v + i);
+    };
+    // a polygon's part on one side of the line n·p = c
+    const half = (P, nx, nz, c) => { const out = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], da = a[0] * nx + a[1] * nz - c, db = b[0] * nx + b[1] * nz - c; if (da >= 0) out.push(a); if ((da > 0) !== (db > 0) && da !== db) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+    const s = Z.h ? Z.fine || 3 : T.step;
+    for (const t of THREE.ShapeUtils.triangulateShape(Z.flat.map(([x, z]) => new THREE.Vector2(x, z)), [])) {
+      const A = t.map((i) => Z.flat[i]), i0 = Math.floor((Math.min(...A.map((p) => p[0])) - T.x0) / s), i1 = Math.ceil((Math.max(...A.map((p) => p[0])) - T.x0) / s), j0 = Math.floor((Math.min(...A.map((p) => p[1])) - T.z0) / s), j1 = Math.ceil((Math.max(...A.map((p) => p[1])) - T.z0) / s);
+      for (let i = i0; i < i1; i++) {
+        const x = T.x0 + i * s, col = half(half(A, 1, 0, x), -1, 0, -x - s);
+        if (col.length > 2) for (let j = j0; j < j1; j++) {
+          const z = T.z0 + j * s, cell = half(half(col, 0, 1, z), 0, -1, -z - s);
+          if (cell.length > 2) for (const k of [1, -1]) { const P = half(cell, -k, -k, -k * (x + z + s)); if (P.length > 2) put(P); }
+        }
+      }
+    }
+    // (a pavement's slab has a side)
+    if (!Z.h && Z.up > 0.1) Z.flat.forEach((a, i) => {
+      const b = Z.flat[(i + 1) % Z.flat.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
+      for (let q = 0; q < n; q++) {
+        const v = ePos.length / 3;
+        for (const t of [q / n, (q + 1) / n]) { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; ePos.push(x, lay(x, z), z, x, ground(x, z) - 0.1, z); eYr.push(Z.y, Z.y); eGn.push(Z.g || 99999, Z.g || 99999); eDy.push(0, 0, 0, 0); }
+        eIdx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
+      }
+    });
   }
   // (every triangle facing up: until 23 December 2026 most were wound facing down, and a
   // double-sided material turns the normal of a back face over: the streets had no sun on them)
@@ -453,11 +508,12 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   g.setAttribute('aRd', new THREE.Float32BufferAttribute(rd, 4));
   g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
   g.setAttribute('aGone', new THREE.Float32BufferAttribute(gn, 1));
-  g.setAttribute('aDy', new THREE.Float32BufferAttribute(dy, 1));
+  g.setAttribute('aDy', new THREE.Float32BufferAttribute(dy, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < nrm.count; i++) if (nrm.getY(i) < 0) nrm.setXYZ(i, -nrm.getX(i), -nrm.getY(i), -nrm.getZ(i));
+  for (let i = 0; i < smooth.length; i += 4) nrm.setXYZ(smooth[i], smooth[i + 1], smooth[i + 2], smooth[i + 3]);
   for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
   freeAfterUpload(g.index);
   const mesh = new THREE.Mesh(g, roadMaterial(cutYear));
@@ -468,7 +524,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const kg = new THREE.BufferGeometry();
   kg.setAttribute('position', new THREE.Float32BufferAttribute(kPos, 3));
   kg.setAttribute('aYr', new THREE.Float32BufferAttribute(kYr, 1));
-  kg.setAttribute('aDy', new THREE.Float32BufferAttribute(kDy, 1));
+  kg.setAttribute('aDy', new THREE.Float32BufferAttribute(kDy, 2));
   kg.setIndex(kIdx);
   kg.computeVertexNormals();
   for (const k in kg.attributes) freeAfterUpload(kg.attributes[k], kg);
@@ -476,17 +532,18 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const km = new THREE.MeshStandardMaterial({ color: 0x99948a, roughness: 0.9, side: THREE.DoubleSide });
   km.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 30.0;`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr; attribute vec2 aDy;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy.x * step(uYear, ${(cutYear - 0.5).toFixed(1)}) + aDy.y * ${TODAY_GL('position.z')};\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 30.0;`);
   };
-  km.customProgramCacheKey = () => 'gt-kerb-3';
+  km.customProgramCacheKey = () => 'gt-kerb-5';
   const kerbs = new THREE.Mesh(kg, km);
   kerbs.receiveShadow = true; kerbs.castShadow = false; kerbs.frustumCulled = false; kerbs.name = 'kerbs';
   // the walks' edges, with their walks' dates
   const eg = new THREE.BufferGeometry();
   eg.setAttribute('position', new THREE.Float32BufferAttribute(ePos, 3));
   eg.setAttribute('aYr', new THREE.Float32BufferAttribute(eYr, 1));
-  eg.setAttribute('aDy', new THREE.Float32BufferAttribute(eDy, 1));
+  eg.setAttribute('aGone', new THREE.Float32BufferAttribute(eGn, 1));
+  eg.setAttribute('aDy', new THREE.Float32BufferAttribute(eDy, 2));
   eg.setIndex(eIdx);
   eg.computeVertexNormals();
   for (const k in eg.attributes) freeAfterUpload(eg.attributes[k], eg);
@@ -494,10 +551,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const em = new THREE.MeshStandardMaterial({ color: 0x9c978e, roughness: 0.95, side: THREE.DoubleSide });
   em.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < aYr - 0.5 || uYear < 1925.0) transformed.y -= 30.0;`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aGone; attribute vec2 aDy;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy.x * step(uYear, ${(cutYear - 0.5).toFixed(1)}) + aDy.y * ${TODAY_GL('position.z')};\n  if (uYear < aYr - 0.5 || uYear < 1925.0 || uYear >= aGone - 0.01) transformed.y -= 30.0;`);
   };
-  em.customProgramCacheKey = () => 'gt-walkedge-3';
+  em.customProgramCacheKey = () => 'gt-walkedge-6';
   const edges = new THREE.Mesh(eg, em);
   edges.receiveShadow = true; edges.frustumCulled = false; edges.name = 'walk-edges';
   const br = buildBridges(terrain);
@@ -677,9 +734,9 @@ function roadMaterial(cutYear) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uHi: ROADU.uHi, tRoad: { value: TEX.road }, tConc: { value: TEX.concrete }, uNoise: { value: TEX.noise } });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uYear; attribute vec4 aRd; attribute float aYr, aGone, aDy; varying vec4 vRd; varying vec2 vRUv; varying vec3 vRW; varying float vYr, vGone;')
+      .replace('#include <common>', '#include <common>\nuniform float uYear; attribute vec4 aRd; attribute float aYr, aGone; attribute vec2 aDy; varying vec4 vRd; varying vec2 vRUv; varying vec3 vRW; varying float vYr, vGone;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRd = aRd; vRUv = uv; vYr = aYr; vGone = aGone;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy.x * step(uYear, ${(cutYear - 0.5).toFixed(1)}) + aDy.y * ${TODAY_GL('position.z')};`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvRW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -687,6 +744,7 @@ function roadMaterial(cutYear) {
         varying vec4 vRd; varying vec2 vRUv; varying vec3 vRW; varying float vYr, vGone;
         vec3 S2Lr(vec3 c) { return pow(c, vec3(2.2)); }
         // an antialiased band: 1 where |x - c| < half
+        float every(float x, float p, float w) { float d = abs(fract(x / p + 0.5) - 0.5) * p - w * 0.5, f = max(fwidth(x), 1e-4); return mix(1.0 - smoothstep(-f * 0.6, f * 0.6, d), w / p, smoothstep(p * 0.4, p, f)); }
         float band(float x, float c, float hh) { float d = abs(x - c) - hh; float w = fwidth(x) * 0.75; return 1.0 - smoothstep(-w, w, d); }
         float sfOf(float l) { return floor(floor(l + 0.5) / 100.0 + 0.01); }
         float h21b(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
@@ -801,14 +859,14 @@ function roadMaterial(cutYear) {
             cc *= 1.0 - smoothstep(0.55, 0.9, texture2D(uNoise, wp / 9.0 + 0.3).b) * 0.16;          // stains
             cc *= 1.0 - max(jx, jl) * 0.45 * near;
             col = cc;
-            if (surf > 0.5 && surf < 2.5) {
+            if ((surf > 0.5 && surf < 2.5) || (surf > 6.5 && surf < 7.5)) {
               // brick pavers in running bond (red clay brick; concrete pavers buff-grey)
               vec2 q = vec2(u, v) / vec2(0.2, 0.1);
               q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
               vec2 f = fract(q), id = floor(q);
               float joint = 1.0 - (smoothstep(0.0, 0.06, f.x) * (1.0 - smoothstep(0.94, 1.0, f.x)) * smoothstep(0.0, 0.1, f.y) * (1.0 - smoothstep(0.9, 1.0, f.y)));
               float hb = h21b(id);
-              vec3 brick = surf > 1.5 ? S2Lr(mix(vec3(0.55, 0.27, 0.2), vec3(0.66, 0.36, 0.26), hb)) : S2Lr(mix(vec3(0.62, 0.55, 0.47), vec3(0.72, 0.66, 0.58), hb));
+              vec3 brick = surf > 6.5 ? S2Lr(mix(vec3(0.40, 0.31, 0.27), vec3(0.50, 0.395, 0.345), hb)) : surf > 1.5 ? S2Lr(mix(vec3(0.55, 0.27, 0.2), vec3(0.66, 0.36, 0.26), hb)) : S2Lr(mix(vec3(0.62, 0.55, 0.47), vec3(0.72, 0.66, 0.58), hb));
               float pnear = 1.0 - smoothstep(0.04, 0.14, max(fwidth(q.x), fwidth(q.y)) * 0.2);
               col = mix(mix(brick, S2Lr(vec3(0.55, 0.52, 0.48)), 0.15), mix(brick, S2Lr(vec3(0.5, 0.48, 0.45)), joint * 0.8), pnear);
               // Opposing bevels on the pavers, fading before the joints alias.
@@ -820,9 +878,38 @@ function roadMaterial(cutYear) {
               col = S2Lr(vec3(0.6, 0.55, 0.47)) * mix(0.8, 1.15, texture2D(uNoise, wp * 2.3).r);
             } else if (surf > 4.5 && surf < 5.5) {
               col = mix(dirt, S2Lr(vec3(0.5, 0.42, 0.33)), 0.5) * mix(0.85, 1.1, texture2D(uNoise, wp * 0.9).g);
-            } else if (surf > 5.5) {
+            } else if (surf > 5.5 && surf < 6.5) {
               float bd = band(fract(v / 0.15) * 0.15, 0.0, 0.006);
               col = S2Lr(vec3(0.5, 0.38, 0.27)) * (1.0 - bd * 0.5 * near) * mix(0.85, 1.1, h21b(vec2(floor(v / 0.15), 3.0)));
+            }
+            // the stadium's paving of 2003 on (data/yards.js)
+            if (surf > 7.5) {
+              vec3 pale = S2Lr(vec3(0.69, 0.665, 0.62)) * mix(0.84, 1.07, grit.r * 0.6 + grit.a * 0.4) * mix(0.93, 1.05, nz.g) * (1.0 - smoothstep(0.55, 0.9, texture2D(uNoise, wp / 9.0 + 0.3).b) * 0.14);
+              vec3 redBrick = S2Lr(vec3(0.46, 0.33, 0.30)) * mix(0.86, 1.1, grit.r);
+              if (surf < 8.5) {
+                // brown straw, with darker hollows
+                float a = texture2D(uNoise, wp * 1.9).r, b = texture2D(uNoise, wp / 5.0).g, c = texture2D(uNoise, wp * vec2(7.0, 3.0)).b;
+                col = S2Lr(mix(vec3(0.25, 0.205, 0.165), vec3(0.45, 0.37, 0.295), a * 0.5 + c * 0.5)) * mix(0.75, 1.1, b);
+              } else if (surf < 9.5) {
+                // ivy
+                float a = texture2D(uNoise, wp * 2.7).r, b = texture2D(uNoise, wp / 4.0).g, c = texture2D(uNoise, wp * 9.0).b;
+                col = S2Lr(mix(vec3(0.15, 0.205, 0.10), vec3(0.35, 0.42, 0.21), a * 0.45 + c * 0.55)) * mix(0.7, 1.15, b);
+              } else if (surf < 10.5) {
+                // pale slabs parted by stripes of brick every 3 m, and a row of brick at the back
+                col = pale * (1.0 - 0.3 * every(u + 1.5, 3.0, 0.02) - 0.3 * every(v - 1.6, 1.6, 0.02));
+                col = mix(col, redBrick, max(every(u, 3.0, 0.36), v < 0.35 ? 1.0 : 0.0));
+              } else if (surf < 11.5) {
+                // dark squares in pale stripes, a thin red edge round each
+                float m = max(every(u + 0.78, 6.4, 1.55), every(v + 0.78, 6.4, 1.55)), e = max(every(u + 0.78, 6.4, 1.95), every(v + 0.78, 6.4, 1.95));
+                vec3 dark = S2Lr(vec3(0.40, 0.385, 0.385)) * mix(0.85, 1.1, h21b(floor(vec2(u, v) / 0.61))) * (1.0 - 0.2 * max(every(u, 0.61, 0.012), every(v, 0.61, 0.012)));
+                col = mix(mix(dark, redBrick * 0.8, e), pale, m);
+              } else if (surf < 12.5) {
+                col = mix(pale * mix(0.94, 1.04, h21b(floor(vec2(u, v) / 2.7))), S2Lr(vec3(0.42, 0.36, 0.33)), max(every(u, 2.7, 0.28), every(v, 2.7, 0.28)));
+              } else {
+                col = pale * mix(0.95, 1.03, h21b(floor(vec2(u, v) / 4.5))) * (1.0 - 0.35 * max(every(u, 4.5, 0.022), every(v, 4.5, 0.022)));
+                // (the courts' bays)
+                if (surf < 13.5) col = mix(col, S2Lr(vec3(0.9, 0.9, 0.88)), every(u - v * 0.62, 3.75, 0.12) * step(0.0, v) * step(v, 4.6) * 0.85);
+              }
             }
             // Dark soil collects at the edges of walks. Let the stain break up
             // before it reaches the lighter, more travelled centre.
@@ -851,6 +938,6 @@ function roadMaterial(cutYear) {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-11';
+  m.customProgramCacheKey = () => 'gt-roads-15';
   return m;
 }

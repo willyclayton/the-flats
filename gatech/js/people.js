@@ -15,7 +15,7 @@ import { inRing } from './catalog.js';
 import { mulberry32 } from '../../shared/engine/util.js';
 import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD } from './buildings.js';
-import { inCore } from './ground.js';
+import { inCore, todayFrom, NOW } from './ground.js';
 import { MODELS, FAR_MODELS, ERAS, CAR_NEAR, carSurfaces } from './cars.js';
 
 // uDrive: how far the traffic has come, in seconds at full speed (streets, freeway): it runs slower
@@ -553,9 +553,10 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   const total = benches.length + counts.reduce((s, c) => s + c.n + c.pairs, 0);
   const RT = routeTexture(total, WALK.W);
   const routes = { W: WALK.W, uRoutes: { value: RT.tex }, uStep: { value: WALK.step } };
-  const H = terrain.heightAt.bind(terrain);
+  const H = (x, z) => terrain.heightAt(x, z);
+  let last = 0;      // (the last year of the route just made: one across ground that lies otherwise from 2002 on ends then, Terrain.setToday)
   // a bench's route: from the seat towards its front, one step long (the sitter's place and heading)
-  benches.forEach((bn, k) => resample([[bn.x - bn.fx * 0.04, bn.z - bn.fz * 0.04], [bn.x + bn.fx * WALK.step, bn.z + bn.fz * WALK.step]], WALK.step, WALK.W, (x, z) => H(bn.x, bn.z), 0.02, RT.data, RT.offset(k)));
+  benches.forEach((bn, k) => resample([[bn.x - bn.fx * 0.04, bn.z - bn.fz * 0.04], [bn.x + bn.fx * WALK.step, bn.z + bn.fz * WALK.step]], WALK.step, WALK.W, () => terrain.heightAt(bn.x, bn.z, 0, bn.year), 0.02, RT.data, RT.offset(k)));
   let id = benches.length;
   const folk = makeFolk(RT);
   styles.forEach((st, si) => {
@@ -601,14 +602,21 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
         const ox = r.cx + ca * d, oz = r.cz + sa * d;
         pts = [[ox - sa * 12, oz + ca * 12], [ox + sa * 12, oz - ca * 12]];
       }
-      return resample(pts, WALK.step, WALK.W, H, 0.12, RT.data, RT.offset(id));
+      last = st.to;
+      return resample(pts, WALK.step, WALK.W, (x, z) => {
+        const T = todayFrom(z), n = st.to > T && terrain.todayAt?.(x, z, NOW) != null ? terrain.floorAt(x, z, NOW) : null;
+        if (n == null) return H(x, z);
+        if (grow >= T) return n;
+        const h = H(x, z); if (Math.abs(h - n) > 0.3) last = Math.min(last, T);
+        return h;
+      }, 0.12, RT.data, RT.offset(id));
     };
     let i = 0;
     for (let k = 0; k < n; k++, i++, id++) {
       const grow = when(), L = way(grow);
       A('aRoute').set([id, L], i * 2);
       A('aMove').set([st.ride ? 4.2 + rnd() * 1.8 : 1.1 + rnd() * 0.5, rnd()], i * 2);
-      A('aYr').set([Math.max(st.from, grow), st.to], i * 2);
+      A('aYr').set([Math.max(st.from, grow), last], i * 2);
       A('aOff')[i] = (rnd() - 0.5) * (st.ride ? 0.8 : 1.2);
       A('aKind')[i] = st.ride ? 5 : 1;
       dressed(i);
@@ -617,7 +625,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       const grow = when(), L = way(grow), ph = rnd(), side = rnd() < 0.5 ? 1 : -1, o = 0.55 + rnd() * 0.5;
       for (const [off, kind] of [[side * o, side > 0 ? 2 : 3], [side * (o + 0.8 + rnd() * 0.25), side > 0 ? 3 : 2]]) {
         A('aRoute').set([id, L], i * 2); A('aMove').set([0, ph], i * 2);
-        A('aYr').set([Math.max(st.from, grow), st.to], i * 2);
+        A('aYr').set([Math.max(st.from, grow), last], i * 2);
         A('aOff')[i] = off; A('aKind')[i] = kind; dressed(i); i++;
       }
     }

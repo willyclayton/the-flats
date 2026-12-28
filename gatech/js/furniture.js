@@ -154,7 +154,7 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
       if (n) yaw = kind === 'bench' && n.d > 0.3 ? Math.atan2(n.px - x, n.pz - z) : Math.atan2(-n.dz, n.dx);
       // (known only from OpenStreetMap, so there in its years alone: the photographs of 1932 and 1961 have none of them on the halls' lawns)
       const year = Math.max(2008, nearYear(x, z, 40));
-      at.push([x, terrain.heightAt(x, z) + (kind === 'fountain' ? -0.1 : 0.02), z, yaw, year, 0]);
+      at.push([x, terrain.heightAt(x, z, 0, year) + (kind === 'fountain' ? -0.1 : 0.02), z, yaw, year, 0]);
       // (where people may sit: people.js)
       if (kind === 'bench') group.userData.benches.push({ x, z, fx: Math.sin(yaw), fz: Math.cos(yaw), year });
     });

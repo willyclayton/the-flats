@@ -1,5 +1,7 @@
 # Measurements 2003-2026 (agent d)
 
+**Corrected 28 December 2026** by a photograph of 2009-12 (`../fits/cm-o1-2010.json`, `../present-day.md` section 19): the lower east stand has 27 rows and ends at x 231.3, where the club's white wall stands; what is said below of x 235 and of rows "not counted" is replaced by it.
+
 Frame: x east, z south, metres from Tech Tower; h = metres above the field (model y = h - 17.84).
 SAW = read off pixels through a fitted camera or a registered vertical; READ = from a caption or text.
 "Fit" = a camera in `fits/`; its median miss is in pixels on its control points. Errors are my honest estimate
@@ -68,6 +70,7 @@ at 37 m the north deck's rim moves up to 4 m between years). Lidar 2018 (`gatech
   (x 207-225), not one mitre. Lidar: 4.6 at (213, -55), 6.5 at (216, -58).
 - The way onto the field: 2018 fit: dark mouth x 202.7-205.4, h 0.7-2.7 at z -45.4; the vertical shows a white cover
   x 203-206.6, z -52 to -45. Model: tunnel at x 204.8, 3.7 wide (agrees); the cover is not drawn.
+- (Done otherwise, 28 December 2026: the cover is a look of `cornerNE`, from 2008; the north-west corner is the bent north stand itself, not `cornerNW03`. See `../present-day.md`.)
 - Proposed: draw the cover: `{ id: 'coverNE03', kind: 'cover', y: 2003, how: 'measured', src: ['fulton'], ring: [[203, -52], [206.6, -52], [206.6, -45], [203, -45]], y0: 2.7 }` (its height is the mouth's head, 2.7 +-0.5; its form from above only).
 
 ### 1e. South-east: three facets, and a higher block behind

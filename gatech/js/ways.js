@@ -12,9 +12,12 @@ export class Ways {
   reckon(meshes, year) {
     if (this.year === year) return;
     this.year = year;
+    // (the ground as it lay in the year, with the paving laid round the stadium since: Terrain.floorAt)
+    const now = year >= 1988 ? year : 0;
+    if (this.now !== now) { this.now = now; this.land = null; }
     const T = this.app.terrain, land = this.land ??= new Float32Array(W * H).fill(NaN);
     const shut = this.shut = new Uint8Array(W * H), slab = this.slab = new Float32Array(W * H);
-    const landAt = (k) => (Number.isNaN(land[k]) ? land[k] = T.heightAt(EDGE.x0 + (k % W + 0.5) * C, EDGE.z0 + (Math.floor(k / W) + 0.5) * C) : land[k]);
+    const landAt = (k) => (Number.isNaN(land[k]) ? land[k] = T.floorAt(EDGE.x0 + (k % W + 0.5) * C, EDGE.z0 + (Math.floor(k / W) + 0.5) * C, 0, year) : land[k]);
     const low = T.heightAt(T.field.cx, T.field.cz) - 1, P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], M = new THREE.Matrix4();
     const mark = (x, y, z, flat) => {
       const i = Math.floor((x - EDGE.x0) / C), j = Math.floor((z - EDGE.z0) / C);
@@ -48,7 +51,7 @@ export class Ways {
   }
   at(x, z) { const i = Math.floor((x - EDGE.x0) / C), j = Math.floor((z - EDGE.z0) / C); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; }
   free(x, z) { const k = this.at(x, z); return k >= 0 && !this.shut[k]; }
-  floor(x, z) { return this.app.terrain.heightAt(x, z) + (this.slab[this.at(x, z)] || 0); }
+  floor(x, z) { return this.app.terrain.floorAt(x, z, this.app.terrain.now) + (this.slab[this.at(x, z)] || 0); }
   // the free spot nearest to a point
   near(x, z, reach = 4) {
     for (let r = 0; r <= reach; r += 0.5) for (let a = 0; a < 12; a++) { const p = [x + r * Math.cos(a * Math.PI / 6), z + r * Math.sin(a * Math.PI / 6)]; if (this.free(...p) && !this.app.walk.world.blockedAt?.(...p)) return p; }

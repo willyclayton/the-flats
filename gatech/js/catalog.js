@@ -48,6 +48,7 @@ const BY_ID = {
   w252608877: { y: 1909, src: 'Atlanta History Center, Atlanta Municipal Auditorium, by the Digital Library of Georgia', note: 'Built in 1909 as the city’s auditorium. Its front is later: it burned in 1940.' },
   // the towers seen over the stands, as photographs from the stands show them (evidence/grant-field/skyline.md)
   w30978402: { y: 1968, nm: 'One Georgia Center', look: 'concrete', wall: 'f1efea', fac: { bay: 1.45, ww: 0.6, sill: 0.12, head: 0.8, rows: 22, storey: 4.1, base: 1.6, on: 'photographs of 1970 and 2016' }, src: 'Wikipedia: One Georgia Center', note: 'White Georgia marble, of 1968; first the Life of Georgia building.' },
+  w234939892: { look: 'concrete', wall: 'eae3cf', fac: { bay: 8.4, ww: 0.88, sill: 0.08, head: 0.9, storey: 7.5, ends: false, on: 'photographs of 2005, 2007 and 2018' } },
   w39449002: { look: 'concrete', wall: 'aaa9a2', fac: { ww: 0.9, sill: 0.35, head: 0.9, on: 'photographs of 1993, 2007 and 2018' } },
   w234938418: { y: 2001, look: 'concrete', wall: 'dedccf', fac: { bay: 3.6, ww: 0.72, sill: 0.2, head: 0.85, on: 'photographs of 2005 and 2016' } },
   w26800176: { look: 'deck', wall: 'cfcabd' },

@@ -33,11 +33,11 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
     if (k + j < -0.5) continue;
     float h = board(pj, d, B, f);
     if (h < t && h - t0 > -reach && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = f; row = k + j; leg = false; }
-    if (club) { h = board(pj, d, K, f); if (h < t && h - t0 > -reach) { float a = along + dAlong * (h + t0); if (abs(fract(a / 0.5) - 0.5) < 0.45 && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 7.0 + step(0.5, abs(f - 1.0)); row = k + j; leg = false; } } }
+    if (club) { h = board(pj, d, K, f); if (h < t && h - t0 > -reach) { float a = abs(fract((along + dAlong * (h + t0)) / 0.5) - 0.5); if (a < 0.46 && pj.y + d.y * h < K.w - 0.09 / TR.y * smoothstep(0.26, 0.46, a) && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 7.0 + step(0.5, abs(f - 1.0)); row = k + j; leg = false; } } }
     // its legs, every 1.5 m (under aluminium broad T-shaped brackets every 1.2 m): flat bars under the middle of the board
     if (fine > 0.0 && abs(d.x) > 1e-3) {
       h = (mid.x - pj.x) / d.x; float y = pj.y + d.y * h;
-      if (h < t && h - t0 > -reach && y > 0.0 && y < B.y && abs(fract((along + dAlong * (h + t0)) / (seat < 0.5 ? 1.2 : 1.5)) - 0.5) < (seat < 0.5 ? (y > B.y * 0.7 ? 0.13 : 0.045) : 0.02) && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 2.0; row = k + j; leg = true; }
+      if (h < t && h - t0 > -reach && y > 0.0 && y < B.y && abs(fract((along + dAlong * (h + t0)) / (seat < 0.5 ? 1.2 : 1.5)) - 0.5) < (seat < 0.5 ? (y > B.y * 0.75 ? 0.1 : 0.04) : 0.02) && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 2.0; row = k + j; leg = true; }
     }
   }
   vec2 at = p + d * t - (row - k);                     // (in the row's own cell: 0 to 1 along the tread, up from it)
@@ -47,9 +47,9 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
   bool onBoard = face < 4.5 || face > 6.5;
   r.n = face == 1.0 || face == 5.0 || face == 7.0 ? vec3(0.0, 1.0, 0.0) : face == 3.0 ? vec3(1.0, 0.0, 0.0) : face == 4.0 ? vec3(0.0, -1.0, 0.0) : vec3(-1.0, 0.0, 0.0);
   if (onBoard) {
-    if (leg) { r.c = seat < 0.5 ? vec3(0.2, 0.2, 0.2) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
+    if (leg) { r.c = seat < 0.5 ? vec3(0.3, 0.3, 0.3) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
     else {
-      if (club) r.c = vec3(0.5, 0.44, 0.335);
+      if (club) { r.c = vec3(0.65, 0.54, 0.315); if (face > 6.5) r.c *= 1.0 - 0.3 * fine * pow(2.0 * abs(fract(al / 0.5) - 0.5), 4.0); }      // (a shell of plastic, its edges turned from one)
       else if (seat < 0.5) { r.c = vec3(0.72, 0.715, 0.7); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
       else if (seat < 1.5) r.c = vec3(0.43, 0.415, 0.365);
       else if (seat < 2.5) r.c = vec3(0.54, 0.455, 0.35);
@@ -62,7 +62,7 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
   } else {
     vec3 floorC = seat < 0.5 ? vec3(0.64, 0.636, 0.62) : seat < 1.5 ? vec3(0.53, 0.518, 0.48) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
     if (face == 5.0) {
-      r.c = has ? floorC : vec3(0.55, 0.535, 0.485) * (seat > 1.5 && seat < 2.5 ? 0.78 : 1.0);
+      r.c = has ? (club ? vec3(0.42, 0.39, 0.33) : floorC) : vec3(0.55, 0.535, 0.485) * (seat > 1.5 && seat < 2.5 ? 0.78 : 1.0);
       // litter, spills and feet leave the middle of the step darker than its nose; the nose worn pale
       float o = at.x * TR.x;
       r.c *= 1.0 - 0.1 * smoothstep(0.03, 0.12, o) + 0.05 * (1.0 - smoothstep(0.0, 0.035, o));
@@ -137,7 +137,7 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
         }
         c = pow(sqrt(c / max(sh, 0.01)), vec3(2.2)) * 1.6; gShade = sh * 0.25; gSun = su * 0.25; gMetal = me * 0.25; n = normalize(n + vec3(0.0, 0.02, 0.0));
         gN = vec3(0.0, n.y, n.x);
-        ${people ? `vec3 fc, fn; float lit, a = fans(F, TR, d3.zyx, vAt.x, aisleU, every, vec4(0.0), px, dist - 0.1, (vTurn * vAt), fc, fn, lit);
+        ${people ? `vec3 fc, fn; float lit, a = fans(F, TR, d3.zyx, vAt.x, aisleU, every, vec4(0.0), px, dist - 0.1, 0.0, (vTurn * vAt), fc, fn, lit);
         if (benchAt(aisleU, every)) c *= 1.0 - 0.5 * uFill * (1.0 - a);   // (feet, bags and coats nobody painted)
         c = mix(c, fc, a); gSun = mix(gSun, lit, a); gShade = mix(gShade, 0.72 + 0.5 * lit, a); gMetal *= 1.0 - a; gN = normalize(mix(gN, fn.zyx, a) + vec3(0.0, 1e-4, 0.0));` : ''}
         diffuseColor.rgb *= c;
@@ -148,6 +148,6 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
       // (what is painted takes its own light, not that of the step it is painted on)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade;');
   };
-  m.customProgramCacheKey = () => ['rows8', tread, rise, kind, aisle, people, clothes.length].join();
+  m.customProgramCacheKey = () => ['rows11', tread, rise, kind, aisle, people, clothes.length].join();
   return m;
 }

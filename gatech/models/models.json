@@ -66,23 +66,6 @@
     "from": 2003
   },
   {
-    "file": "board-truss.glb",
-    "mode": "add",
-    "east": 40,
-    "to": 99999,
-    "distance": 165,
-    "focus": [0, 19, 78],
-    "turn": 0.154,
-    "from": 2009
-  },
-  {
-    "file": "reflectors.glb",
-    "mode": "add",
-    "to": 99999,
-    "distance": 156,
-    "from": 2003
-  },
-  {
     "file": "street-north.glb",
     "mode": "add",
     "to": 99999,

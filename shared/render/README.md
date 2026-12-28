@@ -101,6 +101,7 @@ Measured against a photograph of a full stand in sun (2007), as brightness perce
 white wall, and the gaps between people are nearly black. Clothes in their true colours looked pale and flat until that was put in. Two shins instead of one lap made the bodies read as seated people. People
 are traced until a pixel covers 0.42 m; beyond that it is a mean with a spread. `fanSuit()` says how many in dark tops wear an open jacket, white shirt and tie: give it by year.
 At the foot of a stand nobody hides the front row's laps: a rule for heads that is right higher up left the first rows empty.
+Where a stand's ends are slanted, the count along the row (`along`) shifts from row to row: tell `fans()` by how much (`lean`), or the people smear into streaks beside every bend.
 *Better:* a strip above the top row to carry its heads; arms and a raised pose.
 
 **loose.js.** The band needs two lines with as many points each. Its colour is its mean: a cinder track measured about as dark as asphalt, not brown.
@@ -110,7 +111,7 @@ At the foot of a stand nobody hides the front row's laps: a rule for heads that 
 *Better:* a second kind of cover (roofs of a town) in the clearings.
 
 **standins.js.** Clear the picture to nothing and divide its small copies by their alpha, or every tree gets a dark outline far off. Push the card back from the sun by half its width when the shadow map is
-drawn, or it shades itself. *Better:* more directions round the tree; it turns to the eye, so two crowns side by side can look alike (half are mirrored).
+drawn, or it shades itself. `patch(sh, { foot })` names the attribute that holds the ground's height under a card. *Better:* more directions round the tree; it turns to the eye, so two crowns side by side can look alike (half are mirrored).
 
 **elevations.js.** The relief must stop at the stone and the glass: brick joints ran over sills and lintels until it did. Draw only what a picture shows, and leave a wall no picture shows plain.
 *Better:* two sides at a corner share a jamb.
@@ -209,6 +210,7 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - `cost.cjs`: one whole picture in ms, graphics memory asked for, pictures a second while turned, and errors.
 - `soft.mjs`: pictures and triangle counts of a model in seconds, with no browser. Best for joins, holes and wrong sides.
 - `clash.mjs`: seats or standing places with something solid through them.
+- `which_mesh.js`: names the mesh behind each part of a view. Use it first when something looks wrong: half the faults were in another mesh than the one suspected.
 - `sticks.py`: movement as stick figures. Judge it there first; it takes seconds.
 
 The way of working: solve the camera of a photograph, draw the same view, lay the two side by side, name the largest difference, change one thing, draw again. Give several

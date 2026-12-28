@@ -3,6 +3,7 @@
 // away the lawn is the ground's own texture; within ~35 m these give it depth.
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
+import { TODAY, SOUTH } from './ground.js';
 import { TEX } from '../../shared/engine/materials.js';
 
 // one tuft of mown lawn: single blades about one root, each its own way, height and lean, 0.3 m across
@@ -85,14 +86,15 @@ export class Grass {
   // follow the camera (re-lay the grid when it moves a cell); hide when high up
   update(camera, on = true) {
     const p = camera.position;
-    const g = this.terrain.heightAt(p.x, p.z);
+    const g = this.terrain.heightAt(p.x, p.z, 0, this.terrain.now);
     const visible = on && p.y - g < 40;
     this.mesh.visible = visible;
     if (!visible) return;
     this.U.uCam.value.copy(p);
     const cx = Math.round(p.x / this.step), cz = Math.round(p.z / this.step);
-    if (cx === this.cell[0] && cz === this.cell[1]) return;
-    this.cell = [cx, cz];
+    const Y = this.terrain.now, now = this.terrain.yards && Y >= SOUTH ? Y : 0;      // (another ground from then on)
+    if (cx === this.cell[0] && cz === this.cell[1] && now === this.cell[2]) return;
+    this.cell = [cx, cz, now];
     const n = this.n, h = Math.floor(n / 2), o = this.offs;
     let i = 0;
     for (let a = 0; a < n; a++) {
@@ -102,7 +104,9 @@ export class Grass {
         const r1 = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
         const r2 = Math.abs(Math.sin(gx * 39.346 + gz * 11.135) * 24634.6345) % 1;
         const x = (gx + r1 - 0.5) * this.step, z = (gz + r2 - 0.5) * this.step;
-        o[i++] = x; o[i++] = this.terrain.heightAt(x, z); o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
+        // (none comes up through the stadium's paving)
+        const y = this.terrain.heightAt(x, z, 0, Y);
+        o[i++] = x; o[i++] = now && this.terrain.floorAt(x, z, Y) > y + 0.01 ? y - 5 : y; o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
       }
     }
     this.attr.needsUpdate = true;

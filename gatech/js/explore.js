@@ -236,7 +236,7 @@ export class Explore {
     } else if (where === 'field') {
       // (by itself: near one end, looking up the field to the stand that closes the other: the south one to 1985)
       const [mx, mz] = this.middle(), B = app.cfg.walkBounds(), way = app.clock.year < 1986 ? -1 : 1, x = clamp(at ? at.x : mx + 6, B.x0, B.x1), z = clamp(at ? at.z : mz + 36 * way, B.z0, B.z1);
-      eye = new THREE.Vector3(x, app.terrain.heightAt(x, z, 0, app.clock.year) + 1.62, z);
+      eye = new THREE.Vector3(x, app.terrain.floorAt(x, z, app.clock.year) + 1.62, z);
       // (facing the way one looked from outside; else the length of the field)
       const f = at && this.where === 'outside' ? controls.target.clone().sub(cur).setY(0).normalize() : new THREE.Vector3(-0.22, 0, -way).normalize();
       look = eye.clone().addScaledVector(f, 30); look.y += 2.6;
@@ -357,7 +357,7 @@ export class Explore {
     const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -this.gy), new THREE.Vector3());
     const onField = (p) => Math.abs(p.x - mx) < 28 && Math.abs(p.z - mz) < 60;
     if (hit && !(onField(hit.point) && hit.point.y < this.gy + 1)) {
-      const land = app.terrain.heightAt(hit.point.x, hit.point.z);
+      const land = app.terrain.floorAt(hit.point.x, hit.point.z, app.terrain.now);
       if (hit.point.y < land + 0.6 && this.onGround(hit.point)) return { at: 'round', point: hit.point };
       const s = this.nearestSeat(hit.point, app.crowd.seats.has(hit.object.material) ? 2.5 : 7);
       return s ? { at: 'stands', seat: s } : null;
@@ -365,7 +365,7 @@ export class Explore {
     if (g && onField(g)) return { at: 'field', point: g };
     // the ground: down the line of sight until it is under it
     const p = new THREE.Vector3(), reach = hit ? hit.distance : 900;
-    for (let d = 1; d < reach; d += Math.max(0.4, d * 0.004)) { ray.ray.at(d, p); if (p.y <= app.terrain.heightAt(p.x, p.z)) return this.onGround(p) ? { at: 'round', point: p } : null; }
+    for (let d = 1; d < reach; d += Math.max(0.4, d * 0.004)) { ray.ray.at(d, p); if (p.y <= app.terrain.floorAt(p.x, p.z, app.terrain.now)) return this.onGround(p) ? { at: 'round', point: p } : null; }
     return null;
   }
   // (inside the model's edge, off the field, and not in a building)

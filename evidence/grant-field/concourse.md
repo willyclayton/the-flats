@@ -49,7 +49,7 @@ says it was there, but not exactly where or how big.
 | 2020- | Gate 4 West's white frame, north end of the drive | The report's photograph of early 2020 | Its width |
 | 2019- | Obelisk before the north wall | Photograph of 2019 | Place along the plaza: placed |
 | 2002- | Brick walls along both sidelines, pale coping, 1.3 m | Photographs of 2006-20; aerial of 2018 | |
-| 2003- | Glazed club under the east deck's front, z -36 to 78 | Photograph of 2018 through its camera | |
+| 2003- | Glazed club under the east deck's front, wall x 231.3, z to 77 (`present-day.md` 19) | Photograph of 2018 through its camera | |
 | 2006- | Band of names on the east deck's front | Seen white 2006, gold 2010-13, pale with dark names 2019, navy with white names 2025; the ten names that can be read | The years it changed: each look is kept until the next is seen. The names' exact places |
 | 2025- | Fanning Center: two storeys of tall windows, a taller block at the south-east, a wing on the north, a front drawn in toward the field, glass set back under a timber-lined roof turned up at its edges, terraces; navy ramp tower with meshed panels | Two photographs of August 2025 through two cameras: the one from the field (`fits/cmfan2-2025.json`) and one from the corner of Techwood Drive and Third Street, solved from the building's own edges and the north deck's corner. They agree on the parapet (14.3 m) and the window heads (12.5 m); plan to about 1.5 m, heights to 0.5 m | The street side was still in its sheathing: brick there is inferred. The ground storey behind the hoardings, the roof's west edge north of z -82, how deep the glass link runs and what is on the wing's roof were not seen. Its steel stood in the winter of 2024-25 and is not drawn |
 | 1988- | Wardlaw Center, west end: one brick wall with a stepped coping, bands of glass turned round the corner, a paved walk with a dark rail from the terrace to the street; three louvred panels in the base wall (2012 on) | A photograph from the west stand, about 2017-19 (`South_endzone_stands_Bobby_Dodd_Stadium.jpg`) | The walk's width (by eye); whether the east end has one |
@@ -78,6 +78,7 @@ cameras (measured again in 1985: top 15.0 to 15.5 m, rows ending at 11.6 m). Con
 - The kits street-east, street-beech, street-anclien, street-soffit and wall-east/west stood at wrong places or doubled these pieces: taken out.
 - **Mended 28 December 2026: the ground on North Avenue was too low.** The survey of 2018 has the plaza at the corner at 9.2 to 10.3 m over the field; the model's
   ground had 6 to 7 m there and 4.9 m before the Wardlaw Center. It is the survey's ground now, in every year (`accuracy-audit.md`, section 10).
+  The levels round the south building, Gate 10, the ramps and courts are those of `present-day.md` (28 December 2026), which replaces older figures here.
 - A mouth stood at every aisle of the south curve (1926): the measured rim leaves no rows for the two by the south-east corner, so they are not drawn.
 
 ## Not drawn, because no source shows it

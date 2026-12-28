@@ -384,15 +384,17 @@ export const TRACED = [
     ring: [[-875, -295.6], [-820, -295.6], [-820, -261.3], [-875, -261.3]],
     src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
     note: 'A white air-supported dome of about 55 by 34 m against the south side of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s south wing stood on its ground. When it went up and how tall it was are not recorded here: it is shown from 2000, its earliest record.' },
-  // (the Edge Center: its year from the Fact Books; no outline of its own on today's map, where
-  // it is inside the stadium's polygon: traced on the county's photographs of 2000 and 2022,
-  // which are not registered by control points (good to about 2 m). Its west block has been
-  // under the north stand's upper deck since 2003)
-  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, g: 2024, gt: 'demolished from 22 April 2024 for the Fanning Center', lv: 3, look: 'concrete', roof: 'flat',
-    ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
-    parts: [{ ring: [[200.3, -130.3], [222.5, -130.3], [222.5, -66.7], [200.3, -66.7]], g: 2002.9, gt: 'not gone: under the north stand’s upper deck since 2003' }],
-    src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
-    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
+  // (the Edge Center: its year from the Fact Books, its blocks from the survey of 2018 and the county's aerials, drawn by edge.js.
+  // Until 28 December 2026 the building on its west was taken for a wing of 1982: it is the Rice Center, building 18A, of 1996,
+  // and on the photograph of 27 June 1990 an open ramp stands there)
+  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, g: 2024, gt: 'demolished from 22 April 2024 for the Fanning Center', hide: true, lv: 5, look: 'concrete', roof: 'flat',
+    ring: [[220.3, -131], [230.6, -131], [230.6, -123], [238.2, -115.8], [248, -115.6], [248.2, -107.5], [243.5, -101.8], [243.5, -73.6], [247.4, -70.6], [247.4, -56.2], [220.3, -56.2]],
+    src: 'Georgia Tech Fact Books (building 18: 1982); the 2018 lidar survey and Fulton County’s aerial photographs from 2000 (outline and heights)',
+    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Its blocks, 16 to 20 m over the field, are measured on the survey of 2018, its west windows read off a photograph of 27 June 1990.' },
+  { id: 'rice', nm: 'Homer Rice Center', full: 'Homer Rice Center for Sports Performance', num: '18A', built: 1996, g: 2002.9, gt: 'not gone: its north end stood to 2024, the rest under the north stand’s upper deck since 2003', hide: true, lv: 3, look: 'concrete', roof: 'flat',
+    ring: [[200, -131], [220.2, -131], [220.2, -65.5], [200, -65.5]],
+    src: 'Georgia Tech Fact Books (building 18A: 1996); Fulton County’s aerial photograph of 2000 (outline); the 2018 lidar survey (height of its north end)',
+    note: 'Built on the west side of the Edge Center; the Fact Books give 1996. The aerial photograph of 2000 shows it whole, the survey of 2018 the height of the north end that the deck of 2003 left standing.' },
   // (its outline and height are not published: it is said to stand on the Edge-Rice building's ground)
   { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, hide: true, lv: 4, look: 'glass', roof: 'flat',
     ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
@@ -970,6 +972,11 @@ export const STREET_FIX = [
 // (with the Heisman Gymnasium) and rebuilt with two decks in 2003, when
 // seats were added at the south end in front of the Wardlaw Center.
 // East stands completed 1924 (GT Campus Historic Preservation Plan, 2009).
+// (what the stands of 2002-03 share; NEWALK: the edge of the walkway the rows of the north-east corner stop at)
+const LOWER = { tread: 0.69, riser: 0.205, front: 0.75, parapet: 0.78 };
+const DECK = { deck: true, how: 'measured', src: ['lidar', 'fulton'], rows: 39, tread: 0.835, riser: 0.4475, y0: 16.75, walks: [{ after: 7, w: 1.85, up: 1.03 }], topWalk: 0.7, parapet: 0.2, frame: { own: true }, bay: 8 };
+const WING = [[135.95, -75.9], [124.3, -70.4], [119.1, -65.2]], DECK_AISLES = [189.2, 175.2, 161.2, 148.6, 135.95], WING_AISLES = [[125.7, -71.1], [122.95, -69.05]];
+export const NEWALK = [[186.5, -61.9], [210.7, -61.9], [214.3, -60.5], [214.5, -58.2], [217.7, -56.6], [222.5, -51.9], [224.2, -48], [227.2, -46.8], [227.7, -45], [227.7, -35.6]];
 export const STADIUM = {
   field: 1913,
   stands: [
@@ -979,62 +986,51 @@ export const STADIUM = {
     { side: 'N', y: 1958, g: 1995, rows: 24 },
     { side: 'E2', y: 1962, g: 2003, rows: 20 },
     { side: 'W2', y: 1967, g: 2003, rows: 20 },
-    // The stands built in 2002-03, as the 2018 lidar survey measured them (data/lidar.json `stadium`:
-    // cross-sections read on 24 December 2026, evidence/grant-field/accuracy-audit.md, 9) and the county's
-    // photograph of 2018 shows their front walls: east x 210.4, north z -45.4, south z 73.8. `out`: the
-    // front wall's distance from the middle of the field; `shift`: along the stand; `front`: the wall's
-    // top above the field, the first row one riser above it; the corners close at 45 degrees (mitre),
-    // except the south-west, where the south seats end against the west stand of 1947.
+    // The stands built in 2002-03. `line`: the front row on the map; every row behind it is that line carried out, corner by corner. Measured on
+    // 27 and 28 December 2026 (evidence/grant-field/present-day.md): the lines, aisles and mouths laid over the county's photograph of 2018 at 0.1 m
+    // a pixel, the heights (above the field) off the 2018 survey a metre at a time, the treads counted on the photograph: 0.69 m below,
+    // 0.835 m on the deck. The corners turn in four bends of 22.5 degrees, not in a curve.
     // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the north
     // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
     // decks of 1962 and 1967 were not rebuilt: they are in data/stadium.js for all their years)
-    // Rakes measured: east 0.32, south 0.34, north 0.31 for 15 m and 0.47 above. Treads are not measured.
-    // Aisles and stair mouths off the county's photograph of 2018 (0.15 m a pixel; the lower stands are near the
-    // ground and do not lean on it). East: aisles 10.6 m apart outside the block of gold chairs (z -9 to 37.9), which has
-    // a mouth 2.2 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide that
-    // runs down to the second row
-    // (at the north-east corner the north stand's rows bend round to the first aisle here, z -35.5, the east's two risers lower: the contours
-    // of the 2018 survey, and the photograph of August 2025 through its camera, fits/cmfan2-2025.json, to about 1 m. The bend's radius, 4 m
-    // at the front, is the one that fits the contours. The railed walkway the rows stop at and what stands behind it: cornerNE, fronts.js)
-    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: -4.4, mark: [210.4, 14.2], tread: 0.9, riser: 0.28, front: 0.19, len: 109.9, mitre: [1, 0], key: 'E03',
-      aisles: [-35.5, -25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9, 64.8].map((z) => [215, z]),
-      voms: { rail: true, row: 5, rows: 4, w: 2.4, at: [[215, -1.1], [215, 13.9, { row: 2, rows: 7, w: 3.4 }], [215, 29.5]] } },
-    // North: a cross-aisle 1.7 m wide at z -65 to -63.3 and two mouths 4.2 m wide and 5.4 m deep above it, at x 150.6
-    // and 178.4; the rows above and below it are not counted (three steep rows below it and eight above keep the
-    // survey's heights)
-    { side: 'N', y: 2002, rows: 28, // (and at the north-west they stop at the way onto the field, along the edge of the corner's seats carried on to the front: `cornerNW03`)
-      turn: { end: [[147.6, -45.4], [123.9, -74.3]], back: [[186.5, -60.7], [206.4, -60.7], [211.4, -60.04], [216.05, -58.11], [215.6, -57.33], [219.41, -54.41], [222.33, -50.6], [224.17, -46.16], [224.8, -41.4], [224.8, -36.1]],
-        line: [[210.4, -36.1], [210.4, -41.4], [210.26, -42.44], [209.86, -43.4], [209.23, -44.23], [208.4, -44.86], [207.44, -45.26], [206.4, -45.4]], aisles: [[208.4, -44.86]] },
-      cuts: [{ ring: [[186.5, -60.7], [206.4, -60.7], [211.4, -60.04], [216.05, -58.11], [215.6, -57.33], [219.41, -54.41], [222.33, -50.6], [224.17, -46.16], [224.8, -41.4], [224.8, -35.6], [250, -35.6], [250, -90], [186.5, -90]] },
-        { ring: [[147.9, -45], [120.8, -78], [90, -78], [90, -45]], wall: [[147.6, -45.4], [123.9, -74.3]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.75, len: 69.6, mitre: [0, 1], key: 'N03',
-      walks: [{ after: 20, w: 1.7 }], aisles: [150.9, 164.6, 178.6, 191.6, 202.5].map((x) => [x, -50]),
-      // (and at the east end of the front a way onto the field 3.7 m wide through the first eight rows, x 203 to 206.6:
-      // under a white cover on the photograph, which is not drawn)
-      voms: { rail: true, row: 20, rows: 6, w: 4.2, at: [[150.6, -50], [178.4, -50], [204.8, -50, { row: 0, rows: 8, w: 3.7, tunnel: true }]] } },
-    // South: aisles at x 153.1, 165.4, 181.9 and 198.4; a mouth 2 m wide on each of the last two (z 79 to 82.4) and at
-    // x 165.4 a stair 2 m wide from the second row up (z 75.2 to 82.4)
-    // (its west end: the front from x 145.2, the end running out to x 139.5 at the back; a paved way 5 m wide
-    // between it and the west stand)
-    { side: 'S', y: 2002, rows: 16, out: 59.35, shift: 0.7, tread: 0.9, riser: 0.31, front: 0.2, len: 65.2, mitre: [0.33, 1], key: 'S03',
-      aisles: [153.1, 165.4, 181.9, 198.4].map((x) => [x, 76]),
-      voms: { rail: true, row: 6, rows: 4, w: 2, at: [[165.4, 76, { row: 2, rows: 8 }], [181.9, 76], [198.4, 76]] } },
-    // The free-standing north upper deck. Its front edge on the survey: straight along z -75.9, then at
-    // x 136 a wing turned 27 degrees to the south-west as far as (116.9, -66.4), its end cut at 45 degrees out to
-    // x 99 and the back corner cut off from there to (106, -100) (the survey's edges); the first row 18.5 m
-    // above the field, 0.54 m a metre up to 34.5 m. Its east end (x 218) is off the county's photographs
-    // of 2018 and 2022: the survey's grid is cut at x 200 there. A cross-aisle 1.7 m wide at z -83.4 to -81.7 and
-    // above it four mouths 4.2 m wide at x 136.2, 161.3, 189.2 and 204.7 and one on the wing (photograph of 2018).
-    // Rows are not measured: 36 and the aisle fill the depth
-    { side: 'N2', y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton'], rows: 36, y0: 16.56, parapet: 0.2, frame: { own: true }, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
-      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2, 189.2, 204.2].map((x) => [x, -75.9]),
-      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [189.2, -75.9], [204.7, -75.9], [117, -66.4]] },
-      line: [[218, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
-    // NE removal for Fanning. Keep the west end fixed. Its end at x 196
-    // (to 1 m) through the camera of a photograph of 2025.
-    { side: 'N2', y: 2024, how: 'measured', src: ['chronology 1983–2024','cm_ca1d69153914'], rows: 36, y0: 16.56, parapet: 0.2, frame: { own: true }, tread: 0.82, riser: 0.48, topWalk: 2.5, bay: 8,
-      walks: [{ after: 7, w: 1.7 }], aisles: [136, 148.6, 161.2, 175.2, 189.2].map((x) => [x, -75.9]),
-      voms: { rail: true, row: 7, rows: 4, w: 4.2, at: [[136.2, -75.9], [161.3, -75.9], [189.2, -75.9], [117, -66.4]] },
-      line: [[196, -75.9], [136, -75.9], [119.6, -67.75], [116.9, -66.4]], skew: [0, 0.33], rim: [[112.5, -106], [95, -85]] },
+    // Below: 24 rows to a walk 6.45 m up, which runs behind the last of them (`ledge`: its width). East, from z -30.25 to 59, there is no walk:
+    // 21 rows and six steeper ones up to a white wall under the deck (the survey, and 27 rows of chairs counted on a photograph of 2009-12:
+    // fits/cm-o1-2010.json), a way in through the wall at each of z -14.3, 43.3 and 53.9. A block of gold chairs (`mark`: its middle) with a mouth 2.4 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide
+    { side: 'E', y: 2002, key: 'E03', how: 'measured', src: ['lidar', 'fulton', 'cm-o1-2010'], rows: 27, tread: 0.705, riser: 0.205, steeper: { from: 21, riser: 0.265, tread: 0.82 }, front: 0.75, parapet: 0, mark: [211.2, 14.2],
+      line: [[211.2, -30.25], [211.2, 59]], aisles: [-25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9].map((z) => [211.2, z]),
+      voms: { rail: true, row: 7, rows: 5, w: 2.4, at: [[211.2, -14.3, { row: 24, rows: 3, w: 1.6 }], [211.2, -1.1], [211.2, 13.9, { row: 3, rows: 9, w: 3.4 }], [211.2, 29.5], [211.2, 43.3, { row: 24, rows: 3, w: 1.6 }], [211.2, 53.9, { row: 24, rows: 3, w: 1.6 }]] } },
+    // The south-east corner
+    { side: 'E', y: 2002, key: 'ES03', rows: 24, ...LOWER, ledge: 2.3,
+      line: [[211.2, 59], [211.2, 70], [210.63, 71.4], [208.8, 73.23], [207.4, 73.8], [203, 73.8]], aisles: [[211.2, 64.8], [210.9, 70.7], [208.1, 73.5]] },
+    // North, with the north-east corner, where the rows stop at a railed walkway (its edge is the cut; cornerNE, fronts.js). At the east end of
+    // the front a way onto the field 3.7 m wide runs through ten rows. The west end stops at the way onto the field in the corner
+    { side: 'N', y: 2002, key: 'N03', rows: 24, ...LOWER, ledge: 2.44, skew: [0, 0.224], ends: [1], wall: [146.6, 207.2, -45.4, 202.8],
+      line: [[211.2, -30.25], [211.2, -41.6], [210.63, -42.99], [208.79, -44.83], [207.4, -45.4], [146.4, -45.4]],
+      aisles: [[211.2, -35.5], [210.9, -42.3], [208.1, -45.1], ...[202.5, 191.6, 178.6, 164.6, 150.9].map((x) => [x, -45.4])],
+      cuts: [{ ring: [...NEWALK, [250, -35.6], [250, -90], [186.5, -90]] }],
+      ring: [[211.2, -30.25], [211.2, -41.6], [210.63, -42.99], [208.79, -44.83], [207.4, -45.4], [146.4, -45.4], [142.1, -64.4], [186.5, -64.4], ...NEWALK, [230.2, -35.6], [230.2, -30.25]],
+      voms: { rail: true, row: 0, rows: 10, w: 3.7, at: [[204.8, -45.4, { tunnel: true }]] } },
+    // Behind the walk 16 steeper rows climb under the front of the deck, through the corner; three mouths open from the walk
+    { side: 'NU', y: 2002, rows: 16, tread: 0.69, riser: 0.275, y0: 6.45, front: 0.5, topWalk: 0.4, parapet: 0,
+      line: [[186.5, -64.4], [138.64, -64.4], [131, -60.8], [127.3, -57]],
+      aisles: [...[178.6, 164.6, 150.9, 140].map((x) => [x, -64.4]), [136.8, -63.5], [133.5, -62], [129.3, -59.2]],
+      voms: { rail: true, row: 0, rows: 8, w: 4.2, at: [[178.4, -64.4, { tunnel: true }], [150.6, -64.4, { tunnel: true }], [133.7, -62.1, { tunnel: true }]] } },
+    // The north-west corner's lower rows stand over a way onto the field about 8 m wide and 3.5 m high (through the camera of a photograph of 2008, fits/cm4ccc-2008.json)
+    { side: 'NW', y: 2003, deck: true, how: 'measured', src: ['lidar', 'fulton', 'cm_4ccc1a34ad43'], rows: 7, tread: 0.69, riser: 0.205, y0: 4.25, front: 0.2, fascia: 0.6, soffit: 0.9, parapet: 0.565, ledge: 2.44, skew: [-0.224, 0], frame: { own: true },
+      line: [[143.7, -57.3], [140.3, -57.3], [135.1, -54.8], [132.3, -52]], aisles: [[137.2, -55.9]] },
+    // South: a mouth 2 m wide on each of two aisles, and at x 165.4 a stair 2 m wide from the second row up. Its west end runs
+    // out to the west as it climbs; a paved way 5 m wide between it and the west stand
+    { side: 'S', y: 2002, key: 'S03', rows: 24, ...LOWER, skew: [0, 0.33], ends: [1], wall: [145.4, 207.2, 73.8],
+      line: [[203, 73.8], [145.2, 73.8]], aisles: [198.4, 181.9, 165.4, 153.1].map((x) => [x, 73.8]),
+      voms: { rail: true, row: 8, rows: 5, w: 2, at: [[198.4, 73.8], [181.9, 73.8], [165.4, 73.8, { row: 2, rows: 10 }]] } },
+    // The free-standing north upper deck: seven rows, a walk with a wall 1.03 m high behind it, 32 rows; its first row 18.3 m above the field, its
+    // last 35 m. Its east end (x 218) is off the county's photographs of 2018 and 2022: the survey's grid is cut at x 200 there. Four
+    // mouths 4.2 m wide open from the walk and one more in the wing
+    { side: 'N2', y: 2003, g: 2024, ...DECK, line: [[218, -75.9], ...WING], aisles: [204.2, ...DECK_AISLES].map((x) => [x, -75.9]).concat(WING_AISLES),
+      voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[204.7, -75.9], [189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
+    // Its east end taken down for the Fanning Center: its end at x 196 (to 1 m) through the camera of a photograph of 2025
+    { side: 'N2', y: 2024, ...DECK, src: ['chronology 1983–2024', 'cm_ca1d69153914'], line: [[196, -75.9], ...WING], aisles: DECK_AISLES.map((x) => [x, -75.9]).concat(WING_AISLES),
+      voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
   ],
 };
 

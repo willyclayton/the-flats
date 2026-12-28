@@ -18,7 +18,8 @@ export const FANS_NEEDS = 'uniform float uFill, uBreeze; uniform vec3 uTopM; con
 // wherever they are seen. Figures drawn near by must follow the same rule of who has come (fanIn), or people move seats as one nears. Once a pixel takes in a good part of one,
 // their mean; once it takes in several, one tone for the lot, its difference from the rest less with their number, as an average's is.
 //  F: the place met, in rows and rises; T: a tread and a rise, metres; d: the line of sight, metres (into the stand, up, along);
-//  plan: the tunnels' rows and spacing; px: metres to a pixel. Out: the light it sends back, its normal, the share of the light that gets to it
+//  plan: the tunnels' rows and spacing; px: metres to a pixel; lean: how much `along` runs on with a metre straight back (0, but beside a bend whose places are counted
+//  on the slant: left out, the people of the rows before and behind are looked for metres away and come out as long streaks). Out: the light it sends back, its normal, the share of the light that gets to it
 export const FANS = /* glsl */`
   float fanBall(vec3 o, vec3 d, vec3 r) { o /= r; d /= r; float a = dot(d, d), b = dot(o, d), q = b * b - a * (dot(o, o) - 1.0); return q < 0.0 ? 1e5 : (-b - sqrt(q)) / a; }
   bool fanIn(vec2 cell, float aU, float every, vec4 plan) {
@@ -27,7 +28,7 @@ export const FANS = /* glsl */`
     return hCrowd(cell) < uFill + min(uFill, 1.0 - uFill) * 0.85 * (hCrowd(vec2(cell.x + 3.0, floor(cell.y / 3.0))) + hCrowd(vec2(floor(cell.x / 5.0) + 91.0, floor(cell.y / 13.0))) - 1.0);
   }
   vec4 fanOwn(vec2 c) { return vec4(hCrowd(c + 17.0), hCrowd(c + 31.0), hCrowd(c + 53.0), hCrowd(c + 67.0)); }
-  float fans(vec2 F, vec2 T, vec3 d, float along, float aisleU, float every, vec4 plan, float px, float reach, vec3 at, out vec3 col, out vec3 n, out float lit) {
+  float fans(vec2 F, vec2 T, vec3 d, float along, float aisleU, float every, vec4 plan, float px, float reach, float lean, vec3 at, out vec3 col, out vec3 n, out float lit) {
     col = vec3(0.0); n = vec3(0.0, 1.0, 0.0); lit = 1.0;
     float near = 1.0 - smoothstep(0.17, 0.42, px), K = 0.0, dir = d.x > 0.0 ? -1.0 : 1.0, k0 = floor(F.x + 0.002 * dir);
     if (near > 0.0) {
@@ -38,10 +39,10 @@ export const FANS = /* glsl */`
       for (int i = 0; i < 5; i++) {
         float k = k0 + dir * (i0 + float(i)); vec3 S = vec3((k + 0.7 - F.x) * T.x, (k - F.y) * T.y, 0.0);
         float t = dot(S.xy + vec2(0.0, 0.85), d.xy) / dd; if (t < -reach || t > 0.6) continue;
-        vec2 cell = vec2(k, floor((along + d.z * t) / 0.5)); float mid = (cell.y + 0.5) * 0.5;
-        if (!fanIn(cell, aisleU + (mid - along) / every, every, plan)) continue;
+        float on = along + lean * S.x; vec2 cell = vec2(k, floor((on + d.z * t) / 0.5)); float mid = (cell.y + 0.5) * 0.5;
+        if (!fanIn(cell, aisleU + (mid - on) / every, every, plan)) continue;
         vec4 h = fanOwn(cell); float h5 = fract(h.x * 7.7 + h.w * 3.1), h6 = fract(h.y * 9.1 + h.z * 4.3), stood = step(0.93, fract(h.x * 23.3 + h.w * 11.9)) * 0.42, big = 0.9 + 0.17 * h5;
-        S.z = mid - along + (fract(h.x * 9.7 + h.z * 5.3) - 0.5) * 0.16; S.x += (fract(h.y * 7.9 + h.w * 3.7) - 0.4) * 0.2; S.y += stood;
+        S.z = mid - on + (fract(h.x * 9.7 + h.z * 5.3) - 0.5) * 0.16; S.x += (fract(h.y * 7.9 + h.w * 3.7) - 0.4) * 0.2; S.y += stood;
         float lean = 0.2 * (h.x - 0.5) + 0.05 * sin(uBreeze * (0.5 + 0.9 * h6) + h5 * 40.0), bow = -0.16 * h6 * (1.0 - step(0.1, stood));
         vec3 c[5], r[5];
         c[0] = S + vec3(bow - 0.03, 1.2 * big, lean); r[0] = vec3(0.115, 0.14, 0.098);

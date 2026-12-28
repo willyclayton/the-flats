@@ -14,6 +14,7 @@ import { Models } from './models.js';
 import { fieldPaint } from './fieldPaint.js';
 export { CROWD };
 import { obb } from './buildings.js';
+import { NOW } from './ground.js';
 
 const centroidOf = (r) => r.reduce((a, p) => [a[0] + p[0] / r.length, a[1] + p[1] / r.length], [0, 0]);
 
@@ -69,13 +70,9 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
-    // the paving north of the field: under the upper deck's rakers (its footprint: STADIUM N2), and the plaza beyond it in its mapped
-    // outline (the ground's own paint is too coarse for its edges). Laid over the grade in small pieces.
-    const plaza = (osm?.areas || []).filter((a) => a.c === 'plaza').map((a) => a.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale]))
-      .find((r) => r.some(([x, z]) => Math.hypot(x - 183, z + 138) < 4));
-    const slabs = [[[96.5, -92.5], [126, -111.5], [133, -111.5], [133, -114.5], [200.8, -114.5], [200.8, -111.5], [218, -111.5], [218, -73], [136, -73], [113, -60]]];
-    if (plaza) slabs.push(plaza);
-    const pavement = new THREE.Mesh(drape(slabs, (x, z) => [x - F.cx, terrain.heightAt(x, z) - gy + 0.13, z - F.cz]), finish(concrete.clone(), true));
+    // the paving under the upper deck's rakers (its footprint: STADIUM N2), laid over the grade in small pieces; the plaza beyond it: data/yards.js
+    const slabs = [[[96.5, -92.5], [112, -103], [200, -103], [200, -111.5], [218, -111.5], [218, -73], [136, -73], [113, -60]]];
+    const pavement = new THREE.Mesh(drape(slabs, (x, z) => [x - F.cx, terrain.heightAt(x, z, 0, NOW) - gy + 0.13, z - F.cz]), finish(concrete.clone(), true));
     Object.assign(pavement.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     pavement.receiveShadow = true;
     world.add(pavement);
@@ -93,7 +90,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   let crownMat = null;
   for (const r of records) {
     if (r.crown !== 'pencil') continue;
-    const gold = new THREE.MeshStandardMaterial({ color: 0xd9a843, roughness: 0.32, metalness: 0.9, emissive: 0xff9a2a, emissiveIntensity: 0.1 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0x6e4c40, roughness: 0.65, metalness: 0.2, emissive: 0xff9a2a, emissiveIntensity: 0.0 });
     crownMat = gold;
     const parts = [];
     const beam = (a, b, t = 0.45) => {
@@ -104,16 +101,20 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
       parts.push(g.toNonIndexed());
     };
+    // (between the measured levels, a ring every 2.7 m and four uprights a side: how close the steel stands on a photograph of 2009-12, fits/cm-o1-2010.json, not each bar)
     const L = PENCIL.crown.map(([y, a, d]) => pencilOct(a, d).map(([u, v]) => new THREE.Vector3(u, y, v)));
     for (let i = 0; i < L.length; i++) for (let k = 0; k < 8; k++) {
       beam(L[i][k], L[i][(k + 1) % 8], i === 0 ? 0.5 : 0.32);               // a ring at each level
       if (i === L.length - 1) continue;
       beam(L[i][k], L[i + 1][k], 0.55);                                    // the hips
       beam(L[i][k], L[i + 1][(k + 1) % 8], 0.24); beam(L[i][(k + 1) % 8], L[i + 1][k], 0.24);   // braces
+      const m = (a, b, f) => new THREE.Vector3().lerpVectors(a, b, f), j = (k + 1) % 8;
+      for (const f of [1 / 3, 2 / 3]) beam(m(L[i][k], L[i + 1][k], f), m(L[i][j], L[i + 1][j], f), 0.2);
+      for (const f of [0.2, 0.4, 0.6, 0.8]) beam(m(L[i][k], L[i][j], f), m(L[i + 1][k], L[i + 1][j], f), 0.18);
     }
     const pyramid = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(parts), gold);
     // the closed levels inside its foot
-    const dark = new THREE.MeshStandardMaterial({ color: 0x3a3532, roughness: 0.8 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x4a3630, roughness: 0.8 });
     const decks = PENCIL.decks.map(([y0, y1, a, d]) => {
       const sh = new THREE.Shape(pencilOct(a, d).map(([u, v]) => new THREE.Vector2(u, -v)));
       return new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0);
@@ -122,7 +123,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // (a four-sided cylinder's "radius" is to its corners; its faces are turned to the tower's)
     const ob = new THREE.CylinderGeometry(O.a1 * Math.SQRT2, O.a0 * Math.SQRT2, hOb, 4, 1).rotateY(Math.PI / 4).translate(0, O.y0 + hOb / 2, 0);
     const tip = new THREE.ConeGeometry(O.a1 * Math.SQRT2, O.tip - O.y1, 4).rotateY(Math.PI / 4).translate(0, (O.y1 + O.tip) / 2, 0);
-    const leaf = new THREE.MeshStandardMaterial({ color: 0xf0c45a, roughness: 0.22, metalness: 1.0, emissive: 0xffa640, emissiveIntensity: 0.05 });
+    const leaf = new THREE.MeshStandardMaterial({ color: 0xc9b58e, roughness: 0.5, metalness: 0.4, emissive: 0xffa640, emissiveIntensity: 0.05 });
     const crown = new THREE.Group();
     crown.add(pyramid, new THREE.Mesh(BufferGeometryUtils.mergeGeometries(decks), dark), new THREE.Mesh(ob, leaf), new THREE.Mesh(tip, leaf));
     for (const m of crown.children) m.castShadow = true;

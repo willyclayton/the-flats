@@ -6,6 +6,7 @@
 // The clock changes the ground too: before about 1925 the streets are dirt,
 // parking lots are yards until the 1940s, and the Downtown Connector only
 // cuts through after the mid-1950s.
+import { sheetOver } from './data/yards.js';
 import { AROUND } from './data/scope.js';
 import * as THREE from 'three';
 import { HeightField, gridLines, gridGeometry, skirtGeometry } from '../../shared/engine/heightfield.js';
@@ -71,6 +72,22 @@ function ringGeometry(xs, zs, landAt, center) {
   return g;
 }
 
+// The first year of the present stadium's ground, and a year to ask for it with
+// (south of SPLIT the yards, courts and ramps are those of the south building of 1988: photograph of 27 June 1990, aerial of 2000)
+export const TODAY = 2002, NOW = 2026, SOUTH = 1988, SPLIT = 76;
+export const todayFrom = (z) => (z > SPLIT ? SOUTH : TODAY);
+// the same in a shader: 1 from that year on
+export const TODAY_GL = (z) => `step(${z} > ${SPLIT.toFixed(1)} ? ${(SOUTH - 0.5).toFixed(1)} : ${(TODAY - 0.5).toFixed(1)}, uYear)`;
+// how far a point lies outside the kerbs of the streets a pad keeps clear of (keepStreets)
+function streetsOff(f, x, z) {
+  let m = Infinity;
+  for (const [ax, az, bx, bz, hw] of f.keep) {
+    const ux = bx - ax, uz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
+    const e = Math.hypot(x - ax - ux * q, z - az - uz * q) - hw;
+    if (e < m) m = e;
+  }
+  return m;
+}
 export class Terrain {
   constructor() {
     this.hf = new HeightField({ cx: HEIGHTMAP.cx, cz: HEIGHTMAP.cz, size: HEIGHTMAP.size, baseASL: SITE.baseASL, enc: HEIGHTMAP.enc });
@@ -208,6 +225,39 @@ export class Terrain {
     }
     return null;
   }
+  // The ground of 2002 on round the stadium (its south part from 1988, `south`): the yards, courts, ramps and plazas laid with the stands of 2002-03, as the survey of
+  // 2018 has them (data/today.json, tools/gen_today.py: nodes 2 m apart, in centimetres). Every earlier year keeps the map's own
+  // ground, and so does whoever asks without a year: what is of today asks with it (NOW, or the clock's). At the grid's rim, beside
+  // the streets and where the survey saw none (under the stands) the two are one.
+  setToday(t) {
+    if (!t?.h) return;
+    const s = atob(t.h), n = t.nx * t.nz, h = new Float32Array(n), keep = this.flats.find((f) => f.from > -Infinity && f.keep);
+    const south = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      const i = k % t.nx, j = Math.floor(k / t.nx), x = t.x0 + i * t.step, z = t.z0 + j * t.step;
+      const v = ((s.charCodeAt(2 * k) | s.charCodeAt(2 * k + 1) << 8) << 16) >> 16, rim = Math.min(i, t.nx - 1 - i, j, t.nz - 1 - j) * t.step;
+      const e = Math.max(0, Math.min(1, (rim - 2) / 6)), c = keep ? Math.max(0, Math.min(1, streetsOff(keep, x, z) / 2)) : 1, w = v === -32768 ? 0 : e * e * (3 - 2 * e) * c;
+      const was = w < 1 || z < SPLIT ? this.drawnAt(x, z, SOUTH - 1) : 0;
+      h[k] = was + (v / 100 - was) * w;
+      south[k] = z >= SPLIT ? h[k] : z >= SPLIT - 2 ? (h[k] + was) / 2 : was;
+    }
+    this.today = { x0: t.x0, z0: t.z0, x1: t.x0 + (t.nx - 1) * t.step, z1: t.z0 + (t.nz - 1) * t.step, step: t.step, nx: t.nx, nz: t.nz, h, south };
+  }
+  // (on the flat triangles of its mesh, so that what is laid on it lies on it)
+  todayAt(x, z, year) {
+    const t = this.today;
+    if (!t || !(year >= (z >= SPLIT - 4 ? SOUTH : TODAY) && year < Infinity) || x < t.x0 || x >= t.x1 || z < t.z0 || z >= t.z1) return null;
+    const fx = (x - t.x0) / t.step, fz = (z - t.z0) / t.step, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j, k = j * t.nx + i, h = year < TODAY ? t.south : t.h;
+    if (a + b <= 1) return h[k] + a * (h[k + 1] - h[k]) + b * (h[k + t.nx] - h[k]);
+    const p = h[k + t.nx + 1];
+    return p + (1 - a) * (h[k + t.nx] - p) + (1 - b) * (h[k + 1] - p);
+  }
+  todayPatch(south) {
+    const t = this.today, h = south ? t?.south : t?.h, j0 = south ? (SPLIT - 4 - t.z0) / t.step : 0;
+    if (!t) return null;
+    const line = (a, n) => Array.from({ length: n }, (_, i) => a + i * t.step);
+    return gridGeometry(line(t.x0, t.nx), line(t.z0, t.nz).slice(j0), (x, z) => h[Math.round((z - t.z0) / t.step) * t.nx + Math.round((x - t.x0) / t.step)]);
+  }
   // the year a park deck (Fifth Street's: lawns, trees and walks on a bridge) first carries a
   // point that no earlier bridge carried, else 0: what stands there waits for it
   coverFrom(x, z) {
@@ -254,9 +304,18 @@ export class Terrain {
     const d = this.cut ? this.deckAt(x, z, 0, year) : null;
     return d ?? this.groundAt(x, z, year);
   }
+  // what one stands on in a year with the stadium's paving in: the highest sheet or deck there (data/yards.js; `yards` set by roads.js)
+  floorAt(x, z, year = Infinity) {
+    const g = (a, b) => this.heightAt(a, b, 0, year);
+    let h = g(x, z);
+    if (this.yards && year < Infinity) h = Math.max(h, sheetOver(x, z, year, g) ?? h);
+    return h;
+  }
   // the ground as it is drawn: on the flat triangles of its meshes, which cut the corners of the smooth surface they are taken from and in
   // a hollow stand over it. What is laid on the ground (streets, walks) goes by the higher of the two, or the lawn comes up through it
   drawnAt(x, z, year = Infinity) {
+    const now = this.todayAt(x, z, year);
+    if (now != null) return now;
     const c = this.cut, fine = c && x > c.x0 + c.step && x < c.x1 - c.step && z > c.z0 + c.step && z < c.z1 - c.step;
     if (!fine && (x <= MAPPED.x0 || x >= MAPPED.x1 - FINE || z <= MAPPED.z0 || z >= MAPPED.z1 - FINE)) return this.groundAt(x, z, year);
     const s = fine ? c.step : FINE, x0 = fine ? c.x0 : MAPPED.x0, z0 = fine ? c.z0 : MAPPED.z0, before = fine && year < c.year;
@@ -296,6 +355,8 @@ export class Terrain {
     }
   }
   groundAt(x, z, year = Infinity) {
+    const now = this.todayAt(x, z, year);
+    if (now != null) return now;
     let h = this.hf.at(x, z) + this.cutAt(x, z, year);
     for (const f of this.flats) {
       if (year < f.from || (year >= f.to && f.to < Infinity)) continue;
@@ -309,13 +370,7 @@ export class Terrain {
       let w = 1 - t * t * (3 - 2 * t);
       // (a street beside the pad keeps its own ground: keepStreets)
       if (f.keep) {
-        let m = Infinity;
-        for (const [ax, az, bx, bz, hw] of f.keep) {
-          const ux = bx - ax, uz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
-          const e = Math.hypot(x - ax - ux * q, z - az - uz * q) - hw;
-          if (e < m) m = e;
-        }
-        const k = Math.max(0, Math.min(1, (m - 1.5) / 5));
+        const k = Math.max(0, Math.min(1, (streetsOff(f, x, z) - 1.5) / 5));
         w *= k * k * (3 - 2 * k);
       }
       h += (f.h - h) * w;
@@ -534,7 +589,9 @@ export class Terrain {
       // behind it), and (its year, which mesh this is: 0 main, 1 today's patch, 2 the one before, 3 the hillside)
       uCut: { value: this.cut ? new THREE.Vector4(this.cut.x0 + this.cut.step, this.cut.z0 + this.cut.step, this.cut.x1 - this.cut.step, this.cut.z1 - this.cut.step) : new THREE.Vector4(1, 1, 0, 0) },
       // (4: a park deck's top, from its year, without the freeway's paint under it)
-      uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
+      // (the grid of the present ground: its rectangle, and whether this is its mesh; setToday)
+      uNow: { value: this.today ? new THREE.Vector4(this.today.x0, this.today.z0, this.today.x1, this.today.z1) : new THREE.Vector4(1, 1, 0, 0) },
+      uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch === 'today' ? 3.4 : patch === 'south' ? 3.3 : patch ? 3 : 0) },
     };
     if (patch !== 'deck') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
     this.uniforms = U;
@@ -547,19 +604,21 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
           uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
-          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut, uBare; uniform vec2 uCutS; uniform float uBareTo;
+          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut, uBare, uNow; uniform vec2 uCutS; uniform float uBareTo;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
           vec2 pd = vWPos.xz - uPit.xy;
           bool inPit = uYear < uPitS.z && abs(dot(pd, uPit.zw)) < uPitS.x && abs(pd.y * uPit.z - pd.x * uPit.w) < uPitS.y;
           if (inPit != (uPitS.w > 0.5)) discard;
+          bool laterG = uYear > ${(SOUTH - 0.5).toFixed(1)} && vWPos.x > uNow.x && vWPos.x < uNow.z && vWPos.z > uNow.y && vWPos.z < uNow.w && (uYear > ${(TODAY - 0.5).toFixed(1)} || vWPos.z > ${(SPLIT - 4).toFixed(1)});
+          if (uCutS.y < 3.5 && (laterG != (uCutS.y > 3.2) || (laterG && (uYear > ${(TODAY - 0.5).toFixed(1)}) != (uCutS.y > 3.35)))) discard;
           if (uCutS.y < 0.5) { if (vWPos.x > uCut.x && vWPos.x < uCut.z && vWPos.z > uCut.y && vWPos.z < uCut.w) discard; }
           else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;
           else if (uCutS.y > 3.5 && uYear < uCutS.x - 0.5) discard;`)
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-15';
+    m.customProgramCacheKey = () => 'gt-ground-18';
     return m;
   }
 }

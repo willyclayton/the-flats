@@ -97,7 +97,7 @@ export class SpotApp {
   }
 
   // ---------------------------------------------------------- site hooks --
-  // Build the scene. Must set this.terrain (heightAt(x, z, detail)).
+  // Build the scene. Must set this.terrain (heightAt(x, z, detail, year)); where the ground differs from year to year, terrain.now is the year shown.
   async build(progress) { throw new Error('build() not implemented'); }   // eslint-disable-line no-unused-vars
   // everything is built and the walker is there; the page's controls, the opening view
   ready() {}
@@ -222,7 +222,7 @@ export class SpotApp {
   // stand on the ground at a world position, facing yawDeg (0 = north, 90 = west...)
   walkFrom(pos, yawDeg, pitch = 0) {
     this.cancelFly();
-    pos.y = this.terrain.heightAt(pos.x, pos.z);
+    pos.y = this.terrain.floorAt ? this.terrain.floorAt(pos.x, pos.z, this.terrain.now) : this.terrain.heightAt(pos.x, pos.z, 0, this.terrain.now);
     this.walk.enable(pos, THREE.MathUtils.degToRad(yawDeg), pitch);
     this.setMode('walk');
   }
@@ -294,7 +294,7 @@ export class SpotApp {
         focus = this.walk.feet; radius = 90;
       } else {
         if (!this.fly) { this.clampTarget(); controls.update(); }
-        const minY = this.terrain.heightAt(camera.position.x, camera.position.z, false) + 1.2;
+        const minY = this.terrain.heightAt(camera.position.x, camera.position.z, false, this.terrain.now) + 1.2;
         if (!this.fly && camera.position.y < minY) camera.position.y = minY;
         if (!this.fly) this.keepOutOfStone(camera.position);
         const dist = camera.position.distanceTo(controls.target);
@@ -309,7 +309,7 @@ export class SpotApp {
       this.applyViewOffset(this.STILL ? 1 : dt);
       envTimer += dt;
       if (envTimer > 0.25) { envTimer = 0; this.sky.updateEnvironment(); }
-      this.skyvis?.update(focus, camera.position.y - this.terrain.heightAt(focus.x, focus.z, false), this.skyKey(), { busy: this.coarse && !!this.touching, now: !!this.STILL });
+      this.skyvis?.update(focus, camera.position.y - this.terrain.heightAt(focus.x, focus.z, false, this.terrain.now), this.skyKey(), { busy: this.coarse && !!this.touching, now: !!this.STILL });
       this.draw(camera, { dt: this.STILL ? 0 : dt, keep, live: keep ? this.movers() : [] });
       frames++;
       if (this.STILL && frames >= this.STILL) { renderer.setAnimationLoop(null); window.__stillDone = true; }
