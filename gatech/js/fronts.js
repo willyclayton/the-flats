@@ -276,7 +276,7 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
 
 // What stands round the field since 2002: the brick wall along each sideline, unbroken, with its pale coping (photographs of 2007 and 2016), and the glazed club under the
 // east deck's front (dark glass over a white sill, a post every 1.9 m; a balcony at each end, its lit board red in 2016: the words on it cannot be read, so none are drawn)
-export const fieldBrick = bond(std(0x74462f, 0.92), { mortar: [0.72, 0.61, 0.43], vary: 0.42, dark: 0.18, foot: 0 });   // (redder than the street's, cream joints, one brick in six dark: 2025)
+export const fieldBrick = bond(std(0x7d4531, 0.92), { mortar: [0.72, 0.61, 0.43], vary: 0.3, dark: 0.1, foot: 0 });   // (redder than the street's, cream joints, a few bricks dark: 2025)
 const redLit = new THREE.MeshStandardMaterial({ color: 0x2a0806, emissive: 0xd8391f, emissiveIntensity: 0.75, roughness: 0.5 });
 export function fieldside(ox, oz, what) {
   const kit = new Kit(), B = (mat, x0, y0, z0, x1, y1, z1) => kit.box(mat, (x0 + x1) / 2 - ox, (y0 + y1) / 2, (z0 + z1) / 2 - oz, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
@@ -291,9 +291,13 @@ export function fieldside(ox, oz, what) {
     }
     return kit.group('East club front');
   }
-  const [x, z0, z1] = what === 'east' ? [210.32, -45, 73.6] : [140.69, -49.7, 77.2];
+  const [x, z0, z1] = what === 'east' ? [210.32, -41.4, 73.6] : [140.69, -49.7, 77.2];
   const top = what === 'east' ? 1.9 : 2.2;                     // (through the cameras of 2016 and 2007, each to 0.3 m)
   B(fieldBrick, x - 0.12, 0, z0, x + 0.12, top - 0.14, z1); B(pier, x - 0.19, top - 0.14, z0, x + 0.19, top, z1);
+  if (what === 'east') {                                       // (round the corner with the rows, to the field's end wall)
+    const C = course([...Array(7).keys()].map((i) => { const t = i * Math.PI / 12; return [206.8 + 3.52 * Math.sin(t) - ox, -41.4 - 3.92 * Math.cos(t) - oz]; }));
+    C.put(kit, fieldBrick, 0, C.L, 0, top - 0.14, 0.12, 0.24); C.put(kit, pier, 0, C.L, top - 0.14, top, 0.19, 0.38);
+  }
   return kit.group('Sideline wall ' + what);
 }
 
@@ -327,23 +331,23 @@ export function obelisk(ox, oz, ground, [x, z]) {
 // face where it cuts the corner over the lower rows, the stepped wall of the rows that go on up at x 186.5, the glazed room under a striped awning.
 // `screen`: the navy screen on its scaffold before the new building, and the sections' signs (August 2025)
 const ribbed = finish(std(0x73797a, 0.7, 0.25), false, 0.25, false), ribShade = std(0x474c4f, 0.85), hallGrey = finish(std(0x74726b, 0.7), false, 0.12, false), galv = std(0x9ea3a3, 0.55, 0.45), signBlue = std(0x16294a, 0.7), deckFloor = finish(std(0x9b978d, 0.93), true, 0.3, false), awn = std(0xe4e4df, 0.8);
-const NEWALK = [[186.5, -62.5], [212, -62.5], [227.5, -45.5]], NEH = 6.5;
+const NEWALK = [[186.5, -60.7], [206.4, -60.7], [211.4, -60.04], [216.05, -58.11], [215.6, -57.33], [219.41, -54.41], [222.33, -50.6], [224.17, -46.16], [224.8, -41.4], [224.8, -35.6]], NEH = 6.3;
 export function cornerNE(ox, oz, ground, look) {
   const kit = new Kit(), R = (q) => [q[0] - ox, q[1] - oz], F = course(NEWALK.map(R)), B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2 - ox, (y0 + y1) / 2, (c + d) / 2 - oz, Math.abs(b - a), y1 - y0, Math.abs(d - c));
   // the floor, the edge, the face on the slant
-  const sh = new THREE.Shape([[186.5, -62.5], [212, -62.5], [227.5, -45.5], [229.6, -45.5], [229.9, -66.4], [200, -66.4], [200, -70], [186.5, -70]].map(R).map((q) => new THREE.Vector2(q[0], q[1])));
+  const sh = new THREE.Shape([...NEWALK, [229.6, -35.6], [229.6, -45.5], [229.9, -66.4], [200, -66.4], [200, -70], [186.5, -70]].map(R).map((q) => new THREE.Vector2(q[0], q[1])));
   kit.add(deckFloor, new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, NEH, 0));
-  const L = F.L, turn = L - Math.hypot(15.5, 17);                                    // (turn: where the slant begins)
+  const L = F.L, turn = NEWALK.slice(1, 4).reduce((q, p, i) => q + Math.hypot(p[0] - NEWALK[i][0], p[1] - NEWALK[i][1]), 0);   // (turn: the aisle where the ribbed face begins)
   F.put(kit, pier, 0, turn, NEH - 0.62, NEH + 0.12, 0.02, 0.26);
-  // on the slant a steel channel and ribbed sheet under it, down to the rows (August 2025; its height to about 0.7 m)
-  F.put(kit, ribbed, turn, L, NEH - 0.3, NEH + 0.12, 0.05, 0.3); F.put(kit, ribShade, turn, L, 1.6, NEH - 0.28, -0.05, 0.12);
-  for (let u = turn + 0.1; u < L - 0.2; u += 0.36) F.put(kit, ribbed, u, u + 0.2, 1.6, NEH - 0.28, 0.02, 0.08);
-  B(pier, 227.4, 5.2, -45.5, 229.7, NEH, -45.3);                                  // (the step down to the east stand's walk)
-  // the rail along it, and along the east stand's walk as far as the deck's front
+  // round the bend a steel channel and ribbed sheet under it, down to the rows (August 2025: about a metre)
+  F.put(kit, ribbed, turn, L, NEH - 0.3, NEH + 0.12, 0.05, 0.3); F.put(kit, ribShade, turn, L, 4.6, NEH - 0.28, -0.05, 0.12);
+  for (let u = turn + 0.1; u < L - 0.2; u += 0.36) F.put(kit, ribbed, u, u + 0.2, 4.6, NEH - 0.28, 0.02, 0.08);
+  B(pier, 224.8, 4.6, -35.7, 229.7, NEH, -35.5);                                  // (the step down to the east stand's walk)
+  // the rail along it
   const rails = (C, s0, s1, y) => { for (const h of [0.14, 1.07]) C.put(kit, galv, s0, s1, y + h, y + h + 0.05, -0.05, 0.05); for (let u = s0 + 0.1; u < s1; u += 0.2) { const q = C.at(u); kit.box(galv, q.x - q.nx * 0.07, y + 0.6, q.z - q.nz * 0.07, 0.024, 0.92, 0.024); } for (let u = s0; u <= s1; u += (s1 - s0) / Math.round((s1 - s0) / 2.4)) { const q = C.at(Math.min(s1 - 0.01, u + 0.01)); kit.box(galv, q.x - q.nx * 0.07, y + 0.55, q.z - q.nz * 0.07, 0.06, 1.1, 0.06); } };
-  rails(F, 0, L, NEH + 0.12); const E = course([[227.6, -45.4], [227.6, -36]].map(R)); E.put(kit, pier, 0, E.L, 5.3, 5.78, 0.02, 0.2); rails(E, 0, E.L, 5.78);
+  rails(F, 0, L, NEH + 0.12);
   // the wall beside the rows that go on up: its top climbs with them
-  const w = new THREE.Shape(); w.moveTo(62.5, 5.5); w.lineTo(62.5, 7.9); w.lineTo(65.2, 8.3); w.lineTo(73.9, 12.4); w.lineTo(73.9, 5.5); w.closePath();
+  const w = new THREE.Shape(); w.moveTo(60.7, 5); w.lineTo(60.7, 7); w.lineTo(65.2, 8.3); w.lineTo(73.9, 12.4); w.lineTo(73.9, 5.5); w.closePath();
   kit.add(pier, new THREE.ExtrudeGeometry(w, { depth: 0.28, bevelEnabled: false }).rotateY(Math.PI / 2).translate(186.36 - ox, 0, -oz));
   // the room: dark glass between pale posts, the striped awning
   B(inside, 187, NEH, -72, 199.9, 10.1, -66.6); B(glass, 187, NEH + 0.1, -66.5, 199.9, 9.7, -66.4); for (let i = 0; i <= 8; i++) B(paint, 187 + 1.6 * i, NEH, -66.42, 187.1 + 1.6 * i, 9.75, -66.3); B(paint, 187, NEH, -66.45, 199.9, NEH + 0.14, -66.28); B(signBlue, 187, 9.72, -66.6, 199.9, 10.25, -65.75);
@@ -367,7 +371,7 @@ export function cornerNE(ox, oz, ground, look) {
   if (look === 'screen') {
     const on = (u, o = 0.05) => { const q = M.at(u); return [q.x + q.nx * o, q.z + q.nz * o, Math.atan2(q.nx, q.nz)]; };
     for (const [t, u, w, h, c] of [['', 5.2, 3, 1.7, '#b3a369'], ['RAMBLINWRECK', 13.7, 8.4, 1.15, '#c9ccd0'], ['.COM', 19.2, 2.4, 1.15, '#a9acb0'], ['', 23.6, 2.8, 1.65, '#b3a369']]) { const [x, z, r] = on(u, t.length > 5 ? 0.5 : 0.05); if (t) words(out, t, w, h, c, x, 8.15, z, r); else { const g = monogramFace(w, h, c, '#ffffff'); g.position.set(x, 8.15, z); g.rotation.y = r; out.add(g); } }
-    for (const [C, u, y, t] of [[F, 6.5, NEH, '118L'], [F, turn - 7, NEH, '119'], [F, (turn + L) / 2, NEH, '120'], [E, 4.4, 5.7, '121']]) { const q = C.at(u), b = plate('SECTION', t, 0.72, 0.92, '#1b2f55'); b.position.set(q.x + q.nx * 0.06, y + 0.72, q.z + q.nz * 0.06); b.rotation.y = Math.atan2(q.nx, q.nz); out.add(b); }
+    for (const [C, u, y, t] of [[F, 6.5, NEH, '118L'], [F, turn - 5, NEH, '119'], [F, (turn + L) / 2 - 1, NEH, '120'], [F, L - 0.8, NEH, '121']]) { const q = C.at(u), b = plate('SECTION', t, 0.72, 0.92, '#1b2f55'); b.position.set(q.x + q.nx * 0.06, y + 0.72, q.z + q.nz * 0.06); b.rotation.y = Math.atan2(q.nx, q.nz); out.add(b); }
   }
   return out;
 }
@@ -390,7 +394,7 @@ function pierced(kit, mat, L, y0, y1, holes, m, { t = 0.45, bars = iron, sill = 
 // was solved from the building's edges and the north deck's corner (evidence/grant-field/concourse.md): about 1.5 m in plan, 0.5 m in height, and
 // the two agree on the window heads (12.5 m) and the parapet (14.3). The street side was not yet clad: brick there is inferred
 const navy = finish(std(0x1f2d42, 0.6, 0.2), false, 0.2, false), mesh = new THREE.MeshStandardMaterial({ color: 0x55595c, roughness: 0.8, transparent: true, opacity: 0.5, side: THREE.DoubleSide }), white = finish(std(0xdfdfda, 0.6), false, 0.12, false);
-const fanBrick = bond(std(0x67402d, 0.92), { mortar: [0.4, 0.34, 0.26], vary: 0.28, dark: 0.1 }), soffit = finish(std(0xd3a468, 0.75), false, 0.16, false);
+const fanBrick = bond(std(0x67402d, 0.92), { mortar: [0.4, 0.34, 0.26], vary: 0.28, dark: 0.1 }), soffit = finish(std(0xc39a72, 0.75), false, 0.16, false);
 export function fanning(ox, oz, ground) {
   const kit = new Kit(), X = (x) => x - ox, Z = (z) => z - oz, B = (mat, a, y0, c, b, y1, d) => kit.box(mat, X((a + b) / 2), (y0 + y1) / 2, Z((c + d) / 2), Math.abs(b - a), Math.abs(y1 - y0), Math.abs(d - c));
   const G = (x, z) => ground(X(x), Z(z)), low = Math.min(G(209, -113), G(240, -113), G(209, -66), G(240, -53)) - 0.5, R = (t, x, z) => new THREE.Matrix4().makeRotationY(t).setPosition(X(x), 0, Z(z)), P = (q) => [X(q[0]), Z(q[1])];

@@ -177,7 +177,7 @@ export class SkySystem {
 
     this.interior = 0;           // 0 outdoors .. 1 deep inside (eye adaptation)
     this.exposureBase = 0.62;
-    this.envDay = 0.54;       // (0.46 until 11 December 2026: shade under a clear sky was near black; 0.62 until 27 December: shade was as light as an overcast day)
+    this.envDay = 0.60;       // (0.46 until 11 December 2026: shade under a clear sky was near black; 0.62 until 27 December: shade was as light as an overcast day)
     this.date = new Date();
     this.hours = 15.5;
     this.updateOffset();

@@ -17,7 +17,7 @@ export function bond(mat, { mortar = [0.42, 0.38, 0.34], vary = 0.3, dark = 0.07
       m = mix(m, h, smoothstep(vec2(0.45), vec2(1.1), w));
       laid = m.x + m.y - m.x * m.y; set = 1.0 - smoothstep(0.1, 0.4, w.y);
       float one = speck(vec2(floor(b.x), row)), near = 1.0 - smoothstep(0.35, 1.0, max(w.x, w.y));
-      float tone = 1.0 + ${vary.toFixed(3)} * mix(0.0, one - 0.5, near) - 0.45 * mix(${dark.toFixed(3)}, step(1.0 - ${dark.toFixed(3)}, speck(vec2(row, floor(b.x) + 9.0))), near);
+      float tone = 1.0 + ${vary.toFixed(3)} * mix(0.0, one - 0.5, near) - 0.32 * mix(${dark.toFixed(3)}, step(1.0 - ${dark.toFixed(3)}, speck(vec2(row, floor(b.x) + 9.0))), near);
       vec3 clay = diffuseColor.rgb * tone * mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (one - 0.5) * near);
       clay *= 0.93 + 0.14 * vnoise(q * vec2(0.55, 0.8));
       diffuseColor.rgb = mix(clay, vec3(${f3(mortar)}), laid * 0.85) * (1.07 - 0.26 * wear(vStone));

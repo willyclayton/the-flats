@@ -523,6 +523,15 @@ export function sweepStand(pts, centre, groundAt, spec) {
     }
   }
   const sf = s.map((v) => v - zero + (spec.voms?.offset ?? 0));
+  // fan: on a sharp bend the rows behind are much longer than the front one: how much each point's place along
+  // the stand grows with a metre of depth (else a seat at the back of the bend was four seats wide)
+  if (spec.fan) {
+    let long = 0; for (let i = 1; i < n - 1; i++) if (s[i + 1] - s[i] > s[long + 1] - s[long]) long = i;
+    const on = (i, j) => { const l = s[i + 1] - s[i] || 1; return (N[j][0] * (pts[i + 1][0] - pts[i][0]) + N[j][1] * (pts[i + 1][1] - pts[i][1])) / l; };
+    slant[long] = on(long, long);
+    for (let i = long; i < n - 1; i++) slant[i + 1] = slant[i] + on(i, i + 1) - on(i, i);
+    for (let i = long; i > 0; i--) slant[i - 1] = slant[i] - on(i - 1, i) + on(i - 1, i - 1);
+  }
   const at = (i, o) => [pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o];
   const seat = spec.seat ?? SEAT.concrete, back = spec.back ?? BACK.wall, bay = spec.bay ?? 6;
   const aisle = spec.aisle ?? 14, vom = spec.voms || null;
@@ -530,9 +539,12 @@ export function sweepStand(pts, centre, groundAt, spec) {
   let lie = [0, 0, 0, 0];                                          // (which way the rows rise, the row, the tread and the rise, for the benches)
   const push = (x, y, z, r0, r1, al, lk, kc = 0, ks = 0) => { pos.push(x, y, z); row.push(r0, r1); along.push(al); look.push(seat, lk[0], lk[1], lk[2]); plan.push(aisle, vom ? vom.row : 0, vom ? vom.rows : 0, vom && !vom.at ? vom.every : 0); knot.push(kc, ks); prof.push(lie[0], lie[1], lie[2], lie[3]); };
   // measured aisles: a count that is whole at each aisle, and the width of the section there (aKnot)
-  const knotOf = (sv, mid) => {
-    const A = aisleS, m = A ? A.length : 0;
+  const aisleP = spec.fan && aisleS ? aisleS.map((v) => s.findIndex((q) => Math.abs(q - v) < 0.06)) : null;
+  const knotOf = (sv, mid, o = 0) => {
+    const m = aisleS ? aisleS.length : 0;
     if (!m) return [0, 0];
+    let A = aisleS, total = s[n - 1];
+    if (aisleP) { let k = -1; while (k < m - 1 && mid >= aisleS[k + 1]) k++; A = aisleP.map((p) => s[p] + slant[p] * o); total += slant[n - 1] * o; mid = k < 0 ? A[0] - 1 : k > m - 2 ? A[m - 1] + 1 : (A[k] + A[k + 1]) / 2; }
     if (mid < A[0]) { const d = Math.max(A[0], 0.5); return [-0.5 * (A[0] - sv) / d, 2 * d]; }
     if (mid >= A[m - 1]) { const d = Math.max(total - A[m - 1], 0.5); return [m - 1 + 0.5 * (sv - A[m - 1]) / d, 2 * d]; }
     let k = 0; while (k < m - 2 && mid >= A[k + 1]) k++;
@@ -599,7 +611,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
           const H = Math.max(0.5, pr.rim - gB[e]);
           r0 = y - gB[e]; r1 = 0; lk = [back, bay, H]; al = sb[e] - sbRun / 2;
         }
-        const [kc, ks] = isBack ? [0, 0] : knotOf(s[j] + slant[j] * q.o, (s[i] + s[i + 1]) / 2);
+        const [kc, ks] = isBack ? [0, 0] : knotOf(s[j] + slant[j] * q.o, (s[i] + s[i + 1]) / 2, q.o);
         return [x, y, z, r0, r1, al, lk, kc, ks];
       };
       // Split each affected row into quads so both the tread and the
@@ -1524,11 +1536,13 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       base.position.set(s.shift||0,0,s.out);
       const half = s.len/2, mit = Array.isArray(s.mitre) ? s.mitre : [s.mitre||0,s.mitre||0];
       // (measured aisles and mouths are given in the map's frame, like everything else)
-      const loc = (q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,0,q[2]]; };
-      const spec = {...s,seat:SEAT.aluminium,back:BACK.wall,topWalk:2,parapet:0,skew:mit,aisles:s.aisles?.map(loc),voms:s.voms ? {...s.voms,at:s.voms.at.map(loc)} : null,
+      const loc = (q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,s.turn ? v.z : 0,q[2]]; };
+      // (turn: past its first end the stand bends round a corner: that line, in the map's frame, up to where the straight begins)
+      const line = s.turn ? [...s.turn.line.map((q) => loc(q).slice(0,2)),[half,0]] : [[-half,0],[half,0]];
+      const spec = {...s,seat:SEAT.aluminium,back:BACK.wall,topWalk:2,parapet:0,skew:mit,fan:!!s.turn,mark:s.mark && loc(s.mark),aisles:s.aisles && [...s.aisles,...(s.turn?.aisles || [])].map(loc),voms:s.voms ? {...s.voms,at:s.voms.at.map(loc)} : null,
         cuts:s.cuts?.map((c) => ({...c,ring:c.ring.map((q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,v.z]; })}))};
-      st = sweepStand([[-half,0],[half,0]],[0,-50],()=>-8.4,spec);
-      base.add(aisleSteps({...s,cutAt:spec.cuts && ((x,z) => spec.cuts.some((c) => inRing(c.ring,x,z))),aisleX:spec.aisles?.map((q) => q[0]),mouthX:spec.voms?.at.map((q) => ({x:q[0],row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(q[2]||{})}))}));
+      st = sweepStand(line,[0,-50],()=>-8.4,spec);
+      base.add(aisleSteps({...s,cutAt:spec.cuts && ((x,z) => spec.cuts.some((c) => inRing(c.ring,x,z))),aisleX:s.aisles?.map((q) => loc(q)[0]),mouthX:spec.voms?.at.map((q) => ({x:q[0],row:spec.voms.row,rows:spec.voms.rows,w:spec.voms.w ?? 3,...(q[2]||{})}))}));
       // where the rows stop short of the stand's end: a wall that climbs with them
       for (const c of s.cuts || []) if (c.wall) base.add(named(new THREE.Mesh(edgeWall(st.nose,c.wall.map((q) => { const v = base.worldToLocal(new THREE.Vector3(q[0],0,q[1])); return [v.x,v.z]; }),behind(st.pts),{foot:-0.6,h:0.9}),bowlConcrete),'End wall'));
       if (side==='N') {
@@ -1544,7 +1558,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         // only as far as the front row goes, where a cut takes its end)
         let e0 = -half, e1 = half;
         for (const c of s.cuts || []) if (c.wall) { const x = loc([c.wall[0][0],c.wall[0][1]])[0]; if (x > 0) e1 = Math.min(e1,x); else e0 = Math.max(e0,x); }
-        e0 += 0.2; e1 -= 0.2;
+        if (s.turn) e0 = line.at(-2)[0]; e0 += 0.2; e1 -= 0.2;
         const wide = e1-e0, mid0 = (e0+e1)/2;
         const pads = (h,y0,y1,plain) => { const g = new THREE.Group(), w = Math.abs(h[1]-h[0]), bar = new THREE.Mesh(new THREE.BoxGeometry(w,1.4,0.16),padMat), f = endPads(w,1.4,plain); bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; g.add(bar,f); g.position.set((h[0]+h[1])/2,1,-0.14); base.add(g); add(g,y0,y1,0.01); return g; };
         pads([e0,e1],2012,2025);
@@ -1562,7 +1576,8 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
       mouthParts(st,spec,walls,wells);
       if (walls.length) base.add(named(new THREE.Mesh(mergeBoxes(walls),bowlConcrete),'Stair mouths'));
       if (wells.length) base.add(named(new THREE.Mesh(mergeBoxes(wells),wellDark),'Stair wells'));
-      ring = [[-half,0],[half,0],[half+mit[1]*st.depth,st.depth],[-half-mit[0]*st.depth,st.depth]];
+      // (round the bend the rows go back only as far as the edge they are cut to)
+      ring = s.turn ? [...line.slice(0,-1),...s.turn.end.map((q) => loc(q).slice(0,2)),[loc(s.turn.back[0])[0],st.depth],...s.turn.back.map((q) => loc(q).slice(0,2))] : [[-half,0],[half,0],[half+mit[1]*st.depth,st.depth],[-half-mit[0]*st.depth,st.depth]];
     }
     // Project the actual deck and mitred bowl corners through the same
     // hierarchy as the seats. Blueprint and walk collision use world metres.

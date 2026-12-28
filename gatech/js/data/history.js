@@ -981,18 +981,20 @@ export const STADIUM = {
     // ground and do not lean on it). East: aisles 10.6 m apart outside the block of gold chairs (z -9 to 37.9), which has
     // a mouth 2.2 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide that
     // runs down to the second row
-    // (at the north-east corner the rows stop at a railed walkway that cuts the corner on a slant in front of the light pole:
-    // photographs of 16 November 2019 and August 2025, the second through its camera, fits/cmfan2-2025.json, to about 1 m. The
-    // walkway itself and what stands behind it: cornerNE, fronts.js)
-    { side: 'E', y: 2002, rows: 19, cuts: [{ ring: [[212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [212, -90]] }], out: 33.3, shift: 0.25, tread: 0.9, riser: 0.29, front: 0.1, len: 119.2, mitre: 1, key: 'E03',
+    // (at the north-east corner the north stand's rows bend round to the first aisle here, z -35.5, the east's two risers lower: the contours
+    // of the 2018 survey, and the photograph of August 2025 through its camera, fits/cmfan2-2025.json, to about 1 m. The bend's radius, 4 m
+    // at the front, is the one that fits the contours. The railed walkway the rows stop at and what stands behind it: cornerNE, fronts.js)
+    { side: 'E', y: 2002, rows: 19, out: 33.3, shift: -4.4, mark: [210.4, 14.2], tread: 0.9, riser: 0.28, front: 0.19, len: 109.9, mitre: [1, 0], key: 'E03',
       aisles: [-35.5, -25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9, 64.8].map((z) => [215, z]),
       voms: { rail: true, row: 5, rows: 4, w: 2.4, at: [[215, -1.1], [215, 13.9, { row: 2, rows: 7, w: 3.4 }], [215, 29.5]] } },
     // North: a cross-aisle 1.7 m wide at z -65 to -63.3 and two mouths 4.2 m wide and 5.4 m deep above it, at x 150.6
     // and 178.4; the rows above and below it are not counted (three steep rows below it and eight above keep the
     // survey's heights)
     { side: 'N', y: 2002, rows: 28, // (and at the north-west they stop at the way onto the field, along the edge of the corner's seats carried on to the front: `cornerNW03`)
-      cuts: [{ ring: [[186.5, -62.5], [212, -62.5], [227.5, -45.5], [250, -45.5], [250, -90], [186.5, -90]] },
-        { ring: [[147.9, -45], [120.8, -78], [90, -78], [90, -45]], wall: [[147.6, -45.4], [123.9, -74.3]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.9, len: 69.6, mitre: 1, key: 'N03',
+      turn: { end: [[147.6, -45.4], [123.9, -74.3]], back: [[186.5, -60.7], [206.4, -60.7], [211.4, -60.04], [216.05, -58.11], [215.6, -57.33], [219.41, -54.41], [222.33, -50.6], [224.17, -46.16], [224.8, -41.4], [224.8, -36.1]],
+        line: [[210.4, -36.1], [210.4, -41.4], [210.26, -42.44], [209.86, -43.4], [209.23, -44.23], [208.4, -44.86], [207.44, -45.26], [206.4, -45.4]], aisles: [[208.4, -44.86]] },
+      cuts: [{ ring: [[186.5, -60.7], [206.4, -60.7], [211.4, -60.04], [216.05, -58.11], [215.6, -57.33], [219.41, -54.41], [222.33, -50.6], [224.17, -46.16], [224.8, -41.4], [224.8, -35.6], [250, -35.6], [250, -90], [186.5, -90]] },
+        { ring: [[147.9, -45], [120.8, -78], [90, -78], [90, -45]], wall: [[147.6, -45.4], [123.9, -74.3]] }], out: 59.85, shift: 1.5, tread: 0.9, riser: 0.28, steeper: { from: 17, riser: 0.5 }, front: 0.75, len: 69.6, mitre: [0, 1], key: 'N03',
       walks: [{ after: 20, w: 1.7 }], aisles: [150.9, 164.6, 178.6, 191.6, 202.5].map((x) => [x, -50]),
       // (and at the east end of the front a way onto the field 3.7 m wide through the first eight rows, x 203 to 206.6:
       // under a white cover on the photograph, which is not drawn)

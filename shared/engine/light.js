@@ -139,7 +139,7 @@ export function installLight({ sky = true, wide = false } = {}) {
         float near = smoothstep( 0.0, 0.7, s.x ), low = uSkyK.w;
         vec2 o = max( abs( wp.xz - uFloor.xy ) - uFloor.zw, 0.0 ); float over = uFloor.z > 0.0 ? exp( - ( length( o ) + max( wp.y - uFloorC.w, 0.0 ) ) * 0.12 ) : 0.0;
         vec3 ground = ( 1.0 - open ) * mix( low, 1.0, near ) * mix( vec3( 1.0 ), uFloorC.xyz, over );
-        return min( vec3( sky ) + ground + max( open - sky, 0.0 ) * mix( low * 0.8, 0.30, near ) * vec3( 1.12, 1.0, 0.86 ), 1.0 );
+        return min( vec3( sky ) + ground + max( open - sky, 0.0 ) * mix( low * 0.8, 0.46, near ) * vec3( 1.12, 1.0, 0.86 ), 1.0 );
       }`;
     must('lights_fragment_begin', '#if defined( RE_IndirectSpecular )', /* glsl */`
       vec3 skyDiffuse = vec3( 1.0 ); float skySpecular = 1.0;

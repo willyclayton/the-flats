@@ -87,7 +87,11 @@ function emit(obj,y,g) {
 }
 buildGrantField({data,terrain:{heightAt:()=>0},frame:world,origin:[F.cx,0,F.cz],add,seats});
 export const outlines = [];
+// (its aisles, mouths, cuts and the bend at the corner are given on the map: the stands are built in their place there, then brought to the middle)
+world.position.set(F.cx,0,F.cz);
 buildBowl(STADIUM.stands,frame,add,seats,F,outlines);
+world.position.set(0,0,0);
+for (const o of outlines) o.ring = o.ring.map(([x,z])=>[x-F.cx,z-F.cz]);
 // The campus already supplies this building in the browser. Include its
 // footprint in the isolated Blender export, without a second web mesh.
 const center = osm.buildings.find(b=>b.id==='w42706711');

@@ -1,5 +1,6 @@
 // node tests/grant_model.mjs
 import {parts,outlines} from '../tools/grant_model.mjs';
+import {STADIUM} from '../gatech/js/data/history.js';
 import assert from 'node:assert/strict';
 for(const p of parts) {
   assert(p.xyz.flat().every(Number.isFinite),p.name);
@@ -48,8 +49,10 @@ for (const [y,lower,upper] of [[2001,0,0],[2002,3,0],[2003,3,1],[2023,3,1],[2024
     assert(p.ring.flat().every(Number.isFinite));
     const side = p.id[1]==='0' ? p.id[0] : p.id.slice(0,2);
     const seat = season(y).find(m=>!m.part && m.name===side+' '+p.from);
-    for(const [x,z] of p.ring)
-      assert(seat.xyz.some(v=>Math.hypot(v[0]-x,v[1]+z)<0.001),p.id);
+    // (the bent stand ends in cuts through its rows, at the walkway and at the north-west wall, where no corner of a row
+    // need lie: exact along its front, and within a row and a quarter, 1.1 m, along the cuts)
+    const bend = STADIUM.stands.find(s=>(s.key||s.side)+s.y===p.id)?.turn, exact = bend ? bend.line.length-1 : p.ring.length;
+    p.ring.forEach(([x,z],i)=>assert(seat.xyz.some(v=>Math.hypot(v[0]-x,v[1]+z)<(i<exact ? 0.001 : 1.1)),p.id));
   }
 }
 console.log('Modern Blueprint footprints match stand geometry');
@@ -58,7 +61,6 @@ console.log('Modern Blueprint footprints match stand geometry');
 // geometry must include the field translation and independently handle winding.
 const THREE = await import('three');
 const {buildBowl} = await import('../gatech/js/stadium.js');
-const {STADIUM} = await import('../gatech/js/data/history.js');
 for(const ez of [-1,1]) {
   const frame = new THREE.Group(), plan = [];
   frame.position.set(177,-18,14);
@@ -66,7 +68,8 @@ for(const ez of [-1,1]) {
   buildBowl(STADIUM.stands,frame,()=>{},new THREE.MeshBasicMaterial(),{cx:177,cz:14,ex:0,ez},plan);
   const first = id=>plan.find(p=>p.id===id).ring[0];
   assert(Math.abs(first('E032002')[0]-210.3)<1e-6);
-  assert(Math.abs(first('N032002')[1]+45.85)<1e-6);
+  // (the bend at the north-east corner is given on the map, so only its own end is the same whichever way the field is wound)
+  assert(plan.find(p=>p.id==='N032002').ring.some(q=>q.every((v,i)=>Math.abs(v-[210.4,-36.1][i])<1e-6)));
   assert(Math.abs(first('N22024')[1]+75.9)<1e-6);
   assert(Math.abs(first('S032002')[1]-73.35)<1e-6);
 }
