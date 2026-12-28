@@ -1411,7 +1411,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
   // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
   for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4b5a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#525f42',all:true},
-    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#515b3b'}, {y:2020,g:2025,synthetic:'#465834',wall:1}, {y:2025,synthetic:'#4f5e35',wall:2}]) {
+    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#515b3b'}, {y:2020,g:2025,synthetic:'#465834',wall:1}, {y:2025,synthetic:'#5a6b3f',wall:2}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
     const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
     const turf = new THREE.Mesh(era.all ? infield() : (era.wall ? new THREE.PlaneGeometry(120.4,73.2) : new THREE.PlaneGeometry(109.7,48.8)).rotateX(-Math.PI/2), carpet(era));

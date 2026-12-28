@@ -3,7 +3,7 @@ import { finish } from './grantFinish.js';
 // Sources and limits of the reconstruction in evidence/grant-field/architecture.md.
 import * as THREE from 'three';
 
-const steel = 0x586067, trim = 0xd6d3c9, glass = 0x263947, shadow = 0x26282b;
+const steel = 0x586067, galvanised = 0xb9bcba, trim = 0xd6d3c9, glass = 0x263947, shadow = 0x26282b;
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
 finish(material, false, 0.22, false);
 export function assembly(name) {
@@ -267,9 +267,9 @@ export function aisleSteps(s) {
       if (s.mouthX?.some((m) => Math.abs(m.x-u)<m.w/2+0.6 && j>=m.row && j<m.row+m.rows)) continue;   // (a stair mouth here)
       box(u,y+h*0.235,z+d*0.74,1.22,h*0.5,d*0.5,0xaaa79d);
       if(j%4===0 && j+3<s.rows && !s.cutAt?.(u,z+2.5*d)) {
-        box(u,y+0.48,z+0.15,0.055,1,0.055,steel);
-        box(u,y+h*2+0.48,z+2*d+0.15,0.055,1,0.055,steel);
-        box(u,y+h+0.97,z+d+0.15,0.065,0.065,2.18*Math.hypot(d,h),steel,angle);
+        box(u,y+0.48,z+0.15,0.055,1,0.055,galvanised);
+        box(u,y+h*2+0.48,z+2*d+0.15,0.055,1,0.055,galvanised);
+        for (const up of [0.97,0.5]) box(u,y+h+up,z+d+0.15,0.05,0.05,(up>0.6 ? 2.18 : 2)*Math.hypot(d,h),galvanised,angle);
       }
     }
   }

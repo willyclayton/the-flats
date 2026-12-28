@@ -34,10 +34,10 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
     float h = board(pj, d, B, f);
     if (h < t && h - t0 > -reach && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = f; row = k + j; leg = false; }
     if (club) { h = board(pj, d, K, f); if (h < t && h - t0 > -reach) { float a = along + dAlong * (h + t0); if (abs(fract(a / 0.5) - 0.5) < 0.45 && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 7.0 + step(0.5, abs(f - 1.0)); row = k + j; leg = false; } } }
-    // its legs, every 1.5 m (broad brackets every 1.2 m under aluminium): flat bars under the middle of the board
+    // its legs, every 1.5 m (under aluminium broad T-shaped brackets every 1.2 m): flat bars under the middle of the board
     if (fine > 0.0 && abs(d.x) > 1e-3) {
       h = (mid.x - pj.x) / d.x; float y = pj.y + d.y * h;
-      if (h < t && h - t0 > -reach && y > 0.0 && y < B.y && abs(fract((along + dAlong * (h + t0)) / (seat < 0.5 ? 1.2 : 1.5)) - 0.5) < (seat < 0.5 ? 0.034 : 0.02) && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 2.0; row = k + j; leg = true; }
+      if (h < t && h - t0 > -reach && y > 0.0 && y < B.y && abs(fract((along + dAlong * (h + t0)) / (seat < 0.5 ? 1.2 : 1.5)) - 0.5) < (seat < 0.5 ? (y > B.y * 0.7 ? 0.13 : 0.045) : 0.02) && benchAt(aisleU + dAlong * (h + t0) / every, every)) { t = h; face = 2.0; row = k + j; leg = true; }
     }
   }
   vec2 at = p + d * t - (row - k);                     // (in the row's own cell: 0 to 1 along the tread, up from it)
@@ -47,7 +47,7 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
   bool onBoard = face < 4.5 || face > 6.5;
   r.n = face == 1.0 || face == 5.0 || face == 7.0 ? vec3(0.0, 1.0, 0.0) : face == 3.0 ? vec3(1.0, 0.0, 0.0) : face == 4.0 ? vec3(0.0, -1.0, 0.0) : vec3(-1.0, 0.0, 0.0);
   if (onBoard) {
-    if (leg) { r.c = seat < 0.5 ? vec3(0.27, 0.275, 0.28) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
+    if (leg) { r.c = seat < 0.5 ? vec3(0.2, 0.2, 0.2) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
     else {
       if (club) r.c = vec3(0.5, 0.44, 0.335);
       else if (seat < 0.5) { r.c = vec3(0.72, 0.715, 0.7); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }

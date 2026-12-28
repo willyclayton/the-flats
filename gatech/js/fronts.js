@@ -276,7 +276,7 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
 
 // What stands round the field since 2002: the brick wall along each sideline, unbroken, with its pale coping (photographs of 2007 and 2016), and the glazed club under the
 // east deck's front (dark glass over a white sill, a post every 1.9 m; a balcony at each end, its lit board red in 2016: the words on it cannot be read, so none are drawn)
-export const fieldBrick = bond(std(0x7d4531, 0.92), { mortar: [0.72, 0.61, 0.43], vary: 0.3, dark: 0.1, foot: 0 });   // (redder than the street's, cream joints, a few bricks dark: 2025)
+export const fieldBrick = bond(std(0x6b4030, 0.92), { mortar: [0.6, 0.52, 0.38], vary: 0.42, dark: 0.14, foot: 0 });   // (redder than the street's, cream joints, a few bricks dark: 2025)
 const redLit = new THREE.MeshStandardMaterial({ color: 0x2a0806, emissive: 0xd8391f, emissiveIntensity: 0.75, roughness: 0.5 });
 export function fieldside(ox, oz, what) {
   const kit = new Kit(), B = (mat, x0, y0, z0, x1, y1, z1) => kit.box(mat, (x0 + x1) / 2 - ox, (y0 + y1) / 2, (z0 + z1) / 2 - oz, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
