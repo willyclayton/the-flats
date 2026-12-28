@@ -132,6 +132,7 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - `layersFine` (`post.js`): the kept picture is put back with its depth, so the contact shading sees what moves. By day it is kept with and without the sun, and the sun's map of what
   stands is kept too: only what moves is drawn into it again, and the kept picture darkened where the two maps differ. Against the whole picture 0.01-0.6% of the pixels differ, at thin edges and blades of grass.
 - From a seat only the bodies in the picture or a little beside it are drawn (`look`, `crowd.js`), on every device: about 300 of 635.
+- The surfaces and light of 27 December cost a fifth to a quarter more a picture (40/37/54 to 50/38/66 ms at a phone's size; turned, 33 to 29 a second); figures and method in `shared/render/README.md`.
 - `?stills=1` makes any computer do this, `?stills=0` none.
 
 ## Shade, contact and highlights (27 December 2026)
@@ -143,3 +144,6 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - **Bounce**: in the stadium the light from below is the turf's green (`SKYVIS.uFloor`); in tight places a little warm light returns.
 - **Highlights** roll off over a long shoulder: the print curve, `post.js`. White paint in sun measures about 205 of 255; it was 231.
 - **Sky** muted to the photographs of August 2025 (`SKY_SEEN`, `sky.js`); sky light on the scene cut by an eighth (`envDay`).
+
+Later the same day: sky light by day 0.60 (was 0.54) and a weaker contact shade near by, so that shaded ground is no longer black; the streets' violet cast taken out (`roads.js`).
+Still to do: a small dark slit on the grass bank outside the south-east curve (1925-85), the haze from above, tree outlines, the cars.

@@ -62,6 +62,8 @@ but much of it is about the campus and is no longer here.
 - The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
   built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.
 - The crowd (`crowd.js`) reads its seats off the built-in stands, so it is hidden in a model's years.
+- The surfaces (concrete, brick, windows, turf, benches, crowd, edges) are in `shared/render/`, kept free of anything about this stadium so that other projects can
+  copy it (the owner, 27 December 2026): its `README.md` holds what was learned, the faults and what to better. Improve them there and keep it true.
 - How the light, the sky and the city round it are made, and how to check a change: `docs/look.md`.
 - Light, sky and haze are one linear picture: draw through `app.draw()`, never `renderer.render`.
 - Many small things go through `cell()` (`cells.js`), never one unculled mesh.

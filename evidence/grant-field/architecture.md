@@ -46,6 +46,12 @@ The 2005 and 2014 stadium views show lettering on green. The 2018 image shows ou
 
 ### Seats and interior
 
+The north-east corner from 2002: the rows bend round it in a tight arc (`turn` in `data/history.js`), and end at the walkway in front of the Fanning
+Center's place. The bend, the 19 east rows (0.9 m deep, 0.28 m up) and the walkway's line were set by the lidar of 2018 and a photograph of August 2025 through its solved
+camera (`fits/cmfan2-2025.json`). The survey check gives a median of 0.1 m on the east rows and 0.0 m on the north ones. The width of the fronts was set by the survey. The benches'
+pale metal, the dark brackets, the galvanised rails and the brick follow the same photograph; the gold chair-backs in small groups on the east side are not drawn as they lie there.
+`tools/grant_model.mjs` builds the stands where they stand on the map: until 27 December 2026 it built them at the origin, and the cuts and measured aisles were never checked.
+
 Upper stairwell cuts span the recorded opening counts with estimated 3.02 m clear mouths, rails and a dark return. They are shallow recesses, not walkable interiors. Benches use the crowd generator's aisle spacing. The [Athletics premium seating guide](https://ramblinwreck.com/fbpremium) describes chairbacks between the 25s. The extent across lower east rows and introduction with the modern bowl are approximations. The 2025 west photograph and 2012 south display supply the division into bays, fascia and display frame. Desks, dark chair backs behind glazing, trim dimensions and rear scoreboard bracing are illustrative. Lamp head layouts follow the 1974 counts in observations-repo.md, projected onto the surviving banks. The modern east and west banks are not photometric surveys.
 
 ### Street

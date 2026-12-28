@@ -5,8 +5,17 @@ the stadium: no names, places or dates. The Flats runs these same files, so ther
 
 See all of it: serve the site and open `shared/render/demo.html` (`?view=0` to `5`; drag, wheel).
 
-**Not measured, anywhere here: frame time, graphics memory and phones.** The notes on cost are counts of work, not timings. Time it on your
-own weakest device before you rely on it.
+**What it costs** (`tools/cost.cjs`, 27 December 2026, in The Flats, on a MacBook Pro with an Iris Plus 640; before these surfaces and the new light → with them):
+
+| | before | with |
+|---|---|---|
+| Whole picture at a phone's size, three views | 40 / 37 / 54 ms | 50 / 38 / 66 ms |
+| Turned by hand at a phone's size | 33 a second | 29 a second |
+| Graphics memory asked for, phone's size, 2026 | 192 MB | 239 MB |
+| Graphics memory asked for, desktop, 2026 | 483 MB | 544 MB |
+
+The turning figure is one quiet pair of runs; the others were drowned by other work on the computer. **No real phone has been tried.** Parts taken out one at a time gave no clear
+winner: the cost is spread over all of them. So a cheaper form means fewer pixels, or a simpler shader for the whole surface, not one line taken out.
 
 ## What is here
 
@@ -67,6 +76,8 @@ height, so that tips take it and gaps stay green.
 
 **rows.js.** Benches stand in the shader only: against the sky, or on the top row, their outline is missing. Straight stands only (curved and cut
 stands: `gatech/js/stadium.js`). Everything on it (aisles, benches, people) follows one rule, `benchAt`; draw figures near by with the same one.
+What made aluminium benches read as real beside a photograph: treads and risers nearly as pale as the boards, and dark T-shaped brackets every 1.2 m. Those
+brackets, not the shade, are the pattern one sees from afar.
 *Better:* real benches for the first ten metres, the shader beyond.
 
 **people.js.** Up to 20 ellipsoid tests a pixel, so dearest when it fills the screen. No head stands above the top row, nobody cheers, and close up they are
@@ -98,7 +109,8 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
   grey. *Better:* let the curve reach white far above white.
 - **Muted sky**: measure it in a photograph. The first was far too blue.
 - **Light sent up by a coloured floor**: right, but hardly seen. *Better:* read the ground's colour from a small map.
-- **Still wrong:** grass in shade is too dark, and the haze still looks like fog from above.
+- **Shade that stops the field looking black** came from more sky light (0.54 to 0.60) and a weaker contact shade on near ground, not from the grass's colour.
+- **Still wrong:** the haze looks like fog from above; far crowds are a little pale.
 
 ## Things that cost hours
 
@@ -112,13 +124,28 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - A detail that does not show may face the wrong way. Check its side before its size.
 - If a thing changes by date or state, look one step to each side of every change.
 - Cracks drawn as contour lines of noise close into loops and look like nothing real. Not kept.
+- Asphalt pictures carry a violet cast, and blue sky light in the shade doubles it. Take most of the colour out of the picture and tint it yourself.
+- A fan of triangles from a bent line folds where the line is hollow, and the folds show as black slits. Wind every triangle by itself, then work out the normals.
+- **A test tool that builds the model at the origin quietly drops everything given in map coordinates** (cuts, measured aisles). It passed for days without
+  testing them. Check that a tool really applies what it is there to check.
+- Rows round a sharp bend: places along the row must grow with depth, or benches and aisles shear.
 - Before correcting a pose, print the state and speed: a man leaning back was braking, and right.
+
+### Timing, where it went wrong
+
+- **A build that is suddenly faster may have a shader that failed.** Two files put back to old versions "saved" 20 ms each; both had broken a shader and drew less. Look at the
+  errors, then at the picture, then at the number.
+- **Tracing people before benches, and stopping at the first person met, saved nothing** (66 → 66 ms), though it is much less work on paper. Not kept.
+- Other work on the computer, and a warm processor held to 61% of its speed, moved the middle time by a third. Take the fastest, and time two builds by turns.
+- Events made by script did not turn the model, and the test timed a picture that stood still. Check that the camera moved.
+- Know what the copy you compare with really is: one folder here was an old snapshot, not the last commit.
 
 ## Tools
 
 - `shoot.cjs`: a page through given cameras, one browser at a time. It takes a **solved camera** (JSON), so the model can be laid beside the photograph
   from the very same spot. This found more faults than anything else.
 - `sheet.py`: pictures side by side. `tone.py`: the numbers of a patch in each, averaged in linear light.
+- `cost.cjs`: one whole picture in ms, graphics memory asked for, pictures a second while turned, and errors.
 - `soft.mjs`: pictures and triangle counts of a model in seconds, with no browser. Best for joins, holes and wrong sides.
 - `clash.mjs`: seats or standing places with something solid through them.
 - `sticks.py`: movement as stick figures. Judge it there first; it takes seconds.
@@ -128,7 +155,7 @@ people or agents one subject each and separate files, and look at every picture 
 
 ## What to do next, the most useful first
 
-1. Time every piece on a phone, and give each a cheaper form.
+1. Time it on a real phone, and give the surfaces a cheaper form for the time a view is turned.
 2. Real geometry within ten metres (benches, blades, faces), these shaders beyond.
 3. A strip of heads above the top row.
 4. Measured materials: colours here come from photographs and the eye, not from an instrument.
