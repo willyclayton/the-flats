@@ -211,22 +211,27 @@ export function board58({ p, S }) {
 
 // The board of 1982: a white panel, the dark lamp board, a red panel, a play clock at its right, loudspeakers on top
 export function board82({ p, S }) {
-  const g = new THREE.Group(), k = new Kit(), W = p.w, H = p.h;
-  k.box(0, H / 2, -0.35, W, H, 0.7, 0x2b2e30);
-  for (const [x, w, t] of [[-6.6, 2.5, 0xe6e3da], [-0.2, 9.9, 0x33383a], [6.45, 2.8, RED]]) k.box(x, H / 2, 0.05, w, H - 0.2, 0.16, t);
-  for (const [x, y, a, b] of [[0, 0.85, 4, 1.6], [0, 2.4, 2.6, 1.4], [0, 3.8, 1.7, 1.3]]) { k.box(x, H + y, -0.5, a, b, 1.2, 0x7e8283); for (let i = -1; i <= 1; i++) k.box(x + i * a * 0.32, H + y, 0.13, a * 0.27, b * 0.72, 0.1, DARK); }
-  for (let x = -7; x <= 7.1; x += 2.8) for (const z of [-0.4, -1.4]) k.bar([x, -p.up, z], [x, 0.4, z], 0.16, 0.16, 0x6f7475);
+  // (sizes in the board's own metres, u to the viewer's right: the photograph of October 1985 through its camera)
+  const g = new THREE.Group(), k = new Kit(), W = p.w, H = p.h, s = W / 18.6, GREY = 0x8b8f8e, POST = 0xdcd9cf;   // (s: the panels' sizes are shares of 18.6)
+  k.box(0, H / 2, -0.35, W, H, 0.7, 0x2b2e30); k.box(-7.65 * s, H / 2, 0.05, 3.2 * s, H - 0.12, 0.16, 0xe6e3da); k.box(-0.15 * s, H / 2, 0.05, 11.7 * s, H - 0.12, 0.16, 0x33383a); k.box(7.55 * s, H / 2, 0.05, 3.5 * s, H - 0.12, 0.16, RED);
+  k.box(-0.4 * s, H + 0.12, 0, 15 * s, 0.2, 0.34, 0xd9d8d0);                                                                       // the lamps' trough
+  k.box(0, H + 1.45, -0.5, 2.8, 2.5, 0.9, GREY); k.box(0, H + 4.5, -0.5, 3.7, 2.7, 0.9, 0xa3a6a3);
+  for (let i = -1; i <= 1; i++) for (const y of [3.75, 5.2]) k.box(i * 1.2, H + y, 0, 1.0, 1.15, 0.1, i || y > 5 ? 0x5c605f : DARK);
+  for (const e of [-1, 1]) { const h = new THREE.CylinderGeometry(0.62, 0.2, 0.9, 12); h.rotateX(Math.PI / 2); h.translate(e * 2.35, H + 4.6, -0.1); k.add(h, 0xa3a6a3); k.bar([e * 2.6, H, -0.7], [e * 2.6, H + 5.9, -0.7], 0.12, 0.12, 0x4c5050); }
+  k.box(0, H + 5.9, -0.7, 5.3, 0.12, 0.12, 0x4c5050); k.box(0, H + 2.85, -0.75, 5.3, 0.1, 0.1, 0x4c5050);
+  for (const u of [-7.9, -2.3, 2.3, 7.7]) { const x = u * s; k.bar([x, -p.up, 0], [x, 0.3, 0], 0.17, 0.17, POST); k.bar([x, -p.up + 0.5, -1.5], [x, 0.2, -0.6], 0.1, 0.1, GREY); }
   k.box(W / 2 + 0.85, 0.35, -0.1, 1.5, 1, 0.3, 0x15181a); g.add(k.group('Scoreboard'));
-  const f = face(9.7, H - 0.36, 44, (c) => {
-    const h = H - 0.36, L = '#e6e3da', A = '#d9a640'; c.fillStyle = '#1a1f21'; c.fillRect(0, 0, 9.7, h); c.strokeStyle = L; c.lineWidth = 0.05; c.strokeRect(0.1, 0.1, 9.5, h - 0.2);
+  const D = 11.5 * s, f = face(D, H - 0.3, 44, (c) => {
+    c.scale(D / 9.7, (H - 0.3) / 5.24);
+    const h = 5.24, L = '#e6e3da', A = '#d9a640'; c.fillStyle = '#1a1f21'; c.fillRect(0, 0, 9.7, h); c.strokeStyle = L; c.lineWidth = 0.05; c.strokeRect(0.1, 0.1, 9.5, h - 0.2);
     lamps(c, 0.35, 0.3, 9, 1.65);
     say(c, 'GA TECH', 1.6, 2.35, 0.36, A, 1.9); say(c, 'VISITOR', 8.1, 2.35, 0.36, A, 1.9);
     for (const x of [0.6, 7.1]) { c.strokeRect(x, 2.7, 2, 0.9); lamps(c, x + 0.12, 2.8, 1.76, 0.7); }
     c.strokeRect(3.3, 2.1, 3.1, 0.95); lamps(c, 3.45, 2.22, 2.8, 0.7);
     say(c, 'TIME OUTS LEFT', 1.75, 3.98, 0.28, L, 2.2); say(c, 'TIME OUTS LEFT', 7.95, 3.98, 0.28, L, 2.2); lamps(c, 3, 3.8, 0.3, 0.38); lamps(c, 6.4, 3.8, 0.3, 0.38);
     [['DOWN', 1.4, 0.9, 0.5], ['TO GO', 3.7, 0.9, 2.45], ['BALL ON', 5.7, 1.2, 6.45], ['QTR', 8.3, 0.65, 8.8]].forEach(([s, x, w, l]) => { say(c, s, x, 4.65, 0.32, L, w); lamps(c, l, 4.45, 0.36, 0.42); });
-  }); f.position.set(-0.2, H / 2, 0.15); g.add(f);
-  g.position.y = S.top + p.up; return g;
+  }); f.position.set(-0.15 * s, H / 2, 0.15); g.add(f);
+  g.position.y = p.y0 ?? S.top + p.up; return g;
 }
 
 // ---- the pool's front (built 1939): five tall windows of small panes set back in a plain wall; lower strips with small windows.
@@ -252,7 +257,8 @@ export function poolFront({ ox, oz }) {
   k.box(162.7, 6, z + T + 0.08, 0.14, 12, 0.14, 0x8c8a80);                                                     // the downpipe
   return k.group('Pool front', ox, oz);
 }
-// its scoreboard, 1947-56: names and score at the left, a panel above the parapet (an advertiser's, left plain), downs at the right
+// its scoreboard, 1947-56: names and score at the left, a panel above the parapet, downs at the right. The panel: a drink maker's white script across its top
+// (only its band is drawn; red as that maker's boards were, the pictures being black and white), under it a clock's dial with one hand
 export function poolBoard({ p, ox, oz }) {
   const g = new THREE.Group(), k = new Kit(), z = -65.02;
   if (p.first) {
@@ -267,7 +273,9 @@ export function poolBoard({ p, ox, oz }) {
     for (const [t, x, y, w] of [['DOWN', 182.4, 11, 2.75], ['YDS TO GO', 187.1, 11, 2.8], ['PENALTY', 183.15, 9.75, 4.2]]) { const b = board(t, w, 0.7); b.position.set(x, y, z); g.add(b); }
     g.position.set(-ox, 0, -oz); return g;
   }
-  k.box(178.6, 10.6, z, 4.7, 4.1, 0.24, RED); k.box(178.6, 6.9, z + 0.1, 5.2, 2.3, 0.14, 0xd9d5c8); k.box(178.6, 6.9, z + 0.16, 4.95, 2.05, 0.1, IRON);
+  k.box(178.6, 10.6, z, 4.7, 4.1, 0.24, 0x74261f); k.box(178.6, 11.85, z + 0.13, 3.5, 0.34, 0.04, PALE);
+  { const d = new THREE.CylinderGeometry(1.2, 1.2, 0.06, 36); d.rotateX(Math.PI / 2); d.translate(178.6, 9.95, z + 0.14); k.add(d, PALE); k.bar([178.6, 9.95, z + 0.19], [179.2, 10.7, z + 0.19], 0.1, 0.03, IRON); }
+  k.box(178.6, 6.9, z + 0.1, 5.2, 2.3, 0.14, 0xd9d5c8); k.box(178.6, 6.9, z + 0.16, 4.95, 2.05, 0.1, IRON);
   for (let i = 0; i < 4; i++) k.box(172.45 + i * 1.06, 10, z, 0.96, 2.1, 0.12, IRON);
   for (const [x, y, w, h] of [[185, 10.5, 0.55, 0.75], [189.6, 10.5, 0.7, 0.75], [186, 9.15, 0.8, 0.8], [187.4, 9.15, 0.7, 0.8], [188.8, 9.15, 0.7, 0.8]]) k.box(x, y, z, w, h, 0.12, IRON);
   g.add(k.group('Pool scoreboard'));
@@ -316,9 +324,28 @@ const nearest = (ring, x, z) => {
   ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], u = [b[0] - a[0], b[1] - a[1]], f = Math.min(1, Math.max(0, ((x - a[0]) * u[0] + (z - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2 || 1))), q = [a[0] + u[0] * f, a[1] + u[1] * f], e = Math.hypot(q[0] - x, q[1] - z); if (e < d) { d = e; best = q; } });
   return best;
 };
+// The stand's side of the south wall in October 1985: a dark board under each tower's gable with the doorway below it shut, section
+// numbers on dark squares, a thin dark rail at the wall's foot. at: number, x, height; the wall runs round (182.11, 6.04) at 130.2 m
+export function wall85({ p, ox, oz }) {
+  const g = new THREE.Group(), k = new Kit(), R = 130.13, on = (x, r = R) => { const a = Math.asin((x - 182.11) / r); return [x, 6.04 + Math.cos(a) * r, Math.PI + a]; };
+  for (const [t, x, y] of p.at) { const b = board(t, 0.95, 0.92), [u, v, a] = on(x); b.position.set(u, y, v); b.rotation.y = a; g.add(b); }
+  for (const [x, w] of p.towers) { k.box(x, 15.75, 131.6, 3.3, 2.35, 0.14, 0x1d2022); k.box(x, 15.75, 131.52, 3.15, 2.2, 0.03, 0x25292b); k.box(x + w, 13.2, 131.66, 2.5, 2.7, 0.1, 0xb9bab2, cast); for (const s of [-1, 1]) k.box(x + w + s * 1.27, 13.2, 131.6, 0.08, 2.7, 0.12, 0x6f726d); }
+  for (let x = 153.6; x < 209.2; x += 2.75) { const a = on(x), b = on(Math.min(209.6, x + 2.75)); k.bar([a[0], 12.55, a[1]], [b[0], 12.55, b[1]], 0.09, 0.16, 0x3a3d3c); }
+  g.add(k.group('South wall in 1985')); g.position.set(-ox, 0, -oz); return g;
+}
+
+// The wall before the west stand's rows, on the same photograph. high, low: the middles of its openings along z
+export function westWall85({ p, ox, oz }) {
+  const k = new Kit(), [z0, z1] = p.z, x = p.x + 0.02, H = 1.8, SAGE = 0x8d967e, face = x + 0.09;
+  k.box(x, H / 2, (z0 + z1) / 2, 0.18, H, z1 - z0, SAGE, cast); k.box(x, H + 0.02, (z0 + z1) / 2, 0.24, 0.05, z1 - z0, 0x99a08b, cast);
+  k.box(face + 0.06, 0.09, (z0 + z1) / 2, 0.13, 0.2, z1 - z0, 0xa08d64, cast);
+  for (const [list, y] of [[p.high, 1.59], [p.low, 1.0]]) for (const z of list) { k.box(face + 0.004, y, z, 0.02, 0.34, 0.8, 0x15170f); k.box(face + 0.02, y - 0.19, z, 0.05, 0.04, 0.9, 0x99a08b, cast); }
+  return k.group('West wall in 1985', ox, oz);
+}
+
 export function fenceBoards({ p, ox, oz, ring }) {
   const g = new THREE.Group(), k = new Kit();
-  for (const [t, u0, v0] of p.at) { const [x, z] = nearest(ring, u0, v0), b = board(t, 0.85, 0.85), a = Math.atan2(x - 180.5, z - 24.7); b.position.set(x + Math.sin(a) * 0.12, 0.95, z + Math.cos(a) * 0.12); b.rotation.y = a; g.add(b);
-    const u = [Math.cos(a), -Math.sin(a)], c = [x - Math.sin(a) * 1.3 + u[0] * 4, z - Math.cos(a) * 1.3 + u[1] * 4]; k.box(c[0], 0.78, c[1], 5.5, 0.06, 0.3, 0x6d5b45, paint, a); for (const s of [-2, 0, 2]) k.box(c[0] + u[0] * s, 0.55, c[1] + u[1] * s, 0.08, 0.45, 0.28, IRON, paint, a); }
+  for (const [t, u0, v0] of p.at) { const [x, z] = nearest(ring, u0, v0), b = board(t, 0.85, 0.85), a = Math.atan2(x - 180.5, z - 21); b.position.set(x + Math.sin(a) * 0.12, 0.65, z + Math.cos(a) * 0.12); b.rotation.y = a; g.add(b);
+    const u = [Math.cos(a), -Math.sin(a)], c = [x - Math.sin(a) * 1.3 + u[0] * 4, z - Math.cos(a) * 1.3 + u[1] * 4]; k.box(c[0], 0.46, c[1], 5.5, 0.06, 0.3, 0x6d5b45, paint, a); for (const s of [-2, 0, 2]) k.box(c[0] + u[0] * s, 0.22, c[1] + u[1] * s, 0.08, 0.44, 0.28, IRON, paint, a); }
   g.add(k.group('Field benches')); g.position.set(-ox, 0, -oz); return g;
 }

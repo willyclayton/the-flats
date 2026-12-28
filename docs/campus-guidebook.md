@@ -151,7 +151,7 @@ noticed at Georgia Tech, and what fixed it:
 <site>/textures/              procedural textures (tools/gen_textures.py <site>)
 <site>/data/                  generated data, loaded by main.js
   osm.json                    footprints, parts, roads, areas, trees, furniture   (gen_osm.py)
-  terrain.png                 elevation, 16 bits in R and G                      (gen_terrain.py)
+  terrain.png                 elevation, 16 bits in R and G                      (gen_terrain.py; round the stadium gen_ground.py)
   topo.json                   USGS maps: first edition showing each building, lost outlines (gen_topo.py)
   streets.json                USGS maps: stretches of today's streets first drawn late, or on no edition (gen_streets.py)
   aerial.json                 first aerial photograph showing each building; extra outlines (gen_aerial.py decide)
@@ -3572,7 +3572,7 @@ to have been paved.
   ending at the tracks and the yard's ground running across, which is what one sees from
   above except for the gaps. To do it: a second box in `gen_cut.py` (the trench as ground, the
   decks as slabs, the `tunnel` ways drawn on `groundAt`); the bridges' year is not known.
-- The campus's footbridges (the Binary Bridge and nine others, on the ground as before; the
+- The campus's footbridges (the Binary Bridge and nine others, on the ground as before, but for the one over North Avenue, drawn at the survey's height; the
   lidar has no deck returns for most).
 - The 1911 Sanborn sheets of the Hill were looked at for paving notes on the streets: none
   (pipes and hydrants only).

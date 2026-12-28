@@ -71,3 +71,6 @@ Traces (what was read off a sheet, as rings and lines in frame metres):
   the placement); the specs use a crop of each round the precinct.
 - **County photographs**: one `export` request a year with `f=json` (the address is in each
   sheet's `.json`), then the picture at the `href` it returns.
+
+28 December 2026: two readings of the 1949 sheet are replaced by the aerials of 1952 and 1957 (`../accuracy-audit.md`, section 10): the track's inner ends lie at z -58 and 103 (the trace has -56 and 106), and
+what the trace calls the back of the south stand (z 130) is its cross-aisle.

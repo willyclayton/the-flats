@@ -39,12 +39,12 @@ says it was there, but not exactly where or how big.
 | 1996-2000 | Callaway Plaza: obelisk, granite wall, nine flagpoles | Slide of May 1996, aerial of 2000; gone in 2007 | The year it went. The flags' cloths are not drawn |
 | 2003- | Callaway Plaza's paving | Aerial of 2012 | |
 | 2020- | GATE 4 WEST | The report's photograph of early 2020 | |
-| 1988- | Wardlaw Center: curved brick front with pale bands, 2 by 2 windows, the brick spire and TECH over the entrance, bridge and courts, slanted ends, lift tower (`fronts.js`) | Outline: today's map. Roofs: survey of 2018 (19.3, 22.4 and 28.7 m). Courses: photographs of 14 March 2013 and of the entrance in 2013. Bridge and courts: aerial of 2018 | What is below the lower windows: placed. The entrance floor is 10.2 m over the field by the survey, but the model's ground on North Avenue is 4.9 m, so the entrance is drawn too tall (below) |
+| 1988- | Wardlaw Center: curved brick front with pale bands, 2 by 2 windows, the brick spire and TECH over the entrance, bridge and courts, slanted ends, lift tower (`fronts.js`) | Outline: today's map. Roofs: survey of 2018 (19.3, 22.4 and 28.7 m). Courses: photographs of 14 March 2013 and of the entrance in 2013. Bridge and courts: aerial of 2018 | What is below the lower windows: placed. The entrance floor is 10.2 m over the field by the survey; North Avenue's pavement before it is 7.3 to 7.9 m, in the model as in the survey since 28 December 2026. The yard under the bridge is about 5.5 to 6 m in the survey and still at the pavement's height in the model |
 | 2003- | North upper deck from behind: navy rakers 12.8 m apart, long raking columns, K bracing, stepped underside, the balcony 12 m up; two brick stair towers with louvres and landings | Photographs of 17 November 2012; spacing by cross-ratios | The columns' feet, the towers' size (6 by 5 m) and the floors' heights: by eye, to about 1.5 m |
 | 2003- | Brick base wall and the glazed entrance "Georgia Tech Football" | Photographs of 2019 and December 2024 | Place along the wall: placed |
 | 2024- | North deck cut back to x 196 (it was drawn to 186) | Photograph of 2025 through its camera, to 1 m | |
 | 2012-24 | Gate 8, Stamps Family Gate: navy frame between the Techwood front and the Edge Center | Photograph of 17 November 2012 | Its first year; its width |
-| 2013- | Gate 10, Robert A. Anclien Gate: five brick piers, arched signs, lanterns, plaza | Photograph of 14 March 2013; piers and paving off the aerial of 2018 | Its first year |
+| 2010- | Gate 10, Robert A. Anclien Gate: five brick piers, arched signs, lanterns, plaza | Photograph of 14 March 2013; piers and paving off the aerials of 2010, 2012 and 2018 | Its first year: it is on the aerial of 2010 and not on that of 2008, where an older gate stands in steps |
 | 2019- | Gate 2, Knoll Family Gate, south end of the west drive | Photograph of 5 December 2019 | Its place is inferred from the ramp behind it: placed |
 | 2020- | Gate 4 West's white frame, north end of the drive | The report's photograph of early 2020 | Its width |
 | 2019- | Obelisk before the north wall | Photograph of 2019 | Place along the plaza: placed |
@@ -56,17 +56,19 @@ says it was there, but not exactly where or how big.
 
 ## The North Avenue front
 
-Read off the photograph of 1926 (Blue Print 1926) through its camera, heights over the field: eleven square gates 3.6 m wide with
+Read off the photograph of 1926 (Blue Print 1926) through its camera, heights over the field (add 1.9 m to each: the camera took North Avenue 5.4 m over
+the field, and it lies 7.4 m over it by the survey and the camera of October 1985): eleven square gates 3.6 m wide with
 haunched heads at 9.1 m, each under a half round, in piers of 1.5 to 2.4 m; parapet 13.9 m, raised over the 4th and 8th gates
 from the west, where the cartouches are; six poles. The towers have a cornice at 14.7 m, curved gables to 17 m on both the street
 and the field side, a tile roof between them, paired lights with a twisted column. The west one has a round portal on its side
 (1926); the east one a broad square opening under a tall niche, a panel below its sill (1955, 1959). A shoulder wall falls from
 each to the arcade. Behind the top row, only between the towers, a wall of 22 panels stands 2.7 to 3.5 m over the rim by three
-cameras. Conjecture: how the east shoulder wall joins the arcade, and the side of the east tower before 1955.
+cameras (measured again in 1985: top 15.0 to 15.5 m, rows ending at 11.6 m). Conjecture: how the east shoulder wall joins the arcade, and the side of the east tower before 1955.
 
 ## Corrected on the way
 
-- The rise of the 1924-25 rows is 0.245 m, not 0.29: the photographs put the parapet about 11 m over the field, not 12.9.
+- The rise of the 1924-25 rows is 0.2745 m and the rim stands 12.4 m over the field (cameras of 1932, 1961 and 1985, 28 December 2026). An earlier note here had 0.245 and
+  11 m, from a camera on a stretched print.
 - The east upper deck stands on four rows of columns, the rear one on the arcade's line with one to every arch. Only the rear row is seen; the others are placed.
 - The 1914-15 pictures gta-va482 and va479 show the **south** end of the west stand, not the north as the older notes here say.
 - The trees of the 2018 survey along the stadium's kerb of Techwood Drive were the gallery's steel; the photographs of 2003-08 and 2013 show no trees there.
@@ -74,9 +76,8 @@ cameras. Conjecture: how the east shoulder wall joins the arcade, and the side o
 
 - The striped block wall and its round-headed door are at the **south** end of the Techwood front, not the north (photograph of 14 March 2013).
 - The kits street-east, street-beech, street-anclien, street-soffit and wall-east/west stood at wrong places or doubled these pieces: taken out.
-- **Open: the ground on North Avenue is too low.** The survey of 2018 has the plaza at the corner at 9.2 to 10.3 m over the field; the model's
-  ground has 6 to 7 m there and 4.9 m before the Wardlaw Center. It holds for every year, the front of 1925 too, so it was not changed here.
-  The Wardlaw Center's entrance takes the street's height when it is mended.
+- **Mended 28 December 2026: the ground on North Avenue was too low.** The survey of 2018 has the plaza at the corner at 9.2 to 10.3 m over the field; the model's
+  ground had 6 to 7 m there and 4.9 m before the Wardlaw Center. It is the survey's ground now, in every year (`accuracy-audit.md`, section 10).
 - A mouth stood at every aisle of the south curve (1926): the measured rim leaves no rows for the two by the south-east corner, so they are not drawn.
 
 ## Not drawn, because no source shows it

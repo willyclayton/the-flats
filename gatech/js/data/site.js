@@ -12,6 +12,9 @@ export const SITE = {
   baseASL: 298,
 };
 
+// (the pitch's level, world y: what every stand is measured from. Cameras solved on photographs of 1961 and 1985 put it at -18.1 to -18.3, the survey of 2018 at -18.7)
+export const FIELD = -18.14;
+
 export const HEIGHTMAP = { url: 'data/terrain.png', cx: -150, cz: 250, size: 5632, enc: { off: -200, scale: 300 } };
 // the lie of the land round the map, out to where the haze hides it (tools/gen_far.py: the same
 // source as the map's own ground, 110 m a sample)

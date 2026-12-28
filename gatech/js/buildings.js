@@ -2,7 +2,7 @@
 // building (aRec), whose years, base, style and colours are in a small
 // texture, so moving the date only changes a uniform. A building goes up
 // floor by floor through the year before its completion (bare frame and
-// floor slabs, then the finished facade), glows briefly when new, and comes
+// floor slabs, then the finished facade), and comes
 // down floor by floor in the months before it is demolished.
 //
 // Memory: the mesh has ~4 million vertices, so a vertex carries only what
@@ -18,8 +18,10 @@ import { offsetRing, insetRing, inRing as inRingB, ringOrientation } from '../..
 import { PLACE } from './data/skyline.js';
 import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
+import { ELEVATIONS } from '../../shared/render/elevations.js';
+import { addHall, hallSheet } from './halls.js';
 
-export const LOOKS = ['oldbrick', 'brick', 'buff', 'concrete', 'modern', 'glass', 'house', 'deck', 'shed', 'mech', 'brickglass', 'granite', 'brick30s', 'chimney'];
+export const LOOKS = ['oldbrick', 'brick', 'buff', 'concrete', 'modern', 'glass', 'house', 'deck', 'shed', 'mech', 'brickglass', 'granite', 'brick30s', 'chimney', 'gothic', 'dorm'];   // (the last two: halls.js)
 const KIND = { wall: 0, door: 0.25, flat: 1, pitched: 2, under: 3, green: 4, solar: 5 };
 
 // ------------------------------------------------------------ geometry --
@@ -271,6 +273,7 @@ function addRecord(B, r, idx, look) {
   const life = [lifeX(r), lifeY(r), r.base, r.base + r.h];
   const seed = look[1], selIdx = look[3];
   B.look = look;
+  if (r.hall) { addHall(B, r, r.hall, look, tri, KIND); return; }
   // walls down to below the lowest ground under them
   const y0 = r.minH > 0 ? r.base + r.minH : Math.min(r.base, r.low ?? r.base) - 1.5;
   const y1 = r.base + r.h;
@@ -302,7 +305,7 @@ function addRecord(B, r, idx, look) {
     }
     if (r.skel) { skelRoof(B, r, poly, y1, life, look); continue; }
     const pitched = ['hip', 'gable', 'pyramid'].includes(r.roof) && !holes && poly[0].length <= 60;
-    const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && r.area > 80 && !holes && poly[0].length <= 80 && !r.pitchHost;
+    const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && !r.bare && r.area > 80 && !holes && poly[0].length <= 80 && !r.pitchHost;
     if (pitched) {
       let O = obb(poly[0]);
       // a ridge across the outline's shorter side, where a picture shows the gable on the long side
@@ -392,13 +395,13 @@ function addRecord(B, r, idx, look) {
 // `rows`: the storeys of windows counted on the wall (none are drawn above them); `storey`: a
 // storey's height in metres where a picture gives it, or `span` for rows that fill the wall's own
 // height `h` (a hall); `base`: the basement or plinth under the rows, in storeys. The style is
-// there so the rooftop plant keeps its own.
+// there so the rooftop plant keeps its own. `ends: false`: no windows on walls under 30 m (a slab's blank ends; 500 on the bay).
 export const HEADS = { flat: 0, round: 1, segmental: 2, pointed: 3 };
 function facTexel(f, style, h, storey0) {
   const s0 = Math.round(Math.min(0.9, Math.max(0, f.sill ?? 0.2)) * 1000), s1 = Math.min(0.999, Math.max(0.05, f.head ?? 0.8));
   const rows = Math.max(0, Math.round(f.rows || 0)), base = Math.max(0, f.base || 0);
   const st = f.storey || (f.span && rows ? Math.max(2, (h - 0.9) / (rows + base)) : 0);
-  return [Math.min(999, f.bay || 0) + 1000 * rows, (f.ww == null ? 0 : Math.min(0.999, Math.max(0.05, f.ww))) + Math.floor(st * 100),
+  return [Math.min(499, f.bay || 0) + (f.ends === false ? 500 : 0) + 1000 * rows, (f.ww == null ? 0 : Math.min(0.999, Math.max(0.05, f.ww))) + Math.floor(st * 100),
     f.sill == null && f.head == null ? 0 : s0 + s1,
     (HEADS[f.top] || 0) + 4 * (HEADS[f.topUp ?? f.top] || 0) + 16 * (style + 1) + 1024 * Math.round(base * (st || storey0) * 100)];
 }
@@ -599,6 +602,13 @@ const FRAG = /* glsl */`
 const STYLE = /* glsl */`
   vec3 wallA, wallB, trimC, frameC, glassC;
   float bay, ww, s0, s1, fw, brickT, ribbon, curtain, sash, stoneSill, quoin, groundShop, band;
+  // brick close up and from afar: the picture's pale joints are mortar, greyer and paler than the wall's red, and the bricks between keep the wall's colour. What a
+  // pixel mixes keeps the same mean at every distance (a fifth of a wall is mortar), so that a wall does not change as one comes nearer
+  vec3 laidBrick(vec3 wall, vec3 pic, vec3 tint, float near) {
+    vec3 mortar = mix(dot(wall, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.1, 1.0, 0.9), vec3(0.32, 0.27, 0.21), 0.5);
+    float l = dot(pic, vec3(0.3, 0.55, 0.15)), joint = clamp((l - 0.115) / 0.325, -0.12, 1.15);
+    return mix(wall * 0.95 * tint * (1.0 + min(joint, 0.0) * 2.0), mortar * mix(1.0, 0.8 + 0.45 * l, near), mix(0.2, max(joint, 0.0), near));
+  }
   void styleOf(int st) {
     glassC = vec3(0.14, 0.18, 0.21); frameC = vec3(0.9, 0.9, 0.88); fw = 0.07;
     ribbon = 0.0; curtain = 0.0; sash = 0.0; stoneSill = 0.0; quoin = 0.0; brickT = 0.0; groundShop = 0.0; band = 0.0;
@@ -619,7 +629,72 @@ const STYLE = /* glsl */`
     else if (st == 12) { wallA = vec3(0.53, 0.26, 0.18); wallB = vec3(0.62, 0.33, 0.23); trimC = vec3(0.86, 0.84, 0.78); bay = 2.6; ww = 0.38; s0 = 0.25; s1 = 0.8; brickT = 1.0; sash = 1.0; stoneSill = 1.0; band = 1.0; }
     // a brick chimney stack: no windows
     else if (st == 13) { wallA = vec3(0.5, 0.24, 0.17); wallB = vec3(0.56, 0.28, 0.19); trimC = vec3(0.7, 0.68, 0.64); bay = 100.0; ww = 0.0; s0 = 0.0; s1 = 0.0; brickT = 1.0; }
+    // the halls east of the field (halls.js): the brick and stone of 1925-31, and the plainer, redder dormitories of 1939-47
+    else if (st == 14) { wallA = vec3(0.451, 0.294, 0.229); wallB = vec3(0.493, 0.343, 0.276); trimC = vec3(0.79, 0.755, 0.67); frameC = vec3(0.80, 0.79, 0.74); glassC = vec3(0.12, 0.14, 0.16); brickT = 1.0; }
+    else if (st == 15) { wallA = vec3(0.433, 0.235, 0.16); wallB = vec3(0.471, 0.279, 0.202); trimC = vec3(0.82, 0.80, 0.74); frameC = vec3(0.86, 0.85, 0.82); glassC = vec3(0.12, 0.14, 0.16); brickT = 1.0; }
     else { wallA = vec3(0.55, 0.27, 0.18); wallB = vec3(0.66, 0.36, 0.25); trimC = vec3(0.86, 0.84, 0.78); frameC = vec3(0.2, 0.21, 0.22); bay = 3.6; ww = 0.62; s0 = 0.1; s1 = 0.92; brickT = 1.0; stoneSill = 1.0; groundShop = 1.0; fw = 0.06; }
+  }
+`;
+
+// A wall of the halls (halls.js; its kinds, SURF): brick with toothed stone at the corners, stone, or a drawn window or door (hallParts.js) with its depth,
+// its shade and a room behind the glass
+const HALL = /* glsl */`
+  vec3 hallWall(float kind, float seed, vec3 wallC, vec3 trim, vec3 frame, vec3 glass) {
+    vec3 Nw = normalize(cross(dFdx(vWPos), dFdy(vWPos))); if (dot(Nw, cameraPosition - vWPos) < 0.0) Nw = -Nw;
+    bool pane = kind > 0.28; float along = abs(Nw.x) > 0.7 ? vWPos.z : vWPos.x, up = vWPos.y, px = max(fwidth(along), fwidth(up)), gy = vWPos.y - vGround;
+    float near = 1.0 - smoothstep(0.015, 0.09, px), wx = smoothstep(0.0, 40.0, vAge) * uWeather;
+    if (kind > 0.19 && kind < 0.21) { gRough = 0.6; return S2L(vec3(0.24, 0.235, 0.22)) * (0.8 + 0.4 * texture2D(uNoise, vec2(along, up) / 2.0).r); }   // (gutters and pipes)
+    vec2 p = vWall.xy, dx = dFdx(p), dy = dFdy(p); float flags = floor(vWall.z), id = fract(vWall.z * 37.7);
+    vec3 e = vec3(0.0); float lit = 1.0, back = 0.0; bool faced = kind > 0.17 && kind < 0.19 || pane && flags > 3.5, dark = false, tall = mod(flags, 4.0) > 1.5;
+    vec3 d = vec3(0.0, 0.0, 1.0);
+    if (pane) {
+      dark = kind > 0.38 && uYear > (kind < 0.43 ? 2008.5 : 2018.5); if (dark) p.y += 2.4;
+      vec3 Th = normalize(vec3(-Nw.z, 0.0, Nw.x) + vec3(1e-5)); if (dot(Th, dFdx(vWPos)) * dx.x + dot(Th, dFdy(vWPos)) * dy.x < 0.0) Th = -Th;
+      vec3 V = normalize(vWPos - cameraPosition); d = vec3(dot(V, Th), V.y, max(-dot(V, Nw), 0.03)); vec2 sun = vec2(99.0);
+      #if NUM_DIR_LIGHTS > 0
+        vec3 Ls = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; float ln = dot(Ls, Nw);
+        if (ln > 0.02) { sun = vec2(dot(Ls, Th), Ls.y) / ln; sun *= min(1.0, 6.0 / max(length(sun), 0.01)); }
+      #endif
+      e = elevation(p, dx, dy, d, sun, lit, back);
+    } else if (!faced) {
+      // the corner's long and short stones
+      float q = floor((kind - 0.1) / 0.02 + 0.5), w = mix(0.3, 0.52, mod(floor(p.y / 0.31), 2.0));
+      e.x = max(step(0.5, mod(q, 2.0)) * (1.0 - smoothstep(w - px, w + px, p.x)), step(1.5, q) * (1.0 - smoothstep(w - px, w + px, vWall.z - p.x)));
+    }
+    if (faced) e.x = 1.0 - min(1.0, e.y + e.z);
+    // brick, course by course; patches from many kilns; then the years on it
+    vec2 buv = vec2(along / 1.704, up / 0.804); float crs = floor(up / 0.067), bid = h21(vec2(floor(along / 0.213 + 0.5 * mod(crs, 2.0)), crs) + seed * 17.0), wall = clamp(1.0 - e.x - e.y - e.z, 0.0, 1.0);
+    vec4 nz = texture2D(uNoise, vec2(along * 0.03 + seed * 7.0, up * 0.05)), kb = clamp((texture2D(uNoise, vec2(along / 19.0 + seed * 5.0, up / 11.0 + 0.4)) - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+    vec3 brick = laidBrick(wallC, texture2D(tBrick, buv).rgb, mix(vec3(1.0), mix(vec3(0.8, 0.79, 0.83), vec3(1.15, 1.07, 0.99), bid) * (bid > 0.93 ? 0.72 : 1.0), near), near)
+      * mix(0.9, 1.08, nz.r) * mix(vec3(0.84, 0.85, 0.87), vec3(1.12, 1.09, 1.05), kb.g);
+    gBump = near * 0.85 * wall; gBUV = buv;
+    // stone in courses, no two blocks alike
+    float sc = floor(up / 0.31), bl = along / 0.62 + 0.5 * mod(sc, 2.0), close = 1.0 - smoothstep(0.02, 0.1, px);
+    vec3 stone = trim * (0.8 + 0.22 * h21(vec2(floor(bl), sc)) * close + 0.11 * (1.0 - close)) * mix(0.86, 1.08, nz.a) * (0.9 + 0.2 * texture2D(uNoise, vec2(along, up) / 0.9).g);
+    if (faced) stone *= 1.0 - 0.3 * close * (1.0 - smoothstep(0.012, 0.03, min(fract(up / 0.31) * 0.31, fract(bl) * 0.62)));
+    vec4 sk = clamp((texture2D(uNoise, vec2(along / 2.6 + seed * 3.0, up / 38.0)) - 0.5) * 3.0 + 0.5, 0.0, 1.0); float bz = clamp((texture2D(uNoise, vec2(along / 37.0 + seed * 9.0, up / 23.0)).r - 0.5) * 2.5 + 0.5, 0.0, 1.0);
+    float worn = mix(1.0, mix(0.84, 1.05, bz) * mix(0.92, 1.02, sk.g) * 0.97, wx) * mix(0.82, 1.0, smoothstep(0.0, 4.0, gy)) * mix(0.7, 1.0, smoothstep(-0.1, 0.8, gy));
+    stone = mix(stone, stone * vec3(0.7, 0.69, 0.64), wx * 0.55 * smoothstep(0.35, 0.95, sk.r));
+    // the leaves of the windows; the wood of the doors, which lie deepest
+    vec3 leaf = dark ? S2L(vec3(0.17, 0.165, 0.16)) : frame * mix(1.0, 0.86, wx * nz.g), g = glass * mix(0.5, 1.2, id);
+    float door = smoothstep(0.37, 0.4, back) * (1.0 - smoothstep(0.44, 0.455, back)) * float(pane), hole = smoothstep(0.42, 0.55, back) * wall;
+    float drop = fract(id * 17.3) < 0.55 ? mix(0.15, 1.3, fract(id * 5.9)) : 0.0, blind = drop > 0.0 && !tall ? step(vH, drop) : 0.0, open = e.y * (1.0 - blind) * (1.0 - door);
+    g = mix(g, S2L(mix(vec3(0.62, 0.57, 0.46), vec3(0.78, 0.76, 0.7), fract(id * 31.3))), blind * 0.8);
+    g = mix(g, S2L(vec3(0.27, 0.17, 0.1)), door);
+    // (the room: its ceiling, floor and back wall, met by the line of sight; a hall two floors high has no floor in sight)
+    vec3 room = vec3(0.0);
+    if (open > 0.01) {
+      float D = tall ? 9.0 : 4.6, F = tall ? 6.0 : 2.7, ty = d.y > 1e-4 ? vH / d.y : d.y < -1e-4 ? (vH - F) / d.y : 1e5, t = min(D / d.z, ty), z = clamp(d.z * t / D, 0.0, 1.0);
+      vec3 rc = t < ty ? S2L(mix(vec3(0.8, 0.75, 0.64), vec3(0.72, 0.74, 0.74), id)) * 0.75 : d.y > 0.0 ? S2L(vec3(0.85, 0.84, 0.8)) : S2L(vec3(0.36, 0.27, 0.19));
+      float on = step(fract(id * 9.7), mix(tall ? 1.0 : 0.42, tall ? 0.0 : 0.1, uLate)) * uNight;
+      // (at night the lamp's light also hangs in the curtains and on the glass, so that a lit room glows from any side)
+      room = (rc * (0.15 * mix(1.0, 0.25, z) * (1.0 - uNight) + 1.1 * on) * (0.3 + 0.7 * d.z) + 0.24 * on * (0.6 + 0.4 * id)) * mix(vec3(1.0), vec3(1.0, 0.68, 0.38), uNight);
+    }
+    gGlass = open * 0.95 + e.y * blind * 0.35; gEmis += room * open;
+    float px2 = max(length(dx), length(dy)), told = 1.0 - smoothstep(0.1, 0.3, px2);
+    if (pane && !tall) paneSlope = (vec2(id, fract(id * 53.1)) - 0.5) * 0.03 * open * told;
+    float shade = mix(0.4, 1.0, lit) * mix(1.0, 0.72, smoothstep(0.02, 0.35, back));
+    return (brick * worn * wall * (1.0 - hole) + stone * worn * e.x + leaf * e.z + g * e.y) * shade + vec3(0.006) * hole;
   }
 `;
 
@@ -628,20 +703,19 @@ function buildingMaterial() {
   // a building going up shows its floor slab where it is cut off (the inside of its walls)
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0, flatShading: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, BUILD, REC, { tBrick: { value: TEX.gtbrick || TEX.brick }, tBrickN: { value: TEX.gtbrickN || TEX.brickN || null }, tConc: { value: TEX.concrete || null }, uNoise: { value: TEX.noise } });
+    Object.assign(sh.uniforms, BUILD, REC, { tBrick: { value: TEX.gtbrick || TEX.brick }, tBrickN: { value: TEX.gtbrickN || TEX.brickN || null }, tConc: { value: TEX.concrete || null }, uNoise: { value: TEX.noise }, tElev: { value: hallSheet().texture }, uElev: { value: hallSheet().scale } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aWall; attribute float aGround;
         uniform float uYear;
         ${REC_GLSL}
-        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;`)
+        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${GROW}
         bool plant = aMisc.y >= 0.0;
         vWall = aWall; vLook = vec4(plant ? aMisc.y : K.x, K.y, plant ? 3.0 : K.z, K.w);
-        vH = aMisc.x - L.z; vGround = aGround;
+        vH = aMisc.x - (aWall.w > 0.28 && aWall.w < 0.5 ? position.y : L.z); vGround = aGround;   // (behind a drawn window: how far below the room's ceiling)
         vTint = plant ? vec4(0.0) : recT(2); vWallC = plant ? vec4(0.0) : recT(3);
-        vNew = L.x < 0.0 ? 0.0 : (1.0 - clamp((uYear - L.x) / 1.0, 0.0, 1.0)) * step(0.999, gk);
         // years of weather: from completion; an undated building is older than its first record,
         // so it starts part-weathered (a look, not a date: nothing on the card comes from it)
         vAge = max(uYear - abs(L.x), 0.0) + (L.x < 0.0 ? 12.0 : 0.0);
@@ -649,12 +723,13 @@ function buildingMaterial() {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
-        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
+        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         vec2 paneSlope = vec2(0.0); float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
         float gBump = 0.0; vec2 gBUV = vec2(0.0);
         ${FRAG}
+        ${ELEVATIONS}
         ${STYLE}`)
-      .replace('void main() {', 'void main() {\n  if (vK <= 0.0 || vWPos.y > vLevel) discard;')
+      .replace('void main() {', HALL + '\nvoid main() {\n  if (vK <= 0.0 || vWPos.y > vLevel) discard;')   // (after the lights are declared: its windows' shade needs the sun)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           int st = int(vLook.x + 0.5);
@@ -667,6 +742,7 @@ function buildingMaterial() {
               float fb = mod(F.x, 1000.0);
               if (fb > 0.0) bay = fb;
               if (F.x >= 1000.0) rowsN = floor(F.x / 1000.0);
+              if (bay >= 500.0) { bay -= 500.0; if (vWall.z < 30.0) rowsN = 0.0; }
               if (fract(F.y) > 0.0) ww = fract(F.y);
               if (F.y >= 1.0) storey = floor(F.y) / 100.0;
               if (F.z > 0.0) { s0 = floor(F.z) / 1000.0; s1 = fract(F.z); }
@@ -697,7 +773,8 @@ function buildingMaterial() {
           if (brickT > 0.0) ws = mix(vec3(dot(ws, vec3(0.3, 0.59, 0.11))), ws, 0.52) * mix(vec3(0.88, 0.9, 0.87), vec3(1.0, 0.97, 0.91), fract(seed * 11.3));
           vec3 wallC = S2L(ws);
           vec3 trim = S2L(trimC), frame = S2L(frameC), glass = S2L(glassC);
-          if (kind < 0.5) {
+          if (kind > 0.05 && kind < 0.22 || kind > 0.28 && kind < 0.5) col = hallWall(kind, seed, wallC, trim, frame, glass);
+          else if (kind < 0.5) {
             // ------------------------------------------------ walls
             float nb = max(1.0, floor(len / bay + 0.5));
             float bayW = len / nb;
@@ -813,25 +890,21 @@ function buildingMaterial() {
               room *= (0.25 + 0.75 * d.z) * (1.0 - blind) * (1.0 - reveal * 0.6);
             }
             // the wall: brick close up, weathering, sills and lintels, quoins, plinth, coping
-            float bt = 1.0;
             float near = 1.0 - smoothstep(0.015, 0.09, fwidth(x));
             // weathering: none when new, most of it in the first forty years; some buildings
             // (by seed) weather faster than others
             float wx = smoothstep(0.0, 40.0, vAge) * mix(0.55, 1.0, fract(seed * 5.3)) * uWeather;
-            vec3 bTint = vec3(1.0);
+            vec3 wc = wallC;
             if (brickT > 0.0) {
               vec2 buv = vec2(x / 1.704, y / 0.804);
-              vec3 b = texture2D(tBrick, buv).rgb;
-              float l = dot(b, vec3(0.3, 0.55, 0.15));
-              bt = mix(1.0, l * 2.6, near * brickT);
               // each brick a little different: darker headers, a few burnt or pale ones
               float crs = floor(y / 0.067);
               float bid = h21(vec2(floor(x / 0.213 + 0.5 * mod(crs, 2.0)), crs) + seed * 17.0);
-              bTint = mix(vec3(1.0), mix(vec3(0.86, 0.84, 0.86), vec3(1.1, 1.04, 0.98), bid) * (bid > 0.93 ? 0.78 : 1.0), near * brickT);
+              wc = mix(wallC, laidBrick(wallC, texture2D(tBrick, buv).rgb, mix(vec3(1.0), mix(vec3(0.86, 0.84, 0.86), vec3(1.1, 1.04, 0.98), bid) * (bid > 0.93 ? 0.78 : 1.0), near), near), brickT);
               gBump = near * brickT * 0.85; gBUV = buv;
             }
             vec4 nz = texture2D(uNoise, vec2(x * 0.03 + seed * 7.0, y * 0.05));
-            vec3 wc = wallC * bt * bTint * mix(0.9, 1.08, nz.r);
+            wc *= mix(0.9, 1.08, nz.r);
             // brick was laid from many kilns and pointed again in parts: patches a few metres across, redder,
             // browner or paler, which still show when the courses are too fine to
             if (brickT > 0.0) {
@@ -862,8 +935,8 @@ function buildingMaterial() {
             float course = max(quoin * step(fract((y - yb) / storey), 0.028) * step(abs(fl - 1.0), 0.1),          // one band over the ground floor
               band * step(fract((y - yb) / storey) - 0.2, 0.06) * step(0.19, fract((y - yb) / storey)) * step(abs(fl - 2.0), 0.1)) * step(0.7, y);   // or at the third-floor sills
             col = wc;
-            vec3 stone = mix(trim * 0.8, wc, 0.3) * mix(0.85, 1.05, nz.a);
-            col = mix(col, stone, max(max(sill * 0.75, lintel * 0.55), max(coping * 0.85, course * 0.6)));
+            vec3 stone = mix(trim * 0.8, wallC, 0.3) * mix(0.85, 1.05, nz.a);
+            { float laid = max(max(sill * 0.75, lintel * 0.55), max(coping * 0.85, course * 0.6)); col = mix(col, stone, laid); gBump *= 1.0 - laid; }
             col = mix(col, wc * 0.7, plinth);
             // grime toward the ground
             col *= mix(0.84, 1.0, smoothstep(0.0, 5.0, gy)) * mix(0.68, 1.0, smoothstep(-0.1, 0.9, gy));
@@ -901,6 +974,7 @@ function buildingMaterial() {
             { vec2 far = vec2(x / (bayW * 3.0), (y - yb) / storey); vec2 fc = floor(far);
               float told = 1.0 - smoothstep(0.3, 0.9, max(fwidth(far.x), fwidth(far.y)));
               col *= 1.0 + (mix(h21(fc + seed * 19.0), h21(vec2(fc.y, seed * 57.0)), 0.4) - 0.5) * 0.5 * cover * fade * told; }
+            gBump *= 1.0 - cover;      // (no courses in the glass)
             gGlass = cover * mix((1.0 - max(fr, bar)) * (1.0 - blind) * (1.0 - side), 0.8, fade);
             if (st == 7) gGlass = 0.0;
             // Slight bow and mounting differences break up the continuous sky reflection.
@@ -1002,8 +1076,7 @@ function buildingMaterial() {
           } else if (kind < 2.5) {
             // ------------------------------------------------ pitched roofs: slate or shingles
             vec4 nz = texture2D(uNoise, vWall.xy / 9.0);
-            float rows = step(0.85, fract(vWall.z / 0.3));
-            vec3 r = st == 6 ? mix(vec3(0.085, 0.082, 0.078), vec3(0.17, 0.12, 0.092), seed) : mix(vec3(0.085, 0.09, 0.098), vec3(0.14, 0.145, 0.155), nz.r);
+            vec3 r = st == 6 ? mix(vec3(0.085, 0.082, 0.078), vec3(0.17, 0.12, 0.092), seed) : mix(vec3(0.062, 0.064, 0.068), vec3(0.112, 0.114, 0.118), clamp((nz.r - 0.5) * 2.4 + 0.5, 0.0, 1.0));
             if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) {
               // (today's covering; before it, what every aerial photograph to the 1960s shows, a grey no paler than the brick)
               vec3 t = pow(S2L(vTint.rgb), vec3(1.2)); float top = max(t.r, max(t.g, t.b));
@@ -1012,18 +1085,27 @@ function buildingMaterial() {
               if (uYear < 1976.0 + 22.0 * fract(seed * 5.7)) t *= min(1.0, (0.1 + 0.06 * fract(seed * 9.1)) / max(lum, 1e-3));
               r = t * mix(0.9, 1.1, nz.r);
             }
-            r *= 1.0 - rows * 0.28 * (1.0 - smoothstep(0.05, 0.2, fwidth(vWall.z / 0.3)));
-            col = r * mix(0.85, 1.1, nz.g);
             // the black streaks of algae on Southern shingle roofs, running down the slope, and
             // moss along the eaves; slate and metal stay cleaner
             float wr = smoothstep(5.0, 35.0, vAge) * mix(0.4, 1.0, fract(seed * 3.1)) * uWeather;
             vec3 Nr = cross(dFdx(vWPos), dFdy(vWPos));
             vec2 dn = normalize(Nr.xz + vec2(1e-5));
             float across = dot(vWall.xy, vec2(-dn.y, dn.x));                 // along the eaves
+            // slates and shingles lie in courses, each half over its neighbours below and each a little its own shade
+            float cr = floor(vWall.z / 0.17), sl = across / 0.26 + 0.5 * mod(cr, 2.0), near = 1.0 - smoothstep(0.05, 0.16, max(fwidth(across / 0.26), fwidth(vWall.z / 0.17)) * 0.17), one = h21(vec2(floor(sl), cr));
+            float lap = max(1.0 - smoothstep(0.0, 0.14, fract(vWall.z / 0.17)), 0.6 * (1.0 - smoothstep(0.0, 0.07, fract(sl))));
+            col = r * mix(0.85, 1.1, nz.g) * mix(1.0, mix(0.82, 1.14, one), near) * (1.0 - 0.4 * near * lap);
+            if (st > 13) {
+              // the halls': each its own grey, brown or green; what the photograph of 1961 shows, and the survey's year too
+              vec4 nb = clamp((texture2D(uNoise, vWall.xy / 5.0) - 0.5) * 2.4 + 0.5, 0.0, 1.0);
+              r = mix(vec3(0.17, 0.165, 0.152), vec3(0.27, 0.262, 0.236), clamp(nb.r * 0.7 + nz.g * 0.4, 0.0, 1.0));
+              r *= mix(1.0, mix(0.72, 1.2, one), near) * (1.0 - 0.45 * near * lap);
+              col = mix(r, r * vec3(1.12, 0.98, 0.86), step(0.86, fract(one * 7.7)) * near);
+            }
             float alg = smoothstep(0.35, 0.85, clamp((texture2D(uNoise, vec2(across / 3.0 + seed * 5.0, vWall.z / 30.0)).b - 0.5) * 3.0 + 0.5, 0.0, 1.0));
             col *= 1.0 - wr * alg * (st == 6 ? 0.45 : 0.22);
             col = mix(col, col * vec3(0.8, 0.95, 0.6), wr * (1.0 - smoothstep(0.0, 1.2, vWall.z)) * 0.5);
-            gRough = 0.72;
+            gRough = st > 13 ? 0.82 : 0.93;                     // (any glossier and a flat view of a dark roof is a picture of the sky)
           } else {
             col = vec3(0.12);
           }
@@ -1042,9 +1124,8 @@ function buildingMaterial() {
             gGlass *= finish;
             gEmis *= finish;
           }
-          // selected, and newly finished
+          // selected
           if (abs(vLook.w - uSel) < 0.5) { col = mix(col, vec3(1.0, 0.82, 0.42), 0.26); gEmis += vec3(0.30, 0.2, 0.06); }
-          gEmis += vec3(1.0, 0.7, 0.35) * vNew * 0.14;
           col = mix(col, vec3(dot(col, vec3(0.33))), uDim);
           // the GT switch: Georgia Tech's roofs in old gold, its walls warmed; everyone else's pale grey
           if (uGT > 0.0) {
@@ -1058,7 +1139,7 @@ function buildingMaterial() {
             }
           }
           // a building going up, seen over its top: the floor slab where the work has reached
-          if (!gl_FrontFacing) { col = vec3(0.36, 0.35, 0.33) * mix(0.9, 1.05, texture2D(uNoise, vWPos.xz / 7.0).r); gGlass = 0.0; gEmis = vec3(0.0); }
+          if (!gl_FrontFacing) { col = st > 13 && vLevel > 1e5 ? wallC * 0.5 : vec3(0.36, 0.35, 0.33) * mix(0.9, 1.05, texture2D(uNoise, vWPos.xz / 7.0).r); gGlass = 0.0; gEmis = vec3(0.0); }
           diffuseColor.rgb = col;
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -1090,7 +1171,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-19';
+  m.customProgramCacheKey = () => 'gt-buildings-26';
   return m;
 }
 

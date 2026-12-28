@@ -216,7 +216,8 @@ const FRAG = /* glsl */`
       nb *= 0.86; fc = mix(fc, vec3(0.012, 0.028, 0.06), nb / max(nb + fa * (1.0 - nb), 1e-4)); fa = nb + fa * (1.0 - nb);
     }
     // the letters and marks: the canvas's edges drawn sharp again where it is enlarged
-    vec4 t = texture2D(map, vMapUv); vec3 tc = t.rgb / max(t.a, 0.004);
+    vec4 t = texture2D(map, vMapUv); vec3 tc = t.rgb / max(t.a, 0.004); t.a *= step(qa, 54.95) * step(qv, 24.45);   // (the canvas ends there: its edge would smear outward)
+   
     float k = clamp(px / uMore.y, 0.12, 1.0) * 0.5, ta = smoothstep(0.5 - k, 0.5 + k, t.a + (high - 0.45) * 0.7 * close);
     ta = mix(ta, t.a, smoothstep(0.8, 1.6, px / uMore.y));
     // how the paint has held: thin where it is played on, and between the blades
@@ -251,7 +252,7 @@ export function fieldPaint(centre, tilt = 0, fine = !matchMedia('(pointer: coars
       float pn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + 1.0), f.x), f.y); }${PILE_GLSL}`)
       .replace('#include <map_fragment>', FRAG).replace('#include <normal_fragment_maps>', PILE_LEAN);
   };
-  mat.customProgramCacheKey = () => 'gt-field-6';
+  mat.customProgramCacheKey = () => 'gt-field-7';
   const geo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * PW / 110 + 0.5, (uv.getY(i) - 0.5) * PH / (H / m) + 0.5);
   const mesh = new THREE.Mesh(geo, mat);

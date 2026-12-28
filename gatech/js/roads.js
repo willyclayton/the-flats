@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD, freeAfterUpload } from './buildings.js';
-import { inCore } from './ground.js';
+import { inCore, MAPPED } from './ground.js';
 import { inRing } from './catalog.js';
 import { splitMesh } from './cells.js';
 
@@ -41,14 +41,141 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     c: o.c || (o.w <= 5 ? 'service' : o.w >= 12 ? 'tertiary' : 'residential'), name: o.name, gone: o.gone, from: o.y, s: o.s, w: o.c ? o.w : undefined,
     p: o.p.map(([x, z]) => [x * S, z * S]),
   })));
-  // nodes shared by two or more ways are junctions: paint stops short of them
+  // (the map calls Techwood Drive south of Bobby Dodd Way concrete: the county's photographs of 2000 to 2022 show the asphalt running on)
+  for (const r of roads) if (r.s === 'concrete' && CLS[r.c]?.[1] === 0 && (r.name || '').startsWith('Techwood')) r.s = 'asphalt';
   const key = (p) => p[0] * 100003 + p[1];
-  const count = new Map();
   // (the freeway's own tunnel under Fifth Street's deck is drawn: the deck is a bridge over it)
   const skip = (r) => r.tunnel && !(r.c === 'motorway' && terrain.inCut?.(r.p[0][0] / S, r.p[0][1] / S));
+  // Where one way runs into another. The carriageways near the stadium, and the drives: a street has no kerb, gutter or line across the mouth of
+  // another and a dropped kerb at a drive; a drive ends at the street's edge; a walk stops at the kerb and is a marked crossing beyond it.
+  // (Each way used to run on to the middle of the next: kerbs lay across every junction, and a walk crossed North Avenue as a strip of concrete)
+  const widthOf = (r) => { const w = CLS[r.c][0]; return r.lanes && !CLS[r.c][1] ? Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2)) : w; };
+  const plain = (r) => CLS[r.c] && !skip(r) && !r.gone && !r.bridge && !r.tunnel;
+  const waysOf = (code) => roads.filter((r) => plain(r) && CLS[r.c][1] === code).map((r) => {
+    const p = r.p.map(([x, z]) => [x / S, z / S]), hw = widthOf(r) / 2;
+    return { r, p, hw, x0: Math.min(...p.map((q) => q[0])) - hw, x1: Math.max(...p.map((q) => q[0])) + hw, z0: Math.min(...p.map((q) => q[1])) - hw, z1: Math.max(...p.map((q) => q[1])) + hw };
+  }).filter((q) => q.x1 > MAPPED.x0 && q.x0 < MAPPED.x1 && q.z1 > MAPPED.z0 && q.z0 < MAPPED.z1);
+  const STREETS = waysOf(0), DRIVES = waysOf(5);
+  // the way of a list whose surface holds a point, `m` metres inside its edge (square at its two ends, so that a street that carries on under another
+  // way's number does not take the last metres of the one before it)
+  const within = (list, x, z, m = 0, not = null) => list.find((q) => {
+    if (q.r === not || x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1) return false;
+    const n = q.p.length - 1;
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = q.p[i], ex = q.p[i + 1][0] - ax, ez = q.p[i + 1][1] - az, t = ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1);
+      if ((i === 0 && t < 0) || (i === n - 1 && t > 1)) continue;
+      const u = Math.max(0, Math.min(1, t));
+      if (Math.hypot(x - ax - ex * u, z - az - ez * u) < q.hw - m) return true;
+    }
+    return false;
+  });
+  // a line cut where a state read along it changes: [{ is, p }]
+  const cutBy = (p, is) => {
+    const out = [{ is: is(...p[0]), p: [p[0]] }];
+    for (let i = 1; i < p.length; i++) {
+      const [ax, az] = p[i - 1], [bx, bz] = p[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5)), at = (t) => [ax + (bx - ax) * t, az + (bz - az) * t];
+      for (let k = 1; k <= n; k++) {
+        const cur = out[out.length - 1], s = is(...at(k / n));
+        if (s !== cur.is) {
+          let lo = (k - 1) / n, hi = k / n;
+          for (let q = 0; q < 8; q++) { const m = (lo + hi) / 2; if (is(...at(m)) === cur.is) lo = m; else hi = m; }
+          cur.p.push(at(hi)); out.push({ is: s, p: [at(hi)] });
+        }
+      }
+      out[out.length - 1].p.push(p[i]);
+    }
+    return out;
+  };
+  // the corners. Where two streets' edges meet at a junction the kerb runs round in a curve: on the county's photographs of 2018 with a radius of
+  // about 4 m on Bobby Dodd Way and Fowler Street, 6 m on North Avenue, and 12 m at the stadium's own corner of it. Each: its rim (the two edges'
+  // lines from where they would meet to where the curve begins, and the curve)
+  const CORNERS = [], RADIUS = [[247.5, 139.5, 12]];
+  {
+    const at = new Map();
+    for (const q of STREETS) q.r.p.forEach((p, i) => {
+      const n = q.p.length - 1, k = key(p), a = at.get(k) || at.set(k, []).get(k);
+      if (i < n) a.push({ q, line: q.p.slice(i) });
+      if (i > 0) a.push({ q, line: q.p.slice(0, i + 1).reverse() });
+    });
+    // a way's edge on one side, from its first point on (as the ribbon has it: mitred at the bends)
+    const edge = (line, h) => line.map(([x, z], i) => {
+      const u = [i - 1, i].map((j) => { if (j < 0 || j > line.length - 2) return null; const ex = line[j + 1][0] - line[j][0], ez = line[j + 1][1] - line[j][1], l = Math.hypot(ex, ez) || 1; return [-ez / l, ex / l]; }).filter(Boolean);
+      const [a, b] = [u[0], u[u.length - 1]], d = 1 + a[0] * b[0] + a[1] * b[1];
+      return [x + ((a[0] + b[0]) / d) * h, z + ((a[1] + b[1]) / d) * h];
+    });
+    // from a point on a line's piece `i`, `T` metres on
+    const run = (line, i, p, T) => {
+      const out = [p];
+      for (let j = i; j < line.length - 1; j++) {
+        const a = out[out.length - 1], b = line[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l >= T) { out.push([a[0] + ((b[0] - a[0]) * T) / l, a[1] + ((b[1] - a[1]) * T) / l]); return out; }
+        out.push(b); T -= l;
+      }
+      return null;
+    };
+    for (const [k, all] of at) {
+      if (all.length < 3) continue;
+      for (const m of all) m.a = Math.atan2(m.line[1][1] - m.line[0][1], m.line[1][0] - m.line[0][0]);
+      all.sort((a, b) => a.a - b.a);
+      all.forEach((A, i) => {
+        const B = all[(i + 1) % all.length], gap = (B.a - A.a + 4 * Math.PI) % (2 * Math.PI);
+        if (gap < 0.6 || gap > 2.55) return;
+        const ea = edge(A.line, A.q.hw), eb = edge(B.line, -B.q.hw);
+        let I = null, ia = 0, ib = 0;
+        for (ia = 0; ia < ea.length - 1 && !I; ia++) for (ib = 0; ib < eb.length - 1 && !I; ib++) {
+          const [p, q, s, t] = [ea[ia], ea[ia + 1], eb[ib], eb[ib + 1]], ux = q[0] - p[0], uz = q[1] - p[1], vx = t[0] - s[0], vz = t[1] - s[1], d = ux * vz - uz * vx;
+          if (Math.abs(d) < 1e-6) continue;
+          const m = ((s[0] - p[0]) * vz - (s[1] - p[1]) * vx) / d, n = ((s[0] - p[0]) * uz - (s[1] - p[1]) * ux) / d;
+          if (m >= 0 && m <= 1 && n >= 0 && n <= 1) I = [p[0] + ux * m, p[1] + uz * m];
+        }
+        if (!I) return;
+        ia--; ib--;
+        const main = [A, B].every((m) => CLS[m.q.r.c][2]), R = RADIUS.find((q) => Math.hypot(q[0] - I[0], q[1] - I[1]) < 4)?.[2] ?? (main && [A, B].some((m) => m.q.r.c === 'trunk') ? 6 : 4), T = R / Math.tan(gap / 2);
+        const sa = run(ea, ia, I, T), sb = run(eb, ib, I, T);
+        if (!sa || !sb) return;
+        const [p, p1] = [sa[sa.length - 1], sa[sa.length - 2]], [t, t1] = [sb[sb.length - 1], sb[sb.length - 2]], h = (4 / 3) * Math.tan((Math.PI - gap) / 4) * R;
+        const to = ([x, z], [u, v]) => { const l = Math.hypot(u - x, v - z) || 1; return [x + ((u - x) * h) / l, z + ((v - z) * h) / l]; }, c1 = to(p, p1), c2 = to(t, t1), arc = [];
+        for (let n = 0; n <= 10; n++) { const f = n / 10, e = 1 - f; arc.push([0, 1].map((d) => e * e * e * p[d] + 3 * e * e * f * c1[d] + 3 * e * f * f * c2[d] + f * f * f * t[d])); }
+        const node = A.line[0], l = Math.hypot(node[0] - I[0], node[1] - I[1]) || 1;
+        CORNERS.push({ in: [I[0] + (node[0] - I[0]) / l, I[1] + (node[1] - I[1]) / l], sides: [sa, sb], arc, ring: [...sa, ...arc, ...sb.slice().reverse()], ways: [A.q.r, B.q.r], mid: [A, B].map(({ line: [p, q] }) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]), x: I[0], z: I[1], r: T + 2 });
+      });
+    }
+  }
+  const nearLine = (line, x, z, d) => line.some(([bx, bz], i) => {
+    if (!i) return false;
+    const [ax, az] = line[i - 1], ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+    return Math.hypot(x - ax - ex * t, z - az - ez * t) < d;
+  });
+  const near = (c, x, z) => Math.abs(x - c.x) < c.r && Math.abs(z - c.z) < c.r;
+  const inCorner = (x, z) => CORNERS.some((c) => near(c, x, z) && inRing(c.ring, x, z));
+  const len = (q) => q.reduce((a, b, i) => a + (i ? Math.hypot(b[0] - q[i - 1][0], b[1] - q[i - 1][1]) : 0), 0);
+  const pieces = roads.flatMap((r) => {
+    const c = CLS[r.c], code = c?.[1];
+    if (!c || !plain(r) || code < 2 || !r.p.some(([x, z]) => inCore(x / S, z / S))) return [r];
+    const p = r.p.map(([x, z]) => [x / S, z / S]), back = (q) => q.map(([x, z]) => [x * S, z * S]), long = (q) => q.some((a, i) => i && Math.hypot(a[0] - q[i - 1][0], a[1] - q[i - 1][1]) > 0.05);
+    if (r.fw === 'crossing') {
+      // (it is there from the year of the streets it crosses)
+      const since = Math.max(0, ...p.flatMap((a, i) => (i ? [0.25, 0.5, 0.75].map((t) => [p[i - 1][0] + (a[0] - p[i - 1][0]) * t, p[i - 1][1] + (a[1] - p[i - 1][1]) * t]) : []))
+        .map(([x, z]) => { const q = within(STREETS, x, z); return q ? until(x, z, q.r.name) : 0; }));
+      return cutBy(p, (x, z) => !!(within(STREETS, x, z) || within(DRIVES, x, z)) || inCorner(x, z)).filter((q) => long(q.p)).map((q) => ({ ...r, p: back(q.p), since, fw: q.is ? 'crossing' : 'kerb' }));
+    }
+    const m = code === 5 ? 0.3 : 1;
+    if (!p.some(([x, z], i) => within(STREETS, x, z, m) || (i && within(STREETS, (x + p[i - 1][0]) / 2, (z + p[i - 1][1]) / 2, m)))) return [r];
+    // (a walk is cut a metre inside, or one mapped along the kerb would come apart; an end that was cut is then brought back to the kerb)
+    const trim = (q) => { const c = cutBy(q, (x, z) => !!within(STREETS, x, z, 0.1)); return c.length > 1 && c[0].is && len(c[0].p) < 3 ? c.slice(1).flatMap((k, i) => (i ? k.p.slice(1) : k.p)) : q; };
+    return cutBy(p, (x, z) => !!within(STREETS, x, z, m)).filter((q) => !q.is && long(q.p)).map(({ p: q }) => {
+      if (code !== 5) { if (q[0] !== p[0]) q = trim(q); if (q[q.length - 1] !== p[p.length - 1]) q = trim(q.slice().reverse()).reverse(); }
+      return { ...r, p: back(q) };
+    }).filter((q) => long(q.p));
+  });
+  // where streets meet, paint stops short of the other one's edge; where a marked crossing lies, of the crossing. Two ways that only carry each other
+  // on are no junction
+  const arms = new Map(), crossed = new Set();
   for (const r of roads) {
-    if (!CLS[r.c] || skip(r)) continue;
-    for (const p of r.p) count.set(key(p), (count.get(key(p)) || 0) + 1);
+    if (!CLS[r.c] || skip(r) || r.gone) continue;
+    if (r.fw === 'crossing') { for (const p of r.p) crossed.add(key(p)); continue; }
+    if (CLS[r.c][1] > 1) continue;
+    r.p.forEach((p, i) => { const k = key(p), a = arms.get(k) || []; for (let q = 0; q < (i > 0) + (i < r.p.length - 1); q++) a.push([r, widthOf(r) / 2]); arms.set(k, a); });
   }
   const lines = roads.filter((r) => CLS[r.c] && !CLS[r.c][1] && !r.gone).map((r) => ({ d: CLS[r.c][0] / 2 + 5, p: r.p.map(([x, z]) => [x / S, z / S]) }));
   const alongStreet = (x, z) => lines.some(({ d, p }) => p.some(([bx, bz], i) => {
@@ -56,6 +183,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     const ex = bx - p[i - 1][0], ez = bz - p[i - 1][1], px = x - p[i - 1][0], pz = z - p[i - 1][1], t = Math.max(0, Math.min(1, (px * ex + pz * ez) / (ex * ex + ez * ez || 1)));
     return Math.hypot(px - ex * t, pz - ez * t) < d;
   }));
+  const mouth = (r, x, z) => (within(STREETS, x, z, 0.05, r) || CORNERS.some((c) => near(c, x, z) && c.ways.includes(r) && c.sides.some((s) => nearLine(s, x, z, 0.12))) ? 1 : within(DRIVES, x, z, 0) ? 2 : 0);
+  // a height brought onto the ground's own triangles: never under them, and a walk not over them either (but where it is a deck or a wall's top, far over)
+  const onTop = (h, d, down) => (h < d ? Math.min(h + 0.35, d) : down && h - d < 1.2 ? d + Math.min(h - d, 0.05) + Math.max(0, h - d - 0.6) * (1.15 / 0.6) : h);
   const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
   // (dy: how much higher the ground lay before the freeway was cut, at each point of a street
   // older than it: the ribbon is laid on today's ground and lifted by this before the cut's year)
@@ -65,32 +195,44 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const names = [];
   const kPos = [], kYr = [], kIdx = [];          // kerbs
   const ePos = [], eYr = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
-  for (const r of roads) {
+  const tips = new Map();                       // the ends of the ways at each node, to close the notch between two that meet at an angle
+  let nth = 0;
+  for (const r of pieces) {
     const c = CLS[r.c];
-    if (!c || skip(r)) continue;
+    // (a footbridge is not on the ground: buildBridges, fronts.js)
+    if (!c || skip(r) || (r.bridge && !r.fw && (r.c === 'footway' || r.c === 'path') && inCore(r.p[0][0] / S, r.p[0][1] / S))) continue;
     let [w, code, major, lift] = c;
-    if (r.fw === 'crossing') { code = 3; w = 3.2; lift = 0.11; }
-    if (r.lanes && code === 0) w = Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2));
-    const isWalk = (code === 2 || code === 4) && r.fw !== 'sidewalk';
+    if (r.fw === 'crossing') { code = 3; w = 2.7; lift = 0.11; }
+    if (code === 0) w = widthOf(r);
+    const isWalk = (code === 2 || code === 4) && r.fw !== 'sidewalk' && r.fw !== 'kerb', core = r.p.some(([x, z]) => inCore(x / S, z / S)), onGround = core && plain(r);
     // the ground under it: a street since gone lay on the ground of its years; the freeway runs
     // under the bridges; everything else crosses on them (terrain.heightAt)
     const H = r.gone ? (x, z) => terrain.heightAt(x, z, false, r.gone - 1) : code === 1 ? (x, z) => terrain.groundAt(x, z) : (x, z) => terrain.heightAt(x, z);
-    const D = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - terrain.heightAt(x, z);
     // a walk's mapped width where given (the wide walks of Tech Green)
     if ((code === 2 || code === 4) && r.w > 0.8 && r.w < 15) w = r.w;
+    // (two walks that lie over each other at one height flicker: each a few millimetres off the next)
+    if (code === 2) lift += (nth++ % 5) * 0.004;
     // walks carry their surface where the streets carry their lanes
     // (and a street or drive its own surface where OpenStreetMap gives one that is not asphalt:
     // hundreds of the same number: 1 concrete, 2 pavers, 3 brick, 5 gravel, 6 bare ground)
-    const lanes = code === 2 || code === 4 ? (SURF[r.s] ?? 0) : (r.lanes || (code === 1 ? 4 : major ? 2 : 2)) + ((code === 0 || code === 5) && !r.gone && SURF[r.s] != null && r.s !== 'asphalt' ? 100 * (SURF[r.s] + 1) : 0);
+    // (the piece of a crossing outside the street is a walk of concrete, whatever the crossing lies on)
+    const lanes = code === 2 || code === 4 ? (r.fw === 'kerb' ? 0 : SURF[r.s] ?? 0) : (r.lanes || (code === 1 ? 4 : major ? 2 : 2)) + ((code === 0 || code === 5) && !r.gone && SURF[r.s] != null && r.s !== 'asphalt' ? 100 * (SURF[r.s] + 1) : 0);
     const pts = r.p.map(([x, z]) => [x / S, z / S]);
     // subdivide so the ribbon follows the ground
     const P = [], J = [];
     for (let i = 0; i < pts.length; i++) {
-      const isJ = (count.get(key(r.p[i])) || 0) > 1 || i === 0 || i === pts.length - 1;
+      const at = key(r.p[i]), a = arms.get(at), isJ = code === 0 || code === 1 ? (a?.length > 2 ? Math.max(4.5, ...a.map(([q, h]) => (q === r ? 0 : h))) - 4.5 : crossed.has(at) ? -2.6 : null) : null;
       if (i > 0) {
         const [ax, az] = pts[i - 1], [bx, bz] = pts[i];
-        const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 3));
-        for (let k = 1; k < n; k++) { P.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); J.push(false); }
+        // (a street's kerbs begin and end exactly at the mouths of the others)
+        const L = Math.hypot(bx - ax, bz - az) || 1, n = Math.max(1, Math.ceil(L / (code > 1 && onGround ? 1.5 : 3))), add = (t) => { P.push([ax + (bx - ax) * t, az + (bz - az) * t]); J.push(null); };
+        const T = []; for (let k = 1; k < n; k++) T.push(k / n);
+        if (code === 0 && onGround) for (const side of [-1, 1]) {
+          const ox = (-(bz - az) / L) * side * (w / 2), oz = ((bx - ax) / L) * side * (w / 2);
+          let t = 0;
+          for (const q of cutBy([[ax + ox, az + oz], [bx + ox, bz + oz]], (x, z) => mouth(r, x, z)).slice(0, -1)) { const e = q.p[q.p.length - 1]; t = Math.hypot(e[0] - ax - ox, e[1] - az - oz) / L; T.push(Math.max(0.001, t - 0.02 / L), Math.min(0.999, t + 0.02 / L)); }
+        }
+        for (const t of T.sort((p, q) => p - q)) add(t);
       }
       P.push(pts[i]); J.push(isJ);
     }
@@ -107,7 +249,11 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     // distance along, and to the nearest junction
     const s = [0];
     for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    const js = s.filter((_, i) => J[i]);
+    const js = s.map((x, i) => [x, J[i]]).filter((q) => q[1] != null);
+    // (where a street carries on under another way's number with more or fewer lanes, its width goes over from one to the other in 12 m to each side,
+    // not in a step)
+    const other = code === 0 && onGround ? [0, r.p.length - 1].map((i) => { const a = arms.get(key(r.p[i])), o = a?.length === 2 && a.find(([q]) => q !== r && CLS[q.c][1] === 0); return o ? o[1] - w / 2 : 0; }) : [0, 0];
+    const ease = (t) => (t >= 1 ? 0 : 1 - t * t * (3 - 2 * t)), wide = (i) => w + other[0] * ease(s[i] / 12) + other[1] * ease((s[s.length - 1] - s[i]) / 12);
     // (only where the ground is the lidar's, inside the cut's box: elsewhere it has no walls)
     // (the ground across each point, out to 1.5 m beyond the edges: where it spans more height
     // than a cross-slope has, the point is level at the highest; a point between two such is too)
@@ -116,7 +262,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const qx = -(b[1] - a[1]) / L, qz = (b[0] - a[0]) / L;
       let lo = Infinity, hi = -Infinity;
-      for (let t = -1; t <= 1; t += 0.25) { const o = t * (w / 2 + 1.5), h = H(x + qx * o, z + qz * o); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      for (let t = -1; t <= 1; t += 0.25) { const o = t * (wide(i) / 2 + 1.5), h = H(x + qx * o, z + qz * o); lo = Math.min(lo, h); hi = Math.max(hi, h); }
       return hi - lo > 0.25 * w + 0.8 ? hi : null;
     });
     for (let i = 1; i < P.length - 1; i++) if (lev[i] == null && lev[i - 1] != null && lev[i + 1] != null) lev[i] = Math.max(lev[i - 1], lev[i + 1]);
@@ -134,10 +280,13 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     }
     // (what the map calls a sidewalk in a court, most of it away from any street: it came with the buildings)
     const court = r.fw === 'sidewalk' && P.filter(([x, z]) => alongStreet(x, z)).length * 2 < P.length;
+    // (a street is crowned, and the survey has the crown: laid flat from kerb to kerb the ribbon went under it in the middle, and the ground lay on the street
+    // in long patches, in every year. Five points across instead of two)
+    const across = w > 6 ? [-1, -0.5, 0, 0.5, 1] : code > 1 && onGround ? [-1, 0, 1] : [-1, 1], A = across.length;
     const base = pos.length / 3;
-    let prevE = -1;
+    let prevE = -1, prevSt = [0, 0];
     for (let i = 0; i < P.length; i++) {
-      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], w = wide(i);
       let dx = b[0] - a[0], dz = b[1] - a[1];
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       // miter: average the two segment normals, limited
@@ -147,7 +296,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         const m = (-d1z / l1) * nx + (d1x / l1) * nz;
         k = 1 / Math.max(0.5, m);
       }
-      const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
+      const dj = Math.max(0, Math.min(1000, ...js.map(([x, m]) => Math.abs(x - s[i]) - m)));
       // (a way along the top of a retaining wall, its line a metre or two off the wall's edge:
       // where its two edges lie at heights no cross-slope has, it is laid level at the higher one,
       // not draped down the wall's face)
@@ -156,29 +305,36 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       // its middle. Draped freely, an edge that meets a levelled pad, a bank or a wall's foot fell
       // or rose by metres at one point, a notch in the roadway: North Avenue at Grant Field)
       const Hc = mid ? mid[i] : null, slack = 0.04 * (w / 2) + 0.1;
-      const Hl = (x, z) => (Hc == null ? level ?? H(x, z) : level != null ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, H(x, z))));
+      const Hs = (x, z) => (Hc == null ? level ?? H(x, z) : level != null ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, H(x, z))));
+      // (and not under the ground's own triangles, which stand up to a few decimetres over it in a hollow)
+      // (nor over them: on the crown of a bank they lie as far under it, and in 1913 a walk stood half a metre in the air by the pit of the field)
+      const Hl = onGround ? (x, z) => onTop(Hs(x, z), terrain.drawnAt(x, z), Hc == null && level == null) : Hs;
       // (the lift to the ground before the cut, from the height drawn here: reckoned from the draped
       // height where the point was laid level, alternate points stood metres off the old ground and
       // a street beside the Connector was a saw's edge in the years before it; 9 December 2026)
-      const Dl = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - Hl(x, z);
+      const Dl = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => { const h = terrain.heightAt(x, z, false, cutYear - 1); return (onGround ? onTop(h, terrain.drawnAt(x, z, cutYear - 1), Hc == null && level == null) : h) - Hl(x, z); };
       let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : 0;
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
       if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
       // (a street's own pavements and crossings wait with it)
-      if (r.fw === 'sidewalk' || code === 3) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
+      if (r.since) y0 = Math.max(y0, r.since);
+      if (r.fw === 'sidewalk' || r.fw === 'kerb' || code === 3) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
       if (court) y0 = Math.max(y0, nearYear(P[i][0], P[i][1]));
+      // (each side's own state here: 0 a kerb, 1 inside another street, 2 at the mouth of a drive)
+      const st = [-1, 1].map((side) => (code === 0 && onGround ? mouth(r, P[i][0] + nx * side * (w / 2) * k, P[i][1] + nz * side * (w / 2) * k) : 0));
       // kerbs along the streets: a 15 cm face and an 18 cm top
       if (code === 0 && !r.bridge && !r.gone) {
         const kb = kPos.length / 3;
         for (const side of [-1, 1]) {
-          for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) {
+          const top = st[side > 0 ? 1 : 0] === 2 ? 0.025 : 0.15;
+          for (const [o, up] of [[0, 0], [0, top], [0.18, top]]) {
             const x = P[i][0] + nx * side * (w / 2 + o) * k, z = P[i][1] + nz * side * (w / 2 + o) * k;
             kPos.push(x, Hl(x, z) + lift + up, z);
             kYr.push(y0); kDy.push(Dl(x, z));
           }
         }
-        if (i > 0) for (const base6 of [0, 3]) for (const q of [0, 1]) {
+        if (i > 0) for (const base6 of [0, 3]) for (const q of st[base6 / 3] === 1 || prevSt[base6 / 3] === 1 ? [] : [0, 1]) {
           const a = kb + base6 + q, b = a + 1, a0 = a - 6, b0 = b - 6;
           kIdx.push(a0, a, b0, b0, a, b);
         }
@@ -196,15 +352,64 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         if (prevE >= 0) for (const o of [0, 2]) { const a = eb + o, a0 = prevE + o; eIdx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
         prevE = eb;
       } else prevE = -1;
-      for (const side of [-1, 1]) {
+      for (const side of across) {
         const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
         pos.push(x, Hl(x, z) + lift, z);
         uvs.push(s[i], side * w / 2);
-        rd.push(w, code + major * 10, dj, lanes);
+        rd.push(w, code + major * 10, side && st[side > 0 ? 1 : 0] === 1 ? -4 : dj, lanes);
         yr.push(y0); gn.push(r.gone || 99999); dy.push(Dl(x, z));
       }
-      if (i > 0) { const v = base + i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
+      if (i > 0) for (let q = 0; q < A - 1; q++) { const v = base + i * A + q, u = v - A; idx.push(u, v, u + 1, u + 1, v, v + 1); }
+      prevSt = st;
+      if (onGround && (code === 0 || code === 2) && (i === 0 || i === P.length - 1)) {
+        const f = i === 0 ? 1 : -1, k2 = key(r.p[i === 0 ? 0 : r.p.length - 1]);
+        if (!tips.has(k2)) tips.set(k2, []);
+        tips.get(k2).push({ a: Math.atan2(dz * f, dx * f), code, w, rd: [w, code + major * 10, -4, lanes], x: P[i][0], z: P[i][1], y0, lift });
+      }
     }
+  }
+  // two walks (or two pieces of a street) that end at one point and leave it at an angle: the open corner between their square ends is filled
+  // (of the streets also the hair's breadth between two that carry each other straight on through a junction)
+  const wedges = [];
+  for (const all of tips.values()) for (const code of [0, 2]) {
+    const L = all.filter((q) => q.code === code).sort((p, q) => p.a - q.a);
+    if (L.length < 2) continue;
+    let g = -1, at = 0;
+    L.forEach((q, i) => { const d = i < L.length - 1 ? L[i + 1].a - q.a : L[0].a + 2 * Math.PI - q.a; if (d > g) { g = d; at = i; } });
+    const big = g < Math.PI + 0.03 ? null : [L[at], L[(at + 1) % L.length], code];
+    if (big) wedges.push(big);
+    if (!code) for (const A of L) for (const B of L) { const d = (B.a - A.a + 4 * Math.PI) % (2 * Math.PI) - Math.PI; if (d > 0.004 && d < 0.6 && !(big && A === big[0] && B === big[1])) wedges.push([A, B, 0]); }
+  }
+  const high = (px, pz, y, walk) => onTop(terrain.heightAt(px, pz, false, y), terrain.drawnAt(px, pz, y), walk);
+  for (const [A, B, code] of wedges) {
+    const { x, z } = A;
+    const na = [-Math.sin(A.a), Math.cos(A.a)], nb = [Math.sin(B.a), -Math.cos(B.a)], dot = na[0] * nb[0] + na[1] * nb[1];
+    const ring = [[x, z], [x + na[0] * A.w / 2, z + na[1] * A.w / 2]];
+    if (dot > -0.35) ring.push([x + ((na[0] + nb[0]) / (1 + dot)) * Math.min(A.w, B.w) / 2, z + ((na[1] + nb[1]) / (1 + dot)) * Math.min(A.w, B.w) / 2]);
+    ring.push([x + nb[0] * B.w / 2, z + nb[1] * B.w / 2]);
+    const v = pos.length / 3, y0 = Math.max(A.y0, B.y0);
+    for (const [px, pz] of ring) {
+      const h = high(px, pz, undefined, !!code); pos.push(px, h + Math.max(A.lift, B.lift), pz); uvs.push(0.6, code ? 0.2 : 0.3); rd.push(...A.rd); yr.push(y0); gn.push(99999); dy.push(terrain.cut ? high(px, pz, cutYear - 1, !!code) - h : 0);
+    }
+    for (let i = 1; i < ring.length - 1; i++) idx.push(v, v + i, v + i + 1);
+  }
+  // the corners: the street's surface out to the curve, with its gutter, and the kerb round it
+  for (const C of CORNERS) {
+    const [A, B] = C.ways, [w, code, major, lift] = CLS[A.c], y0 = Math.max(until(...C.mid[0], A.name), until(...C.mid[1], B.name), A.from ?? 0, B.from ?? 0), W = Math.max(widthOf(A), widthOf(B), 2 * C.r + 2);
+    const n = C.arc.length, v = pos.length / 3, kb = kPos.length / 3;
+    let s = 0;
+    C.arc.forEach(([x, z], i) => {
+      const a = C.arc[Math.max(0, i - 1)], b = C.arc[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, L = Math.hypot(x - C.in[0], z - C.in[1]);
+      if (i) s += Math.hypot(x - C.arc[i - 1][0], z - C.arc[i - 1][1]);
+      let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (nx * (x - C.in[0]) + nz * (z - C.in[1]) < 0) { nx = -nx; nz = -nz; }
+      for (const t of [0, 0.5, 1 - Math.min(0.4, 0.6 / L), 1]) {
+        const px = C.in[0] + (x - C.in[0]) * t, pz = C.in[1] + (z - C.in[1]) * t, h = high(px, pz);
+        pos.push(px, h + lift, pz); uvs.push(s, W / 2 - (1 - t) * L); rd.push(W, code + major * 10, 0, 2); yr.push(y0); gn.push(99999); dy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0);
+      }
+      if (i) for (let q = 0; q < 3; q++) { const c = v + i * 4 + q, u = c - 4; idx.push(u, c, u + 1, u + 1, c, c + 1); }
+      for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) { const px = x + nx * o, pz = z + nz * o, h = high(px, pz); kPos.push(px, h + lift + up, pz); kYr.push(y0); kDy.push(terrain.cut ? high(px, pz, cutYear - 1) - h : 0); }
+      if (i) for (const q of [0, 1]) { const c = kb + i * 3 + q; kIdx.push(c - 3, c, c - 2, c - 2, c, c + 1); }
+    });
   }
   // paving that is no longer there (old.ground: a ring, its first year and the year it went):
   // a sheet laid on the ground in the same mesh, in the streets' material without kerbs or
@@ -322,11 +527,45 @@ function faceUp(pos, idx) {
 // high) are nominal. Piers are drawn only where a source names one: Fifth Street's centre wall
 // pier (Aspire, Winter 2008), 1.2 m thick (nominal), in the freeway's median under each of its bridges.
 const DECK_DEPTH = 1.4, PARAPET = [0.3, 0.9], PIER = 1.2;
+// The footbridge over North Avenue, from the deck on the south side to the bank west of the stadium: its line and the height of its floor off the
+// lidar of 2018. It is there on the county's first photograph (2000) and not on the maps before it; when it was built is not known here. The slab's
+// depth and the rails are nominal
+const FOOTBRIDGE = { from: 2000, w: 2.4, deep: 0.45, rail: 1.17, p: [[78.15, 157, -0.87], [78.15, 128.3, -0.9], [82.9, 123.1, -1], [72.9, 115, -2], [70, 112.6, -2.25], [66.1, 109.3, -2.6], [64.2, 107.7, -3.2]] };
+function buildFootbridge(quad, steel) {
+  const { from, w, deep, rail, p } = FOOTBRIDGE, y1 = 99999;
+  const side = p.map(([x, z], i) => {
+    const u = [i - 1, i].filter((j) => j >= 0 && j < p.length - 1).map((j) => { const ex = p[j + 1][0] - p[j][0], ez = p[j + 1][1] - p[j][1], l = Math.hypot(ex, ez); return [-ez / l, ex / l]; });
+    const a = u[0], b = u[u.length - 1], d = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]);
+    return [(a[0] + b[0]) / d, (a[1] + b[1]) / d];
+  });
+  const at = (i, o, y) => [p[i][0] + side[i][0] * o, p[i][2] + y, p[i][1] + side[i][1] * o], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  // a thin square bar from a to b
+  const bar = (a, b, t) => {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], up = Math.abs(d[1]) > 0.9 * Math.hypot(...d), l = Math.hypot(d[0], d[2]) || 1, n = up ? [t / 2, 0, 0] : [(-d[2] / l) * t / 2, 0, (d[0] / l) * t / 2], m = up ? [0, 0, t / 2] : [0, t / 2, 0];
+    const c = (q, i, j) => q.map((v, k) => v + n[k] * i + m[k] * j), R = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (let k = 0; k < 4; k++) steel(c(a, ...R[k]), c(b, ...R[k]), c(b, ...R[(k + 1) % 4]), c(a, ...R[(k + 1) % 4]), from, y1);
+  };
+  const h = w / 2;
+  for (let i = 1; i < p.length; i++) {
+    const a = (o, y) => at(i - 1, o, y), b = (o, y) => at(i, o, y);
+    quad(a(-h, 0), a(h, 0), b(h, 0), b(-h, 0), from, y1);
+    quad(a(-h, -deep), b(-h, -deep), b(h, -deep), a(h, -deep), from, y1);
+    for (const s of [-h, h]) quad(a(s, -deep), a(s, 0), b(s, 0), b(s, -deep), from, y1);
+    const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), n = Math.max(1, Math.round(L / 1.8));
+    for (const s of [-h + 0.08, h - 0.08]) {
+      for (const y of [0.15, 0.35, 0.55, 0.75, 0.95, rail]) bar(a(s, y), b(s, y), y === rail ? 0.07 : 0.03);
+      for (let k = i === 1 ? 0 : 1; k <= n; k++) bar(mix(a(s, 0), b(s, 0), k / n), mix(a(s, rail), b(s, rail), k / n), 0.06);
+    }
+  }
+  for (const i of [0, p.length - 1]) quad(at(i, -h, -deep), at(i, h, -deep), at(i, h, 0), at(i, -h, 0), from, y1);
+}
 function buildBridges(terrain) {
   const decks = terrain.cut?.decks || [];
   if (!decks.length) return null;
-  const pos = [], yr = [], go = [], idx = [];
+  const pos = [], yr = [], go = [], idx = [], tone = [];
   const quad = (a, b, c, d, y0, y1) => { const v = pos.length / 3; pos.push(...a, ...b, ...c, ...d); yr.push(y0, y0, y0, y0); go.push(y1, y1, y1, y1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+  const steel = (...q) => { tone[pos.length / 3] = 1; quad(...q); };
+  buildFootbridge(quad, steel);
   for (const D of decks) {
     const y0 = D.from, y1 = D.until ?? 99999;
     // (a park deck's own top is the lawn just above it)
@@ -362,11 +601,14 @@ function buildBridges(terrain) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
   g.setAttribute('aGo', new THREE.Float32BufferAttribute(go, 1));
+  // (the footbridge's rails are dark metal, the rest concrete)
+  const col = new Uint8Array(pos.length).fill(255); tone.forEach((_, v) => col.set([92, 96, 98, 92, 96, 98, 92, 96, 98, 92, 96, 98], v * 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
   g.setIndex(idx);
   g.computeVertexNormals();
   for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
   freeAfterUpload(g.index);
-  const m = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.9, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.9, side: THREE.DoubleSide, vertexColors: true });
   // (there only from its year to its end: in the picture and in the shadow map)
   const hide = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
@@ -374,7 +616,7 @@ function buildBridges(terrain) {
       .replace('#include <project_vertex>', '#include <project_vertex>\n  if (uYear < aYr - 0.5 || uYear >= aGo - 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
   };
   m.onBeforeCompile = hide;
-  m.customProgramCacheKey = () => 'gt-bridge-2';
+  m.customProgramCacheKey = () => 'gt-bridge-3';
   const mesh = new THREE.Mesh(g, m);
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   mesh.customDepthMaterial.onBeforeCompile = hide;
@@ -446,12 +688,13 @@ function roadMaterial(cutYear) {
         vec3 S2Lr(vec3 c) { return pow(c, vec3(2.2)); }
         // an antialiased band: 1 where |x - c| < half
         float band(float x, float c, float hh) { float d = abs(x - c) - hh; float w = fwidth(x) * 0.75; return 1.0 - smoothstep(-w, w, d); }
+        float sfOf(float l) { return floor(floor(l + 0.5) / 100.0 + 0.01); }
         float h21b(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           // (whole numbers, carried across a triangle: rounded, or 10 came out as 9.999 at some pixels and lost its lines there)
           float kind = floor(vRd.y + 0.5), w = vRd.x, code = mod(kind, 10.0), major = step(9.5, kind), dj = vRd.z, lanes = floor(vRd.w + 0.5);
-          float u = vRUv.x, v = vRUv.y, hw = w * 0.5;
+          float u = vRUv.x, v = vRUv.y, hw = w * 0.5, open = step(-0.5, dj);      // (open: 0 inside another street, where this one has no edge of its own)
           vec2 wp = vRW.xz;
           vec4 nz = texture2D(uNoise, wp / 60.0);
           if (code > 0.5 && code < 1.5 && uYear < 1951.0) discard;          // no Connector yet
@@ -471,7 +714,19 @@ function roadMaterial(cutYear) {
           asph = mix(vec3(dot(asph, vec3(0.2126, 0.7152, 0.0722))), asph, 0.3) * vec3(1.07, 0.99, 0.86);     // (the picture's tar is violet, and the sky's light in the shade bluer still)
           vec4 grit = clamp((texture2D(uNoise, wp / 13.0 + 0.11) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
-          vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);
+          // bare clay, as the streets were: red where it is damp or freshly turned, dusty tan where it has dried, small stones in it. On a street the wheels
+          // have beaten two smooth, sunken tracks to each side, with loose earth between and along the edges (paved < 1 only)
+          vec4 cl = clamp((texture2D(uNoise, mat2(0.8, 0.6, -0.6, 0.8) * wp / 27.0) - 0.5) * 2.6 + 0.5, 0.0, 1.0), cf = texture2D(uNoise, wp / 3.7);
+          vec3 dirt = S2Lr(mix(vec3(0.505, 0.375, 0.285), vec3(0.62, 0.53, 0.43), clamp(cl.r * 0.65 + nz.b * 0.6 - 0.15, 0.0, 1.0))) * mix(0.82, 1.12, cf.g) * mix(0.9, 1.08, fine);
+          if (paved < 1.0 && (code < 0.5 || code > 4.5)) {
+            float way = w > 7.0 ? abs(v) - min(hw * 0.42, 2.6) : abs(v), wob = (texture2D(uNoise, vec2(u / 41.0, w * 0.13)).r - 0.5) * 1.6, seen = 1.0 - smoothstep(0.25, 0.9, fwidth(v));
+            float rut = exp(-pow((abs(way + wob) - 0.74) / 0.32, 2.0)), crown = smoothstep(1.3, 2.4, abs(way + wob));
+            dirt *= 1.0 - (0.2 * rut * mix(0.45, 1.0, cl.g) - 0.07 * crown) * mix(0.35, 1.0, seen);
+            dirt = mix(dirt, dirt * vec3(0.72, 0.68, 0.66), smoothstep(0.45, 1.0, cl.b * (0.85 + 0.2 * rut)) * 0.55);          // (still damp in the hollows)
+            dirt *= 1.0 + 0.2 * smoothstep(0.62, 0.74, texture2D(uNoise, wp / 0.9).b) * (1.0 - smoothstep(0.01, 0.05, fwidth(u)));
+            // grass comes in from the sides
+            if (sfOf(vRd.w) < 0.5 && abs(v) > hw - 0.15 - 0.95 * smoothstep(0.35, 0.68, cf.r * 0.5 + texture2D(uNoise, wp / 11.0).b * 0.5) && paved < 0.5 && open > 0.5) discard;
+          }
           vec3 col;
           if (code < 0.5 || (code > 0.5 && code < 1.5) || (code > 4.5)) {
             // ------------------------------------------ streets
@@ -508,10 +763,10 @@ function roadMaterial(cutYear) {
             }
             col = mix(dirt, top, max(paved, 0.0));
             // gutter and curb at the edges
-            float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved * (1.0 - loose);
+            float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved * (1.0 - loose) * open;
             col = mix(col, conc * mix(0.42, 0.72, grit.r), gut);
             // the gutter's own dirt, and the shade under the kerb's face
-            col *= 1.0 - (0.5 * smoothstep(hw - 0.3, hw, abs(v)) + 0.12 * smoothstep(hw - 1.3, hw - 0.4, abs(v))) * step(code, 0.5) * paved * (1.0 - loose);
+            col *= 1.0 - (0.5 * smoothstep(hw - 0.3, hw, abs(v)) + 0.12 * smoothstep(hw - 1.3, hw - 0.4, abs(v))) * step(code, 0.5) * paved * (1.0 - loose) * open;
             float m = 0.0;
             vec3 pc = vec3(0.92);
             float away = smoothstep(5.0, 8.0, dj);
@@ -575,10 +830,16 @@ function roadMaterial(cutYear) {
             col *= 1.0 - border * (0.1 + 0.28 * nz.g) * (1.0 - smoothstep(0.12, 0.6, fwidth(v)));
             col = mix(mix(dirt, S2Lr(vec3(0.66, 0.62, 0.55)), 0.5), col, smoothstep(1915.0, 1935.0, uYear));
           } else if (code < 3.5) {
-            // ------------------------------------------ crosswalks: white bars across the street
-            col = mix(dirt, asph, paved);
-            float bar = step(fract(u / 1.2), 0.5) * step(abs(v), hw - 0.2) * (1.0 - smoothstep(0.4, 0.8, fwidth(u) * 3.0));
-            col = mix(col, S2Lr(vec3(0.92, 0.92, 0.9)), bar * smoothstep(1955.0, 1962.0, uYear) * 0.9);
+            // ------------------------------------------ crossings: white paint across the street
+            // (the paint alone, on the street's own surface: until it was laid there is nothing to see. Two lines on the county's photograph of 2000; on
+            // that of 2003 and since a ladder, its rungs in pairs, a pair every 1.82 m. Too far for the rungs, their mean)
+            if (uYear < 1955.0) discard;
+            float pu = max(fwidth(u), 1e-4), pv = max(fwidth(v), 1e-4);
+            float side = clamp((0.15 - abs(abs(v) - (hw - 0.15))) / pv + 0.5, 0.0, 1.0) * min(1.0, 0.3 / pv);
+            float rung = uYear < 2003.0 ? 0.0 : mix(clamp((0.1 - abs(abs(fract(u / 1.82) - 0.5) * 1.82 - 0.2)) / pu + 0.5, 0.0, 1.0) * min(1.0, 0.2 / pu), 0.22, smoothstep(0.4, 0.9, pu)) * step(abs(v), hw);
+            float bar = max(side, rung), far = smoothstep(0.08, 0.3, max(pu, pv));
+            if (bar < mix(0.5, 0.03, far)) discard;
+            col = mix(asph, S2Lr(vec3(0.92, 0.92, 0.9)) * mix(0.72, 1.0, grit.b), mix(1.0, bar, far) * smoothstep(1955.0, 1962.0, uYear) * 0.9);
           } else {
             // ------------------------------------------ steps: treads and nosings
             float t = fract(u / 0.32);
@@ -590,6 +851,6 @@ function roadMaterial(cutYear) {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-7';
+  m.customProgramCacheKey = () => 'gt-roads-11';
   return m;
 }

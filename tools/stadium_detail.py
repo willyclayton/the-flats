@@ -147,6 +147,8 @@ def goals(name,start,end,kind,w,y0,top=9.15):
         pts=[(0,foot-s*(1-cos(i*pi/12)),2.07+.98*sin(i*pi/12)) for i in range(7)]
         for a,b in zip(pts,pts[1:]): beam(color,a,b,.176,n=10)
 
+# The first three are drawn by gatech/js/early.js now: leave them out of models.json, or the posts stand twice.
+# The app also moves the goals of 1947-2001 on to the measured field (`move` in models.json): put that back after a new export.
 goals('goal-timber',1913,1925,'timber',2.82,45.72)
 goals('goal-H',1925,1927,'H',2.82,45.72)
 goals('goal-H-1927',1927,1947,'H',2.82,54.86)

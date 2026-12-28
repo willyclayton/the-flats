@@ -15,6 +15,7 @@ See all of it: serve the site and open `shared/render/demo.html` (`?view=0` to `
 | Graphics memory asked for, desktop, 2026 | 483 MB | 544 MB |
 
 The next day, with 302 more buildings, planted woods, haze, more parked cars and people traced further out: 50 ms, 23 to 25 a second turned (on a busy computer), 245 MB.
+With measured streets and halls, drawn stand-ins for trees and a finer ground: 56 ms, 23 to 32 a second, 264 MB (busy again).
 The turning figure is one quiet pair of runs; the others were drowned by other work on the computer. **No real phone has been tried.** Parts taken out one at a time gave no clear
 winner: the cost is spread over all of them. So a cheaper form means fewer pixels, or a simpler shader for the whole surface, not one line taken out.
 
@@ -28,8 +29,11 @@ winner: the cost is spread over all of them. So a cheaper form means fewer pixel
 | `turf.js` | Grass or carpet with blades, wear, a mower's bands | `turf(material, { worn, mown })` |
 | `rows.js` | Benches, legs and their shade on plain steps | `rowsMaterial({ tread, rise, kind, aisle })` on `stepsGeometry(...)` |
 | `people.js` | A seated crowd, traced on those steps by the shader | `rowsMaterial({ crowd: 0.85, clothes })` |
-| `loose.js` | Cinders, clay, sand, worn asphalt laid in a band, with the drag's marks following its bend | `loose(material, { rake, worn, damp })` on `loopBand(inner, outer, y)`; `loopKerb` for its edge |
+| `loose.js` | Cinders, clay, sand, worn asphalt laid in a band, with the drag's marks and painted lanes following its bend | `loose(material, { rake, worn, damp, marks })` on `loopBand(inner, outer, y)`; `loopKerb` for its edge |
 | `woods.js` | Where to plant distant trees: clumps and clearings, by rule | `plant({ box, from, reach, gap, open, keep })` gives places and random numbers |
+| `standins.js` | Far trees: each kind photographed once from four heights, then drawn as one card that turns to the eye and is lit by its own facing | `pictures(THREE, renderer, shapes, { leaves, bark, px })`, `cards(THREE)` |
+| `elevations.js` | Fronts drawn as flat pictures (windows, doors, arches) with stone, glass, frame and depth in one sheet, so a wall has real reveals without geometry | `elevations(THREE, parts, { ppm, size, gap })`, `ELEVATIONS` in the shader |
+| `netting.js` | Wire fences and nets: real wires near, their mean beyond | `netBand(runs, y0, y1)` with `netting(material, { cell, wire, dense })` |
 | `contact.js` | Soft dark places under feet and bodies, one draw | `new ContactShade(400)` |
 | `edge.js` | A low wall that climbs with steps, along any line | `edgeWall(nose, line, out, { h, t, foot })` |
 | `rings.js` | An outline moved in or out: parapets, copings, soffits | `insetRing(ring, 0.3)`, null where it is too narrow |
@@ -85,7 +89,9 @@ height, so that tips take it and gaps stay green.
 stands: `gatech/js/stadium.js`). Everything on it (aisles, benches, people) follows one rule, `benchAt`; draw figures near by with the same one.
 What made aluminium benches read as real beside a photograph: treads and risers nearly as pale as the boards, and dark T-shaped brackets every 1.2 m. Those
 brackets, not the shade, are the pattern one sees from afar.
-The shade between rows can be counted twice, once here and once by the picture's own contact shade: weaken one.
+The shade between rows can be counted twice, once here and once by the picture's own contact shade: weaken one. (Done: this one is soft, and a fifth of the sun is thrown back into the shaded steps.)
+Old boards are not brown: weathered planks on concrete photograph as pale grey, a little darker than the steps. Four kinds of seat are in it (`kind`). Aisles are 1.1 m; in every photograph from 1932
+on they are 1.05 to 1.1 m, narrower than one draws them by feel. Rain does not run down through rows of seats: use `wearLevel`, not `wear`, on steps.
 *Better:* real benches for the first ten metres, the shader beyond.
 
 **people.js.** Up to 25 ellipsoid tests a pixel, so dearest when it fills the screen. No head stands above the top row, nobody cheers, and close up they are
@@ -102,6 +108,14 @@ At the foot of a stand nobody hides the front row's laps: a rule for heads that 
 
 **woods.js.** A rule, not a map: use it only beyond what one models from evidence, and say so. The far edge thins out, or it draws a line.
 *Better:* a second kind of cover (roofs of a town) in the clearings.
+
+**standins.js.** Clear the picture to nothing and divide its small copies by their alpha, or every tree gets a dark outline far off. Push the card back from the sun by half its width when the shadow map is
+drawn, or it shades itself. *Better:* more directions round the tree; it turns to the eye, so two crowns side by side can look alike (half are mirrored).
+
+**elevations.js.** The relief must stop at the stone and the glass: brick joints ran over sills and lintels until it did. Draw only what a picture shows, and leave a wall no picture shows plain.
+*Better:* two sides at a corner share a jamb.
+
+**netting.js.** A net seen flat on far away is a grey film: that is right, its strength is wire over cell. *Better:* the posts.
 
 **contact.js.** Round blobs. It draws over whatever lies within its slope offset.
 *Better:* stretch the blob along the shoe; fade by the sun when there is a sharp shadow as well.
@@ -130,7 +144,12 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - **Shade that stops the field looking black** came from more sky light (0.54 to 0.60) and a weaker contact shade on near ground, not from the grass's colour.
 - **Haze from above** looked like fog lying on the ground. Three things cured most of it: a layer some 120 m deep with a soft top instead of a low slab, a bluer tint than the sky's horizon, and far less of the
   sun's colour in it. Measure it in a photograph with distances in it: trees at hand, at 1-2 km, the horizon.
-- **Still wrong:** clouds near the sun are flat; from very high up the far ground is like a sea.
+- **Far ground turned into a sea**: noise that repeats in rows and a small normal map left on at a distance. Turn each scale its own way, fade the normals out, and add slopes that face the sun.
+- **A dark roof looks pale at a flat view** if its roughness is low. Slate and tar want 0.8 and more.
+- **A brick wall's mean must be the same near and far.** Mortar has its own colour (not the brick's, lighter); work the share of joint and brick so that the average stays. Walls near by were half as bright as
+  the same walls far off.
+- **A lit room needs a little glow from any side**, or a window seen aslant at night is a hole.
+- **Still wrong:** clouds near the sun are flat.
 
 ## Things that cost hours
 
@@ -156,6 +175,21 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - Compare a photograph **at its own hour** before blaming a material, and compare numbers of crops of one size, not impressions.
 - Today's roof colours, measured from the air, are wrong for old years: slate and tar were darker before pale membranes came.
 - **Solving a photograph's camera:** let uncertain heights float with a weak pull. A survey's roof height is a middle value, not the eave one clicks on; one metre wrong in it turned a good fit into a bad one.
+- **A scanned aerial may be stretched**: fit the ratio of its two scales freely (two yearbook prints were 12 and 22 % off). One held square put a wall 4 m too high.
+- **One far wall does not fix a camera's distance**: the lens makes up for it. Use things at several depths, and check a known pair on the ground.
+- **Work out a photograph's sun from a shadow in it** before judging tones, and blur the picture to the photograph's sharpness before judging contrast.
+- **Lay the whole scene over an aerial from straight above, side by side, before calling a year right.** Seats and streets hide the joints; one look from above showed a corner, a building and several yards that were
+  wrong after weeks of views from the ground.
+- **After changing a shared level or origin, list everything that is placed by it**, loaded models too.
+- **Lay flat things on the drawn triangles**, not on the smooth height they stand for: neither under nor over. A street needs points across it where the ground is crowned.
+- **Ways from a map run to each other's middle lines.** Cut them at each other's edges (kerbs, lines, crossings, walks), and round the corner between two edges.
+- A thing made from two dated ways takes its year from the ways, not from a point beside them.
+- **A shape that no mesh owns is in the ground's own maps.** Paint the ground one colour: if the shape goes, that is it. Strokes in a map of years need round joints, the later year must win where two overlap, and a
+  soft rim passes through every lower value: give two meanings two channels.
+- **A levelled pad has the shape of what stands on it.** A rectangle under a round bowl pulled the street corners down.
+- A canvas smaller than its plane smears its edge outward in the small copies: cut it off in the shader.
+- Functions that use the scene's lights go directly before `main`.
+- A test camera must set up the shadow map as the page does, and must not have the page's shift of the picture (`setViewOffset`) when it is laid over a photograph.
 - Before correcting a pose, print the state and speed: a man leaning back was braking, and right.
 
 ### Timing, where it went wrong

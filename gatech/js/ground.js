@@ -18,6 +18,7 @@ import { obb } from './buildings.js';
 // the mapped area (OpenStreetMap's buildings and streets): the campus and the city round it,
 // Midtown, Downtown to Five Points and the Capitol, Atlantic Station, Home Park, English Avenue
 // (cut to the stadium's surroundings, 27 December 2026: data/scope.js)
+const FINE = 8;                                   // the ground mesh's own squares, metres: the elevation model's
 export const MAPPED = { x0: AROUND.x0, x1: AROUND.x1, z0: AROUND.z0, z1: AROUND.z1 };
 // the ground's own mesh (the elevation model reaches a little further); beyond it the far ring
 export const GRID = { x0: AROUND.x0 - 260, x1: AROUND.x1 + 260, z0: AROUND.z0 - 260, z1: AROUND.z1 + 260 };
@@ -253,6 +254,25 @@ export class Terrain {
     const d = this.cut ? this.deckAt(x, z, 0, year) : null;
     return d ?? this.groundAt(x, z, year);
   }
+  // the ground as it is drawn: on the flat triangles of its meshes, which cut the corners of the smooth surface they are taken from and in
+  // a hollow stand over it. What is laid on the ground (streets, walks) goes by the higher of the two, or the lawn comes up through it
+  drawnAt(x, z, year = Infinity) {
+    const c = this.cut, fine = c && x > c.x0 + c.step && x < c.x1 - c.step && z > c.z0 + c.step && z < c.z1 - c.step;
+    if (!fine && (x <= MAPPED.x0 || x >= MAPPED.x1 - FINE || z <= MAPPED.z0 || z >= MAPPED.z1 - FINE)) return this.groundAt(x, z, year);
+    const s = fine ? c.step : FINE, x0 = fine ? c.x0 : MAPPED.x0, z0 = fine ? c.z0 : MAPPED.z0, before = fine && year < c.year;
+    const fx = (x - x0) / s, fz = (z - z0) / s, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j;
+    const at = (p, q) => {
+      const k = (p * 4096 + q) * 4 + (fine ? 2 : 0) + (before ? 1 : 0);
+      let h = this._drawn.get(k);
+      if (h === undefined) this._drawn.set(k, h = this.groundAt(x0 + p * s, z0 + q * s, before ? c.year - 1 : Infinity));
+      return h;
+    };
+    this._drawn ||= new Map();
+    const p10 = at(i + 1, j), p01 = at(i, j + 1);
+    if (a + b <= 1) { const p = at(i, j); return p + a * (p10 - p) + b * (p01 - p); }
+    const p = at(i + 1, j + 1);
+    return p + (1 - a) * (p01 - p) + (1 - b) * (p10 - p);
+  }
   // the ground itself (under a bridge: the freeway's floor)
   // The streets beside a levelled pad keep their own ground. A pad (Grant Field's bowl) eases back
   // to the hillside over its `blend`, 26 m at the stadium, and Techwood Drive, 8 m from the east
@@ -281,7 +301,9 @@ export class Terrain {
       if (year < f.from || (year >= f.to && f.to < Infinity)) continue;
       const dx = x - f.cx, dz = z - f.cz;
       const u = Math.abs(dx * f.ex + dz * f.ez) - f.L, v = Math.abs(-dx * f.ez + dz * f.ex) - f.W;
-      const d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
+      let d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
+      // (its corners cut off: [a, b, c], a x + b z = c with (a, b) of length one, outward)
+      if (f.cuts) for (const [a, b, c] of f.cuts) d = Math.max(d, a * x + b * z - c);
       if (d >= f.blend) continue;
       const t = d / f.blend;
       let w = 1 - t * t * (3 - 2 * t);
@@ -320,14 +342,20 @@ export class Terrain {
   pitPatch() {
     const f = this.flats.find((q) => q.from > -Infinity);
     if (!f) return null;
-    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 3;
+    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 2;
     const ext = [Math.abs(f.ex) * hl + Math.abs(f.ez) * hw, Math.abs(f.ez) * hl + Math.abs(f.ex) * hw];   // (L runs along (ex, ez))
-    const line = (c, e) => { const a = []; for (let v = c - e; v < c + e + step; v += step) a.push(v); return a; };
-    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.groundAt(x, z, f.from - 1));
+    // (on the lines of the other two meshes, and on their triangles along its edge: it stood a hand over them or under, a dark line on the grass)
+    const line = (c, e) => { const a = []; for (let v = Math.floor((c - e) / step) * step; v < c + e + step; v += step) a.push(v); return a; };
+    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => {
+      const px = x - f.cx, pz = z - f.cz, in_ = Math.min(f.L + f.blend - Math.abs(px * f.ex + pz * f.ez), f.W + f.blend - Math.abs(pz * f.ex - px * f.ez));
+      const t = Math.max(0, Math.min(1, (in_ - 2) / 5)), h = this.groundAt(x, z, f.from - 1);
+      return t >= 1 ? h : h * t + this.drawnAt(x, z, f.from - 1) * (1 - t);
+    });
   }
 
   build(quality = 'high') {
-    const fine = quality === 'low' ? 12 : quality === 'medium' ? 10 : 8;    // the elevation model is 8 m
+    // (the elevation model's own 8 m on every machine, some 10,000 triangles: at 10 or 12 m the mesh cut its corners and rose through the streets)
+    const fine = FINE;
     const xs = gridLines(GRID.x0, GRID.x1, MAPPED.x0, MAPPED.x1, fine);
     const zs = gridLines(GRID.z0, GRID.z1, MAPPED.z0, MAPPED.z1, fine);
     const h = (x, z) => this.heightAt(x, z);
@@ -401,27 +429,32 @@ export class Terrain {
       // (its lines are painted on the field itself, landmarks.js: this map is metres to the pixel)
       this.field = O;
     }
-    // the streets themselves are geometry (roads.js); the map keeps a soft
-    // verge under them, and the freeway's footprint (red clay before 1951)
+    // the streets themselves are geometry (roads.js); the map keeps their bed under them, and the freeway's footprint (red clay before 1951).
+    // (the bed two metres narrower to each side than the street: its soft rim passes through every value below it, and the one in the middle
+    // means a car park, so a bed wider than the street lay beside it as a strip of dark asphalt, in 1913 too)
     g1.lineCap = g2.lineCap = 'round'; g1.lineJoin = g2.lineJoin = 'round';
     for (const cls of ORDER) {
       const w = ROADW[cls];
-      if (['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track'].includes(cls)) continue;
+      if (['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', 'service'].includes(cls)) continue;
       for (const r of osm.roads) {
         if (r.c !== cls || r.tunnel) continue;
         const g = cls.startsWith('motorway') ? g2 : g1;
         g.strokeStyle = cls.startsWith('motorway') ? '#0000ff' : '#ff0000';
-        g.lineWidth = Math.max(1, (w + 1.5) * k);
+        const wide = g === g2 ? w + 1.5 : (r.lanes ? Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2)) : w) - 4;
+        if (wide < 1) continue;
+        g.lineWidth = Math.max(1, wide * k);
         g.beginPath();
         r.p.forEach((p, i) => { const [u, v] = P(p); if (i) g.lineTo(u, v); else g.moveTo(u, v); });
         g.stroke();
       }
     }
     // a street a map proves was not there yet: its verge waits for its year too (land3 red)
-    g3.lineCap = 'butt'; g3.lineJoin = 'round';
+    // (the later year wins: a plaza of 2003 beside it keeps its own)
+    g3.lineCap = 'butt'; g3.lineJoin = 'round'; g3.globalCompositeOperation = 'lighten';
     for (const f of from.streets || []) {
       const inBox = ([x, z]) => x / S > f.box[0] && x / S < f.box[2] && z / S > f.box[1] && z / S < f.box[3];
       g3.strokeStyle = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
+      const ends = new Set();
       for (const r of osm.roads) {
         // (the walks along it too: their paving is in the same map)
         if (r.tunnel || !ROADW[r.c] || f.name && !(r.name || '').startsWith(f.name)) continue;
@@ -434,6 +467,8 @@ export class Terrain {
           g3.lineTo(...P(r.p[i])); on = true;
         }
         g3.stroke();
+        // (where one way of it ends at the next, a round joint: the two square ends left a lens without a year between them)
+        for (const e of [r.p[0], r.p.at(-1)]) if (ends.has(e.join())) { g3.beginPath(); g3.arc(...P(e), g3.lineWidth / 2, 0, 7); g3.fillStyle = g3.strokeStyle; g3.fill(); } else ends.add(e.join());
       }
     }
     // today's drives (service roads): the verge under them waits as the drives themselves do
@@ -464,12 +499,12 @@ export class Terrain {
       }
     }
     g3.globalCompositeOperation = 'source-over';
-    // the walks (land3 green): where the lawn's blades stop, and the worn edge beside them
+    // the walks and the streets (land3 green): where the lawn's blades stop, and the worn edge beside them
     g3.globalCompositeOperation = 'lighter';
     g3.lineCap = 'round'; g3.lineJoin = 'round'; g3.strokeStyle = '#00ff00';
     for (const r of osm.roads) {
-      if (!['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', 'service'].includes(r.c) || r.tunnel) continue;
-      const w = r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c];
+      if (!ROADW[r.c] || r.c.startsWith('motorway') || r.tunnel || (r.bridge && r.c === 'footway' && !r.fw)) continue;
+      const w0 = ROADW[r.c], w = r.w > 0.8 && r.w < 15 ? r.w : r.lanes && r.c !== 'service' ? Math.max(w0 * 0.7, Math.min(w0 * 1.7, r.lanes * 3.4 + 1.2)) : w0;
       g3.lineWidth = Math.max(1, (w + 0.4) * k);
       g3.beginPath();
       r.p.forEach((p, i) => { const [u, v] = P(p); if (i) g3.lineTo(u, v); else g3.moveTo(u, v); });
@@ -501,7 +536,7 @@ export class Terrain {
       // (4: a park deck's top, from its year, without the freeway's paint under it)
       uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
     };
-    if (patch === 'now' || patch === 'before') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
+    if (patch !== 'deck') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
     this.uniforms = U;
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -524,7 +559,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-13';
+    m.customProgramCacheKey = () => 'gt-ground-15';
     return m;
   }
 }
@@ -588,9 +623,9 @@ const ALBEDO = /* glsl */`
   rough = mix(rough, mix(soil, rough, 0.35) * 0.9, clamp(trod * 0.7 + smoothstep(0.7, 0.95, g1.r * 0.55 + g3.b * 0.45) * 0.45, 0.0, 0.8));
   lawn = mix(lawn, rough, offField);
   // the grass years of the field after the track was laid: worn through before the benches and in the half circles behind the goals, thin between
-  // the hash marks (the aerial of 1952). The field's middle: 180.5, 24.7 (179 before 1947)
+  // the hash marks (the aerial of 1952). The field's middle: 180.5, 21 (179, 24.7 before 1947)
   if (uYear > 1914.5 && uYear < 1970.99) {
-    vec2 f = abs(wp - vec2(uYear < 1946.5 ? 179.0 : 180.5, 24.7)); float n = g3.r * 0.45 + g3.b * 0.3 + g2.g * 0.25;
+    vec2 f = abs(wp - (uYear < 1946.5 ? vec2(179.0, 24.7) : vec2(180.5, 21.0))); float n = g3.r * 0.45 + g3.b * 0.3 + g2.g * 0.25;
     float bench = (1.0 - smoothstep(1.2, 3.4, abs(f.x - 28.3) + (n - 0.5) * 2.0)) * (1.0 - smoothstep(11.0, 19.0, f.y + (n - 0.5) * 8.0));
     float ends = smoothstep(63.0, 68.0, f.y) * (1.0 - smoothstep(77.0, 82.0, f.y)) * (1.0 - smoothstep(17.0, 27.0, f.x)) * smoothstep(0.3, 0.75, n);
     float mid = (1.0 - smoothstep(4.0, 14.0, f.x)) * (1.0 - smoothstep(30.0, 52.0, f.y)) * smoothstep(0.42, 0.8, n) * 0.45;
@@ -645,11 +680,18 @@ const ALBEDO = /* glsl */`
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));
   // under the trees planted there (trees.js) shaded yards and red clay, a sunny gap here and there; past the last of them the crowns themselves,
   // seen from above: light and dark at the size of a tree and of a clump, roofs showing through. (The noise lies between 0.3 and 0.7: stretched.)
-  vec4 nzc = clamp((texture2D(uNoise, wp / 97.0) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzt = clamp((texture2D(uNoise, wp / 31.0 + 0.5) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzL = clamp((texture2D(uNoise, wp / 430.0 + 0.13) - 0.5) * 2.6 + 0.5, 0.0, 1.0);
-  float crowns = smoothstep(0.2, 0.9, nzt.r * 0.55 + nz3.g * 0.45), out_ = max(dd.x, dd.y);
-  vec3 canopy = mix(vec3(0.030, 0.042, 0.018), vec3(0.125, 0.165, 0.060), crowns) * mix(0.65, 1.3, nzc.g) * mix(0.75, 1.2, nzL.r);
-  canopy = mix(canopy, vec3(0.20, 0.19, 0.085), smoothstep(0.6, 0.95, nzc.b) * 0.5);
-  canopy = mix(canopy, vec3(0.40, 0.385, 0.36) * mix(0.55, 1.1, nzt.a), smoothstep(0.74, 0.8, nzt.g * 0.7 + nzL.b * 0.3));
+  // Each size of the noise is turned its own way, or its repeats line up in rows and the land looks like a sea; what is lit and what is in shade
+  // comes from the crowns' own relief toward the sun.
+  float out_ = max(dd.x, dd.y);
+  #define CROWN(q) (texture2D(uNoise, mat2(0.83, 0.56, -0.56, 0.83) * (q) / 47.0).r * 0.6 + texture2D(uNoise, mat2(0.36, -0.93, 0.93, 0.36) * (q) / 131.0).g * 0.4)
+  vec4 nzc = clamp((texture2D(uNoise, mat2(0.71, 0.70, -0.70, 0.71) * wp / 311.0) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzL = clamp((texture2D(uNoise, mat2(0.95, -0.31, 0.31, 0.95) * wp / 1270.0 + 0.13) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
+  float crownAt = CROWN(wp), crowns = clamp((crownAt - 0.5) * 2.4 + 0.5, 0.0, 1.0);
+  crowns = clamp(crowns * 0.5 + 0.25 + (crownAt - CROWN(wp + vec2(-4.5, 5.0))) * 2.6, 0.0, 1.0);
+  vec3 canopy = mix(vec3(0.020, 0.030, 0.014), vec3(0.120, 0.150, 0.058), crowns) * mix(0.55, 1.35, nzc.g) * mix(0.65, 1.25, nzL.r);
+  canopy = mix(canopy, canopy * vec3(1.55, 1.12, 0.8), smoothstep(0.55, 0.95, nzc.b) * 0.7);
+  // (open ground, streets and roofs lie together, in the parts that are built up)
+  float town = smoothstep(0.42, 0.72, nzL.b * 0.6 + nzc.a * 0.4), openAt = texture2D(uNoise, mat2(0.6, 0.8, -0.8, 0.6) * wp / 173.0).b * 0.55 + texture2D(uNoise, mat2(0.97, 0.24, -0.24, 0.97) * wp / 61.0).a * 0.45;
+  canopy = mix(canopy, mix(vec3(0.17, 0.165, 0.125), vec3(0.30, 0.285, 0.262), smoothstep(0.56, 0.62, openAt)), town * smoothstep(0.51, 0.56, openAt) * 0.85);
   vec3 under = mix(yard * vec3(0.40, 0.42, 0.36), soil * 0.5, smoothstep(0.55, 0.9, g1.r) * 0.5);
   canopy = mix(under, canopy, smoothstep(${WOODS.toFixed(1)} - 170.0, ${WOODS.toFixed(1)} + 30.0, out_));
   col = mix(col, canopy, beyond);
@@ -666,7 +708,7 @@ const NORMAL = /* glsl */`
     vec3 nC = texture2D(tCobN, wp2 / 1.6).xyz * 2.0 - 1.0;
     vec3 tn = mix(nS, nG, clamp(wGrass + (1.0 - wSoil) * 0.0, 0.0, 1.0));
     tn = mix(tn, nC * 0.5, wPave);
-    tn = mix(tn, vec3(0.0, 0.0, 1.0), wRoad * 0.85);
+    tn = mix(tn, vec3(0.0, 0.0, 1.0), max(wRoad * 0.85, beyond));          // (past the mapped blocks it is the tops of trees: a soil's grain, seen flat and far, looks like waves)
     vec3 Nw = normalize(normalize(vWNrm) + vec3(tn.x, 0.0, -tn.y) * 0.55);
     normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
   }

@@ -15,6 +15,9 @@ What makes the picture, and where to change it. The stadium itself is in
 | The light on the field at a night game | `gatech/js/main.js`: `this.floods` |
 | The light on the crowd at a night game | `gatech/js/floodlight.js` |
 | The flares at the lamps and the lit haze | `gatech/js/floodglow.js` |
+| The ground's colours, worn edges, lots and lawns by year | `gatech/js/ground.js`: `ALBEDO`; its heights: `tools/gen_ground.py` |
+| Streets, kerbs, crossings, corners, the clay streets before paving | `gatech/js/roads.js` |
+| Trees near, their stand-ins, planted woods | `gatech/js/trees.js`, `shared/render/standins.js`, `woods.js` |
 | Which buildings are Downtown and Midtown | `gatech/js/data/scope.js`: `SKY_MIN`, `onSkyline` |
 
 ## Rules
@@ -159,4 +162,13 @@ Later the same day: sky light by day 0.60 (was 0.54) and a weaker contact shade 
 - North Avenue's front was drawn twice, by the code and by four older models (`avenue-*.glb`): the models are no longer used.
 - Roofs before 1976 are darker than today's measured colours (`buildings.js`). Cars have a body of the 1940s; the crowd's jackets and ties go by year (`fanSuit`, `crowd.js`).
 
-Still to do: tree outlines, clouds near the sun, the far ground from high up.
+## Ground, streets and halls (28 December 2026, second round)
+
+- The ground round the block is the laser survey of 2018, 8 m apart (`tools/gen_ground.py`); streets, walks and kerbs lie on the triangles that are drawn (`drawnAt`), not on the smooth height.
+- Junctions: kerbs, lines, walks and crossings end at each other's edges, corners are rounded, crossings follow their time (two lines to 2002, a ladder of paired bars after). Before 1912-30 the streets are clay.
+- The nine halls east of the field have their measured roofs, bays, towers and windows (`halls.js`; `evidence/facades/halls.md`).
+- Far trees are one card each that turns to the eye, lit by its own facing (`shared/render/standins.js`). The land beyond them no longer looks like a sea.
+- Brick keeps one brightness near and far (`laidBrick`, `buildings.js`).
+- Cost at a phone's size, 2026: 56 ms a whole picture (computer busy), 23 to 32 a second turned, 264 MB asked for (245 before).
+
+Still to do: clouds near the sun; the present stadium's corners and yards against the aerials (`accuracy-audit.md`, section 10).

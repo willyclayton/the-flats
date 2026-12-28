@@ -1,66 +1,52 @@
 [
   {
-    "file": "goal-timber.glb",
-    "mode": "add",
-    "to": 1925,
-    "distance": 340,
-    "from": 1913
-  },
-  {
-    "file": "goal-H.glb",
-    "mode": "add",
-    "to": 1927,
-    "distance": 340,
-    "from": 1925
-  },
-  {
-    "file": "goal-H-1927.glb",
-    "mode": "add",
-    "to": 1947,
-    "distance": 340,
-    "from": 1927
-  },
-  {
     "file": "goal-H-1947.glb",
     "mode": "add",
     "to": 1959,
     "distance": 340,
-    "from": 1947
+    "from": 1947,
+    "move": [0.7, -0.3, -3.7]
   },
   {
     "file": "goal-H-1959.glb",
     "mode": "add",
     "to": 1971,
     "distance": 340,
-    "from": 1959
+    "from": 1959,
+    "move": [0.7, -0.3, -3.7]
   },
   {
     "file": "goal-stem-1971.glb",
     "mode": "add",
     "to": 1991,
     "distance": 340,
-    "from": 1971
+    "from": 1971,
+    "move": [0.7, -0.3, -3.7],
+    "without": "navy"
   },
   {
     "file": "goal-single.glb",
     "mode": "add",
     "to": 2002,
     "distance": 340,
-    "from": 1991
+    "from": 1991,
+    "move": [0.7, -0.3, -3.7]
   },
   {
     "file": "goal-modern.glb",
     "mode": "add",
     "to": 2020,
     "distance": 340,
-    "from": 2002
+    "from": 2002,
+    "move": [0, -0.3, 0]
   },
   {
     "file": "goal-tall.glb",
     "mode": "add",
     "to": 99999,
     "distance": 340,
-    "from": 2020
+    "from": 2020,
+    "move": [0, -0.3, 0]
   },
   {
     "file": "team-area.glb",
@@ -68,18 +54,15 @@
     "mode": "add",
     "to": 99999,
     "distance": 165,
-    "from": 2002
+    "from": 2002,
+    "move": [0, -0.3, 0]
   },
   {
     "file": "west-suites.glb",
     "mode": "add",
     "to": 99999,
     "distance": 134,
-    "focus": [
-      -70,
-      15,
-      0
-    ],
+    "focus": [-70, 15, 0],
     "from": 2003
   },
   {
@@ -88,11 +71,7 @@
     "east": 40,
     "to": 99999,
     "distance": 165,
-    "focus": [
-      0,
-      19,
-      78
-    ],
+    "focus": [0, 19, 78],
     "turn": 0.154,
     "from": 2009
   },
@@ -108,11 +87,7 @@
     "mode": "add",
     "to": 99999,
     "distance": 110,
-    "focus": [
-      0,
-      10,
-      -89
-    ],
+    "focus": [0, 10, -89],
     "turn": 0.154,
     "from": 2003
   },
@@ -121,11 +96,7 @@
     "mode": "add",
     "to": 1966.9,
     "distance": 143,
-    "focus": [
-      -69,
-      15,
-      -15
-    ],
+    "focus": [-69, 15, -15],
     "from": 1947
   },
   {
@@ -133,11 +104,7 @@
     "mode": "add",
     "to": 99999,
     "distance": 112,
-    "focus": [
-      -74,
-      10,
-      -93.7
-    ],
+    "focus": [-74, 10, -93.7],
     "from": 1947
   },
   {
@@ -145,11 +112,7 @@
     "mode": "add",
     "to": 99999,
     "distance": 112,
-    "focus": [
-      -77.5,
-      10,
-      64.3
-    ],
+    "focus": [-77.5, 10, 64.3],
     "from": 1947
   },
   {
@@ -157,11 +120,7 @@
     "mode": "add",
     "to": 99999,
     "distance": 135,
-    "focus": [
-      50.4,
-      17,
-      -9.7
-    ],
+    "focus": [50.4, 17, -9.7],
     "from": 1962
   },
   {
@@ -169,11 +128,7 @@
     "mode": "add",
     "to": 99999,
     "distance": 135,
-    "focus": [
-      -73.2,
-      17,
-      -7.95
-    ],
+    "focus": [-73.2, 17, -7.95],
     "from": 1967
   }
 ]

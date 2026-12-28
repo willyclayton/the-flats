@@ -17,6 +17,7 @@ import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
 import { keepRecords } from './data/scope.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
+import { HALLS, hallTop } from './data/halls.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
@@ -154,7 +155,7 @@ function guessLook(b, year, campus) {
   return lv >= 6 ? 'glass' : 'modern';
 }
 
-const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.0, glass: 4.0, brickglass: 4.0, house: 3.1, deck: 3.0, shed: 4.5, granite: 4.35 };
+const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.0, glass: 4.0, brickglass: 4.0, house: 3.1, deck: 3.0, shed: 4.5, granite: 4.35, gothic: 3.05, dorm: 3.0 };
 
 // more: { survey (data/atlsurvey.json: the City of Atlanta's survey of historic buildings,
 // id -> [year, name, address]), aerial (data/aerial.json: the first of Fulton County's aerial
@@ -351,10 +352,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
       // measured by lidar, unless the history table gives this building's height or shape itself
       // (nor where its height over the county's storeys shows it measured the trees)
-      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] ? LID[b.id] : null,
+      // (nor the halls fitted block by block: data/halls.js, below)
+      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
-      pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
+      pit: PIT[b.id] && !H?.h && !H?.roof && !HALLS[b.id] ? PIT[b.id] : null,
       // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
       roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
@@ -461,7 +463,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
-      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, roofC: L.roofC ? hex(L.roofC) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null,
+      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, roofC: L.roofC ? hex(L.roofC) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null, ...(L.plant && { plant: L.plant }), ...(L.bare && { bare: true }),
     };
     out.push(rec);
     // wings a later map adds to it: parts of the same building, each from the year of the map
@@ -754,6 +756,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   }
   applyLidar(out, LID_YEAR);
   applyStages(out, groundOf);
+  // the nine halls beside the field, drawn from their measured blocks (halls.js)
+  for (const r of out) { const H = HALLS[r.id]; if (H) Object.assign(r, { hall: H, look: H.look, base: H.base, h: hallTop(H), rise: 0, roof: 'flat', skel: null, plant: null }); }
   // 191 Peachtree's two crowns stand within its height (234.7 m to the roof): the towers under
   // them stop short by the crowns' height
   for (const r of out) {

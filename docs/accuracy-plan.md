@@ -91,7 +91,7 @@ North Avenue. What each step of the loop produced:
 | Register | nine sheets in the frame: Sanborn 1899 and 1911, the aerial photograph of 1 March 1949 (median residual 0.6 m), USGS 1954-1983, the county photographs of 2000 and 2022; the camera of the 1952 oblique (18 points, median 2.7 m) | `evidence/grant-field/rectified/`, `fits/bp1952-p6-aerial.json` |
 | Trace | the stadium of 1949 and the athletic field of 1911 in metres; a list of what the model lacked and what it had too much of, year by year | `rectified/*.trace.json`, `rectified/differences.md` |
 | Model | the stadium as dated pieces (below); four lost buildings re-outlined or added; three street rules | `gatech/js/data/stadium.js`, `stadium.js`, `data/history.js` |
-| Compare | the model rendered through the 1952 photograph's camera, beside the photograph | `fits/bp1952-p6-aerial.sheet.jpg` |
+| Compare | the model rendered through the 1952 photograph's camera, beside the photograph | `fits/bp1952-p6-aerial.sheet.jpg` (made with the first camera; the camera was solved again on 28 December 2026: the scan is stretched by 1.117, `accuracy-audit.md` section 10) |
 
 What the pictures changed in the model:
 

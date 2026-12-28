@@ -585,10 +585,11 @@ export const MAP_AUDIT = {
 };
 
 export const LOST = [
-  // (the block of flats that stood straight over the south stand: its plan from the county's photographs of 2000, 2005 and 2010, 4 m give or take,
-  // and the rays of the solved camera of 2007, which agree; its height by that camera, 5 m give or take; its front counted on a photograph of 1990)
-  { id: 'roosevelt', nm: 'Roosevelt House', y: 1973, g: 2011, lv: 17, h: 56, look: 'concrete', roof: 'flat', wall: 'ddd6c6', ring: [[181, 202], [223, 202], [223, 224], [181, 224]],
-    fac: { bay: 5.8, ww: 0.88, sill: 0.16, head: 0.85, rows: 17, on: 'a photograph of 1990' }, note: 'Public housing for the elderly, seventeen storeys, over the south stand from 1973 until it was brought down on 27 February 2011.' },
+  // (the block of flats that stood straight over the south stand: its plan from the county's photographs of 2000, 2005 and 2010, 4 m give or take, two
+  // slabs with a notch between them at each end; its front, height, storeys and windows through the camera of October 1985, which stands square to it; that
+  // camera and the one of 2007 agree on it to about 1.5 m)
+  { id: 'roosevelt', nm: 'Roosevelt House', y: 1973, g: 2011, lv: 17, h: 46.3, look: 'concrete', bare: true, roof: 'flat', wall: 'ddd6c6', ring: [[183.8, 202], [223.8, 202], [223.8, 212.3], [222.3, 212.3], [222.3, 215.5], [223.8, 215.5], [223.8, 226], [183.8, 226], [183.8, 215.5], [185.3, 215.5], [185.3, 212.3], [183.8, 212.3]],
+    plant: [{ x: 203.8, z: 212.5, w: 16.6, d: 9, a: 0, top: 50.5 }], fac: { bay: 5.7, storey: 2.64, base: 0.58, ww: 0.91, sill: 0.1, head: 0.88, rows: 17, ends: false, on: 'a photograph of October 1985' }, note: 'Public housing for the elderly, seventeen storeys, over the south stand from 1973 until it was brought down on 27 February 2011.' },
   // (the Shop: the outline of the Sanborn sheets of 1899 and 1911, which agree with each other and
   // with the roofs on the aerial photograph of 1949 (evidence/hill/rectified): a two-storey
   // machine shop on the south, the one-storey foundry running north from it with a head across
@@ -728,6 +729,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2018 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
+  w42706750: { by: [-2.5, -1.8], on: 'OpenStreetMap, moved 2.5 m west and 1.8 m north: the lidar survey of 2018 has all its gables there' },
 };
 
 // Streets, dated like buildings: a street is shown from the first source that shows it.
@@ -869,8 +871,17 @@ export const WALK_FROM = [
   // (under trees in 1949, 2000 and 2022)
   { y: 2026, src: 'on no picture before today\'s map (the photographs of 1949, 2000 and 2022)',
     walks: [[71.3, 65.2], [75.6, 76.7], [65.6, 55.4], [81.4, 92.8], [87.7, 92.7], [95.0, 92.7]] },
+  // the walk along North Avenue in front of the field: not on the campus map of 1908, whose fence stood on that ground; a pale strip beside the
+  // street in The Blue Print's bird's-eye drawing of 1915 (and in its photograph's place in 1925, in front of the new south stand).
+  { y: 1915, src: 'not on the campus map of 1908; in the bird\'s-eye drawing of 1915', walks: [[194.2, 136.5], [144.1, 136.2], [65.0, 136.1], [232.5, 148.0]] },
+  // today's walk along the stadium's side of Techwood Drive, and the piece of it at the corner: the one before it lay nearer the kerb (OLD_STREETS)
+  { y: 2000, src: 'not on the aerial photograph of 1952; on the aerial photograph of 2000', walks: [[249.5, 40.6], [250.9, 136.4]] },
 ];
 export const OLD_STREETS = [
+  // the walk beside the kerb of Techwood Drive, in front of the stadium's arches: in The Blue Print's photograph of 1927 from Brown Hall, and whole on
+  // its aerial photograph of 1952 (read off it every ten metres); today's lies a little further west
+  { name: '', c: 'path', s: 'concrete', w: 1.9, y: 1927, gone: 2000, why: 'the walk of today', src: 'The Blue Print, 1927 and 1952',
+    p: [[251.3, -55], [251.2, 50], [250.3, 80], [249.8, 100], [249.35, 110], [247.05, 120], [245.15, 126], [243.5, 130], [241.5, 133.5], [238, 135]] },
   // Fowler Street behind the west stand: on the Sanborn maps and on the aerial photograph of 1949
   // (pavement x 92..102); the west upper deck of 1967 was built over it
   { name: 'Fowler Street', p: [[97, -136], [97, -60], [97, 20], [97, 131]], w: 9, gone: 1967, why: 'the west upper deck of Grant Field', src: 'aerial photograph of 1949' },

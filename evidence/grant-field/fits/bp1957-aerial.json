@@ -1,0 +1,284 @@
+{
+ "image": "../img/bp1957-aerial.jpg",
+ "size": [
+  1750,
+  1480
+ ],
+ "year": 1957,
+ "model_year": 1957,
+ "source": "The Blue Print, 1957",
+ "field_y": -18.14,
+ "points": [
+  {
+   "px": [
+    321.0,
+    752.0
+   ],
+   "xz": [
+    111,
+    79.5
+   ],
+   "y": -3.44,
+   "on": 14.7,
+   "what": "west stand of 1947",
+   "err_px": 11.8,
+   "miss_px": [
+    -3.3,
+    11.4
+   ]
+  },
+  {
+   "px": [
+    786.0,
+    793.0
+   ],
+   "xz": [
+    140.6,
+    -50
+   ],
+   "y": -16.54,
+   "on": 1.6,
+   "what": "west stand of 1947",
+   "err_px": 3.6,
+   "miss_px": [
+    -3.0,
+    -2.0
+   ]
+  },
+  {
+   "px": [
+    757.0,
+    738.0
+   ],
+   "xz": [
+    128,
+    -50
+   ],
+   "y": -11.04,
+   "on": 7.1,
+   "what": "west stand of 1947",
+   "err_px": 16.7,
+   "miss_px": [
+    9.7,
+    13.6
+   ]
+  },
+  {
+   "px": [
+    438.0,
+    1034.5
+   ],
+   "xz": [
+    246.9,
+    77.09
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 0 of the arcade along Techwood Drive",
+   "err_px": 34.0,
+   "miss_px": [
+    33.3,
+    -7.1
+   ]
+  },
+  {
+   "px": [
+    539.0,
+    1013.5
+   ],
+   "xz": [
+    246.9,
+    52.99
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 5 of the arcade along Techwood Drive",
+   "err_px": 30.3,
+   "miss_px": [
+    29.7,
+    -5.8
+   ]
+  },
+  {
+   "px": [
+    616.0,
+    998.0
+   ],
+   "xz": [
+    246.9,
+    33.71
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 9 of the arcade along Techwood Drive",
+   "err_px": 28.8,
+   "miss_px": [
+    28.3,
+    -5.5
+   ]
+  },
+  {
+   "px": [
+    691.0,
+    983.0
+   ],
+   "xz": [
+    246.9,
+    14.43
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 13 of the arcade along Techwood Drive",
+   "err_px": 27.3,
+   "miss_px": [
+    26.7,
+    -5.3
+   ]
+  },
+  {
+   "px": [
+    763.0,
+    968.5
+   ],
+   "xz": [
+    246.9,
+    -4.849999999999994
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 17 of the arcade along Techwood Drive",
+   "err_px": 26.8,
+   "miss_px": [
+    26.2,
+    -5.3
+   ]
+  },
+  {
+   "px": [
+    832.0,
+    955.0
+   ],
+   "xz": [
+    246.9,
+    -24.129999999999995
+   ],
+   "y": -6.99,
+   "on": 11.15,
+   "what": "pier 21 of the arcade along Techwood Drive",
+   "err_px": 27.5,
+   "miss_px": [
+    26.8,
+    -5.8
+   ]
+  },
+  {
+   "px": [
+    130.0,
+    850.0
+   ],
+   "xz": [
+    147,
+    139.1
+   ],
+   "y": -1.14,
+   "on": 17.0,
+   "what": "west tower of the North Avenue front",
+   "err_px": 9.3,
+   "miss_px": [
+    -9.2,
+    -1.6
+   ]
+  },
+  {
+   "px": [
+    148.0,
+    847.0
+   ],
+   "xz": [
+    147,
+    133.4
+   ],
+   "y": -1.14,
+   "on": 17.0,
+   "what": "west tower of the North Avenue front",
+   "err_px": 4.9,
+   "miss_px": [
+    -4.4,
+    -2.2
+   ]
+  },
+  {
+   "px": [
+    152.5,
+    862.0
+   ],
+   "xz": [
+    153.6,
+    133.4
+   ],
+   "y": -1.14,
+   "on": 17.0,
+   "what": "west tower of the North Avenue front",
+   "err_px": 6.7,
+   "miss_px": [
+    -4.0,
+    -5.4
+   ]
+  },
+  {
+   "px": [
+    133.0,
+    866.0
+   ],
+   "xz": [
+    153.6,
+    139.1
+   ],
+   "y": -1.14,
+   "on": 17.0,
+   "what": "west tower of the North Avenue front",
+   "err_px": 9.3,
+   "miss_px": [
+    -7.4,
+    -5.7
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   760.06,
+   265.35,
+   230.88
+  ],
+  "R": [
+   [
+    0.448885,
+    0.053327,
+    -0.891997
+   ],
+   [
+    0.351151,
+    -0.928441,
+    0.121206
+   ],
+   [
+    -0.821703,
+    -0.367633,
+    -0.435489
+   ]
+  ],
+  "fx": 2493.93,
+  "fy": 3034.06,
+  "cx": 927.4,
+  "cy": 749.0,
+  "fov_v_deg": 27.41,
+  "looking_az_deg": 297.9,
+  "looking_down_deg": 21.6,
+  "residual_px": {
+   "median": 16.7,
+   "max": 34.0
+  },
+  "points_used": "40 yard-line ends, 24 piers, 3 corners of the west stand, 4 of the tower"
+ },
+ "note": "An aerial from the south-east. The scan is stretched: a free ratio of the two scales comes to 1.217 (fy / fx); with square pixels the rim of the west stand came out 3 to 4 m too high. Fitted to the yard lines, the west stand of 1947, the piers of the Techwood Drive arcade and the west tower of the North Avenue front."
+}

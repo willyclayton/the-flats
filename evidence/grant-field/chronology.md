@@ -217,6 +217,7 @@ the plan in `.../plan/plan2023.txt`.
   the number of arches in the east arcade; the size of the North Avenue towers. (The 1914 stand can
   be measured: the report says 75-80% of it survives. Rows: 30 in x 14 in, 22-24 rows.)
 - **The 1947 press box's dimensions** (only: 160 reporters, two levels, on cantilevered beams).
+- The wooden link itself is known from texts only. It is not drawn: no picture found so far shows its shape (28 December 2026).
 - **Whether the wooden south-west link was replaced by concrete in 1947** as planned in 1944 (the
   1952 aerial shows continuous seating there, but no text read says it was done or in what material).
 - **When the track round the field was first laid** (there by March 1925) and **when it was taken

@@ -60,6 +60,12 @@ float wear(vec3 p) {
   // (a floor or a roof is washed evenly: the same patches there, as strong as on a wall, read as blots)
   return clamp(mix(.24+patchy*.17,patchy*.62,up)+fine*.22+up*(streak-.2)*.6,0.,1.);
 }
+// The same for what is level in steps, rows of seats: q in metres over the ground. (The streaks above belong to one face: carried from
+// riser to riser they ran down a whole stand like spilt oil)
+float wearLevel(vec2 q) {
+  float w = length(fwidth(q));
+  return clamp(.29+(vnoise(q*.23)*.6+vnoise(q*.9+7.)*.4)*.2+mix(vnoise(q*5.3),.5,smoothstep(.05,.2,w))*.22,0.,1.);
+}
 // the relief of a cast or sawn face, in metres: pores and swells (nothing past the size of a pixel)
 float relief(vec3 p) {
   float up; vec2 q = faceOf(p,up);

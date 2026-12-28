@@ -1,0 +1,428 @@
+{
+ "image": "../img/bp1961-stands-from-above.jpg",
+ "size": [
+  2000,
+  1276
+ ],
+ "year": 1961,
+ "model_year": 1961,
+ "source": "The Blue Print, 1961",
+ "field_y": -18.14,
+ "points": [
+  {
+   "px": [
+    1097,
+    290
+   ],
+   "xz": [
+    267.6,
+    82.5
+   ],
+   "y": -0.6,
+   "on": 17.54,
+   "what": "br low NW, survey of 2018 (halls' corners)",
+   "err_px": 6.6,
+   "miss_px": [
+    -6.4,
+    1.4
+   ]
+  },
+  {
+   "px": [
+    1228,
+    300
+   ],
+   "xz": [
+    267.6,
+    94.4
+   ],
+   "y": -0.8,
+   "on": 17.34,
+   "what": "br low eaves S, survey of 2018 (halls' corners)",
+   "err_px": 28.6,
+   "miss_px": [
+    25.0,
+    -14.0
+   ]
+  },
+  {
+   "px": [
+    1267,
+    263
+   ],
+   "xz": [
+    266.6,
+    94.4
+   ],
+   "y": 0.2,
+   "on": 18.34,
+   "what": "br main N kn, survey of 2018 (halls' corners)",
+   "err_px": 9.7,
+   "miss_px": [
+    -4.4,
+    8.7
+   ]
+  },
+  {
+   "px": [
+    1545,
+    265
+   ],
+   "xz": [
+    266.6,
+    116.8
+   ],
+   "y": 0.0,
+   "on": 18.14,
+   "what": "br main eaves S, survey of 2018 (halls' corners)",
+   "err_px": 4.7,
+   "miss_px": [
+    0.2,
+    -4.6
+   ]
+  },
+  {
+   "px": [
+    1547,
+    226
+   ],
+   "xz": [
+    266.3,
+    116.8
+   ],
+   "y": 1.6,
+   "on": 19.74,
+   "what": "br wing N kn, survey of 2018 (halls' corners)",
+   "err_px": 10.6,
+   "miss_px": [
+    2.4,
+    10.3
+   ]
+  },
+  {
+   "px": [
+    1588,
+    181
+   ],
+   "xz": [
+    266.3,
+    120.4
+   ],
+   "y": 4.8,
+   "on": 22.94,
+   "what": "br wing apex, survey of 2018 (halls' corners)",
+   "err_px": 8.3,
+   "miss_px": [
+    7.0,
+    4.6
+   ]
+  },
+  {
+   "px": [
+    1668,
+    223
+   ],
+   "xz": [
+    266.3,
+    126.9
+   ],
+   "y": 1.5,
+   "on": 19.64,
+   "what": "br SW corner, survey of 2018 (halls' corners)",
+   "err_px": 9.3,
+   "miss_px": [
+    -0.4,
+    9.3
+   ]
+  },
+  {
+   "px": [
+    1311,
+    217
+   ],
+   "xz": [
+    266.6,
+    97.9
+   ],
+   "y": 3.5,
+   "on": 21.64,
+   "what": "br main apex, survey of 2018 (halls' corners)",
+   "err_px": 0.5,
+   "miss_px": [
+    -0.2,
+    -0.5
+   ]
+  },
+  {
+   "px": [
+    495,
+    302
+   ],
+   "xz": [
+    276.1,
+    47.4
+   ],
+   "y": -1.2,
+   "on": 16.94,
+   "what": "ha W N kn, survey of 2018 (halls' corners)",
+   "err_px": 11.5,
+   "miss_px": [
+    -0.4,
+    11.5
+   ]
+  },
+  {
+   "px": [
+    555,
+    247
+   ],
+   "xz": [
+    276.1,
+    50.9
+   ],
+   "y": 2.7,
+   "on": 20.84,
+   "what": "ha W apex, survey of 2018 (halls' corners)",
+   "err_px": 5.8,
+   "miss_px": [
+    -4.7,
+    -3.4
+   ]
+  },
+  {
+   "px": [
+    711,
+    335
+   ],
+   "xz": [
+    267.8,
+    57.4
+   ],
+   "y": -1.9,
+   "on": 16.24,
+   "what": "ha wing N kn, survey of 2018 (halls' corners)",
+   "err_px": 2.0,
+   "miss_px": [
+    1.4,
+    -1.4
+   ]
+  },
+  {
+   "px": [
+    955,
+    337
+   ],
+   "xz": [
+    267.8,
+    74.3
+   ],
+   "y": -2.2,
+   "on": 15.94,
+   "what": "ha wing S eaves, survey of 2018 (halls' corners)",
+   "err_px": 20.4,
+   "miss_px": [
+    15.8,
+    -13.0
+   ]
+  },
+  {
+   "px": [
+    750,
+    298
+   ],
+   "xz": [
+    267.8,
+    59.75
+   ],
+   "y": 0.4,
+   "on": 18.54,
+   "what": "ha wing apex, survey of 2018 (halls' corners)",
+   "err_px": 6.5,
+   "miss_px": [
+    -0.3,
+    -6.5
+   ]
+  },
+  {
+   "px": [
+    925,
+    188
+   ],
+   "xz": [
+    291.3,
+    84.2
+   ],
+   "y": 4.6,
+   "on": 22.74,
+   "what": "sm NW, survey of 2018 (halls' corners)",
+   "err_px": 13.3,
+   "miss_px": [
+    4.4,
+    -12.5
+   ]
+  },
+  {
+   "px": [
+    1207,
+    170
+   ],
+   "xz": [
+    285.4,
+    102.9
+   ],
+   "y": 5.0,
+   "on": 23.14,
+   "what": "sm porch N, survey of 2018 (halls' corners)",
+   "err_px": 4.3,
+   "miss_px": [
+    4.0,
+    -1.5
+   ]
+  },
+  {
+   "px": [
+    1252,
+    123
+   ],
+   "xz": [
+    285.4,
+    106.1
+   ],
+   "y": 8.1,
+   "on": 26.24,
+   "what": "sm porch apex, survey of 2018 (halls' corners)",
+   "err_px": 1.3,
+   "miss_px": [
+    -0.6,
+    -1.2
+   ]
+  },
+  {
+   "px": [
+    1293,
+    170
+   ],
+   "xz": [
+    285.4,
+    109.4
+   ],
+   "y": 5.0,
+   "on": 23.14,
+   "what": "sm porch S, survey of 2018 (halls' corners)",
+   "err_px": 5.4,
+   "miss_px": [
+    -3.7,
+    -3.9
+   ]
+  },
+  {
+   "px": [
+    648,
+    155
+   ],
+   "xz": [
+    334,
+    84.2
+   ],
+   "y": 4.6,
+   "on": 22.74,
+   "what": "sm E NW, survey of 2018 (halls' corners)",
+   "err_px": 30.2,
+   "miss_px": [
+    23.0,
+    -19.6
+   ]
+  },
+  {
+   "px": [
+    265,
+    298
+   ],
+   "xz": [
+    309.1,
+    44
+   ],
+   "y": -0.6,
+   "on": 17.54,
+   "what": "bt SW eaves, survey of 2018 (halls' corners)",
+   "err_px": 47.1,
+   "miss_px": [
+    3.2,
+    -46.9
+   ]
+  },
+  {
+   "px": [
+    802,
+    667
+   ],
+   "xz": [
+    233.8,
+    46.9
+   ],
+   "y": -12.6,
+   "on": 5.54,
+   "what": "mouth of the east stand T1",
+   "err_px": 13.4,
+   "miss_px": [
+    10.6,
+    -8.1
+   ]
+  },
+  {
+   "px": [
+    1160,
+    623
+   ],
+   "xz": [
+    233.8,
+    66.4
+   ],
+   "y": -12.6,
+   "on": 5.54,
+   "what": "mouth of the east stand T2",
+   "err_px": 5.6,
+   "miss_px": [
+    4.2,
+    -3.7
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   107.8,
+   20.86,
+   -15.9
+  ],
+  "R": [
+   [
+    -0.478719,
+    0.011372,
+    0.877895
+   ],
+   [
+    -0.189302,
+    -0.977734,
+    -0.090562
+   ],
+   [
+    0.857317,
+    -0.209541,
+    0.470212
+   ]
+  ],
+  "fx": 3093.37,
+  "fy": 3093.37,
+  "cx": 931.6,
+  "cy": 590.9,
+  "fov_v_deg": 23.31,
+  "looking_az_deg": 118.7,
+  "looking_down_deg": 12.1,
+  "residual_px": {
+   "median": 8.3,
+   "max": 47.1
+  },
+  "points_used": "19 corners, 2 mouths"
+ },
+ "note": "Taken from the west floodlight mast, looking down on the south-east. Fitted to the halls east of Techwood Drive (corners measured in the lidar survey of 2018, each free by 0.25 m in height) and to the mouths of the east stand; image centre free within 60 px. Sun, from the shadows: altitude about 29 degrees, azimuth about 215 (15 either way): a winter afternoon. Not used in the fit and looked at afterwards: the front wall of the east stand, which it puts 1 m nearer or 0.65 m lower than 1932 and 1985 do. Replaces nothing."
+}

@@ -6,425 +6,603 @@
  ],
  "year": 1952,
  "model_year": 1952,
- "bounds": [
-  -150,
-  -380,
-  480,
-  260
- ],
- "source": "The Blue Print 1952, 'Faculty and Admin', p. 6 (evidence id bp1952-p6-aerial)",
+ "source": "The Blue Print, 1952, page 6",
+ "field_y": -18.14,
  "points": [
   {
    "px": [
-    1372,
-    1832
+    491.5,
+    1046.0
    ],
    "xz": [
-    363.1,
-    -51.3
+    204.88,
+    66.72
    ],
-   "on": "ground",
-   "what": "Towers Hall, south part, foot of the SE corner",
-   "y": -9.51,
-   "ground": -9.51,
-   "err_px": 27.3,
-   "err_m": 5.1,
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line -10 from the middle",
+   "err_px": 0.8,
    "miss_px": [
-    10.1,
-    -25.4
-   ]
-  },
-  {
-   "px": [
-    1536,
-    1832
-   ],
-   "xz": [
-    365.1,
-    -73.3
-   ],
-   "on": "ground",
-   "what": "Towers Hall, south cross wing, foot of the NE corner",
-   "y": -9.98,
-   "ground": -9.98,
-   "err_px": 18.2,
-   "err_m": 3.4,
-   "miss_px": [
-    2.5,
-    -18.0
-   ]
-  },
-  {
-   "px": [
-    1398,
-    1506
-   ],
-   "xz": [
-    303.4,
-    -61.7
-   ],
-   "on": "ground",
-   "what": "Glenn Hall, south part, foot of the SE corner",
-   "y": -12.9,
-   "ground": -12.9,
-   "err_px": 3.8,
-   "err_m": 0.6,
-   "miss_px": [
-    -3.4,
-    1.7
-   ]
-  },
-  {
-   "px": [
-    1488,
-    1506
-   ],
-   "xz": [
-    305.4,
-    -73.8
-   ],
-   "on": "ground",
-   "what": "Glenn Hall, south cross wing, foot of the NE corner",
-   "y": -13.03,
-   "ground": -13.03,
-   "err_px": 12.7,
-   "err_m": 2.3,
-   "miss_px": [
-    -8.0,
-    9.8
-   ]
-  },
-  {
-   "px": [
-    1694,
-    1510
-   ],
-   "xz": [
-    308.1,
-    -104.6
-   ],
-   "on": "ground",
-   "what": "Glenn Hall, north cross wing, foot of the SE corner",
-   "y": -13.67,
-   "ground": -13.67,
-   "err_px": 15.6,
-   "err_m": 3.1,
-   "miss_px": [
-    0.4,
-    15.6
-   ]
-  },
-  {
-   "px": [
-    1746,
-    1510
-   ],
-   "xz": [
-    308.2,
-    -111.7
-   ],
-   "on": "ground",
-   "what": "Glenn Hall, north cross wing, foot of the NE corner",
-   "y": -13.87,
-   "ground": -13.87,
-   "err_px": 15.7,
-   "err_m": 3.1,
-   "miss_px": [
-    -2.8,
-    15.5
-   ]
-  },
-  {
-   "px": [
-    1260,
-    1806
-   ],
-   "xz": [
-    362.4,
-    -33.3
-   ],
-   "on": "ground",
-   "what": "Harrison Hall, east wall, foot at the north bay",
-   "y": -9.13,
-   "ground": -9.13,
-   "err_px": 5.2,
-   "err_m": 0.7,
-   "miss_px": [
-    -5.2,
+    -0.7,
     -0.4
    ]
   },
   {
    "px": [
-    1100,
-    1806
+    581.0,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    53.004
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line -7 from the middle",
+   "err_px": 1.6,
+   "miss_px": [
+    -1.5,
+    -0.6
+   ]
+  },
+  {
+   "px": [
+    669.5,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    39.288
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line -4 from the middle",
+   "err_px": 2.0,
+   "miss_px": [
+    -1.4,
+    -1.4
+   ]
+  },
+  {
+   "px": [
+    757.0,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    25.572
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line -1 from the middle",
+   "err_px": 2.2,
+   "miss_px": [
+    -0.5,
+    -2.1
+   ]
+  },
+  {
+   "px": [
+    844.0,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    11.856
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line 2 from the middle",
+   "err_px": 3.0,
+   "miss_px": [
+    0.7,
+    -2.9
+   ]
+  },
+  {
+   "px": [
+    933.0,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    -1.8599999999999994
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line 5 from the middle",
+   "err_px": 3.7,
+   "miss_px": [
+    -0.3,
+    -3.6
+   ]
+  },
+  {
+   "px": [
+    1020.5,
+    1045.5
+   ],
+   "xz": [
+    204.88,
+    -15.576
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "east side line, yard line 8 from the middle",
+   "err_px": 4.4,
+   "miss_px": [
+    0.1,
+    -4.4
+   ]
+  },
+  {
+   "px": [
+    539.5,
+    817.0
+   ],
+   "xz": [
+    156.12,
+    57.576
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line -8 from the middle",
+   "err_px": 5.3,
+   "miss_px": [
+    -2.6,
+    -4.6
+   ]
+  },
+  {
+   "px": [
+    624.5,
+    817.0
+   ],
+   "xz": [
+    156.12,
+    43.86
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line -5 from the middle",
+   "err_px": 5.3,
+   "miss_px": [
+    -1.3,
+    -5.2
+   ]
+  },
+  {
+   "px": [
+    740.0,
+    817.0
+   ],
+   "xz": [
+    156.12,
+    25.572
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line -1 from the middle",
+   "err_px": 6.2,
+   "miss_px": [
+    -1.9,
+    -5.9
+   ]
+  },
+  {
+   "px": [
+    826.0,
+    817.0
+   ],
+   "xz": [
+    156.12,
+    11.856
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line 2 from the middle",
+   "err_px": 6.7,
+   "miss_px": [
+    -1.9,
+    -6.4
+   ]
+  },
+  {
+   "px": [
+    969.5,
+    817.0
+   ],
+   "xz": [
+    156.12,
+    -11.003999999999998
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line 7 from the middle",
+   "err_px": 7.7,
+   "miss_px": [
+    -2.4,
+    -7.3
+   ]
+  },
+  {
+   "px": [
+    1055.0,
+    814.0
+   ],
+   "xz": [
+    156.12,
+    -24.72
+   ],
+   "y": -18.14,
+   "on": 0.0,
+   "what": "west side line, yard line 10 from the middle",
+   "err_px": 5.3,
+   "miss_px": [
+    -2.4,
+    -4.8
+   ]
+  },
+  {
+   "px": [
+    1372.0,
+    1832.0
+   ],
+   "xz": [
+    363.1,
+    -51.3
+   ],
+   "y": -9.51,
+   "on": 8.63,
+   "what": "Towers Hall, south part, foot of the SE corner",
+   "err_px": 5.8,
+   "miss_px": [
+    -5.6,
+    1.3
+   ]
+  },
+  {
+   "px": [
+    1536.0,
+    1832.0
+   ],
+   "xz": [
+    365.1,
+    -73.3
+   ],
+   "y": -9.98,
+   "on": 8.16,
+   "what": "Towers Hall, south cross wing, foot of the NE corner",
+   "err_px": 19.5,
+   "miss_px": [
+    -14.8,
+    12.8
+   ]
+  },
+  {
+   "px": [
+    1398.0,
+    1506.0
+   ],
+   "xz": [
+    303.4,
+    -61.7
+   ],
+   "y": -12.9,
+   "on": 5.24,
+   "what": "Glenn Hall, south part, foot of the SE corner",
+   "err_px": 13.1,
+   "miss_px": [
+    -8.6,
+    9.8
+   ]
+  },
+  {
+   "px": [
+    1488.0,
+    1506.0
+   ],
+   "xz": [
+    305.4,
+    -73.8
+   ],
+   "y": -13.03,
+   "on": 5.11,
+   "what": "Glenn Hall, south cross wing, foot of the NE corner",
+   "err_px": 25.6,
+   "miss_px": [
+    -15.7,
+    20.2
+   ]
+  },
+  {
+   "px": [
+    1694.0,
+    1510.0
+   ],
+   "xz": [
+    308.1,
+    -104.6
+   ],
+   "y": -13.67,
+   "on": 4.47,
+   "what": "Glenn Hall, north cross wing, foot of the SE corner",
+   "err_px": 34.0,
+   "miss_px": [
+    -13.0,
+    31.4
+   ]
+  },
+  {
+   "px": [
+    1746.0,
+    1510.0
+   ],
+   "xz": [
+    308.2,
+    -111.7
+   ],
+   "y": -13.87,
+   "on": 4.27,
+   "what": "Glenn Hall, north cross wing, foot of the NE corner",
+   "err_px": 36.8,
+   "miss_px": [
+    -17.5,
+    32.4
+   ]
+  },
+  {
+   "px": [
+    1260.0,
+    1806.0
+   ],
+   "xz": [
+    362.4,
+    -33.3
+   ],
+   "y": -9.13,
+   "on": 9.01,
+   "what": "Harrison Hall, east wall, foot at the north bay",
+   "err_px": 30.6,
+   "miss_px": [
+    -19.8,
+    23.3
+   ]
+  },
+  {
+   "px": [
+    1100.0,
+    1806.0
    ],
    "xz": [
     362.3,
     -12.5
    ],
-   "on": "ground",
-   "what": "Harrison Hall, east wall, foot at the south bay",
    "y": -8.78,
-   "ground": -8.78,
-   "err_px": 8.4,
-   "err_m": 1.2,
+   "on": 9.36,
+   "what": "Harrison Hall, east wall, foot at the south bay",
+   "err_px": 24.0,
    "miss_px": [
-    8.0,
-    2.7
+    -5.6,
+    23.3
    ]
   },
   {
    "px": [
-    1512,
-    445
+    1512.0,
+    445.0
    ],
    "xz": [
     85.6,
     -108.2
    ],
-   "on": "ground",
-   "what": "Daniel Laboratory, foot of the SE corner",
    "y": -11.79,
-   "ground": -11.79,
-   "err_px": 11.4,
-   "err_m": 1.7,
+   "on": 6.35,
+   "what": "Daniel Laboratory, foot of the SE corner",
+   "err_px": 17.2,
    "miss_px": [
-    -11.3,
-    -0.8
+    8.0,
+    15.2
    ]
   },
   {
    "px": [
-    1650,
-    445
+    1650.0,
+    445.0
    ],
    "xz": [
     84.6,
     -128.1
    ],
-   "on": "ground",
-   "what": "Daniel Laboratory, foot of the NE corner",
    "y": -12.67,
-   "ground": -12.67,
-   "err_px": 22.9,
-   "err_m": 3.5,
+   "on": 5.47,
+   "what": "Daniel Laboratory, foot of the NE corner",
+   "err_px": 19.9,
    "miss_px": [
-    -22.5,
-    -4.3
+    -12.8,
+    15.3
    ]
   },
   {
    "px": [
-    1003,
-    443
+    1003.0,
+    443.0
    ],
    "xz": [
-    86,
+    86.0,
     -38.2
    ],
-   "on": "ground",
-   "what": "Emerson Building, foot of the SE corner",
    "y": -6.67,
-   "ground": -6.67,
-   "err_px": 47.9,
-   "err_m": 7.7,
+   "on": 11.47,
+   "what": "Emerson Building, foot of the SE corner",
+   "err_px": 100.0,
    "miss_px": [
-    46.7,
-    -10.5
+    99.8,
+    -7.0
    ]
   },
   {
    "px": [
-    400,
-    1378
+    400.0,
+    1378.0
    ],
    "xz": [
     277.8,
     82.8
    ],
-   "on": "ground",
-   "what": "Brown Hall, foot of the NE corner",
    "y": -11.02,
-   "ground": -11.02,
-   "err_px": 35.7,
-   "err_m": 6.1,
+   "on": 7.12,
+   "what": "Brown Hall, foot of the NE corner",
+   "err_px": 3.3,
    "miss_px": [
-    -27.9,
-    22.3
+    1.7,
+    2.9
    ]
   },
   {
    "px": [
-    684,
-    1500
+    684.0,
+    1500.0
    ],
    "xz": [
-    315,
-    43
+    315.0,
+    43.0
    ],
-   "on": "top",
-   "what": "Brittain Dining Hall, south end of the hall's ridge",
    "y": 8.03,
-   "ground": -10.09,
-   "model": "Brittain Dining Hall",
-   "err_px": 8.5,
-   "err_m": 1.6,
+   "on": 26.17,
+   "what": "Brittain Dining Hall, south end of the hall's ridge",
+   "err_px": 25.1,
    "miss_px": [
-    1.9,
-    -8.3
+    5.4,
+    -24.5
    ]
   },
   {
    "px": [
-    841,
-    1440
+    841.0,
+    1440.0
    ],
    "xz": [
     306.8,
     20.6
    ],
-   "on": "top",
-   "only": "u",
-   "what": "Brittain Dining Hall, the tower (sideways only: its height is not in the model)",
    "y": 5.85,
-   "ground": -10.76,
-   "model": "Brittain Dining Hall",
-   "err_px": 4.9,
-   "err_m": 2.9,
+   "on": 23.99,
+   "what": "Brittain Dining Hall, the tower (sideways only: its height is not in the model)",
+   "err_px": 0.8,
    "miss_px": [
-    -4.9,
-    14.4
+    -0.7,
+    0.4
    ]
   },
   {
    "px": [
-    563,
-    1476
+    563.0,
+    1476.0
    ],
    "xz": [
     305.2,
     58.7
    ],
-   "on": "roof",
-   "only": "u",
-   "what": "Harris Hall, east wing, south eave at the east end (sideways only)",
    "y": 1.63,
-   "ground": -10.38,
-   "model": "Harris Hall",
-   "err_px": 2.0,
-   "err_m": 0.3,
+   "on": 19.77,
+   "what": "Harris Hall, east wing, south eave at the east end (sideways only)",
+   "err_px": 21.9,
    "miss_px": [
-    2.0,
-    -0.8
+    12.7,
+    -17.9
    ]
   },
   {
    "px": [
-    647,
-    1476
+    647.0,
+    1476.0
    ],
    "xz": [
     305.5,
     47.2
    ],
-   "on": "roof",
-   "only": "u",
-   "what": "Harris Hall, east wing, north eave at the east end (sideways only)",
    "y": 1.63,
-   "ground": -10.52,
-   "model": "Harris Hall",
-   "err_px": 0.9,
-   "err_m": 0.4,
+   "on": 19.77,
+   "what": "Harris Hall, east wing, north eave at the east end (sideways only)",
+   "err_px": 19.1,
    "miss_px": [
-    -0.9,
-    -1.9
+    8.1,
+    -17.3
    ]
   },
   {
    "px": [
-    1004,
-    1493
+    1004.0,
+    1493.0
    ],
    "xz": [
     308.4,
     -6.2
    ],
-   "on": "roof",
-   "only": "u",
-   "what": "Cloudman Hall, east wing, south eave at the east end (sideways only)",
    "y": 1.2,
-   "ground": -11.2,
-   "model": "Cloudman Hall",
-   "err_px": 18.6,
-   "err_m": 3.9,
+   "on": 19.34,
+   "what": "Cloudman Hall, east wing, south eave at the east end (sideways only)",
+   "err_px": 28.5,
    "miss_px": [
-    18.6,
-    -14.1
+    19.5,
+    -20.9
    ]
   },
   {
    "px": [
-    1190,
-    1383
+    1190.0,
+    1383.0
    ],
    "xz": [
     288.4,
     -32.3
    ],
-   "on": "roof",
-   "only": "u",
-   "what": "Cloudman Hall, main range, NE eave corner (sideways only)",
    "y": 1.2,
-   "ground": -13.23,
-   "model": "Cloudman Hall",
-   "err_px": 3.3,
-   "err_m": 2.5,
+   "on": 19.34,
+   "what": "Cloudman Hall, main range, NE eave corner (sideways only)",
+   "err_px": 21.0,
    "miss_px": [
-    -3.3,
-    -12.9
+    -1.2,
+    -21.0
    ]
   }
  ],
  "camera": {
   "C": [
-   1847.67,
-   1674.58,
-   321.62
+   1201.79,
+   901.85,
+   126.7
   ],
   "R": [
    [
-    0.11746,
-    0.078982,
-    -0.989932
+    0.072622,
+    0.056628,
+    -0.995751
    ],
    [
-    0.712295,
-    -0.701299,
-    0.028564
+    0.676722,
+    -0.736201,
+    0.007487
    ],
    [
-    -0.691982,
-    -0.708478,
-    -0.138633
+    -0.732648,
+    -0.67439,
+    -0.091786
    ]
   ],
-  "fx": 16226.08,
-  "fy": 16226.08,
-  "cx": 941.0,
-  "cy": 1000.0,
-  "fov_v_deg": 7.05,
-  "looking_az_deg": 281.3,
-  "looking_down_deg": 45.1,
+  "fx": 8780.09,
+  "fy": 9808.5,
+  "cx": 910.1,
+  "cy": 1029.6,
+  "fov_v_deg": 11.64,
+  "looking_az_deg": 277.1,
+  "looking_down_deg": 42.4,
   "residual_px": {
-   "median": 12.01,
-   "max": 47.86
+   "median": 7.7,
+   "max": 100.0
   },
-  "residual_m": {
-   "median": 2.72,
-   "max": 7.69
-  },
-  "points_used": 18,
-  "free_centre": false
- }
+  "points_used": "38 yard-line ends, 66 aisle ends, the halls"
+ },
+ "note": "An aerial from the south-east with a long lens. The scan (or the print) is stretched: with square pixels the yard lines and the halls cannot both be met; a free ratio of the two scales comes to 1.117 (fy / fx), and then they are. Fitted to the 38 ends of yard lines, the aisles' feet of the west and east stands, and the halls. The points above are on the side lines (the field's own places, 180.5, 21) and on the halls. Replaces the square-pixel camera of 23 December 2026 (C 1847.7, 1674.6, 321.6)."
 }

@@ -350,6 +350,7 @@ export class Explore {
   // what is pointed at: a seat, the field, or the ground round the stadium and under its stands
   pick(x, y) {
     const { app } = this, r = app.renderer.domElement.getBoundingClientRect(), ray = this._ray ??= new THREE.Raycaster();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;      // (off the picture)
     ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), app.camera);
     this.pickables();
     const hit = ray.intersectObjects(this.meshes, false)[0], [mx, mz] = this.middle();

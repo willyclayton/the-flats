@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
-import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
+import { SITE, HEIGHTMAP, FIELD, YEAR1 } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
 import { Terrain, LAND, inCore } from './ground.js';
@@ -93,7 +93,9 @@ class TheFlats extends SpotApp {
     // (from 1913, the students' first stand: before it the hillside, and the houses there stood on it)
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
     // hill: Fowler Street behind it stays on the hill; and it reaches the south curve's front row)
-    if (pitch) terrain.addFlat(obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), 34, 42, 26, 1913, { w: 19, s: -10 });
+    if (pitch) terrain.addFlat({ ...obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), h: FIELD }, 34, 42, 26, 1913, { w: 19, s: -10 });
+    // (the stands bend round the south end: beyond their rim the ground is the streets', as surveyed; square, the level reached under the lawn at both corners)
+    if (pitch) terrain.flats.at(-1).cuts = [[0.754, 0.657, 240], [-0.851, 0.525, -64]];
     // (and the smaller level of 1905 before it, at the same height: data/stadium.js)
     if (pitch) { const { box: [x0, z0, x1, z1], blend, y, g } = GRANT_FIELD.first; terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: terrain.flats[0].h }, 0, 0, blend, y, {}, g); terrain.bare = [x0, z0, x1, z1, GRANT_FIELD.first.bare]; }
     // the ballparks' fields lie level where the lidar measured them (the elevation model under the

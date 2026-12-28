@@ -38,7 +38,7 @@ The web app combines procedural Three.js geometry with 32 additive Blender kits.
 
 ### Field
 
-Goalposts (`goals()` in tools/stadium_detail.py) combine two things. Position and width follow the college rules: goal line to 1926 and end line since 1927; 18 ft 6 in wide to 1958, 23 ft 4 in from 1959 to 1990, 18 ft 6 in since 1991. Forms come from photographs: braced timber (1915-16), H (1925, 1929, 1958), one padded stem (1971, venue not captioned, and 11 October 1985). Between sightings the last form is carried on, by the owner's decision of 23 December 2026; the stadium's card says so. An older note read a fork on the 1974 aerial: a bent stem looks the same from above, so no fork is drawn.
+Goalposts (`gatech/js/early.js` to 1946, then the kits of `goals()` in tools/stadium_detail.py) combine two things. Position and width follow the college rules: goal line to 1926 and end line since 1927; 18 ft 6 in wide to 1958, 23 ft 4 in from 1959 to 1990, 18 ft 6 in since 1991. Forms come from photographs: braced timber (1915-16), H (1925, 1929, 1958), one padded stem (1971, venue not captioned, and 11 October 1985). Between sightings the last form is carried on, by the owner's decision of 23 December 2026; the stadium's card says so. An older note read a fork on the 1974 aerial: a bent stem looks the same from above, so no fork is drawn.
 
 The paint of every year is one canvas, `gatech/js/fieldPaint.js`; its table `FIELD` lists the looks, and [the field audit](audit/g-field-all-years.md) the evidence. GT and ACC are plain letters, not the official marks.
 
@@ -56,7 +56,7 @@ Upper stairwell cuts span the recorded opening counts with estimated 3.02 m clea
 
 ### Street
 
-The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. The back of the lower north stand is painted with the same piers, bands and louvres as its kit (`stadium.js`, `back < -0.5`), so it reads beyond the kit's 110 m. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.
+The 2012 Techwood photograph shows pale open steel over masonry. The Beech Family Gate has three semicircular divided lights and an overhanging soffit. The 2013 Anclien photograph shows red piers, pale caps and dark metal leaves; the county's aerial of 2010 already has them. These are earliest views used here, not construction dates. Gate stations, counts beyond the crop, head heights, glazing and grille pitch are conjectural. The back of the lower north stand is painted with the same piers, bands and louvres as its kit (`stadium.js`, `back < -0.5`), so it reads beyond the kit's 110 m. North follows the two recorded deck lengths and the application's terrain. Paving extent, secondary joists, lights, louvers and recessed shadow behind the lower piers are inferred, pending an elevation or underside survey.
 
 ### Horseshoe entrance
 

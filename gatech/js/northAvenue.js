@@ -1,6 +1,7 @@
 // The North Avenue front of 1925: eleven gates between two gabled towers. Every size here is read off the photograph of
 // 1926 through its camera (evidence/grant-field/concourse.md, "The North Avenue front"), in metres over the field; x and z
-// are the map's. What only the photographs of 1925, 1955 and 1956 show (tiles, finials, the twisted column) is set to that scale.
+// are the map's. The street was taken at 5.44 m over the field when they were read; the survey of 2018 and the camera of October 1985
+// put street and front RISE higher, so the whole is drawn as read and lifted. What only the photographs of 1925, 1955 and 1956 show (tiles, finials, the twisted column) is set to that scale.
 import * as THREE from 'three';
 import { finish } from './grantFinish.js';
 import { Kit, slab, iron, inside, glass, lengths, pointAt, frameOf, seat } from './concourse.js';
@@ -13,11 +14,13 @@ const deckGrey = finish(new THREE.MeshStandardMaterial({ color: 0xa39d90, roughn
 const rain = new THREE.MeshStandardMaterial({ color: 0x4d463b, roughness: 1, transparent: true, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const wire = new THREE.MeshStandardMaterial({ color: 0x8b8d88, roughness: 0.6, metalness: 0.4, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
 
+export const RISE = 1.9;
 const S = 136.9;                                                                 // the street face
-const DOORS = [153.9, 159, 164.4, 170.3, 175.9, 181.1, 186.5, 192.5, 198.1, 203, 208.3], DW = 3.6, HEAD = 9.14, SPRING = 9.6;
-const TOP = 13.94, RAISED = [172.1, 194.3];                                      // the parapet; the 4th and 8th gates' blocks
+// (what was read along the front from the photograph of 1926 is drawn 0.946 as wide: its camera had the east tower 3.2 m too far east, see `towerE25`)
+const DOORS = [153.9, 158.7, 163.8, 169.4, 174.7, 179.6, 184.7, 190.4, 195.7, 200.3, 205.3], DW = 3.4, HEAD = 9.14, SPRING = 9.6;
+const TOP = 13.94, RAISED = [171.1, 192.1];                                      // the parapet; the 4th and 8th gates' blocks
 const CORNICE = 14.66, SHOULDER = 15.37, APEX = 16.95, WING = 10.7, NORTH = 131.7;
-const POLES = [158.8, 164.1, 181.1, 186.2, 202.6, 208.7];
+const POLES = [158.5, 163.5, 179.6, 184.4, 200, 205.7];
 
 const poly = (pts) => { const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(...p) : s.moveTo(...p))); s.closePath(); return s; };
 const arched = (path, x0, x1, y0, spring) => { const r = (x1 - x0) / 2; path.moveTo(x0, y0); path.lineTo(x0, spring); path.absarc((x0 + x1) / 2, spring, r, Math.PI, 0, true); path.lineTo(x1, y0); path.closePath(); return path; };
@@ -113,7 +116,6 @@ function tower(kit, ox, oz, x0, x1, out, zs, zw) {
   else { kit.box(stained, 0, 9.5, -0.02, 1.76, 2.9, 0.08, T); kit.box(plaster, 0, 9.44, 0.13, 1.06, 2.66, 0.22, T); kit.box(sill, 0, 10.84, 0.16, 1.2, 0.13, 0.32, T); }      // (the east one's niche runs down to the opening, a panel under its sill: 1959)
   // dark behind the portal, a floor over it
   kit.box(inside, X(xo) - out * 1.9, 5.2, Z((zs + zn) / 2 - 0.9), 0.1, 8.6, zs - zn + 1.4); kit.box(inside, X(xo) - out * 1.2, 5.2, Z(zn - 1.15), 1.5, 8.6, 0.1); kit.box(inside, X(xo) - out * 1.2, 8.75, Z((zs + zn) / 2 - 0.9), 1.5, 0.1, zs - zn + 1.4); kit.box(plaster, X((x0 + x1) / 2), 9.6, Z((zs + zn) / 2), x1 - x0 - 0.8, 0.25, zs - zn - 0.8);
-  if (out > 0) { kit.box(plaster, X(xo) + 0.02, 8.05, Z(127.9), 0.08, 0.1, 3.3); for (const s of [-1, 1]) kit.box(plaster, X(xo) + 0.01, 5.5, Z(127.9 + s * 1.62), 0.05, 5, 0.08); }                                 // (a blocked panel: 1955)
   // the tiled roof between the gables
   const ridge = CORNICE + 1.3; tiles(kit, X(x0) - 0.14, CORNICE + 0.16, X(m), ridge, Z(zn + D), Z(zs - D));
   const other = new Kit(); tiles(other, -X(x1) - 0.14, CORNICE + 0.16, -X(m), ridge, -Z(zs - D), -Z(zn + D));
@@ -130,8 +132,9 @@ function cartouche(kit, x, y, z) {
 }
 
 // ground(x, z): the terrain over the field, in the frame's axes; [ox, oz] its origin on the map
-export function northFront(ox, oz, ground) {
-  const kit = new Kit(), X = (x) => x - ox, Z = (z) => z - oz, D = 0.5, xa = 153.4, xb = 213, foot = 3.6;
+export function northFront(ox, oz, land) {
+  const ground = (x, z) => land(x, z) - RISE;
+  const kit = new Kit(), X = (x) => x - ox, Z = (z) => z - oz, D = 0.5, xa = 153.4, xb = 209.8, foot = 3.6;
   const top = [[xa, foot], [xa, TOP]]; for (const c of RAISED) top.push([c - 2.9, TOP], [c - 2.9, TOP + 0.32], [c - 2.25, TOP + 0.32], [c - 2.25, TOP + 0.68], [c + 2.25, TOP + 0.68], [c + 2.25, TOP + 0.32], [c + 2.9, TOP + 0.32], [c + 2.9, TOP]);
   top.push([xb, TOP], [xb, foot]);
   const wall = [top[0], ...top.slice(1, -1), top.at(-1)];
@@ -151,26 +154,27 @@ export function northFront(ox, oz, ground) {
     for (const q of [0.2, 0.42, 1.92, 2.12]) kit.box(iron, X(d + DW / 2), g + q, Z(S - 0.74), DW, 0.06, 0.05);
     kit.box(iron, X(d + DW / 2), g + 2.42, Z(S - 0.74), DW + 0.2, 0.05, 0.05);
     const px = i ? (d + DOORS[i - 1] + DW) / 2 : d - 0.5;
-    kit.box(plaster, X(px), (HEAD + foot) / 2 + 0.2, Z(132.7), 0.6, HEAD - foot + 0.4, 0.6); kit.box(plaster, X(px), HEAD + 0.25, Z(134.6), 0.4, 0.6, 3.6);
+    kit.box(plaster, X(px), (8.3 + foot) / 2, Z(134.3), 0.5, 8.3 - foot, 0.5);
     kit.box(deckGrey, X(d + DW / 2), g - 0.06, Z(134.2), 5.6, 0.1, 5);
   });
-  kit.box(plaster, X((xa + xb) / 2), HEAD + 0.2, Z(132.7), xb - xa, 0.6, 0.5); kit.box(deckGrey, X((xa + xb) / 2), HEAD + 0.62, Z(134.2), xb - xa, 0.22, 4.5);
+  // (under the stand: the dark way to its mouths, the slope of the rows over it; over the gates a slab from the stand's back to the front)
+  { const m = X((xa + xb) / 2), w = xb - xa, [z0, y0, z1, y1] = [130.5, 8.2 - RISE, 136.3, 11 - RISE], run = Math.hypot(z1 - z0, y1 - y0);
+    kit.box(inside, m, (y0 + foot) / 2, Z(z0 + 0.1), w, y0 - foot, 0.1); kit.add(inside, new THREE.BoxGeometry(w, 0.1, run).rotateX(-Math.atan2(y1 - y0, z1 - z0)).translate(m, (y0 + y1) / 2, Z((z0 + z1) / 2)));
+    for (let x = xa; x < xb - 0.1; x += w / 24) { const z = 6.04 + Math.sqrt(130.17 ** 2 - (x + w / 48 - 182.11) ** 2) - 0.15; if (z < 136.4) kit.box(deckGrey, X(x + w / 48), 11.1 - RISE, Z((z + 136.5) / 2), w / 24 + 0.02, 0.2, 136.5 - z); } }
   for (const x of POLES) {
     kit.add(iron, new THREE.CylinderGeometry(0.035, 0.07, 7.6, 8).translate(X(x), 11.6 + 3.8, Z(S + 0.17))); kit.add(iron, new THREE.SphereGeometry(0.09, 8, 6).translate(X(x), 19.25, Z(S + 0.17)));
     for (const y of [11.8, 13.2]) kit.box(iron, X(x), y, Z(S + 0.09), 0.1, 0.07, 0.2);
   }
-  tower(kit, ox, oz, 147, 153.6, -1, S + 0.05, 124.2); tower(kit, ox, oz, 212.8, 219.4, 1, S + 0.4, 113.9);
-  // (the corner where the wing meets the arcade: closed over the end of the stand's rows. No picture shows it)
-  kit.box(plaster, 219.6 - ox, (WING + ground(219.6 - ox, 116 - oz) - 0.5) / 2, 115.3 - oz, 1.2, WING - ground(219.6 - ox, 116 - oz) + 0.5, 2.9);
-  return kit.group('North Avenue front');
+  tower(kit, ox, oz, 147, 153.6, -1, S + 0.05, 128.9); tower(kit, ox, oz, 209.6, 216.2, 1, S + 0.4, 128.9);
+  const g = kit.group('North Avenue front'); g.position.y = RISE; return g;
 }
 
 // its streaks, as black as the photographs of 1956 and 1960 have them on the east tower
 export function northRain(ox, oz) {
   const south = (z) => new THREE.Matrix4().makeTranslation(-ox, 0, z - oz), side = (x, out) => new THREE.Matrix4().makeRotationY(out * Math.PI / 2).setPosition(x - ox + out * 0.01, 0, 134.4 - oz);
-  const runs = [[south(S), 154, 169, TOP - 0.03, 1.2], [south(S), 175.2, 191, TOP - 0.03, 1.2], [south(S), 197.3, 212.5, TOP - 0.03, 1.2]];
-  for (const [x, out] of [[147, -1], [219.4, 1]]) runs.push([side(x, out), -2.5, 2.4, CORNICE - 0.24, 5.4], [side(x, out), out < 0 ? -1 : -0.63, out < 0 ? 1 : 0.43, 10.78, 2.6]);
-  return rainRuns(runs);
+  const runs = [[south(S), 154, 168.2, TOP - 0.03, 1.2], [south(S), 174.1, 189, TOP - 0.03, 1.2], [south(S), 195, 209.4, TOP - 0.03, 1.2]];
+  for (const [x, out] of [[147, -1], [216.2, 1]]) runs.push([side(x, out), -2.5, 2.4, CORNICE - 0.24, 5.4], [side(x, out), out < 0 ? -1 : -0.63, out < 0 ? 1 : 0.43, 10.78, 2.6]);
+  const o = rainRuns(runs); o.position.y = RISE; return o;
 }
 
 // GRANT FIELD on the middle of the front (1955 and 1956), the letters 0.55 m high
@@ -178,7 +182,7 @@ export function frontName(ox, oz) {
   const g = new THREE.Group(); if (typeof document === 'undefined') return g;
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const q = c.getContext('2d'); q.fillStyle = '#4b463d'; q.font = 'bold 104px Arial, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('GRANT  FIELD', 512, 68);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.65), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(183.2 - ox, 12.7, S - oz + 0.02); g.add(m); return g;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.65), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(181.6 - ox, 12.7 + RISE, S - oz + 0.02); g.add(m); return g;
 }
 
 // the wall behind the south stand's top row, from tower to tower: flat pilasters, a coping, the panels between (1926, 1929, 1936)
@@ -187,15 +191,14 @@ export function southWall(S, c, x0, x1, y0, y1, rakes, n = 22) {
   const at = (x) => { let i = 1; while (i < pts.length - 1 && pts[i][0] < x) i++; return d[i - 1] + (d[i] - d[i - 1]) * (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); }, s0 = at(x0), s1 = at(x1);
   for (let i = 0; i < n; i++) {
     const f = frameOf(pointAt(pts, d, s0 + (s1 - s0) * i / n), pointAt(pts, d, s0 + (s1 - s0) * (i + 1) / n), c), L = f.L, put = (mat, x, y, z, w, h, t) => kit.add(mat, seat(new THREE.BoxGeometry(w, h, t).translate(x, y, z), f));
-    put(plaster, L / 2, (y0 + y1) / 2, 0.16, L + 0.04, y1 - y0, 0.24); put(plaster, 0, (y0 + y1) / 2 - 0.1, 0.0, 0.36, y1 - y0 - 0.2, 0.14);
+    put(plaster, L / 2, (y0 + y1) / 2, 0.16, L + 0.04, y1 - y0, 0.24); put(plaster, 0, (y0 + y1) / 2 - 0.1, -0.02, 0.36, y1 - y0 - 0.2, 0.18);
     put(plaster, L / 2, y1 - 0.27, -0.01, L + 0.02, 0.1, 0.12); put(plaster, L / 2, y1 + 0.03, 0.14, L + 0.08, 0.16, 0.46);
   }
-  // the raking walls that part the end sections from the middle, from the cross-aisle to the rim (1926)
+  // the raking walls that part the end sections from the middle, from the cross-aisle to the rim (1926, 1985), square to the front row
   for (const x of rakes) {
-    const i = back.reduce((b, q, k) => (Math.abs(q[0] - x) < Math.abs(back[b][0] - x) && q[1] > c[1] + 20 ? k : b), back.findIndex((q) => q[1] > c[1] + 20)), P = S.pts[i], B = back[i], D = Math.hypot(B[0] - P[0], B[1] - P[1]) - 1, { tread, riser } = S.p, row = S.p.voms.row, front = S.p.y0 + S.p.front, walk = S.p.walks[0].w;
-    if (D - row * tread - walk < 2) continue;      // (no rows above the aisle there: at the east end the stand's measured rim cuts them)
-    const o = row * tread + walk, h = front + row * riser, h1 = h + (D - 0.3 - o) / tread * riser, L = Math.hypot(D - o, h1 - h), g = new THREE.BoxGeometry(0.26, 1.15, L); g.rotateX(-Math.atan2(h1 - h, D - o)); g.translate(0, (h + h1) / 2 + 0.55, (o + D) / 2);
-    kit.add(plaster, g, new THREE.Matrix4().makeRotationY(Math.atan2(B[0] - P[0], B[1] - P[1])).setPosition(P[0], 0, P[1]));
+    const i = S.pts.reduce((b, q, k) => (Math.abs(q[0] - x) < Math.abs(S.pts[b][0] - x) ? k : b), 0), P = S.pts[i], N = S.normals[i], l = Math.hypot(N[0], N[1]), p = S.p, w = p.walks[0], low = w.after * p.tread, up = p.fit.rows - w.after;
+    const o1 = S.reach(i, low + w.w) * l, o2 = S.reach(i, low + w.w + up * p.steeper.tread) * l, h1 = p.y0 + p.front + w.after * p.riser, h2 = h1 + up * p.steeper.riser;
+    kit.add(plaster, slab(poly([[o1, h1 - 0.4], [o1, h1 + 1.05], [o2, h2 + 0.95], [o2, h1 - 0.4]]), 0.26), new THREE.Matrix4().makeBasis(new THREE.Vector3(N[0] / l, 0, N[1] / l), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-N[1] / l, 0, N[0] / l)).setPosition(P[0] + 0.13 * N[1] / l, 0, P[1] - 0.13 * N[0] / l));
   }
   return kit.group('South wall');
 }

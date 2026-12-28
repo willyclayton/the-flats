@@ -51,19 +51,19 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   const painted = [];   // (the stands' materials: crowd.js finds the seats by them)
   const F = ground.field;
   if (F) {
-    const gy = terrain.heightAt(F.cx, F.cz) - 0.3;
+    const gy = terrain.heightAt(F.cx, F.cz);
     const yaw = Math.atan2(-F.ez, F.ex);            // the field's long axis
     const frame = new THREE.Group(); frame.position.set(F.cx, gy, F.cz); frame.rotation.y = yaw;
     group.add(frame);
     const seats = seatsMaterial(); painted.push(seats);
     // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
-    // (a model's own origin is the middle of the field in its first year: it has moved twice)
+    // (a model's own origin is the middle of the field in its first year, those of 1947-2001 a point 3.7 m south of it, and 0.3 m over the grass: they were made to that)
     const fieldAt = (y) => (y >= 2002 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c);
-    models = new Models(group, (y) => { const c = fieldAt(y); return [c[0], gy + 0.3, c[1]]; });
+    models = new Models(group, (y) => { const c = y >= 1947 && y < 2002 ? GRANT_FIELD.centre : fieldAt(y); return [c[0], gy + 0.3, c[1]]; });
     // the field's paint, sharp at any distance, in the look of the year (fieldPaint.js)
     const tilt = Math.asin(Math.max(-1, Math.min(1, F.ex * (F.ez > 0 ? -1 : 1))));
-    const paint = fieldPaint((y) => { const c = fieldAt(y); return [c[0] - F.cx, 0.38, c[1] - F.cz]; }, -tilt);
+    const paint = fieldPaint((y) => { const c = fieldAt(y); return [c[0] - F.cx, 0.08, c[1] - F.cz]; }, -tilt);
     world.add(paint); add(paint, 1910, 99999, 0.3).castShadow = false;
     // before 2003: every stand, the track, the press box and the lights from the photographs and
     // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes

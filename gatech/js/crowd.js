@@ -13,6 +13,7 @@ import { LOD } from './cells.js';
 import { occupancy } from './data/grantAttendance.js';
 import { CROWD } from './stadium.js';
 import { litByBanks } from './floodlight.js';
+import { FIELD } from './data/site.js';
 import { Pools, peopleData, loadHumans, maskMaterial, handIn, shifted, WATCH, FT } from './humans.js';
 
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
@@ -120,8 +121,8 @@ export function seatsOf(mesh, fill, aisle, plan) {
     for (let k = Math.floor(lo / 0.5); k * 0.5 < hi; k++) {
       const al = (k + 0.5) * 0.5; let way = false;
       if (al < lo || al >= hi) continue;
-      if (ks > 0.5) { const kc = k0 + (k1 - k0) * (al - al0) / (al1 - al0); if (Math.abs(fr(kc + 0.5) - 0.5) * ks < 0.62) way = true; }   // an aisle, measured
-      else if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.24 / every) way = true;                            // an aisle
+      if (ks > 0.5) { const kc = k0 + (k1 - k0) * (al - al0) / (al1 - al0); if (Math.abs(fr(kc + 0.5) - 0.5) * ks < 0.54) way = true; }   // an aisle, measured
+      else if (Math.abs(fr(al / every + 0.5) - 0.5) * 2 > 1 - 1.08 / every) way = true;                            // an aisle
       if (ve > 0.5 && row >= vr && row < vr + vn && Math.abs(fr(al / ve + 0.5) - 0.5) * ve < 1.75) continue;    // a tunnel's mouth
       const none = way ? !aisle || hash(row, k) > 0.07 : !taken(row, k, fill); if (none && !plan) continue;
       const t = (al - al0) / (al1 - al0), at = (i) => { const p = P[a * 3 + i] + (P[b * 3 + i] - P[a * 3 + i]) * t, s = P[c * 3 + i] + (P[d * 3 + i] - P[c * 3 + i]) * t; return p + (s - p) * T; };
@@ -171,9 +172,17 @@ function thing(k) {
   if (things[k]) return things[k];
   let g;
   if (k === 'shaker') {
-    // a paper or foil shaker: strips flying from a handle
-    const p = [], n = [], ix = [];
-    for (let i = 0; i < 34; i++) { const a = i * 2.399963, y = 0.15 + 0.85 * ((i * 0.618) % 1), r = Math.sqrt(1 - y * y), d = new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), s = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(0.035), L = 0.75 + 0.3 * ((i * 0.37) % 1), e = d.clone().multiplyScalar(L); e.y -= 0.25 * r * L; const b = p.length / 3; p.push(s.x, s.y, s.z, -s.x, -s.y, -s.z, e.x + s.x, e.y, e.z + s.z, e.x - s.x, e.y, e.z - s.z); for (let q = 0; q < 4; q++) n.push(d.x, d.y, d.z); ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    // a paper shaker: many thin strips that leave the handle upward and fall over, each bent twice
+    const p = [], n = [], ix = [], P = new THREE.Vector3(), N = new THREE.Vector3();
+    for (let i = 0; i < 120; i++) {
+      const a = i * 2.399963, up = 0.1 + 0.9 * ((i * 0.618) % 1), r = Math.sqrt(1 - up * up), L = 0.5 + 0.35 * ((i * 0.37) % 1), w = 0.013 + 0.007 * ((i * 0.71) % 1), tw = (i * 0.83) % 1, b = p.length / 3, cx = Math.cos(a), cz = Math.sin(a);
+      for (let k = 0; k < 4; k++) {
+        const t = k / 3, out = r * L * t * (1 - 0.18 * t * t), h = up * L * t - (0.18 + 0.4 * r) * L * t * t, s = w * (k ? 1 : 0.5);
+        P.set(cx * out, h, cz * out); N.set(cx * (0.4 + t * r), 0.9 - t * 0.6, cz * (0.4 + t * r)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, (tw - 0.5) * 2.2).normalize();
+        p.push(P.x - cz * s, P.y, P.z + cx * s, P.x + cz * s, P.y, P.z - cx * s); n.push(N.x, N.y, N.z, N.x, N.y, N.z);
+        if (k) ix.push(b + 2 * k - 2, b + 2 * k - 1, b + 2 * k, b + 2 * k - 1, b + 2 * k + 1, b + 2 * k);
+      }
+    }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix);
   } else if (k === 'finger') g = new THREE.CapsuleGeometry(0.16, 1.0, 3, 8).scale(1, 1, 0.45).translate(0, 0.75, 0);
   else if (k === 'phone') g = new THREE.BoxGeometry(0.25, 0.5, 0.03).translate(0, 0.15, 0.08);
@@ -366,8 +375,8 @@ export class Crowd {
     const F = CROWD.uFan.value, [R0, R2] = this.reach;
     // (while the years run, paint: the house would have to be seated afresh for each)
     this.rest = Math.abs(year - (this.then ?? year)) < 1e-4 ? (this.rest ?? 9) + 1 : 0; this.then = year;
-    if (!on || !CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, this.level(year)); return; }
-    dress(year, this.level(year));
+    if (!on || !CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, FIELD); return; }
+    dress(year, FIELD);
     const box = this.box ??= new THREE.Box3();
     let waits = false, any = false; const live = [];
     for (const s of this.list()) {
@@ -379,7 +388,7 @@ export class Crowd {
       if (s.at.distanceToPoint(eye) > R2) { s.off = true; continue; }
       any = true;
       const fill = s.mesh.material.userData.grantField ? CROWD.uFill.value : 0.92;
-      const line = year >= 1935 && year < 1950 && s.at.min.y < this.level(year) + 3;
+      const line = year >= 1935 && year < 1950 && s.at.min.y < FIELD + 3;
       if (s.fill !== fill || s.line !== line) {
         for (const c of s.chunks || []) if (c.far) { this.group.remove(c.far); c.far.geometry.dispose(); }
         s.fill = fill; s.line = line;
@@ -411,8 +420,6 @@ export class Crowd {
     if (any && this.shots) this.go(d, live, Math.floor(year));
     F.set(d && any ? this.near ?? 0 : 0, d && any ? this.near ?? 0 : 0, waits || !this.shots ? 0 : R2);
   }
-  // (the field's own height: the lowest seat's, near enough, the blocks' heights being generous)
-  level() { return this.floor ??= -17.8; }
   // the nearest, and what each wears
   choose(eye, y, live) {
     const at = []; let R = this.reach[0];

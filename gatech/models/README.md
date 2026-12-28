@@ -42,7 +42,7 @@ coordinates subtract midfield, then flip z: `X = x - cx`, `Y = -(z - cz)`.
 | Years | Midfield (cx, cz) |
 | --- | --- |
 | to 1946 | 179, 24.7 (placed from texts, not measured) |
-| 1947 to 2002 | 180.5, 24.7 |
+| 1947 to 2002 | 180.5, 24.7 for a file here. The field itself lies at 180.5, 21, so the goals of those years carry a `move` |
 | 2003 on | 177.1, 14.45 |
 
 Natural spans for a model: 1915, 1925, 1947, 1958, 1962, 1967, 1986, 2003.
@@ -51,6 +51,6 @@ Only replacement scenes hide the built-in stands and their game-day crowd.
 
 ## Additive kits
 
-Set `"mode": "add"` for concurrent details that never replace a stand or suppress spectators. The optional `distance` is metres from `focus` (east, up, south relative to the kit origin). Only active years within that radius request a file. Loaded meshes stay cached. Replacement models take precedence. The additive path expects static linked meshes without animation. It batches shared primitives into InstancedMesh groups.
+Set `"mode": "add"` for concurrent details that never replace a stand or suppress spectators. The optional `distance` is metres from `focus` (east, up, south relative to the kit origin). Only active years within that radius request a file. Loaded meshes stay cached. A kit's Z = 0 lies 0.3 m over the drawn field since 28 December 2026: what stands on the grass needs `"move": [0, -0.3, 0]`. Before 1947 the goalposts are `early.js`, so `goal-timber`, `goal-H` and `goal-H-1927` are not in the list. Replacement models take precedence. The additive path expects static linked meshes without animation. It batches shared primitives into InstancedMesh groups.
 
 Run `blender -b -t 4 --python-exit-code 1 -P tools/stadium_detail.py` from the root to regenerate the kits, manifest and models/Grant-details.blend. Isolate one collection at a time in Blender, as the origins differ by era. Stamp after exporting.

@@ -167,10 +167,16 @@ export function anclien(ox, oz, ground) {
     if (text) { const g = new THREE.Group(); g.applyMatrix4(M); out.add(g); const n = text.length; [...text].forEach((c, k) => { if (c === ' ') return; const u = L * (0.12 + 0.76 * (k + 0.5) / n), m = words(g, c, c === 'I' || c === '.' ? 0.12 : 0.27, 0.36, '#c2a05a', u, y(u) + 0.39, 0.1); m.rotation.z = -Math.atan(4 * rise / L * (2 * u / L - 1)); }); }
   }
   // the red pavers out to the corner and the pale ones within, laid on the slope; planter; posts with lanterns; obelisks
+  // (in squares of a metre so that it follows the ground, each cut at the paving's edge)
   const lay = (mat, ring, up) => {
-    const xs = ring.map((q) => q[0]), zs = ring.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), n = Math.ceil((x1 - x0) / 1), m = Math.ceil((z1 - z0) / 1), pos = [];
-    const inn = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [e, f] = ring[j]; if ((b > z) !== (f > z) && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = x0 + i, z = z0 + j; if (!inn(x + 0.5, z + 0.5)) continue; for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) pos.push(x + a - ox, ground(x + a - ox, z + b - oz) + up, z + b - oz); }
+    const pos = [], cut = (P, k, v, s) => { const out = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], da = (a[k] - v) * s, db = (b[k] - v) * s; if (da >= 0) out.push(a); if ((da > 0) !== (db > 0) && da !== db) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+    for (const t of THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), [])) {
+      const T = t.map((i) => ring[i]), xs = T.map((q) => q[0]), zs = T.map((q) => q[1]);
+      for (let x = Math.floor(Math.min(...xs)); x < Math.max(...xs); x++) for (let z = Math.floor(Math.min(...zs)); z < Math.max(...zs); z++) {
+        const P = cut(cut(cut(cut(T, 0, x, 1), 0, x + 1, -1), 1, z, 1), 1, z + 1, -1);
+        for (let i = 2; i < P.length; i++) { const [a, b, c] = [P[0], P[i - 1], P[i]], up_ = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; for (const [u, v] of up_ ? [a, b, c] : [a, c, b]) pos.push(u - ox, ground(u - ox, v - oz) + up, v - oz); }
+      }
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.add(mat, g);
   };
   lay(paver, [[224.5, 130], [241.6, 121.6], [243, 124.4], [247.4, 122], [246.4, 131], [241, 139.6], [221, 139.6], [221, 134]], 0.17);

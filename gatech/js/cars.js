@@ -423,7 +423,7 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
         let x = mx + nx * 1.6, z = mz + nz * 1.6;
         if (streets?.hit(x, z, 0.6)) { x = mx - nx * 1.6; z = mz - nz * 1.6; }
         if (!streets?.hit(x, z, 0.6) && !blocked(x, z) && (inCore(x, z) || rnd() < 0.25)) {
-          pts.push([x, z, Math.max(1905, nearYear(x, z, 40), r.from || 0, streets?.oldGone(x, z, 1) || 0)]);
+          pts.push([x, z, Math.max(1905, nearYear(x, z, 40), r.from || 0, streets?.oldGone(x, z, 1) || 0, streets && !streets.hit(x, z, 7) ? 1966 : 0)]);      // (none on the lawns in the photographs of 1932 and 1961)
         }
         next += 28;
       }

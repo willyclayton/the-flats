@@ -5,6 +5,8 @@ import { finish } from './grantFinish.js';
 import { bond } from '../../shared/render/brick.js';
 export { bond };
 
+// (the coping's: the stands' concrete, greyer than the stucco under it: 1961 from above)
+const coping = finish(new THREE.MeshStandardMaterial({ color: 0xbdb6a4, roughness: 0.94 }), false, 0.32, false);
 export const stucco = finish(new THREE.MeshStandardMaterial({ color: 0xe2dbc9, roughness: 0.94 }), false, 0.32, false);
 const bare = finish(new THREE.MeshStandardMaterial({ color: 0x9d998e, roughness: 0.92 }), false, 0.42);     // (streaked grey: the prints of 1966-67)
 const white = finish(new THREE.MeshStandardMaterial({ color: 0xd3d6d6, roughness: 0.7 }), false, 0.18);      // (painted by 2020)
@@ -64,15 +66,16 @@ export function board(text, w, h, vertical = false) {
 }
 
 // The arcade of 1924-25 on the street. The crowns run level, `under` below the coping, and the pavement climbs
-// past them, so the arches are 7 m high at one end and 4 m at the other. o: { bay, w, under, rest: plain
-// wall where the bays do not fill the length, raised: the bays with a stepped parapet and a shield, blind: closed bays, fence }
+// past them, so the arches are 7 m high at one end and 4 m at the other. o: { bay, w, under, start: plain wall before the first bay,
+// rest: plain wall where the bays do not fill the length, raised: the bays with a stepped parapet and a shield, blind: closed bays,
+// tall: the coping stands higher beyond that x, rail, fence: across the arches' feet }
 export function streetArcade(pts, c, ground, top, o) {
   if (o.rest && pts[0][1] < pts.at(-1)[1]) pts = pts.slice().reverse();      // (a straight one is counted from its south end)
-  const kit = new Kit(), D = 0.5, d = lengths(pts), len = d.at(-1), n = Math.floor(len / o.bay + 0.02), step = o.rest ? o.bay : len / n;
+  const kit = new Kit(), D = 0.5, d = lengths(pts), len = d.at(-1), from = o.start ?? 0, n = Math.floor((len - from) / o.bay + 0.02), step = o.rest ? o.bay : len / n;
   const wall = (s0, s1, i) => {
     const a = pointAt(pts, d, s0), b = pointAt(pts, d, s1), f = frameOf(a, b, c), L = f.L, m = L / 2;
     const out = (p) => { let h = -9; for (let k = 0; k < 7; k++) h = Math.max(h, ground(p[0] + f.n[0] * k, p[1] + f.n[1] * k)); return h; };
-    const ga = out(a), gb = out(b), gm = (ga + gb) / 2, foot = Math.min(ga, gb) - 0.6, up = o.raised?.includes(i), r = (up ? o.wRaised ?? o.w : o.w) / 2, crown = top - o.under, spring = crown - r, T = top + (up ? 0.3 : 0);
+    const ga = out(a), gb = out(b), gm = (ga + gb) / 2, foot = Math.min(ga, gb) - 0.6, up = o.raised?.includes(i), r = (up ? o.wRaised ?? o.w : o.w) / 2, crown = top - o.under, spring = crown - r, T = top + (up ? 0.3 : o.tall && (a[0] + b[0]) / 2 > o.tall ? 0.4 : 0);
     const sh = new THREE.Shape(), arch = i !== null && !o.blind?.includes(i) && crown > gm + 1.2;
     sh.moveTo(0, foot);
     if (arch) {
@@ -81,16 +84,12 @@ export function streetArcade(pts, c, ground, top, o) {
     }
     sh.lineTo(L, foot); sh.lineTo(L, T); sh.lineTo(0, T); sh.closePath();
     kit.add(stucco, seat(slab(sh, D), f));
-    kit.add(stucco, seat(new THREE.BoxGeometry(L + 0.06, 0.16, D + 0.18).translate(m, T + 0.08, D / 2), f));
+    kit.add(coping, seat(new THREE.BoxGeometry(L + 0.06, 0.16, D + 0.18).translate(m, T + 0.08, D / 2), f));
     if (up) {
-      kit.add(stucco, seat(new THREE.BoxGeometry(L * 0.84, 0.3, D + 0.12).translate(m, T + 0.3, D / 2), f));
+      kit.add(coping, seat(new THREE.BoxGeometry(L * 0.84, 0.3, D + 0.12).translate(m, T + 0.3, D / 2), f));
       for (const s of [-1, 1]) kit.add(stucco, seat(new THREE.BoxGeometry(0.42, T - foot, 0.12).translate(m + s * (L / 2 - 0.24), (T + foot) / 2, D + 0.05), f));
       relief(kit, f, m, top - 0.62, D);
     }
-    // (the curve's stand is lower than its street wall where the wall cuts its rows short: closed behind, over the passage)
-    // (white toward the seats, a pilaster at each bay: photographs of 1976 and 1983)
-    if (o.lawn) { kit.add(stucco, seat(new THREE.BoxGeometry(L, top - crown + 2, 0.12).translate(m, (top + crown - 2) / 2, -0.36), f)); kit.add(stucco, seat(new THREE.BoxGeometry(0.4, top - crown + 2, 0.2).translate(0, (top + crown - 2) / 2, -0.5), f)); }
-    if (o.lawn) kit.add(inside, seat(new THREE.BoxGeometry(L, top - crown + 2, 0.1).translate(m, (top + crown - 2) / 2, -0.06), f));
     // (and to the ground where the stand's back steps with its rows)
     if (arch && o.rail) kit.add(inside, seat(new THREE.BoxGeometry(L, T - foot - 0.3, 0.08).translate(m, (T + foot) / 2 - 0.1, 0.05), f));
     // (two pipes across, on posts: 1926, 1931)
@@ -102,8 +101,9 @@ export function streetArcade(pts, c, ground, top, o) {
       for (const q of [0.18, h - 0.16]) kit.add(iron, seat(new THREE.BoxGeometry(r * 2, 0.05, 0.05).translate(m, y + q, 0.2), f));
     }
   };
-  for (let i = 0; i < n; i++) wall(i * step, Math.min(len, (i + 1) * step), i);
-  if (len - n * step > 0.3) wall(n * step, len, null);
+  if (from) wall(0, from, null);
+  for (let i = 0; i < n; i++) wall(from + i * step, Math.min(len, from + (i + 1) * step), i);
+  if (len - from - n * step > 0.3) wall(from + n * step, len, null);
   return kit.group('Street arcade');
 }
 

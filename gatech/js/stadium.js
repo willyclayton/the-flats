@@ -21,6 +21,7 @@ import { FANS } from '../../shared/render/people.js';
 import { edgeWall } from '../../shared/render/edge.js';
 import { turf as lawnOf } from '../../shared/render/turf.js';
 import { loose, loopBand, loopKerb } from '../../shared/render/loose.js';
+import { netting, netBand } from '../../shared/render/netting.js';
 import { pile, PILE_GLSL, PILE_LEAN } from './fieldPaint.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -95,7 +96,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             }
           } else if (vRow.y > 0.4) {
             // a walkway: a cross-aisle or the concourse along the top
-            c = vec3(0.54, 0.53, 0.5);
+            c = vec3(0.565, 0.55, 0.495);
           } else if (vRow.y > 0.15) {
             // the risers between the rows
             // (a riser's first number: the rows below it, and how far up it: sweepStand)
@@ -178,11 +179,12 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float u = fract(vAlong / bw), down = H - vRow.x;
             float pil = (step(u, 0.07) + step(0.93, u)) * step(1.5, H);
             float cope = 1.0 - smoothstep(-wy, wy, down - min(0.45, H * 0.2));
-            c = vec3(0.53, 0.52, 0.485) * (1.0 + 0.07 * max(pil, cope));
+            c = vec3(0.555, 0.545, 0.5) * (1.0 + 0.05 * max(pil, cope));
             c *= 1.0 - 0.2 * line(vRow.x / 1.2, 0.014 / 1.2, wy / 1.2) * step(1.5, H) - 0.35 * (1.0 - cope) * (1.0 - smoothstep(0.0, 0.05 + wy, down - min(0.45, H * 0.2))) * (1.0 - smoothstep(0.03, 0.15, wy));
             float run = vnoise(vec2(vAlong * 2.1, vRow.x * 0.1)) * 0.65 + vnoise(vec2(vAlong * 6.3 + 9.0, vRow.x * 0.2)) * 0.35;
-            run = mix(smoothstep(0.42, 0.85, run), 0.3, smoothstep(0.08, 0.4, wa));
-            c *= 1.0 - 0.3 * run * (1.0 - cope) * exp(-max(0.0, down) / min(2.4, H * 0.6)) - 0.2 * (1.0 - smoothstep(0.0, min(1.4, H * 0.45), vRow.x + 0.25 * vnoise(vec2(vAlong * 1.3, 3.0))));
+            run = mix(smoothstep(0.38, 0.9, run), 0.3, smoothstep(0.05, 0.25, wa));
+            if (H < 3.0) c *= 1.0 - 0.45 * line(fract(vAlong / 4.95 + 0.5) - 0.5, 0.035 / 4.95, wa / 4.95);        // (the joints of its lengths: the colour photograph of 1961)
+            c *= 1.0 - 0.1 * run * (1.0 - cope) * exp(-max(0.0, down) / min(2.4, H * 0.6)) - 0.09 * (1.0 - smoothstep(0.0, min(1.4, H * 0.45), vRow.x + 0.25 * vnoise(vec2(vAlong * 1.3, 3.0))));
           } else if (back > 0.5) {
             // behind a street arcade (concourse.js): not a wall but a passage, looked into: its back 4 m in, square columns on an
             // inner line, a flat ceiling, the floor level with the pavement (Blue Print 1926; the print of 1 August 1946)
@@ -242,7 +244,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             // the aisles: stepped concrete along the stand
             float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0;
             float fa = fwidth(aisleU);
-            float aw = 1.0 - 1.26 / aisleEvery;                           // an aisle about 1.2 m wide
+            float aw = 1.0 - 1.1 / aisleEvery;                           // an aisle about 1.1 m wide
             c = mix(c, vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.7 : 1.0), smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa)));
             // vomitories: the dark mouths of the tunnels through the stand (vPlan: first row, rows, spacing)
             if (vPlan.w > 0.5) {
@@ -252,7 +254,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             }
           }
           if (!gTraced && (vRow.y < 0.4 || vRow.y > 0.5)) c = mix(c, (seat < 0.5 ? (vPlan.z < -0.5 && abs(vAlong) < vPlan.w ? vec3(0.61, 0.52, 0.34) : vec3(0.525, 0.523, 0.513)) : c) * mix(1.0, 0.9, step(0.15, vRow.y)), gFar);
-          if (!gTraced && gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.26 / aisleEvery; c = mix(c, vec3(0.56, 0.55, 0.52), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
+          if (!gTraced && gFar > 0.0) { float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, fa = fwidth(aisleU), aw = 1.0 - 1.1 / aisleEvery; c = mix(c, vec3(0.56, 0.55, 0.52), 0.75 * gFar * smoothstep(aw - fa, aw + fa, al) * (1.0 - smoothstep(0.03, 0.09, fa))); }
           if (!(seat < 0.5 && seating)) c *= aged(vSW);   // (board marks: not on extruded aluminium)
           // game day. Where the figures are drawn (crowd.js) the steps they sit on keep little light: legs, bags, coats and
           // each other's shade, by the same rule of who has come. Beyond the figures, and until they are in, painted ones (crowd.js, FANS).
@@ -271,7 +273,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           if (uGT > 0.0 && !seating && !(vRow.y > 0.4)) c = mix(c, vec3(0.86, 0.74, 0.36), 0.8 * uGT);
           // weather: patches and streaks one still sees from across the field; bare metal keeps the least dirt
           bool metal = seat < 0.5 && seating;
-          gWorn = wear(vSW);
+          gWorn = seating ? wearLevel(vSW.xz) : back > 1.5 && back < 2.5 ? mix(0.4, wear(vSW), 0.5) : wear(vSW);
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
           diffuseColor.rgb *= mix(vec3(1.07), metal ? vec3(uYear > 2002.5 ? 0.93 : 0.86) : vec3(0.7, 0.685, 0.655) + (uYear > 2002.5 ? 0.12 : 0.0), smoothstep(0.2, 0.8, gWorn));
           diffuseColor.rgb = mix(diffuseColor.rgb, gFan.rgb, gFan.a);   // (no dirt on the people)
@@ -283,7 +285,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats33';
+  m.customProgramCacheKey = () => 'gt-seats36';
   return m;
 };
 
@@ -396,8 +398,9 @@ function profile({ rows, tread = 0.76, riser = 0.4, y0 = 0, front = 1.1, walks =
   for (let i = 0; i < rows; i++) {
     const w = walks.find((q) => q.after === i);
     if (w) { P.push({ o: o + w.w, y, kind: 'walk' }); o += w.w; }
-    y += steeper && i >= steeper.from ? steeper.riser : riser; P.push({ o, y, kind: 'riser', row: r });
-    o += tread; r += 1; P.push({ o, y, kind: 'tread', row: r });
+    const up = steeper && i >= steeper.from;
+    y += up ? steeper.riser : riser; P.push({ o, y, kind: 'riser', row: r });
+    o += up ? steeper.tread ?? tread : tread; r += 1; P.push({ o, y, kind: 'tread', row: r });
   }
   if (topWalk) { o += topWalk; P.push({ o, y, kind: 'walk' }); }
   const top = y;
@@ -405,6 +408,9 @@ function profile({ rows, tread = 0.76, riser = 0.4, y0 = 0, front = 1.1, walks =
   P.push({ o, y: null, kind: 'back' });                          // down the back to the ground
   return { P, depth: o, top, rim: y + (parapet || 0) };
 }
+
+// how deep the first n rows of a stand are, without its cross-aisles
+const rowDepth = (s, n) => { const t = s.tread ?? 0.76, k = s.steeper?.tread ? Math.min(n, s.steeper.from) : n; return k * t + (n - k) * (s.steeper?.tread ?? t); };
 
 // where the ray from p along n first meets a line (points): the distance, or Infinity
 function rayToLine(p, n, line) {
@@ -447,7 +453,10 @@ export const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.
 //              aisle meets the front row: the aisles and vomitories are counted from it),
 //              rim: a line the back may not pass (a stand squeezed against a street has fewer
 //              rows there: the upper rows stop at the rim),
-//              steeper: { from, riser } (the rows from that one up rise more),
+//              steeper: { from, riser, tread } (the rows from that one up rise more, on treads of their own),
+//              fit: { rows, within: [x0, x1] } (where the front row lies within x0 to x1 the stand has `rows` rows and ends at the
+//              rim's line, its treads narrower where that comes nearer),
+//              under: { x: [x0, x1], y } (the back's wall ends at that height there: one goes in under the rows),
 //              deck: true (an upper deck: its front is a fascia in the air, its underside a
 //              sloping soffit; only its back comes down to the ground),
 //              cuts: [{ ring, plain }] (where a building, a walkway or a mast stands in the rows: they
@@ -502,14 +511,20 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const tread = spec.tread ?? 0.76;
   const full = profile(spec);
   // rows at each point of the line: all of them, or as many as fit inside the rim
+  const walks = (spec.walks || []).reduce((s, w) => s + w.w, 0);
+  const toRim = pts.map((p, i) => { if (!spec.rim) return Infinity; const k = Math.hypot(N[i][0], N[i][1]); return rayToLine(p, [N[i][0] / k, N[i][1] / k], spec.rim) / k; });
+  const inFit = (p) => spec.fit && p[0] >= spec.fit.within[0] - 0.02 && p[0] <= spec.fit.within[1] + 0.02;
   const rowsAt = pts.map((p, i) => {
-    if (!spec.rim) return spec.rows;
-    const k = Math.hypot(N[i][0], N[i][1]);
-    const d = rayToLine(p, [N[i][0] / k, N[i][1] / k], spec.rim) / k;
-    if (!Number.isFinite(d)) return spec.rows;
-    const walks = (spec.walks || []).reduce((s, w) => s + w.w, 0);
-    return Math.max(2, Math.min(spec.rows, Math.floor((d - walks - 0.3) / tread)));
+    if (spec.fit) return inFit(p) ? spec.fit.rows : spec.rows;
+    return Number.isFinite(toRim[i]) ? Math.max(2, Math.min(spec.rows, Math.floor((toRim[i] - walks - 0.3) / tread))) : spec.rows;
   });
+  // (fit: how much of its depth each point's rows keep; the cross-aisles and the rim's wall keep all of theirs)
+  const squeeze = pts.map((p, i) => (inFit(p) ? Math.min(1, (toRim[i] - walks - 0.3) / rowDepth(spec, rowsAt[i])) : 1));
+  const reach = (i, o) => {
+    if (squeeze[i] === 1) return o;
+    let w = 0; for (const k of spec.walks || []) { const from = rowDepth(spec, k.after) + w; if (o <= from) break; w += Math.min(k.w, o - from); }
+    const deep = rowDepth(spec, rowsAt[i]), q = Math.min(o - w, deep); return q * squeeze[i] + o - q;
+  };
   // arc length along the front row, centred (or counted from the mark)
   const s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const total = s[n - 1];
@@ -533,7 +548,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
     for (let i = long; i < n - 1; i++) slant[i + 1] = slant[i] + on(i, i + 1) - on(i, i);
     for (let i = long; i > 0; i--) slant[i - 1] = slant[i] - on(i - 1, i) + on(i - 1, i - 1);
   }
-  const at = (i, o) => [pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o];
+  const at = (i, o) => { const r = reach(i, o); return [pts[i][0] + N[i][0] * r, pts[i][1] + N[i][1] * r]; };
   const seat = spec.seat ?? SEAT.concrete, back = spec.back ?? BACK.wall, bay = spec.bay ?? 6;
   const aisle = spec.aisle ?? 14, vom = spec.voms || null;
   const pos = [], row = [], along = [], look = [], plan = [], knot = [], prof = [];
@@ -551,7 +566,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
     let k = 0; while (k < m - 2 && mid >= A[k + 1]) k++;
     return [k + (sv - A[k]) / (A[k + 1] - A[k]), A[k + 1] - A[k]];
   };
-  const mouthU = mouthS && mouthS.length ? mouthS.map((m) => ({ ...m, u: m.s - zero + (vom.offset ?? 0), hw: m.w / 2 })) : null;
+  const mouthU = mouthS && mouthS.length ? mouthS.map((m) => ({ ...m, u: m.s - zero + (vom.offset ?? 0), hw: m.w / 2, k: s.reduce((b, v, i) => (Math.abs(v - m.s) < Math.abs(s[b] - m.s) ? i : b), 0) })) : null;
   const quad = (A, B, C, D) => { for (const v of [A, C, B, B, C, D]) push(...v); };
   const deck = !!spec.deck;
   const yFascia = (spec.y0 ?? 0) + (spec.front ?? 1.1) - (spec.fascia ?? 1.5);
@@ -576,6 +591,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
     const gB = (() => {
       if (deck) return [ySoffit,ySoffit];
       const p0 = at(i, pr.depth + 0.2), p1 = at(i + 1, pr.depth + 0.2), m = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 4));
+      if (spec.under && Math.abs((p0[0] + p1[0]) / 2 - (spec.under.x[0] + spec.under.x[1]) / 2) < (spec.under.x[1] - spec.under.x[0]) / 2 + 2.5) return [spec.under.y, spec.under.y];
       let lo = Infinity;
       for (let k = 0; k <= m; k++) lo = Math.min(lo, groundAt(p0[0] + (p1[0] - p0[0]) * k / m, p0[1] + (p1[1] - p0[1]) * k / m));
       return [lo - 0.5, lo - 0.5];
@@ -594,16 +610,16 @@ export function sweepStand(pts, centre, groundAt, spec) {
       if (b.kind === 'riser' || b.kind === 'tread') {
         const ex = pts[i + 1][0] - pts[i][0], ez = pts[i + 1][1] - pts[i][1], st = spec.steeper;
         const row = b.kind === 'riser' ? b.row : b.row - 1;
-        lie = [Math.atan2(-ez, ex), row, tread, st && row >= st.from ? st.riser : spec.riser ?? 0.4];
+        lie = [Math.atan2(-ez, ex), row, (st && row >= st.from ? st.tread ?? tread : tread) * (squeeze[i] + squeeze[i + 1]) / 2, st && row >= st.from ? st.riser : spec.riser ?? 0.4];
       } else lie = [0, 0, 0, 0];
-      let bare = false;                                              // (concrete steps with no bench, where something stands)
+      let bare = false, spare = false;                                              // (concrete steps with no bench, where something stands; 'spare': a bench, and nobody on it)
       const v = (q, j) => {
         const e = j - i;                                             // 0 or 1: which end of the span
         const [x, z] = at(j, q.o);
         const y = q.y === null ? (isBack ? gB[e] : gFront[j]) : q.y;
-        let r0 = 0, r1 = 0, al = sf[j] + slant[j] * q.o, lk = [0, 0, 0];
+        let r0 = 0, r1 = 0, al = sf[j] + slant[j] * reach(j, q.o), lk = [0, 0, 0];
         if (bare && (b.kind === 'tread' || b.kind === 'riser')) { r0 = 0; r1 = 0.45; }
-        else if (b.kind === 'tread') { r0 = (b.row - 1) + (q === b ? 1 : 0); r1 = 1; }
+        else if (b.kind === 'tread') { r0 = (b.row - 1) + (q === b ? 1 : 0); r1 = spare ? 0.98 : 1; }
         else if (b.kind === 'walk') { r0 = 0; r1 = 0.45; }
         else if (b.kind === 'riser') { r0 = b.row + (q === b ? 1 : 0); r1 = 0.3; }
         else if (b.kind === 'riserPlain' || isFoot) { r0 = y - (isFoot ? gFront[j] : a.y); r1 = 0; lk = [BACK.wall, 3, isFoot ? b.y - gFront[j] : b.y - a.y]; }
@@ -612,7 +628,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
           const H = Math.max(0.5, pr.rim - gB[e]);
           r0 = y - gB[e]; r1 = 0; lk = [back, bay, H]; al = sb[e] - sbRun / 2;
         }
-        const [kc, ks] = isBack ? [0, 0] : knotOf(s[j] + slant[j] * q.o, (s[i] + s[i + 1]) / 2, q.o);
+        const [kc, ks] = isBack ? [0, 0] : knotOf(s[j] + slant[j] * reach(j, q.o), (s[i] + s[i + 1]) / 2, q.o);
         return [x, y, z, r0, r1, al, lk, kc, ks];
       };
       // Split each affected row into quads so both the tread and the
@@ -633,11 +649,14 @@ export function sweepStand(pts, centre, groundAt, spec) {
         };
         // (a row further back is longer or shorter where the stand's end is slanted or the line bends: each edge of the band by its own length)
         const tx=(pts[i+1][0]-pts[i][0])/(hi-lo), tz=(pts[i+1][1]-pts[i][1])/(hi-lo), sl0=N[i][0]*tx+N[i][1]*tz, sl1=N[i+1][0]*tx+N[i+1][1]*tz;
-        const T=(u,o)=>Math.max(0,Math.min(1,(u-lo-sl0*o)/(hi+sl1*o-lo-sl0*o))), hole=(u,w,plain)=>[T(u-w,a.o),T(u+w,a.o),T(u-w,b.o),T(u+w,b.o),plain];
-        // (the benches stop a hand's breadth short of a stair's cheek walls: bare steps there, and nobody with a shoulder in the wall)
-        const beside=(u,hw)=>rowIndex<0?[]:[u-hw-0.275,u+hw+0.275].map((c)=>hole(c,0.275,true)).filter((c)=>c[1]>c[0]||c[3]>c[2]);
+        const T=(u,o)=>{ const p=sl0*reach(i,o), q=sl1*reach(i+1,o); return Math.max(0,Math.min(1,(u-lo-p)/(hi+q-lo-p))); }, hole=(u,w,plain)=>[T(u-w,a.o),T(u+w,a.o),T(u-w,b.o),T(u+w,b.o),plain];
+        // (the benches run to a stair's cheek walls, with nobody on the last place: a shoulder in the wall)
+        const beside=(u,hw)=>rowIndex<0?[]:[u-hw-0.275,u+hw+0.275].map((c)=>hole(c,0.275,'spare')).filter((c)=>c[1]>c[0]||c[3]>c[2]);
+        // (a raking mouth's walls run square to the line at its own point, whichever way the spans beside it lean: the rows are cut to the walls)
+        const between=(m,w,to,kind)=>{ const n=N[m.k], l=Math.hypot(n[0],n[1]), t=[n[1]/l,-n[0]/l], f=(o,c)=>{ const [A,B]=[at(i,o),at(i+1,o)].map((q)=>(q[0]-pts[m.k][0])*t[0]+(q[1]-pts[m.k][1])*t[1]); return Math.max(0,Math.min(1,(c-A)/(B-A))); }; return [f(a.o,w),f(a.o,to),f(b.o,w),f(b.o,to),kind]; }, some=(c)=>c[1]>c[0]||c[3]>c[2];
         if (holed) {
-          if (mouthU) { for (const m of mouthU) if (rowIndex >= (m.tunnel ? -1 : m.row) && rowIndex < m.row+m.rows) cut.push(...[hole(m.u,m.hw,false)].filter((c)=>c[1]>c[0]||c[3]>c[2]), ...beside(m.u,m.hw)); }
+          if (vom.rake) { for (const m of mouthU) if (rowIndex >= m.row && rowIndex < m.row+m.rows && Math.abs((lo+hi)/2-m.u) < 14) { const w=m.hw+0.1; cut.push(...[between(m,-w,w,false),between(m,-w-0.36,-w,'spare'),between(m,w,w+0.36,'spare')].filter(some)); } }
+          else if (mouthU) { for (const m of mouthU) if (rowIndex >= (m.tunnel ? -1 : m.row) && rowIndex < m.row+m.rows) cut.push(...[hole(m.u,m.hw,false)].filter((c)=>c[1]>c[0]||c[3]>c[2]), ...beside(m.u,m.hw)); }
           else for (let u=Math.ceil((lo+1.75)/vom.every)*vom.every; u<hi-1.75; u+=vom.every) cut.push(hole(u,1.51,false), ...beside(u,1.51));
         }
         const band=(p,q)=>{ if (Math.max(q[0]-p[0],q[1]-p[1])*(hi-lo)>0.01) quad(sample(a,p[0]),sample(a,q[0]),sample(b,p[1]),sample(b,q[1])); };
@@ -645,7 +664,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
         let from=[0,0];
         for (const [a0,a1,b0,b1,plain] of cut) {
           band(from,[Math.max(from[0],a0),Math.max(from[1],b0)]);
-          if (plain) { bare=true; band([Math.max(from[0],a0),Math.max(from[1],b0)],[a1,b1]); bare=false; }
+          if (plain) { bare=plain===true; spare=!bare; band([Math.max(from[0],a0),Math.max(from[1],b0)],[a1,b1]); bare=spare=false; }
           from=[Math.max(from[0],a1),Math.max(from[1],b1)];
         }
         band(from,[1,1]);
@@ -694,7 +713,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const outline = [...pts.map((p) => [p[0], p[1]]), ...backLine.slice().reverse()];
   // (the line of the steps' edges, [out, y]: what a wall that climbs beside them follows)
   const nose = full.P.filter((q) => q.kind === 'wall' || q.kind === 'riser' || q.kind === 'walk').map((q) => [q.o, q.y]);
-  return { geo: g, nose, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
+  return { geo: g, nose, reach, top: full.top, rim: full.rim, depth: full.depth, outline, backLine, pts, sf, normals: N, mouths: mouthU, aisles: aisleS ? aisleS.map((a) => a - zero + (vom?.offset ?? 0)) : null };
 }
 
 // how far a point lies behind a straight front row
@@ -760,11 +779,23 @@ export function oval(cx, cz, halfStraight, r, step = 6) {
   return pts;
 }
 
+// The lanes of 1971-85, read on the photograph of October 1985 through its camera: 1.07 m (42 inches) wide, five lines round the oval, which on the
+// west straight keep 1.62 m off the inner edge and are six; there they run on north past the curve as the start of the sprints, dashed where they
+// cross the oval's own. at: the place in the world, q: metres from the inner line and along, over: 2 on the paving that is no part of the ring
+const LANES85 = `float g = 1.62 * smoothstep(-41.0, -27.0, at.y) * (1.0 - smoothstep(72.0, 86.0, at.y)) * step(at.x, 181.4), L = (q.x - g) / 1.07;
+        m = line(L, 0.047, fwidth(q.x) / 1.07) * step(0.5, L) * step(L, 5.5) * step(over, 1.5);
+        float S = (147.78 - at.x) / 1.07, da = mix(step(fract(at.y / 0.91), 0.66), 0.66, smoothstep(0.2, 0.6, fwidth(at.y) / 0.91)), crossing = step(at.y, -27.0) * step(L, 5.0) * step(over, 1.5);
+        m = max(m, line(S, 0.047, fwidth(at.x) / 1.07) * step(0.5, S) * step(S, 6.5) * step(at.y, 72.0) * step(at.x, 149.5) * mix(1.0, da, crossing));
+        m *= 0.45 + 0.45 * smoothstep(0.30, 0.52, n3);`;
+
 // a running track given by its inner and outer edges (closed lines of the same make): the line a share
 // `t` of the way from the inner edge (0) to the outer (1)
-export function trackRing(p, t, step = 6) {
-  const a = linePoints(p.inner, step), b = linePoints(p.outer, step);
-  return a.map((q, i) => [q[0] + (b[i][0] - q[0]) * t, q[1] + (b[i][1] - q[1]) * t]);
+export function trackRing(p, t, step = 2) {
+  const a = linePoints(p.inner, step), b = linePoints(p.outer, step), n = a.length, ring = [...b, b[0]];
+  return a.map((q, i) => {                                         // (square out from the inner edge as far as the outer)
+    const r = a[(i + n - 1) % n], s = a[(i + 1) % n], l = Math.hypot(s[0] - r[0], s[1] - r[1]) || 1, u = [(s[1] - r[1]) / l, (r[0] - s[0]) / l], w = Math.min(12, rayToLine(q, u, ring));
+    return [q[0] + u[0] * w * t, q[1] + u[1] * w * t];
+  });
 }
 
 // a floodlight tower: a steel lattice mast (drawn as four legs and rings) with a bank of lamps
@@ -808,7 +839,7 @@ function earlyPiece(p, { ox, oz, c, stands, land }) {
   if (p.kind === 'pavefence') return [pavementFence(ox, oz, land)];
   if (p.kind === 'frontrain') return [northRain(ox, oz)];
   if (p.kind === 'frontname') return [frontName(ox, oz)];
-  if (p.kind === 'southwall') return [southWall(S, c, p.x[0] - ox, p.x[1] - ox, S.top - 0.1, p.top, [145 - ox, 221.4 - ox])];
+  if (p.kind === 'southwall') return [southWall(S, c, p.x[0] - ox, p.x[1] - ox, S.top + 0.45, p.top, p.rakes.map((x) => x - ox))];
   if (p.kind === 'roof' && p.timber) return [timberRoof({ ...p.timber, x0: p.timber.x0 - ox, x1: p.timber.x1 - ox, z0: p.timber.z0 - oz, z1: p.timber.z1 - oz, post: { x: p.timber.post.x - ox, y: p.timber.post.y } })];
   if (p.kind === 'hut' && (p.hip || p.gable || p.radio)) {
     const o = p.radio ? radioBox(p.len, p.h, p.w, p.radio) : p.hip ? hipHut(p.len, p.h, p.w) : gableBox(p.len, p.w, p.h, p.ridge), x = p.at[0] - ox;
@@ -861,9 +892,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const cinder = loose(flat(0x5e564d)), kerb = finish(new THREE.MeshStandardMaterial({ color: 0xd6d2c6, roughness: 0.85 }), false, 0.35, false);
   const turf = lawnOf(new THREE.MeshStandardMaterial({ color: 0x59653a, roughness: 1, side: THREE.DoubleSide }), { worn: 0.6 });
   const slabs = finish(new THREE.MeshStandardMaterial({ color: 0xa7a296, roughness: 0.93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true);
-  const surfaced = loose(flat(0x483a31), { rake: 0, worn: 0.6, damp: 0.7 });
-  const lanes = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  const mesh = new THREE.MeshStandardMaterial({ color: 0x9aa19c, roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false });
+  const surfaced = loose(flat(0x4a4238), { rake: 0, worn: 0.6, damp: 0.7, marks: LANES85 });
+  const mesh = netting(new THREE.MeshStandardMaterial({ color: 0x74766f, roughness: 0.7, side: THREE.DoubleSide }), { cell: 0.071, wire: 0.0035 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3c3b, roughness: 0.75 });
   const lit = [lamps];
   // the point and the outward direction at a distance along a stand's front row (from its mark)
   const along = (S, sAt) => {
@@ -898,7 +928,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(bank,p);
     } else if (p.kind === 'stand') {
       const pts = linePoints(p.line).map(rel);
-      const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null, aisles: p.aisles ? p.aisles.map(rel) : null, cuts: p.cuts?.map((q) => ({ ...q, ring: q.ring.map(rel) })), voms: p.voms?.at ? { ...p.voms, at: p.voms.at.map((q) => [...rel(q), q[2]]) } : p.voms };
+      const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, fit: p.fit && { ...p.fit, within: p.fit.within.map((x) => x - ox) }, under: p.under && { ...p.under, x: p.under.x.map((x) => x - ox) }, mark: p.mark ? rel(p.mark) : null, aisles: p.aisles ? p.aisles.map(rel) : null, cuts: p.cuts?.map((q) => ({ ...q, ring: q.ring.map(rel) })), voms: p.voms?.at ? { ...p.voms, at: p.voms.at.map((q) => [...rel(q), q[2]]) } : p.voms };
       const up = liftOf(p), gAt = up ? (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy - up : groundAt;
       const st = sweepStand(pts, c, gAt, spec);
       st.geo.dispose(); st.geo = null;
@@ -936,8 +966,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         // its points, has the field's level ground run out under it. The arches' crowns are 3.4 m over the ground: 14 November 1925)
         const lawn = p.arcade.lawn, foot = lawn && st.rim - p.arcade.under - lawn;
         const runs = p.arcade.gap ? [clipX(st.backLine, -Infinity, p.arcade.gap[0] - ox), clipX(st.backLine, p.arcade.gap[1] - ox, Infinity)] : [st.backLine];
-        for (const run of runs) hold(streetArcade(run, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, p.arcade), { ...p, g: p.arcade.g ?? p.g });
-        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, [[1, 0, 246.6 - ox], [-1, 0, ox - 113], [0, 1, 128 - oz], [2, 1, 607 - 2 * ox - oz]]), turf); m.receiveShadow = true; hold(m, p, 0.3); }
+        for (const run of runs) hold(streetArcade(run, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, { ...p.arcade, tall: p.arcade.tall && p.arcade.tall - ox }), { ...p, g: p.arcade.g ?? p.g });
+        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, [[1, 0, 249 - ox], [-1, 0, ox - 113], [0, 1, 134 - oz], [1, 0.22, 272.6 - ox - 0.22 * oz], [1, 0.4, 294.2 - ox - 0.4 * oz]]), turf); m.receiveShadow = true; hold(m, p, 0.3); }
       }
       if (p.back47) {
         // (its walk, louvres and columns: the wall drawn at the stand's back is the dark behind them)
@@ -1016,28 +1046,31 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(g, p);
     } else if (p.kind === 'flagpole') {
       const g = new THREE.CylinderGeometry(0.06, 0.16, p.h, 8); g.translate(p.at[0] - ox, p.h / 2, p.at[1] - oz);
-      hold(new THREE.Mesh(g, steel), p);
+      hold(new THREE.Mesh(g, painted), p);
     } else if (p.kind === 'fence') {
       // round the inside of the track, as far as the north stand
       const line = trackRing(p, -0.12, 5).map(rel).filter(([, z]) => z + oz > -38.5);
       const k = line.reduce((b, q, i) => (i && Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) > b[1] && q[1] < line[i - 1][1] ? [i, 0] : b), [0, 0])[0];
-      const run = [...line.slice(k), ...line.slice(0, k)], geos = [], wire = [];
+      const run = [...line.slice(k), ...line.slice(0, k)], geos = [], wire = [], net = [];
       for (let i = 1; i < run.length; i++) {
         const [ax, az] = run[i - 1], [bx, bz] = run[i], L = Math.hypot(bx - ax, bz - az), a = Math.atan2(bx - ax, bz - az);
         if (Math.abs(az - bz) < 1 && L > 20) continue;                 // (the gap at the north stand)
         const bar = (h, t, list) => { const b = new THREE.BoxGeometry(t, h[1], L); b.rotateY(a); b.translate((ax + bx) / 2, h[0], (az + bz) / 2); list.push(b); };
-        bar([p.h, 0.06], 0.06, geos); bar([(p.board ? 0.35 : p.h / 2) + 0.3, p.board ? 0.5 : p.h], p.board ? 0.05 : 0.01, wire);
-        for (let j = 0, n = Math.max(1, Math.round(L / 3)); j < n; j++) { const b = new THREE.BoxGeometry(0.07, p.h, 0.07); b.translate(ax + (bx - ax) * j / n, p.h / 2 + 0.15, az + (bz - az) * j / n); geos.push(b); }
+        bar([p.h, 0.042], 0.042, geos); if (p.board) bar([0.42, 0.05], 0.3, wire); else { bar([0.06, 0.03], 0.03, geos); net.push([run[i - 1], run[i]]); }
+        for (let j = 0, n = Math.max(1, Math.round(L / 3)); j < n; j++) { const b = new THREE.BoxGeometry(p.board ? 0.07 : 0.05, p.h, p.board ? 0.07 : 0.05); b.translate(ax + (bx - ax) * j / n, p.h / 2, az + (bz - az) * j / n); geos.push(b); }
       }
-      hold(new THREE.Mesh(mergeBoxes(geos), steel), p);
-      hold(new THREE.Mesh(mergeBoxes(wire), p.board ? timber : mesh), p);
+      hold(new THREE.Mesh(mergeBoxes(geos), p.dark ? post : steel), p);
+      if (p.board) hold(new THREE.Mesh(mergeBoxes(wire), timber), p); else { const g = hold(new THREE.Mesh(netBand(net, 0.03, p.h + 0.02), mesh), p); g.traverse((o) => { o.castShadow = false; }); }
     } else if (p.kind === 'track') {
       const outer = trackRing(p, 1).map(rel), inner = trackRing(p, 0).map(rel);
-      const m = new THREE.Mesh(loopBand(inner, outer, 0.33), p.lanes ? surfaced : cinder);
-      if (p.kerb) { const k = new THREE.Mesh(loopKerb(trackRing(p, -p.kerb / 7).map(rel), inner, 0.2, 0.43), kerb); k.receiveShadow = true; m.add(k); }
-      for (let i = 0; p.lanes && i <= p.lanes; i++) {
-        const t = 0.025 + 0.94 * i / p.lanes;
-        const l = new THREE.Mesh(ringBand(trackRing(p, t + 0.008).map(rel), trackRing(p, t).map(rel), 0.34), lanes); l.receiveShadow = true; m.add(l);
+      const m = new THREE.Mesh(loopBand(inner, outer, 0.03), p.lanes ? surfaced : cinder);
+      if (p.kerb) { const k = new THREE.Mesh(loopKerb(trackRing(p, -p.kerb / 7).map(rel), inner, -0.1, 0.13), kerb); k.receiveShadow = true; m.add(k); }
+      if (p.straight) {                                                        // (the straight's paving, past the curve as far as [x, z])
+        const [x0, z0] = p.straight, side = trackRing(p, 1).filter(([x, z]) => x < 149.4 && z > z0 && z < -24).sort((a, b) => b[1] - a[1]), end = side[side.length - 1], poly = [[x0, -24], ...side, [end[0], z0], [x0, z0]];
+        const q = new THREE.ShapeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)))), at = q.getAttribute('position'), lie = new Float32Array(at.count * 3);
+        for (let i = 0; i < at.count; i++) lie.set([149.4 - at.getX(i), -at.getY(i), 2], i * 3);
+        q.setAttribute('aLie', new THREE.BufferAttribute(lie, 3)); q.rotateX(-Math.PI / 2); q.translate(-ox, 0.03, -oz);
+        const s = new THREE.Mesh(q, surfaced); s.receiveShadow = true; m.add(s);
       }
       m.receiveShadow = true;
       const g = hold(m, p, 0.3); g.traverse((o) => { o.castShadow = false; });
@@ -1074,7 +1107,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       const xs = p.ring.map((q) => q[0] - ox), zs = p.ring.map((q) => q[1] - oz);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
       const n = Math.max(1, Math.ceil((z1 - z0) / 3)), k = p.slab ? Math.ceil((x1 - x0) / 2) : 1, pos = [], lie = [], idx = [];
-      const h = (x, z) => (p.slab ? terrain.heightAt(x + ox, z + oz) - gy + 0.37 : Math.max(0.33, groundAt(x, z) + 0.14));
+      const h = (x, z) => (p.slab ? terrain.heightAt(x + ox, z + oz) - gy + 0.37 : Math.max(0.04, groundAt(x, z) + 0.14));
       for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; for (let j = 0; j <= k; j++) { const x = x0 + (x1 - x0) * j / k; pos.push(x, h(x, z), z); lie.push(x1 - x, z - z0); } }
       for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * (k + 1) + j, b = a + k + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
       const g = new THREE.BufferGeometry();
@@ -1084,7 +1117,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(p.ring.map(rel), p, 'track');
     } else if (p.kind === 'ground') {
       // a paved surface between the stands: its corners [x, z, height above the field], a skirt to the ground
-      const P = p.ring.map(([x, z, h = 0.36]) => [x - ox, h, z - oz]), pos = [], idx = [];
+      const P = p.ring.map(([x, z, h = 0.06]) => [x - ox, h, z - oz]), pos = [], idx = [];
       for (const q of P) pos.push(...q);
       for (let i = 1; i < P.length - 1; i++) idx.push(0, i + 1, i);
       for (let i = 0; i < P.length; i++) {
@@ -1147,16 +1180,20 @@ function mouthParts(S, p, walls, wells) {
     const o0 = m.row * tread + walkBefore(m.row), y0 = m.tunnel ? (p.y0 ?? 0) : (p.y0 ?? 0) + (p.front ?? 1.1) + rise(m.row), lift = m.tunnel ? (p.front ?? 1.1) : 0;
     const h = v.h ?? 2.2, len = Math.min(m.rows * tread, h / (p.steeper && m.row >= p.steeper.from ? p.steeper.riser : riser) * tread), hw = m.hw;
     const q = along(m.u), yaw = Math.atan2(q.nx, q.nz);
-    const put = (list, w, hh, d, side, y, o) => { const g = new THREE.BoxGeometry(w, hh, d); g.rotateY(yaw); g.translate(q.x + q.tx * side + q.nx * o, y, q.z + q.tz * side + q.nz * o); list.push(g); };
+    const putter = (q, yaw) => (list, w, hh, d, side, y, o) => { const g = new THREE.BoxGeometry(w, hh, d); g.rotateY(yaw); g.translate(q.x + q.tx * side + q.nx * o, y, q.z + q.tz * side + q.nz * o); list.push(g); };
+    const put = putter(q, yaw);
     if (v.rake) {
       // a stair open to the sky: a wall each side whose top climbs with the rows, an upright at the walk, a wall with the
       // doorway across the head (photographs of 1926, 1930 and 1933)
-      const deep = m.rows * tread, up = rise(m.row + m.rows) - rise(m.row), s = new THREE.Shape();
-      s.moveTo(0, -0.3); s.lineTo(0, 1.05); s.lineTo(0.16, 1.05); s.lineTo(deep + 0.1, up + 0.98); s.lineTo(deep + 0.1, -0.3); s.closePath();
+      let i = 0; sf.forEach((u, k) => { if (Math.abs(u - m.u) < Math.abs(sf[i] - m.u)) i = k; });
+      const N = S.normals[i], l = Math.hypot(N[0], N[1]), reach = (r) => S.reach(i, rowDepth(p, r) + walkBefore(r)) * l, o0 = reach(m.row), deep = reach(m.row + m.rows) - o0;
+      const q = { x: L[i][0], z: L[i][1], nx: N[0] / l, nz: N[1] / l }, yaw = Math.atan2(q.nx, q.nz); Object.assign(q, { tx: q.nz, tz: -q.nx });
+      const put = putter(q, yaw), up = rise(m.row + m.rows) - rise(m.row), over = v.over ?? 0.98, door = v.door ?? 2.05, head = Math.max(0.35, up + over - door), s = new THREE.Shape();
+      s.moveTo(0, -0.3); s.lineTo(0, 1.17); s.lineTo(0.16, 1.17); s.lineTo(deep + 0.1, up + over); s.lineTo(deep + 0.1, -0.3); s.closePath();
       for (const side of [-hw - 0.22, hw]) { const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(side + 0.22, y0, o0); g.applyMatrix4(new THREE.Matrix4().makeRotationY(yaw)); g.translate(q.x, 0, q.z); walls.push(g); }
-      put(walls, hw * 2 + 0.44, Math.max(0.35, up + 0.98 - 2.05), 0.24, 0, y0 + 2.05 + Math.max(0.35, up + 0.98 - 2.05) / 2, o0 + deep + 0.02);
+      put(walls, hw * 2 + 0.44, head, 0.24, 0, y0 + door + head / 2, o0 + deep + 0.02);
       put(wells, hw * 2, 0.2, deep + 0.1, 0, y0 - 0.1, o0 + deep / 2);
-      put(wells, hw * 2, 2.1, 0.2, 0, y0 + 1.02, o0 + deep + 0.15);
+      put(wells, hw * 2, door + 0.05, 0.2, 0, y0 + door / 2, o0 + deep + 0.15);
       continue;
     }
     if (v.rail) {
@@ -1206,14 +1243,14 @@ function earlyBank(h,steel,lamps,pale) {
   // (the lamps hang apart on a frame of pipe 4.5 m by 2.5, sky between them, a pale platform below: photographs of 1927-46, gta-67999)
   const pipes = [[4.5,0.07,0,1.22],[4.5,0.07,0,0.56],[4.5,0.07,0,-0.5],[0.07,2.5,-2.22,0],[0.07,2.5,2.22,0],[0.07,2.5,-0.74,0],[0.07,2.5,0.74,0]].map(([w,t,x,y]) => new THREE.BoxGeometry(w,t,0.07).translate(x,y,0));
   bank.add(new THREE.Mesh(mergeBoxes(pipes),steel));
-  const deck = new THREE.Mesh(mergeBoxes([new THREE.BoxGeometry(4.3,0.12,1.5),new THREE.BoxGeometry(4.3,0.05,0.05).translate(0,1,-0.72)]),pale); deck.position.y = h - 1.25; g.add(deck);
-  const lenses = [];
-  for (const x of [-1.65,-0.55,0.55,1.65]) for (const y of [-0.55,0.55]) {
-    const lens = new THREE.CylinderGeometry(0.42,0.34,0.26,12);
-    lens.rotateX(Math.PI/2);
-    lens.translate(x,y,0.24);
-    lenses.push(lens);
+  const deck = new THREE.Mesh(mergeBoxes([new THREE.BoxGeometry(4.3,0.12,1.5),new THREE.BoxGeometry(4.3,0.05,0.05).translate(0,1,-0.72)]),pale); deck.position.y = -1.25; bank.add(deck);
+  // (each a small lens in a deep dark housing, two rows 1.15 m apart hung under the pipes: the towers seen from the west rim, 1932)
+  const lenses = [], cans = [];
+  for (const x of [-1.65,-0.55,0.55,1.65]) for (const y of [-0.8,0.35]) {
+    lenses.push(new THREE.CylinderGeometry(0.27,0.27,0.03,12).rotateX(Math.PI/2).translate(x,y,0.4));
+    cans.push(new THREE.CylinderGeometry(0.29,0.17,0.46,10).rotateX(Math.PI/2).translate(x,y,0.15), new THREE.BoxGeometry(0.05,0.3,0.05).translate(x,y+0.4,0.1));
   }
+  bank.add(new THREE.Mesh(mergeBoxes(cans),new THREE.MeshStandardMaterial({ color: 0x3c3f3e, roughness: 0.7, metalness: 0.3 })));
   const heads = new THREE.Mesh(mergeBoxes(lenses),lamps);
   heads.name = 'Eight floodlights';
   bank.add(heads);
@@ -1414,16 +1451,16 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
   // that leave painting the pitch to the native renderer. The green of 2020 on follows the photograph
   // of 2025 (img/yb/2025/cm_d6dc6bed54bd.jpg), laid that summer; 2020-24's the darker one of the photograph of
   // 31 October 2020; the carpet relaid in 1979 is by eye from the hazy print of 1985, that of 1971 illustrative.
-  for (const era of [{y:1971,g:1979,c:[180.5,24.7],synthetic:'#4b5a38',all:true}, {y:1979,g:1985.95,c:[180.5,24.7],synthetic:'#525f42',all:true},
-    {y:1985.95,g:1995,c:[180.5,24.7],synthetic:'#515b3b'}, {y:2020,g:2025,synthetic:'#465834',wall:1}, {y:2025,synthetic:'#5a6b3f',wall:2}]) {
+  for (const era of [{y:1971,g:1979,c:[180.5,21],synthetic:'#4b5a38',all:true}, {y:1979,g:1985.95,c:[180.5,21],synthetic:'#525f42',all:true},
+    {y:1985.95,g:1995,c:[180.5,21],synthetic:'#515b3b'}, {y:2020,g:2025,synthetic:'#465834',wall:1}, {y:2025,synthetic:'#5a6b3f',wall:2}]) {
     // (all: the carpet filled the whole inside of the track in 1985, up to the north stand)
-    const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-24.7]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
+    const infield = () => { const ring = (track ? trackRing(track,-0.03).map(([x,z]) => [x-180.5,z-21]) : oval(0,0,47,32.4,6)).map(([x,z]) => new THREE.Vector2(-Math.max(z,-64),-x)); const q = new THREE.ShapeGeometry(new THREE.Shape(ring)); q.rotateX(-Math.PI/2); return q; };
     const turf = new THREE.Mesh(era.all ? infield() : (era.wall ? new THREE.PlaneGeometry(120.4,73.2) : new THREE.PlaneGeometry(109.7,48.8)).rotateX(-Math.PI/2), carpet(era));
     turf.name = 'Synthetic turf '+era.y;
     turf.userData.field = true;
-    turf.position.y = 0.35;
+    turf.position.y = 0.05;
     if (era.c) {
-      turf.position.set(era.c[0]-F.cx,0.35,era.c[1]-F.cz).applyAxisAngle(new THREE.Vector3(0,1,0),-yaw);
+      turf.position.set(era.c[0]-F.cx,0.05,era.c[1]-F.cz).applyAxisAngle(new THREE.Vector3(0,1,0),-yaw);
       turf.rotation.y = Math.PI/2-yaw;
     }
     frame.add(turf);
@@ -1564,14 +1601,14 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
         for (const c of s.cuts || []) if (c.wall) { const x = loc([c.wall[0][0],c.wall[0][1]])[0]; if (x > 0) e1 = Math.min(e1,x); else e0 = Math.max(e0,x); }
         if (s.turn) e0 = line.at(-2)[0]; e0 += 0.2; e1 -= 0.2;
         const wide = e1-e0, mid0 = (e0+e1)/2;
-        const pads = (h,y0,y1,plain) => { const g = new THREE.Group(), w = Math.abs(h[1]-h[0]), bar = new THREE.Mesh(new THREE.BoxGeometry(w,1.4,0.16),padMat), f = endPads(w,1.4,plain); bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; g.add(bar,f); g.position.set((h[0]+h[1])/2,1,-0.14); base.add(g); add(g,y0,y1,0.01); return g; };
+        const pads = (h,y0,y1,plain) => { const g = new THREE.Group(), w = Math.abs(h[1]-h[0]), bar = new THREE.Mesh(new THREE.BoxGeometry(w,1.64,0.16),padMat), f = endPads(w,1.64,plain); bar.name = f.name = 'Wall pads'; f.rotation.y = Math.PI; f.position.z = -0.085; g.add(bar,f); g.position.set((h[0]+h[1])/2,0.86,-0.14); base.add(g); add(g,y0,y1,0.01); return g; };
         pads([e0,e1],2012,2025);
         if (side==='N') {
           const [a,b] = [202.8,206.8].map((x) => loc([x,-46])[0]), [west,east] = a>b ? [e1,e0] : [e0,e1];
           pads([west,a],2025,99999,true); const end = named(new THREE.Mesh(new THREE.BoxGeometry(Math.abs(east-b),1.76,0.16).translate((b+east)/2,0.88,-0.14),fieldBrick),'Field wall by the way out'); base.add(end); add(end,2025,99999,0.01);
         } else pads([e0,e1],2025,99999,true);
         // (white before that, with advertisers' marks left out: photographs of 2007 and 2008)
-        const white = named(new THREE.Mesh(new THREE.BoxGeometry(wide,1.7,0.16),endWhite),'End wall'); white.position.set(mid0,0.95,-0.14); base.add(white);
+        const white = named(new THREE.Mesh(new THREE.BoxGeometry(wide,1.78,0.16),endWhite),'End wall'); white.position.set(mid0,0.91,-0.14); base.add(white);
         add(white,2007,2012,0.01);
       }
       if (side==='E') for (let i=0, q=st.geo.attributes.aPlan;i<q.count;i++) { q.setZ(i,-1); q.setW(i,23.45); }

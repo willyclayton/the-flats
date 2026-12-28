@@ -15,13 +15,16 @@ Rendered and compared: 2016 (cmd47f), 2007 (cm3254, cm0584), 2020 (cmc5a0); free
 | Gone | imploded 27 Feb 2011 (READ, same; hg.gatech.edu/node/64624 in search results) | taken down floor by floor, spring 2011 (READ, same) |
 | Seen | yb/1985/cm_35aebadba191, ph/1990s/1990_gsu-ajc-5253, ph/1990s/1995_gt-069777, yb/2005/cm_d07557937ad9, yb/2007/cm_3254e08d8b70; not in yb/2020/cm_c5a04808d222 | 1990, 1995 and 2007 pictures; aerial of 2008; bare lot on that of 2012 |
 | Plan [x, z] | about x 181-223, z 202-224, +-4 m (county aerials 2000, 2005, 2010; lot empty 2012). The 2007 camera's rays at z 202 give x 183 and 222: independent agreement | roof, aerial 2008, lean not removed: west wing x 188-218, z 712-730; east wing x 219-247, z 707-726; north wing x 209-225, z 675-705; links between. +-5 m |
-| Height | roof about y +48 by the 2007 camera, ground about -8 to -10: 52 m, +-5. 17 storeys counted on the 1990 picture (ground floor included) and READ (nique.net, search summary only) | not measured well; storeys not counted |
+| Height | 46.3 m by the camera of October 1985 (`fits/oct85-south-stand.json`): ground at -13.4 on the map's scale by the survey, 17 floors of 2.64 m, plant to 50.5 m. (First read as 52 m, +-5, by the 2007 camera.) 17 storeys counted on the 1990 picture (ground floor included) and READ (nique.net, search summary only) | not measured well; storeys not counted |
 | Wall | white-cream concrete grid. In sun b39573-c2a180 (2005, warm evening), d3d3d1 (2007, cloud). Use `ddd6c6` | red-brown brick 71594f / 846c6a (2007). Use `8a5a4c`; a pale stair shaft and pale end strips (1990) |
 | Glass | dark: 171612 (2005), 3a3c31 (2007). Use `23262a` | not resolved |
-| Pattern | north face 7 wide bays x 17 rows, openings 0.88 of the bay, 0.69 of the storey: `fac:{bay:5.8,ww:.88,sill:.16,head:.85,rows:17}`. End walls blank with one dark slot | rows of small windows |
+| Pattern | north face 7 wide bays x 17 rows, openings 0.88 of the bay, 0.69 of the storey: seven bays of 5.7 m, windows 0.91 of the bay and 0.78 of the storey, 1.6 m blank over the top row (1985). End walls blank with one dark slot | rows of small windows |
 | Top | flat; plant box over the middle third, one storey, tan a08f6c | flat, shaft rising above the roof |
 
 Roosevelt House is the largest thing over the south stand from 1973 to 2010. It is the biggest single error found.
+**October 1985 from the field:** the Georgia-Pacific Tower, the Coastal States building and the Marriott Marquis stand on the photograph's lines of sight to about a degree.
+Three blocks could not be named and are not drawn: at dx/dz 0.441 to 0.485 (top 0.106 of the distance up, a low dome before it), 0.110 to 0.142 (0.093, rounded, striped upright) and
+0.070 to 0.082 (0.094, cut by trees), counted from the camera at (144.6, -48.4).
 **Unidentified:** a round cast-concrete core, going up in 1970 between Windsor Over Peachtree and the Life of Georgia tower (SEEN, ph/1970s/1970_gt-015602). It lies roughly on the line to today's Bank of America Plaza. No name, finished form or end date found: do not draw it.
 
 ## 2. Drawn wrong, by how much of the view they fill

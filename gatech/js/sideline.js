@@ -121,7 +121,7 @@ export function buildSideline(app) {
     show(year, on) {
       group.visible = !!on && year >= 1913; if (!group.visible) return;
       const e = ERAS.findLastIndex((y) => year >= y);
-      if (seen !== year) { seen = year; mid = app.explore.middle(); gy = app.explore.gy + 0.34; group.position.set(mid[0], gy, mid[1]); last = ''; }
+      if (seen !== year) { seen = year; mid = app.explore.middle(); gy = app.explore.gy + 0.04; group.position.set(mid[0], gy, mid[1]); last = ''; }
       if (e === at) return;
       at = e; drop(still); sticks.forEach(drop); drop(box); drop(chain); seed = 7;
       const era = ERAS[e]; let T = kit(); furnish(era, T, small); still = T.done(mat, signMat); group.add(still);

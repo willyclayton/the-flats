@@ -20,6 +20,7 @@ import { HDR } from '../../shared/engine/light.js';
 import { inRing } from './catalog.js';
 import { inCore, MAPPED, GRID, WOODS } from './ground.js';
 import { plant } from '../../shared/render/woods.js';
+import { pictures, cards } from '../../shared/render/standins.js';
 import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell, CUT, CUT_GL } from './cells.js';
 import { NOT_TREES } from './data/canopy.js';
 import { BALLPARKS } from './data/history.js';
@@ -89,7 +90,7 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
     for (let i = 0; i < n; i++) {
       const a = a0 + (i / n) * Math.PI * 2 + (rnd() - 0.5) * 0.9, d = crown.r * (0.38 + rnd() * 0.22);
       const r = crown.r * (0.42 + rnd() * 0.18);
-      const c = new THREE.Vector3(C0.x + Math.cos(a) * d, crown.y - crown.h * (0.32 - rnd() * 0.42), Math.sin(a) * d);
+      const c = new THREE.Vector3(C0.x + Math.cos(a) * d, crown.y - crown.h * (0.46 - rnd() * 0.5), Math.sin(a) * d);
       lobes.push({ c, r, h: Math.min(r * 0.85, crown.h * 0.6) });
     }
   }
@@ -168,8 +169,8 @@ const canopyShader = `
   }
 `;
 const SPECIES = {
-  oak: { trunkH: 5.5, trunkR: 0.32, crown: { y: 9.5, r: 5.2, h: 4.4 }, cards: 72, cardSize: 2.9, branches: 3, flat: 0.7, tint: [0.22, 0.32, 0.62] },
-  pine: { kind: 'pine', trunkH: 12, trunkR: 0.3, crown: { y: 15.5, r: 3.0, h: 3.8 }, cards: 52, cardSize: 2.3, branches: 0, flat: 0.5, tint: [0.25, 0.4, 0.42] },
+  oak: { trunkH: 4.4, trunkR: 0.32, crown: { y: 8.3, r: 5.2, h: 5.1 }, cards: 84, cardSize: 3.0, branches: 3, flat: 0.9, tint: [0.22, 0.32, 0.62] },
+  pine: { kind: 'pine', trunkH: 10.5, trunkR: 0.3, crown: { y: 14.2, r: 3.2, h: 5.1 }, cards: 60, cardSize: 2.3, branches: 0, flat: 0.5, tint: [0.25, 0.4, 0.42] },
   small: { trunkH: 2.8, trunkR: 0.16, crown: { y: 5.0, r: 2.6, h: 2.0 }, cards: 34, cardSize: 1.8, branches: 2, flat: 0.8, tint: [0.2, 0.38, 0.6] },
 };
 
@@ -219,7 +220,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       const [x, z, street] = o;
       if (!okAt(x, z)) continue;
       const sp = h >= 16 && r / h < 0.2 ? 'pine' : h < 8 ? 'small' : 'oak';
-      const sv = h / TOP[sp], sh = Math.min(Math.max(r / SPECIES[sp].crown.r, sv * 0.55), sv * 1.8);
+      const sv = h / TOP[sp], sh = Math.min(Math.max(r / SPECIES[sp].crown.r, sv * (sp === 'pine' ? 0.55 : 0.7)), sv * 1.8);
       const n = around(x0, z0), q = rnd();
       // (after the draw, so that the other trees keep their years)
       if (notTree(x0, z0)) continue;
@@ -228,6 +229,8 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);
       // (no tree in the south stand nor on the pavement before its gates in 1925, 1926, 1930, 1955 and 1960, nor on aerials published in 1974 and 1982)
       if ((x > 140 && x < 224 && z > 112 && z < 150) || (z > 76 && Math.hypot(x - 177.2, z - 62.4) < 70)) yr = Math.max(yr, 1986);
+      // (nor any that tops the south wall before the hall on North Avenue in October 1985, between two trees that do)
+      if (z > 135 && z < 205 && h > 9 && x > 143.6 + 0.107 * (z + 27.5) && x < 143.6 + 0.371 * (z + 27.5)) yr = Math.max(yr, 1986);
       pts.push([x, z, 1, sp, sh, sv, yr]);
     }
   } else {
@@ -273,7 +276,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   // foot a little in the ground)
   const footAt = (x, z) => (x < GRID.x0 || x > GRID.x1 || z < GRID.z0 || z > GRID.z1) && terrain.landAt ? terrain.landAt(x, z) - 1.2 : terrain.heightAt(x, z) - 0.15;
   // one instanced mesh per species, shape and cell (cells.js): the full tree is drawn only near
-  // the camera; farther off, three cards with its picture stand for it (below)
+  // the camera; farther off, a card with its picture stands for it (below)
   const lowQ = quality === 'low', medQ = quality === 'medium';
   // the full tree fades into its stand-in between these distances from the camera (m)
   // (on a phone sooner: from outside, 400 m off, the full trees were half of all that was drawn, some ten pixels high each)
@@ -326,7 +329,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
             diffuseColor.rgb = mix(vec3(0.045, 0.037, 0.03), vec3(0.16, 0.135, 0.11), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
-    m.customProgramCacheKey = () => `gt-tree6-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
+    m.customProgramCacheKey = () => `gt-tree7-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
   };
   patch(leafMat); patch(barkMat, true);
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -408,12 +411,12 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
   }
   // beyond the mapped blocks the crowns of Atlanta's streets of houses, as thick as the aerial photograph of 1957 has them: scenery in the
   // haze, planted by rule, no one of them a record. Stand-ins at every distance
-  const woods = plant({ box: MAPPED, from: 6, reach: WOODS, gap: lowQ ? 14.5 : 11.5, seed: 1957, keep: (x, z) => !onConnector(x, z) && okAt(x, z) }).map((w) => {
+  const woods = plant({ box: MAPPED, from: 6, reach: WOODS, gap: lowQ ? 14.5 : 11.5, open: 0.14, seed: 1957, keep: (x, z) => !onConnector(x, z) && okAt(x, z) }).map((w) => {
     const pine = w.d < 0.16, shape = pick(shapes, pine ? 'pine' : 'oak', w.e), sp = SPECIES[pine ? 'pine' : 'oak'], h = pine ? 16 + 7 * w.b : 10 + 8 * w.b, sy = h / TOP[pine ? 'pine' : 'oak'];
     const lum = 0.62 + 0.6 * w.c, [h0, sat, l0] = sp.tint; col.setHSL(h0 + w.a * 0.06, sat + w.c * 0.15, l0 + w.e * 0.3);
     return { x: w.x, y: footAt(w.x, w.z), z: w.z, sh: sy * (pine ? 0.95 + 0.5 * w.a : 1.25 + 0.6 * w.a), sy, r: col.r * lum * (0.8 + 0.42 * w.a), g: col.g * lum * (0.95 + 0.1 * w.a), b: col.b * lum * (1.22 - 0.5 * w.a), year: w.f < 0.55 ? 1860 : 1875 + 60 * w.f, shape, phase: pine ? -1 : w.a };
   });
-  if (renderer && far.length) group.add(...standIns(renderer, shapes, leaves, [[far, F0, F1], [woods, -2, -1]]));
+  if (renderer && far.length) group.add(...standIns(renderer, shapes, leaves, [[far, F0, F1], [woods, -2, -1]], lowQ || medQ ? 96 : 128));
   // (the materials' shader patches hold this function's variables for good: the list of every tree,
   // some megabytes of objects, is emptied)
   far.length = 0;
@@ -428,104 +431,39 @@ function onConnector(x, z) {
   return false;
 }
 
-// A tree far from the camera: three cards with its picture, two upright and crossed and one
-// lying flat at the crown's height (from the air the upright two are edge-on), 6 triangles for
-// the full tree's 250 to 500. The pictures are taken once, at the start, of each species' shapes
-// as drawn here (from the side and from above, unlit: the leaves' colours and the dark of the
-// crown's inside), so a stand-in is the same tree; the tree's own tint and the light are put on
-// when it is drawn, the card's normals pointing out from the crown as the leaves' do. Between F0
-// and F1 metres the full tree's pixels give way to the stand-in's in a dither (cells.js).
+// A tree far from the camera: one card turned to the eye with its picture from that height (shared/render/standins.js), 2 triangles for the
+// full tree's 250 to 500. The pictures are taken once, at the start, of each species' shapes as drawn here, so a stand-in is the same tree;
+// its own tint and the light are put on when it is drawn. Between F0 and F1 metres the full tree's pixels give way to the stand-in's in a
+// dither (cells.js).
 // sets: lists of trees, each with its own two distances (F0 < 0: stand-ins however near)
-function standIns(renderer, shapes, leaves, sets) {
-  const NV = shapes.length, PX = 128;
-  const rt = new THREE.WebGLRenderTarget(NV * PX, 2 * PX, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
-  {
-    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
-    const leaf = new THREE.MeshBasicMaterial({ map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
-    const bark = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.07, 0.058, 0.048), side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(shapes[0].geo, [bark, leaf]);
-    scene.add(mesh);
-    const keep = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), auto: renderer.autoClear, shadow: renderer.shadowMap.autoUpdate };
-    renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(rt);
-    // (the cleared colour is a leaf's, with no alpha: the edges of the picture's smaller copies
-    // blend toward it, not toward black)
-    renderer.setClearColor(new THREE.Color(0.05, 0.085, 0.03), 0);
-    renderer.autoClear = false;
-    renderer.clear();
-    shapes.forEach((s, i) => {
-      mesh.geometry = s.geo;
-      // from the side: x across, the ground at the picture's foot
-      cam.left = -s.W; cam.right = s.W; cam.bottom = 0; cam.top = s.H; cam.up.set(0, 1, 0);
-      cam.position.set(0, 0, 200); cam.lookAt(0, 0, 0); cam.position.set(0, 0, 200); cam.rotation.set(0, 0, 0);
-      cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      rt.viewport.set(i * PX, 0, PX, PX); rt.scissor.set(i * PX, 0, PX, PX); rt.scissorTest = true;
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, cam);
-      // from above: x across, north (-z) up
-      cam.bottom = -s.W; cam.top = s.W;
-      cam.position.set(0, 200, 0); cam.rotation.set(-Math.PI / 2, 0, 0);
-      cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      rt.viewport.set(i * PX, PX, PX, PX); rt.scissor.set(i * PX, PX, PX, PX);
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, cam);
-    });
-    rt.scissorTest = false; rt.viewport.set(0, 0, NV * PX, 2 * PX);
-    renderer.setRenderTarget(keep.target);
-    renderer.setClearColor(keep.color, keep.alpha); renderer.autoClear = keep.auto; renderer.shadowMap.autoUpdate = keep.shadow;
-    leaf.dispose(); bark.dispose();
-  }
-  // the three cards: x and z in half-widths, y in heights (the flat one at the crown: aTop)
-  const P = [], N = [], U = [], T = [];
-  const quad = (f, top) => {
-    for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
-      const [x, y, z, u, v] = f(a, b);
-      P.push(x, y, z); U.push(u, v * 0.5 + (top ? 0.5 : 0)); T.push(top ? 1 : 0);
-      const n = top ? new THREE.Vector3(x * 0.8, 1, z * 0.8) : new THREE.Vector3(x, (y - 0.62) * 1.6, z);
-      n.normalize(); N.push(n.x, n.y, n.z);
-    }
-  };
-  quad((a, b) => [a, b, 0, a * 0.5 + 0.5, b], false);
-  quad((a, b) => [0, b, a, a * 0.5 + 0.5, b], false);
-  quad((a, b) => [a, 0, 1 - 2 * b, a * 0.5 + 0.5, b], true);
+function standIns(renderer, shapes, leaves, sets, px) {
+  const seen = pictures(THREE, renderer, shapes, { leaves: { map: leaves.map, alphaMap: leaves.alpha }, bark: new THREE.Color(0.07, 0.058, 0.048), px });
   const out = [];
   for (const [trees, F0, F1] of sets) {
-    const mat = new THREE.MeshStandardMaterial({ map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.85 });
-    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ map: seen.map, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.85 });
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: seen.map, alphaTest: 0.35, side: THREE.DoubleSide });
     for (const m of [mat, depth]) {
       m.onBeforeCompile = (sh) => {
         sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uCut = CUT.uCut; sh.uniforms.uEye = LOD.uTree;
-        sh.vertexShader = sh.vertexShader
-          .replace('#include <common>', '#include <common>\n' + CUT_GL + '\nattribute vec3 aBase, aTint; attribute vec4 aDim; attribute float aYear, aTop; uniform float uYear; uniform vec3 uEye; varying float vFar; varying vec3 vTint;')
-          .replace('#include <uv_vertex>', `#include <uv_vertex>\n  vMapUv = vec2((uv.x + aDim.w) / ${NV.toFixed(1)}, uv.y); vTint = aTint;`)
-          .replace('#include <begin_vertex>', `float tk = cutAway(aBase.xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0);
-            vFar = distance(aBase, uEye);
-            float gk = tk < 0.01 || vFar < ${(F0 - 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
-            vec3 transformed = aBase + vec3(position.x * aDim.x, mix(position.y * aDim.y, aDim.z, aTop), position.z * aDim.x) * gk;`);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; varying vec3 vTint; ${DITHER}`)
-          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() >= smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`)
-          .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= vTint;');
-        if (!m.isMeshDepthMaterial) {
-          sh.uniforms.uFoliage = foliage;
-          sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
-          // (no gloss: a card's one normal, out from the crown, often faces away from the eye, and against a low sun the crowns shone like pale rock)
-          if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT + '\n  reflectedLight.directSpecular *= 0.06; reflectedLight.indirectSpecular *= 0.3;').replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
-        }
-        // (a card is seen from both sides with the one normal, out from the crown)
-        if (!m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); nonPerturbedNormal = normal;');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${CUT_GL}\nattribute float aYear; uniform float uYear; uniform vec3 uEye; varying float vFar;
+          float grownBy(vec3 foot) { vFar = distance(foot, uEye); float tk = cutAway(foot.xz) ? 0.0 : clamp((uYear - aYear) / 15.0, 0.0, 1.0); return tk < 0.01 || vFar < ${(F0 - 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk; }`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; ${DITHER}`)
+          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() >= smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
+        seen.patch(sh, { grown: 'grownBy(aBase)' });
+        if (m.isMeshDepthMaterial) return;
+        sh.uniforms.uFoliage = foliage;
+        sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
+        // (hardly any gloss: against a low sun the crowns shone like pale rock)
+        if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT + '\n  reflectedLight.directSpecular *= 0.06; reflectedLight.indirectSpecular *= 0.3;').replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       };
-      m.customProgramCacheKey = () => `gt-tree-far3-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
+      m.customProgramCacheKey = () => `gt-tree-far4-${shapes.length}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
     }
     for (const list of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {
-      const g = new THREE.InstancedBufferGeometry(), n = list.length;
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-      g.setAttribute('aTop', new THREE.Float32BufferAttribute(T, 1));
+      const g = cards(THREE), n = list.length;
       const base = new Float32Array(n * 3), dim = new Float32Array(n * 4), tint = new Float32Array(n * 3), year = new Float32Array(n);
       list.forEach((t, i) => {
         const s = shapes[t.shape];
-        base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, s.yc * t.sy, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i] = t.year;
+        base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, 0, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i] = t.year;
       });
       g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(Float32Array.from(list, t => t.phase), 1));
       g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 3));

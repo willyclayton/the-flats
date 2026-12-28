@@ -22,7 +22,7 @@ export const FANS_NEEDS = 'uniform float uFill, uBreeze; uniform vec3 uTopM; con
 export const FANS = /* glsl */`
   float fanBall(vec3 o, vec3 d, vec3 r) { o /= r; d /= r; float a = dot(d, d), b = dot(o, d), q = b * b - a * (dot(o, o) - 1.0); return q < 0.0 ? 1e5 : (-b - sqrt(q)) / a; }
   bool fanIn(vec2 cell, float aU, float every, vec4 plan) {
-    if (cell.x < -0.5 || (0.5 - abs(fract(aU + 0.5) - 0.5)) * every < 0.62) return false;
+    if (cell.x < -0.5 || (0.5 - abs(fract(aU + 0.5) - 0.5)) * every < 0.54) return false;
     if (plan.w > 0.5 && cell.x >= plan.y && cell.x < plan.y + plan.z && abs(fract((cell.y + 0.5) * 0.5 / plan.w + 0.5) - 0.5) * plan.w < 1.75) return false;
     return hCrowd(cell) < uFill + min(uFill, 1.0 - uFill) * 0.85 * (hCrowd(vec2(cell.x + 3.0, floor(cell.y / 3.0))) + hCrowd(vec2(floor(cell.x / 5.0) + 91.0, floor(cell.y / 13.0))) - 1.0);
   }

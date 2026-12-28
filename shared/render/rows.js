@@ -18,7 +18,7 @@ float board(vec2 p, vec2 d, vec4 box, out float face) {
   face = lo.x > lo.y ? (d.x > 0.0 ? 2.0 : 3.0) : (d.y < 0.0 ? 1.0 : 4.0);
   return t < min(hi.x, hi.y) ? t : 1e5;
 }
-bool benchAt(float u, float every) { return (0.5 - abs(fract(u + 0.5) - 0.5)) * every > 0.63; }   // (an aisle is where u is a whole and a half)
+bool benchAt(float u, float every) { return (0.5 - abs(fract(u + 0.5) - 0.5)) * every > 0.55; }   // (an aisle is where u is a whole and a half)
 Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, float along, float aisleU, float every, vec2 TR, float seat, bool club, float fine) {
   // (F: a point of the line; into the profile where it crosses the noses)
   float s = (F.x - F.y) / max(d.x - d.y, 1e-3), q = F.x - s * d.x, k = floor(q), t0 = -s;
@@ -51,27 +51,28 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
     else {
       if (club) r.c = vec3(0.5, 0.44, 0.335);
       else if (seat < 0.5) { r.c = vec3(0.72, 0.715, 0.7); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
-      else if (seat < 1.5) r.c = vec3(0.47, 0.425, 0.355);
+      else if (seat < 1.5) r.c = vec3(0.43, 0.415, 0.365);
       else if (seat < 2.5) r.c = vec3(0.54, 0.455, 0.35);
       else r.c = vec3(0.285, 0.31, 0.285);
       r.c *= 1.0 + (plankId - 0.5) * mix(0.07, 0.3, wood);
       if (wood > 0.5) r.c *= 1.0 + (hCrowd(vec2(floor(at.x * TR.x / 0.012), floor(al / 0.7) + row)) - 0.5) * 0.16 * fine;
       if (face == 1.0) r.c *= 1.0 - 0.45 * fine * step(abs(fract(al / 3.66 + row * 0.37) - 0.5), 0.0016) ;      // (where two boards meet)
-      r.shade = face == 1.0 || face > 6.5 ? 1.0 : face == 2.0 ? 0.86 : 0.45;
+      r.shade = face == 1.0 || face > 6.5 ? 1.0 : face == 2.0 ? 0.8 : 0.36;
     }
   } else {
-    vec3 floorC = seat < 0.5 ? vec3(0.64, 0.636, 0.62) : seat < 1.5 ? vec3(0.55, 0.54, 0.505) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
+    vec3 floorC = seat < 0.5 ? vec3(0.64, 0.636, 0.62) : seat < 1.5 ? vec3(0.53, 0.518, 0.48) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
     if (face == 5.0) {
-      r.c = has ? floorC : vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : 1.0);
+      r.c = has ? floorC : vec3(0.55, 0.535, 0.485) * (seat > 1.5 && seat < 2.5 ? 0.78 : 1.0);
       // litter, spills and feet leave the middle of the step darker than its nose; the nose worn pale
       float o = at.x * TR.x;
       r.c *= 1.0 - 0.1 * smoothstep(0.03, 0.12, o) + 0.05 * (1.0 - smoothstep(0.0, 0.035, o));
-      r.shade = has ? 1.0 - 0.5 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.1 * smoothstep(TR.x - 0.3, TR.x, o);
+      r.shade = has ? 1.0 - 0.28 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.1 * smoothstep(TR.x - 0.3, TR.x, o);
+      if (has && wood > 0.5) r.c *= mix(vec3(1.0), vec3(1.0, 0.965, 0.89), smoothstep(0.1, 0.5, o));                 // (leaves and earth under the boards)
       if (seat > 1.5 && seat < 2.5) r.c *= 1.0 - 0.6 * fine * step(0.93, fract(o / 0.255));                    // (gaps between the foot boards)
     } else {
-      r.c = has ? floorC * 0.93 : vec3(0.5, 0.49, 0.462) * (seat > 1.5 && seat < 2.5 ? 0.8 : 1.0);
+      r.c = has ? floorC * (seat < 0.5 ? 0.93 : 0.98) : vec3(0.52, 0.505, 0.455) * (seat > 1.5 && seat < 2.5 ? 0.8 : 1.0);
       if (seat > 1.5 && seat < 2.5) r.c *= at.y > 0.62 ? 1.0 : 0.45;                                          // (open under a timber row)
-      r.shade = has ? (seat < 0.5 ? 0.68 : 0.62) + 0.2 * smoothstep(0.75, 1.0, at.y) : 0.85 + 0.15 * at.y;
+      r.shade = has ? 0.7 + 0.2 * smoothstep(0.7, 1.0, at.y) : 0.85 + 0.15 * at.y;   // (the board before it takes half its sky)
     }
   }
   // the sun: past the row's own board, the two toward it, and the noses above
@@ -85,6 +86,8 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
       if (club) { h = board(o - j, l, K, f); if (h > 0.0 && h < 1e4) r.sun = 0.0; }
     }
     if (l.x > 0.0 && o.y + (1.0 - o.x) * l.y / l.x < 1.0) r.sun = 0.0;
+    // (a step in a board's shade is never as dark as open shade: the sunlit concrete an arm's length off throws a fifth of its light on it)
+    if (!onBoard) r.sun = max(r.sun, 0.2);
   }
   return r;
 }`;
@@ -145,6 +148,6 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
       // (what is painted takes its own light, not that of the step it is painted on)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade;');
   };
-  m.customProgramCacheKey = () => ['rows5', tread, rise, kind, aisle, people, clothes.length].join();
+  m.customProgramCacheKey = () => ['rows8', tread, rise, kind, aisle, people, clothes.length].join();
   return m;
 }
