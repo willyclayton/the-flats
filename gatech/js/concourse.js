@@ -289,14 +289,14 @@ export function techwoodFront(ox, oz, ground, { z0 = -41.7, bays = 23, bay = 4.9
 }
 
 // Callaway Plaza. first: as dedicated on 26 April 1996 (slide of May 1996): a tan wall falling both ways from a black
-// granite middle, an obelisk before it and nine flags. The paving since 2003 is data/yards.js'
+// granite middle, an obelisk before it and nine flags. Its place is that on the county's photograph of 2000. The paving since 2003 is data/yards.js'
 export function callaway(ox, oz, ground) {
   const kit = new Kit();
-  const X = 170 - ox, Z = -135 - oz, g = ground(X, Z), w = new THREE.Shape(); w.moveTo(-11, g - 0.4); w.lineTo(11, g - 0.4); w.lineTo(11, g + 0.7); w.lineTo(2.3, g + 3); w.lineTo(-2.3, g + 3); w.lineTo(-11, g + 0.7); w.closePath();
+  const X = 174 - ox, Z = -128.7 - oz, g = ground(X, Z), w = new THREE.Shape(); w.moveTo(-11, g - 0.4); w.lineTo(11, g - 0.4); w.lineTo(11, g + 0.7); w.lineTo(2.3, g + 3); w.lineTo(-2.3, g + 3); w.lineTo(-11, g + 0.7); w.closePath();
   kit.add(tan, slab(w, 0.45).translate(X, 0, Z)); kit.box(granite, X, g + 1.55, Z - 0.05, 4.4, 2.5, 0.2);
   kit.box(tan, X, g + 0.3, Z - 4.2, 20, 0.8, 0.4); for (const s of [-1, 1]) kit.box(tan, X + s * 10, g + 0.55, Z - 4.2, 0.9, 1.3, 0.9);
-  const o = new THREE.CylinderGeometry(0.33, 0.62, 3.7, 4); o.rotateY(Math.PI / 4); o.translate(X, g + 2.6, Z - 2.2); kit.add(white, o); const t = new THREE.ConeGeometry(0.33, 0.5, 4); t.rotateY(Math.PI / 4); t.translate(X, g + 4.7, Z - 2.2); kit.add(white, t);
-  kit.add(tan, new THREE.CylinderGeometry(1.5, 1.7, 0.8, 24).translate(X, g + 0.4, Z - 2.2));
+  const o = new THREE.CylinderGeometry(0.33, 0.62, 3.7, 4); o.rotateY(Math.PI / 4); o.translate(X, g + 2.6, Z - 2.8); kit.add(white, o); const t = new THREE.ConeGeometry(0.33, 0.5, 4); t.rotateY(Math.PI / 4); t.translate(X, g + 4.7, Z - 2.8); kit.add(white, t);
+  kit.add(tan, new THREE.CylinderGeometry(1.5, 1.7, 0.8, 24).translate(X, g + 0.4, Z - 2.8)); kit.add(tan, new THREE.CylinderGeometry(2.8, 2.8, 0.3, 32).translate(X, g + 0.15, Z - 2.8));
   for (let i = -4; i <= 4; i++) { const h = 8.2 - Math.abs(i) * 0.45; kit.add(iron, new THREE.CylinderGeometry(0.045, 0.075, h, 8).translate(X + i * 2.3, g + h / 2, Z + 1.6)); kit.add(gold, new THREE.SphereGeometry(0.11, 8, 6).translate(X + i * 2.3, g + h + 0.08, Z + 1.6)); }
   const out = kit.group('Callaway Plaza of 1996'), b = board('CALLAWAY PLAZA', 3.4, 0.42); b.position.set(X, g + 2.1, Z - 0.2); b.rotation.y = Math.PI; out.add(b);
   return out;

@@ -92,7 +92,7 @@ export class Grass {
     if (!visible) return;
     this.U.uCam.value.copy(p);
     const cx = Math.round(p.x / this.step), cz = Math.round(p.z / this.step);
-    const Y = this.terrain.now, now = this.terrain.yards && Y >= SOUTH ? Y : 0;      // (another ground from then on)
+    const Y = this.terrain.now, now = this.terrain.yards && Y >= 1967 ? Y : 0;      // (paving, and from SOUTH another ground)
     if (cx === this.cell[0] && cz === this.cell[1] && now === this.cell[2]) return;
     this.cell = [cx, cz, now];
     const n = this.n, h = Math.floor(n / 2), o = this.offs;

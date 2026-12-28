@@ -36,7 +36,9 @@ FLOORS = [
     ([(184.4, 119), (221.8, 118.4), (221.8, 130.2), (184.4, 130.2)], (-12.05, 200, 125, 0.041, 0)),
     ([(148.6, 119), (175.6, 119), (175.6, 130.2), (148.6, 130.2)], (-13.45, 162.5, 125, 0.05, 0)),
     # (the south-west yard, on under the link and the concourse to the wall that holds their ground up: 0.5 to 0.8 m over the field)
-    ([(121.5, 77), (139, 77), (140.6, 92), (140.6, 118), (131, 112.6), (122.2, 106.8)], (-17.64, 130, 90, 0, 0.005)),
+    ([(121.5, 77), (139, 77), (140.6, 92), (140.6, 118), (139, 119.8), (130.4, 115.3), (121.5, 109.6)], (-17.64, 130, 90, 0, 0.005)),
+    # (the slope beside it, on under the link as far as the wall behind: the section the survey has from z 84 to 100. A step past the wall, as everywhere)
+    ([(111, 97), (121.5, 97), (122.2, 109.5), (111, 104)], lambda x, z: -18.73 + np.interp(x, [110, 112, 114, 116, 118, 120], [10.2, 9.3, 6.9, 5.5, 4.3, 3.2])),
     # the yard in the north-west corner: terraces between walls (the node next to a wall takes the lower side's height: the upper
     # side is a sheet of data/yards.js, and a slope between two nodes must not come out in front of the wall)
     ([(107, -73), (111, -73), (111, -53), (107, -53)], (-9.83, 109, -62, 0, 0.045)),

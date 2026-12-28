@@ -531,7 +531,9 @@ export const GRANT_FIELD = {
     // Outsides since 1988 (fronts.js; what each is read from, and what is placed: evidence/grant-field/concourse.md)
     { id: 'wardlaw88', kind: 'front', what: 'wardlaw', y: 1988, how: 'measured', src: ['lidar', 'fulton', 'fl9211348449', 'cm-anclien'] },
     // the walls, stairs and ramps round the paving of the south side (data/yards.js, js/yards.js): the aerials, the photograph of 27 June 1990, the survey
-    { id: 'yards88', kind: 'front', what: 'yards', y: 1988, how: 'measured', src: ['lidar', 'fulton', 'gsu-ajc-5253'] },
+    { id: 'yards88', kind: 'front', what: 'yards', y: 1988, g: 2003, how: 'measured', src: ['lidar', 'fulton', 'gsu-ajc-5253'], look: {} },
+    // (the two stairs to the south-east yard are not on the aerial of 2000)
+    { id: 'yards03', kind: 'front', what: 'yards', y: 2003, how: 'measured', src: ['lidar', 'fulton'], look: { stairs: true } },
     { id: 'bankS90', kind: 'front', what: 'southBank', y: 1990, g: 1995, how: 'measured', src: ['gsu-ajc-5253', 'gta-vaua316-940'] },
     { id: 'bushesS90', kind: 'front', what: 'southBank', y: 1990, g: 2002, how: 'measured', src: ['gsu-ajc-5253', 'fulton'], look: true },
     { id: 'yardNW03', kind: 'front', what: 'yardNW', y: 2003, how: 'measured', src: ['lidar', 'fulton'] },

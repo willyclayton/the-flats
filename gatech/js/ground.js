@@ -610,7 +610,9 @@ export class Terrain {
           vec2 pd = vWPos.xz - uPit.xy;
           bool inPit = uYear < uPitS.z && abs(dot(pd, uPit.zw)) < uPitS.x && abs(pd.y * uPit.z - pd.x * uPit.w) < uPitS.y;
           if (inPit != (uPitS.w > 0.5)) discard;
-          bool laterG = uYear > ${(SOUTH - 0.5).toFixed(1)} && vWPos.x > uNow.x && vWPos.x < uNow.z && vWPos.z > uNow.y && vWPos.z < uNow.w && (uYear > ${(TODAY - 0.5).toFixed(1)} || vWPos.z > ${(SPLIT - 4).toFixed(1)});
+          // (the two lie over one another by a hand at the rim: cut at one line, the light came through in a row of dots)
+          float lap = uCutS.y > 3.2 && uCutS.y < 3.5 ? -0.05 : 0.2;
+          bool laterG = uYear > ${(SOUTH - 0.5).toFixed(1)} && vWPos.x > uNow.x + lap && vWPos.x < uNow.z - lap && vWPos.z > uNow.y + lap && vWPos.z < uNow.w - lap && (uYear > ${(TODAY - 0.5).toFixed(1)} || vWPos.z > ${(SPLIT - 4).toFixed(1)} + lap);
           if (uCutS.y < 3.5 && (laterG != (uCutS.y > 3.2) || (laterG && (uYear > ${(TODAY - 0.5).toFixed(1)}) != (uCutS.y > 3.35)))) discard;
           if (uCutS.y < 0.5) { if (vWPos.x > uCut.x && vWPos.x < uCut.z && vWPos.z > uCut.y && vWPos.z < uCut.w) discard; }
           else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;
@@ -618,7 +620,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-18';
+    m.customProgramCacheKey = () => 'gt-ground-21';
     return m;
   }
 }
@@ -659,7 +661,7 @@ const ALBEDO = /* glsl */`
   wPave = L1.b * mix(0.12, 1.0, smoothstep(1900.0, 1965.0, uYear)) * lots;
   // yards and verges between everything: grass, worn to red clay in patches (more in the early years)
   float bare = mix(0.5, 0.12, smoothstep(1890.0, 1950.0, uYear));
-  vec3 yard = mix(grass * mix(0.78, 0.95, nz3.r), soil, smoothstep(0.55, 0.85, nz2.g + bare * 0.5) * 0.75);
+  vec3 yard = mix(grass * mix(0.78, 0.95, nz3.r), soil, smoothstep(0.55, 0.85, nz2.g + bare * 0.5) * mix(0.75, 0.2, smoothstep(1935.0, 1965.0, uYear)));
   vec3 dirt = mix(soil * 0.95, vec3(0.62, 0.5, 0.4), 0.35);
   vec3 col = yard;
   // lawns: greener and drier patches (Atlanta's lawns are rarely even), a little darker by the walks
@@ -668,7 +670,7 @@ const ALBEDO = /* glsl */`
   // (the field itself since 1995 is one kept turf: even and deeper on the photographs of 2007 to 2018)
   float kept = step(1994.5, uYear) * step(144.0, wp.x) * step(wp.x, 211.0) * step(-48.0, wp.y) * step(wp.y, 77.0);
   lawn = mix(lawn, grass * vec3(0.80, 0.86, 0.84), kept);
-  lawn = mix(lawn, lawn * vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55 * (1.0 - 0.85 * kept));        // drier, yellower
+  lawn = mix(lawn, lawn * vec3(1.08, 1.03, 0.82), smoothstep(0.55, 0.8, nzl.r) * 0.45 * (1.0 - 0.85 * kept));        // drier, yellower
   lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45 * (1.0 - 0.7 * kept));          // lusher, darker
   float walkNear = texture2D(tLand3, luv).g;
   lawn *= 1.0 - smoothstep(0.05, 0.4, walkNear) * 0.12;
@@ -677,9 +679,11 @@ const ALBEDO = /* glsl */`
   float offField = 1.0 - step(140.0, wp.x) * step(wp.x, 215.0) * step(-60.0, wp.y) * step(wp.y, 125.0);
   vec4 g1 = clamp((nz2 - 0.5) * 2.8 + 0.5, 0.0, 1.0), g2 = clamp((nzl - 0.5) * 2.8 + 0.5, 0.0, 1.0), g3 = clamp((nz3 - 0.5) * 2.6 + 0.5, 0.0, 1.0);
   vec3 rough = lawn * vec3(1.0, 0.95, 0.94) * mix(0.58, 1.2, clamp((g1.b * 0.4 + g2.b * 0.35 + g3.g * 0.25 - 0.5) * 2.4 + 0.5, 0.0, 1.0));
-  rough = mix(rough, rough * vec3(1.32, 1.08, 0.78), smoothstep(0.45, 0.95, g2.a * 0.6 + g1.g * 0.4) * 0.6);
+  rough = mix(rough, rough * vec3(1.18, 1.05, 0.88), smoothstep(0.45, 0.95, g2.a * 0.6 + g1.g * 0.4) * 0.6);
   float trod = smoothstep(0.02, 0.35, walkNear) * (1.0 - smoothstep(0.6, 0.95, walkNear)) * smoothstep(0.35, 0.8, g2.r * 0.55 + g3.r * 0.45);
-  rough = mix(rough, mix(soil, rough, 0.35) * 0.9, clamp(trod * 0.7 + smoothstep(0.7, 0.95, g1.r * 0.55 + g3.b * 0.45) * 0.45, 0.0, 0.8));
+  rough = mix(rough, mix(soil, rough, 0.35) * 0.9, clamp(trod * 0.7 + smoothstep(0.7, 0.95, g1.r * 0.55 + g3.b * 0.45) * mix(0.45, 0.1, smoothstep(1935.0, 1965.0, uYear)), 0.0, 0.8));
+  // (a lawn in the county's photographs is a grey green: 71, 75, 52 in 2000)
+  rough = mix(vec3(dot(rough, vec3(0.3, 0.6, 0.1))), rough, 0.8);
   lawn = mix(lawn, rough, offField);
   // the grass years of the field after the track was laid: worn through before the benches and in the half circles behind the goals, thin between
   // the hash marks (the aerial of 1952). The field's middle: 180.5, 21 (179, 24.7 before 1947)

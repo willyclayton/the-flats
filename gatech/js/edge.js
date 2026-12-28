@@ -7,7 +7,7 @@ import { Kit, slab, pier, glass, iron, inside } from './concourse.js';
 import { course, pierced } from './fronts.js';
 
 const std = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const beige = finish(std(0xcdbb9c, 0.93), false, 0.17, false), joint = std(0x9c8d74, 1), rice = finish(std(0xc6c1b4, 0.93), false, 0.3, false);
+const beige = finish(std(0xcdbb9c, 0.93), false, 0.17, false), joint = std(0x9c8d74, 1), rice = finish(std(0xc6c1b4, 0.93), false, 0.12, false);
 const gravel = finish(std(0x9b9384, 1), true, 0.4), pale = finish(std(0xb4b2aa, 0.96), true, 0.35), tar = finish(std(0x55555a, 0.95), true, 0.35);
 const unit = finish(std(0xd3d3cd, 0.6, 0.1), false, 0.25, false), galv = finish(std(0x8f979b, 0.55, 0.35), false, 0.2, false), deckGrey = finish(std(0x8a8780, 0.95), true, 0.35), shrub = finish(std(0x2c3a22, 1), true, 0.6), court = finish(std(0x6d5650, 0.95), true, 0.35);
 

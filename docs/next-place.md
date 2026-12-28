@@ -70,6 +70,23 @@ Steps 2-5 take little machine time and no rendering. Do them for the **whole** s
 - **Before giving a last year, read what the next picture no longer shows.** The notes of the photo survey already said that the bank was gone in 1995.
 - **After changing a generator, run it.** An unchanged picture after an edit is mostly a file that was not made again.
 
+### Learnt from one aerial over the whole plot
+
+- **Do this first, not last: one aerial of each era laid over the model seen from straight above, the whole plot in one picture.** After many rounds of work on single parts it showed in one look a car park drawn as lawn,
+  a missing wood, a street stub drawn as grass, and stairs standing five years too early. Work on parts never asked those questions.
+- **Before dating a surface, look at the one spot in every aerial side by side**, with a metre grid on each. A stair "surely as old as the ramp beside it" was fifteen years younger.
+- Trees need a last year as well as a first. Cars, where a photograph counts them, make a place look right for little work; leave out those a match day would clear.
+- When no picture gives a wall's height, its shadow beside that of a wall one knows gives it. Not which side is the higher ground: then do not draw it.
+
+**Sheets of paving, the rules that ended the flicker and the cracks:**
+- Two surfaces that lie together are **cut out of each other**, not laid one over the other. Three centimetres apart look right from near and tear into patches from across the field.
+- Where they must overlap, both take their heights from the same grid of points, joined by the same triangles; the same formula at different corners is not the same surface.
+- Never fill an outline as a fan from its first point: it folds over as soon as the shape is not convex. Triangulate it.
+- A level goes one grid step past the wall that holds it, and the upper side is a sheet of its own. Two meshes of ground overlap by a hand at their rim, or light comes through in dots.
+- What meets a kerb must ask the kerb **as drawn** (tapers, mitres, corners), not as mapped: every green sliver was the difference of the two.
+
+**Surfaces from the air:** one small tile of noise read straight shows as a grid at a distance. Read it twice, turned to two angles, at sizes that share no measure. Stains tuned on a small piece are blots on a long wall.
+
 ## How exact each source is
 
 | Source | Good to | Beware |

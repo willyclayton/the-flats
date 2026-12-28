@@ -46,7 +46,7 @@ function fence(kit, mat, pts, y, hs = [0.55, 1.05], post = 2.4, w = 0.05) {
 }
 const shifted = (out, ox, oz) => { out.position.set(-ox, 0, -oz); const g = new THREE.Group(); g.name = out.name; g.add(out); return g; };
 
-export function yards(ox, oz, ground) {
+export function yards(ox, oz, ground, { stairs }) {
   const kit = new Kit(), G = (x, z) => ground(x - ox, z - oz), deck = (x) => over(deckAt(x)), up = (h) => (x) => deck(x) + h;
   const low = (r) => (x, z) => Math.min(G(x - r, z), G(x + r, z), G(x, z - r), G(x, z + r), G(x, z)) - 0.4;
   // the concourse from below
@@ -77,15 +77,19 @@ export function yards(ox, oz, ground) {
   const edge = [[227.7, 106.5], [230.7, 105.1], [230.7, 104.5]], far = [[233.7, 103.1], [236.1, 102.1], [240.8, 111.2]], head = [[216, 90.4], [220.5, 89.2], [223.9, 89.2], [225.3, 93.2], [224.9, 93.5]];
   for (const P of [edge, far, head]) wall(kit, white, P, up(1), up(-0.55), 0.3);
   for (const [x, z] of [[229.6, 105.9], [235.1, 102.8], [238.2, 108.6], [232.7, 111.3]]) { const m = new THREE.Matrix4().makeRotationY(0.458).setPosition(x, 0, z); kit.box(white, 0, D + 1, 0, 1, 2.4, 1, m); kit.box(pier, 0, D + 2.27, 0, 1.12, 0.14, 1.12, m); }
-  // the two stairs to the yard, side by side between walls: u runs south along them, n east across them from the west wall
-  const T = (u, n) => [222.3 + 0.447 * u + 0.894 * n, 94.6 + 0.894 * u - 0.447 * n], M = new THREE.Matrix4().makeRotationY(Math.atan2(0.447, 0.894)), Y0 = 5.96, Y1 = D - 1.13;
-  const block = (mat, u0, u1, n0, n1, y0, y1) => { const [x, z] = T((u0 + u1) / 2, (n0 + n1) / 2), m = M.clone().setPosition(x, 0, z); kit.box(mat, 0, (y0 + y1) / 2, 0, n1 - n0, y1 - y0, u1 - u0, m); };
-  const stair = (u0, u1, n0, n1, ya, yb) => { const n = Math.round(Math.abs(ya - yb) / 0.165); for (let k = 0; k < n; k++) block(conc, u0 + (u1 - u0) * k / n, u0 + (u1 - u0) * (k + 1) / n + 0.01, n0, n1, Y0 - 1.6, ya + (yb - ya) * (ya > yb ? k + 1 : k) / n + (ya > yb ? 0 : (yb - ya) / n)); };
-  stair(0, 2, 0.3, 3.1, D, Y1); block(conc, 2, 3.6, 0.3, 3.1, Y1 - 0.4, Y1); stair(3.6, 8.7, 0.3, 3.1, Y1, Y0);
-  stair(3.5, 8.6, 3.9, 6.8, Y0, Y1); block(conc, 8.6, 10.3, 3.9, 6.8, Y1 - 0.4, Y1); stair(10.3, 12.2, 3.9, 6.8, Y1, D);
-  const run = (n, u0, u1, t, h) => wall(kit, white, [T(u0, n), T(u1, n)], () => h, low(0.6), t);
-  run(0, 0.2, 13, 0.45, D + 0.12); run(3.5, 2, 11.2, 0.6, Y1 + 0.05); run(7.15, 1.4, 11.8, 0.6, Y1 + 0.05); wall(kit, white, [T(1.5, 3.5), T(1.5, 7.1)], () => Y1 + 0.05, low(0.6), 0.5);
-  fence(kit, pipe, [T(0.2, 0), T(13, 0)], () => D + 0.12); for (const n of [3.5, 7.15]) fence(kit, pipe, [T(2, n), T(11, n)], () => Y1 + 0.05);
+  // (until 2003 there were others, narrower, whose steps no picture shows: evidence/grant-field/present-day.md, section 21)
+  if (!stairs) for (const P of [[[225.2, 93.2], [222.3, 94.6], [222.3, 95.8], [227.7, 106.5]], [[230.7, 104.5], [233.7, 103.1]]]) wall(kit, white, P, up(1), up(-0.55), 0.3);
+  else {
+    // the two stairs to the yard, side by side between walls: u runs south along them, n east across them from the west wall
+    const T = (u, n) => [222.3 + 0.447 * u + 0.894 * n, 94.6 + 0.894 * u - 0.447 * n], M = new THREE.Matrix4().makeRotationY(Math.atan2(0.447, 0.894)), Y0 = 5.96, Y1 = D - 1.13;
+    const block = (mat, u0, u1, n0, n1, y0, y1) => { const [x, z] = T((u0 + u1) / 2, (n0 + n1) / 2), m = M.clone().setPosition(x, 0, z); kit.box(mat, 0, (y0 + y1) / 2, 0, n1 - n0, y1 - y0, u1 - u0, m); };
+    const stair = (u0, u1, n0, n1, ya, yb) => { const n = Math.round(Math.abs(ya - yb) / 0.165); for (let k = 0; k < n; k++) block(conc, u0 + (u1 - u0) * k / n, u0 + (u1 - u0) * (k + 1) / n + 0.01, n0, n1, Y0 - 1.6, ya + (yb - ya) * (ya > yb ? k + 1 : k) / n + (ya > yb ? 0 : (yb - ya) / n)); };
+    stair(0, 2, 0.3, 3.1, D, Y1); block(conc, 2, 3.6, 0.3, 3.1, Y1 - 0.4, Y1); stair(3.6, 8.7, 0.3, 3.1, Y1, Y0);
+    stair(3.5, 8.6, 3.9, 6.8, Y0, Y1); block(conc, 8.6, 10.3, 3.9, 6.8, Y1 - 0.4, Y1); stair(10.3, 12.2, 3.9, 6.8, Y1, D);
+    const run = (n, u0, u1, t, h) => wall(kit, white, [T(u0, n), T(u1, n)], () => h, low(0.6), t);
+    run(0, 0.2, 13, 0.45, D + 0.12); run(3.5, 2, 11.2, 0.6, Y1 + 0.05); run(7.15, 1.4, 11.8, 0.6, Y1 + 0.05); wall(kit, white, [T(1.5, 3.5), T(1.5, 7.1)], () => Y1 + 0.05, low(0.6), 0.5);
+    fence(kit, pipe, [T(0.2, 0), T(13, 0)], () => D + 0.12); for (const n of [3.5, 7.15]) fence(kit, pipe, [T(2, n), T(11, n)], () => Y1 + 0.05);
+  }
   return shifted(kit.group('Concourse walls'), ox, oz);
 }
 

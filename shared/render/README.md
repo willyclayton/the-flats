@@ -216,6 +216,9 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 The way of working: solve the camera of a photograph, draw the same view, lay the two side by side, name the largest difference, change one thing, draw again. Give several
 people or agents one subject each and separate files, and look at every picture yourself before joining their work.
 
+**Tiled noise from the air.** One tile read along the world's axes shows as a grid from some 30 m up, whatever its picture. Read it twice, each turned to its own angle, at sizes that share no measure, and let the finest
+fade out by `fwidth`. **Dirt by size:** `finish(mat, paving, dirt)` with 0.3 is right on a pier and blotchy on a long wall; use about 0.12 there.
+
 ## What to do next, the most useful first
 
 1. Time it on a real phone, and give the surfaces a cheaper form for the time a view is turned.

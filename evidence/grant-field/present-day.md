@@ -294,4 +294,35 @@ World x; heights *f* over the field. The front was read through one camera (`fit
 
 **A fault worth remembering.** Everything hung on this front stood 7 m too far west: a comment said that east was -x in the stadium's own frame. The building is nearly symmetrical, so no view looked wrong until the letters were laid over the photograph.
 
-*Not drawn:* a white platform on the terrace, x 180-183, top about 11.7 (its depth is not known); lamp boxes on the spandrel at x 216, 193, 169 and 150; advertisers' marks. *Open:* the slope at the south-west link's foot (x 121-124, z 100-107) looks ragged.
+*Not drawn:* a white platform on the terrace, x 180-183, top about 11.7 (its depth is not known); lamp boxes on the spandrel at x 216, 193, 169 and 150; advertisers' marks. (The slope at the south-west link's foot looked ragged: the bed was cut in 3 m squares over a ground of 2 m ones. Mended; section 21.)
+
+## 21. The whole plot in 2000, and what it showed
+
+Fulton County's photograph of 2000 was laid over a view of the model straight from above, the whole plot at once, then each spot looked at in every county photograph from 2000 to 2022 side by side,
+and in the oblique one of 27 June 1990. Drawn in `gatech/js/data/northyard.js` (`NORTH`, `FELLED`, `PARKED`) and `data/yards.js`.
+
+| Place | Years | What it is |
+|---|---|---|
+| North yard, x 148.6-196.4, z -125…-64 | 1996-2002 | an asphalt car park with painted bays where the gymnasium stood to 1995; pale walks round it; a pale plaza (x 163-185 and 188-201, z -132.6…-125) in beds of straw. Dated with the plaza, dedicated 26 April 1996 |
+| Lane x 136.8-148.6 and the yard behind the west stand | 1990, 2000 | pale concrete; the ground under and round the north stand is paved too |
+| Yard beside the small hall, x 121.5-138.6, z -105.8…-91 | 1990, 2000 | asphalt |
+| Fowler Street's two stubs | north from 1967 (the deck closed the street), south seen 2000-2012 | asphalt, not lawn; pale panels in the south one from 2016 |
+| Link at the south-west, west of x 123 | 2000-2022 | pale concrete; the brick begins east of it |
+| Bed x 121-129.5, z 77.5-82.6 | 2000-2022 | planted |
+| Slope x 110.6-121, z 78-101 | 2000, 2005, 2008 / 2010, 2012 / 2016 on | ivy / rows of shrubs and lawn / ivy |
+| Stairs of the south-east yard, x 222-232, z 93-104 | first in 2005 | not there in 2000 and 2003: the wall runs on before |
+| Techwood Drive, east pavement | 2000, 2005 / 2008 on | brick to x 266.6 / brick to x 264 and pale slabs to 267.4. No strip of lawn at the kerb |
+| Wood over Fowler Street's south end | to 2012, gone 2016 | nine large trees |
+| Row east of Techwood Drive | to 2005, thinned 2008 | fourteen trees |
+| Beds before the south courts | 2000 | twelve small trees |
+
+Trees are drawn at the places and crowns seen; their heights are by rule, but for the wood by the small hall (16-18 m, from the oblique of 1990). Before the first photograph that shows them they stand from
+1965, as the other planted trees do. The parked cars are those of the one morning of 2000 (some 100), and are gone in 2002.
+
+The brick squares of Gate 10 were two sheets a hand apart: each is now cut out of the plaza (`inlay`). The apron west of the field had a black crack: its outline is not star-shaped and was filled as a fan.
+`E03` is drawn with treads of 0.69 m (measured: 0.705), so that it meets the south stand's rows without a step.
+
+*Seen and not drawn, because a height or a depth is not known:* a wall from north to south at x 230.8, z 80.5-101.5 before 2003 (its shadow is as wide as the ramp wall's, so some 5 m high; which side is the higher, no picture says);
+a narrow flight between walls x 231.5-233.6, z 94-101; the walled areaway x 149-156.5, z -105…-67 of 1990; the low wing x 117-131, z -106…-94 (1990, gone by 2000); the split legs of the bridge's foot round a bed
+(x 175-185, z 128-135, 2000); a cooling unit x 123-125.5, z 88-97. *Not drawn on purpose:* the cars on the two aprons beside the field, for games are played there.
+*Known to be off:* Techwood's east kerb lies at about x 262.4 since a parking bay was cut into it (first seen 2000); ours is 2.4 m nearer.

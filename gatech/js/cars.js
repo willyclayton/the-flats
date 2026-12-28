@@ -11,6 +11,7 @@ import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore, todayFrom, NOW } from './ground.js';
 import { carBody, BODIES } from './carbody.js';
+import { PARKED } from './data/northyard.js';
 import { LOD, CELL, byCell, shareGeometry, sphereOf, cell, shadowOf, CUT, CUT_GL } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
@@ -352,6 +353,9 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       }
     }
   }
+  // north of the stand each car of the photograph of 2000 (fewer on a phone)
+  for (let i = spots.length - 1; i >= 0; i--) if (!(spots[i][4] <= 1996) && PARKED.some((c) => Math.hypot(c[0] - spots[i][0], c[1] - spots[i][1]) < 5)) spots.splice(i, 1);
+  PARKED.forEach(([x, z, a, y], i) => { if (quality === 'high' || i % 3) spots.push([x, z, -a * Math.PI / 180 + (i * 0.618 % 1 > 0.5 ? Math.PI : 0), y, 2002]); });
   const group = new THREE.Group(); group.name = 'cars';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
   // a car is its full model within D metres of the camera, the far one beyond (low quality: nearer)

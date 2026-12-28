@@ -1162,7 +1162,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // a paved surface between the stands: its corners [x, z, height above the field], a skirt to the ground
       const P = p.ring.map(([x, z, h = 0.06]) => [x - ox, h, z - oz]), pos = [], idx = [];
       for (const q of P) pos.push(...q);
-      for (let i = 1; i < P.length - 1; i++) idx.push(0, i + 1, i);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(P.map((q) => new THREE.Vector2(q[0], q[2])), [])) idx.push(...((P[b][0] - P[a][0]) * (P[c][2] - P[a][2]) - (P[b][2] - P[a][2]) * (P[c][0] - P[a][0]) > 0 ? [a, c, b] : [a, b, c]));
       for (let i = 0; i < P.length; i++) {
         const a = P[i], b = P[(i + 1) % P.length];
         if (Math.max(a[1], b[1]) < 0.6) continue;

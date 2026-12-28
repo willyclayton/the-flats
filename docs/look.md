@@ -172,3 +172,10 @@ Later the same day: sky light by day 0.60 (was 0.54) and a weaker contact shade 
 - Cost at a phone's size, 2026: 56 ms a whole picture (computer busy), 23 to 32 a second turned, 264 MB asked for (245 before).
 
 Still to do: clouds near the sun; the present stadium's corners and yards against the aerials (`accuracy-audit.md`, section 10).
+
+## Paving, beds and lawns (28 December 2026, third round)
+
+- The ground of 2002 on is the survey's; its paving is in zones (`data/yards.js`, `data/northyard.js`), each a sheet cut on the ground's own triangles. `terrain.floorAt(x, z, year)` is the top of whatever one stands on.
+  A zone lying in another at one height is named in the other's `inlay` and cut out of it: laid 3 cm over it, it flickered from the stands.
+- Lawns are calmer (their blotches read as mould from above). Straw and ivy read the noise twice, turned; before, they showed the tile as a grid.
+- `finish()`'s dirt goes by the size of the wall: 0.3 suits a pier, 0.12 a wall of forty metres.

@@ -63,7 +63,7 @@ but much of it is about the campus and is no longer here.
 - The nine halls east of the field: `halls.js`, `hallParts.js`, `data/halls.js` (`evidence/facades/halls.md`).
 - The data files were cut to it by `tools/trim_flats.mjs`, then `tools/trim_near.mjs`. To widen it, take the files of c3060b4f, change `scope.js` and run the second again; `tools/add_near.mjs` put the near buildings back.
 - The ground of 2002 on is the survey's (`data/today.json`, made by `tools/gen_today.py`), south of z 76 from 1988: **ask heights with a year** (`terrain.heightAt(x, z, 0, year)`; none gives the old ground), and `terrain.floorAt` for the
-  paving over it. Terraces, courts, ramps: `data/yards.js` (zones with years), their walls `js/yards.js`; the Edge and Rice Centers `edge.js`. All measured in `evidence/grant-field/present-day.md`.
+  paving over it. Terraces, courts, ramps: `data/yards.js` (zones with years), their walls `js/yards.js`; the north yard, felled trees and parked cars of 1990-2002: `data/northyard.js`; the Edge and Rice Centers `edge.js`. All measured in `evidence/grant-field/present-day.md`.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
 - The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
   built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.

@@ -667,10 +667,10 @@ export const LOST = [
   // (a low building north of the west stand: on the vertical photograph of 22 November 1968 (Georgia Tech Archives)
   // and the county's of 2000, where its brown hipped roof is x 128 to 138, z -91 to -67.5 beside a tree (x 127.8 to
   // 137.1 through the camera of 1968). What it was is not on any picture read)
-  { id: 'nwhall68', nm: 'Building north of the west stand', y: 1968, yt: 'not recorded: it stands on the aerial photograph of 22 November 1968', g: 2002, gt: 'not recorded: it is on the county aerial photograph of 2000, and the north stands of 2002-03 stand on its ground', lv: 1, look: 'concrete', roof: 'hip',
+  { id: 'nwhall68', nm: 'Building north of the west stand', y: 1968, yt: 'not recorded: it stands on the aerial photograph of 22 November 1968', g: 2002, gt: 'not recorded: it is on the county aerial photograph of 2000, and the north stands of 2002-03 stand on its ground', lv: 1, look: 'concrete', roof: 'gable', roofC: '6b5a50',
     ring: [[128, -91], [138, -91], [138, -67.5], [128, -67.5]],
     src: 'aerial photograph of 22 November 1968 (Georgia Tech Archives); Fulton County aerial photograph of 2000',
-    note: 'A one-storey building with a hipped roof between the west stand and the Athletic Association Building. Its name, its walls and the years it was built and pulled down are not recorded here.' },
+    note: 'A one-storey building with a gabled roof between the west stand and the Athletic Association Building. Its name, its walls and the years it was built and pulled down are not recorded here.' },
   // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
   // county's photograph of 2000, which agree to 2 m: a north block and a wider block across its
   // south end. evidence/hill/rectified. `map`: the USGS shape this replaces, 36 m too long)
@@ -994,9 +994,9 @@ export const STADIUM = {
     // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
     // decks of 1962 and 1967 were not rebuilt: they are in data/stadium.js for all their years)
     // Below: 24 rows to a walk 6.45 m up, which runs behind the last of them (`ledge`: its width). East, from z -30.25 to 59, there is no walk:
-    // 21 rows and six steeper ones up to a white wall under the deck (the survey, and 27 rows of chairs counted on a photograph of 2009-12:
+    // 21 rows and six steeper ones up to a white wall under the deck (the survey: 0.705 m a row here and 0.69 in the corners, drawn alike since the rows run through; and 27 rows of chairs counted on a photograph of 2009-12:
     // fits/cm-o1-2010.json), a way in through the wall at each of z -14.3, 43.3 and 53.9. A block of gold chairs (`mark`: its middle) with a mouth 2.4 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide
-    { side: 'E', y: 2002, key: 'E03', how: 'measured', src: ['lidar', 'fulton', 'cm-o1-2010'], rows: 27, tread: 0.705, riser: 0.205, steeper: { from: 21, riser: 0.265, tread: 0.82 }, front: 0.75, parapet: 0, mark: [211.2, 14.2],
+    { side: 'E', y: 2002, key: 'E03', how: 'measured', src: ['lidar', 'fulton', 'cm-o1-2010'], rows: 27, tread: 0.69, riser: 0.205, steeper: { from: 21, riser: 0.265, tread: 0.8725 }, front: 0.75, parapet: 0, mark: [211.2, 14.2],
       line: [[211.2, -30.25], [211.2, 59]], aisles: [-25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9].map((z) => [211.2, z]),
       voms: { rail: true, row: 7, rows: 5, w: 2.4, at: [[211.2, -14.3, { row: 24, rows: 3, w: 1.6 }], [211.2, -1.1], [211.2, 13.9, { row: 3, rows: 9, w: 3.4 }], [211.2, 29.5], [211.2, 43.3, { row: 24, rows: 3, w: 1.6 }], [211.2, 53.9, { row: 24, rows: 3, w: 1.6 }]] } },
     // The south-east corner
