@@ -458,7 +458,8 @@ function roadMaterial(cutYear) {
           // (the picture's own dark spots came round every 4 m as stains: two sizes of it, turned, evened out)
           vec3 as1 = texture2D(tRoad, wp / 4.0).rgb, as2 = texture2D(tRoad, mat2(0.8, 0.6, -0.6, 0.8) * wp / 9.7).rgb, asM = textureLod(tRoad, vec2(0.5), 12.0).rgb;
           vec3 asph = mix(asM, (as1 + as2) * 0.5, 0.62) * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
-          asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy)) * vec3(1.02, 0.99, 0.94);
+          asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy));
+          asph = mix(vec3(dot(asph, vec3(0.2126, 0.7152, 0.0722))), asph, 0.3) * vec3(1.07, 0.99, 0.86);     // (the picture's tar is violet, and the sky's light in the shade bluer still)
           vec4 grit = clamp((texture2D(uNoise, wp / 13.0 + 0.11) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
           vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);

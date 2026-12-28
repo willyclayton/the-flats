@@ -177,9 +177,12 @@ export function lawnOutside(pts, c, ground, foot, free) {
     for (let k = 0; k <= K; k++) { const o = R * k / K, t = k / K; pos.push(x + nx * o, k === K ? ground(x + nx * o, z + nz * o) - 0.1 : Math.max(foot + (f - foot) * t * t * (3 - 2 * t), ground(x + nx * o, z + nz * o) + 0.04), z + nz * o); }
   });
   for (let i = 0; i < rays.length - 1; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  // (every triangle wound to face up, each by itself: where rays cross in a hollow of the wall they fold, and the fold showed as a black slit)
+  for (let i = 0; i < idx.length; i += 3) {
+    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
+    if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const N = g.attributes.normal; let up = 0; for (let i = 0; i < N.count; i++) up += N.getY(i);
-  if (up < 0) { for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]]; g.setIndex(idx); g.computeVertexNormals(); }
   return g;
 }
 
