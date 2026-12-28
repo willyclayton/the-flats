@@ -53,6 +53,10 @@ What makes the picture, and where to change it. The stadium itself is in
 - Going to a seat or the field the veil lifts. The camera is held to the stadium as before (`clampTarget`).
 - A game is on when one arrives (not with `?still=1`). The type is white in every view.
 
+- **Changed on 28 December 2026.** From above it looked like fog on the ground. The layer is now some 120 m deep with a soft top (`h`, `soft`, `fade`), bluer (`tint`), with less of the sun in it; the town's
+  buildings on the ground drawn round the block are back (302, `near` in `scope.js`; from gatech-history c8cf21b by `tools/add_near.mjs`: shapes and years, no names), and beyond `AROUND` stand planted trees
+  (`trees.js`, `shared/render/woods.js`), scenery by rule and not a record of any tree.
+
 ## Worn concrete, steel and grass (25 December 2026)
 
 - `finish()` in `grantFinish.js` gives stone and steel broad stains, uneven gloss and a slight relief from one pattern; board marks are
@@ -146,4 +150,13 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
 - **Sky** muted to the photographs of August 2025 (`SKY_SEEN`, `sky.js`); sky light on the scene cut by an eighth (`envDay`).
 
 Later the same day: sky light by day 0.60 (was 0.54) and a weaker contact shade near by, so that shaded ground is no longer black; the streets' violet cast taken out (`roads.js`).
-Still to do: a small dark slit on the grass bank outside the south-east curve (1925-85), the haze from above, tree outlines, the cars.
+
+## Old years (28 December 2026)
+
+- What a material hides by year or distance is hidden from the sun as well (`shadowOf`, `cells.js`): kerbs, signs, walks and lamps of later years no longer lay their shadows over early lawns.
+- A walk's first year is painted into the ground's map in one stroke (`paint`, `ground.js`).
+- The bank inside the south-east curve is one grid whose height comes from the distance to its edges (`lawnOutside`, `concourse.js`).
+- North Avenue's front was drawn twice, by the code and by four older models (`avenue-*.glb`): the models are no longer used.
+- Roofs before 1976 are darker than today's measured colours (`buildings.js`). Cars have a body of the 1940s; the crowd's jackets and ties go by year (`fanSuit`, `crowd.js`).
+
+Still to do: tree outlines, clouds near the sun, the far ground from high up.

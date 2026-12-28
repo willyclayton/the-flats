@@ -52,8 +52,8 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
       ${veil ? `if ( fVeil > 0.0 ) {
         vec2 vp = cameraPosition.xz + ( transpose( mat3( viewMatrix ) ) * vFogView ).xz, vq = max( max( vec2( ${veil.x0.toFixed(1)}, ${veil.z0.toFixed(1)} ) - vp, vp - vec2( ${veil.x1.toFixed(1)}, ${veil.z1.toFixed(1)} ) ), 0.0 );
         float vh = max( vFogWorldY - ( ${veil.y.toFixed(1)} ), 0.0 ), vd = length( vq );
-        float vk = ( 1.0 - exp( - vd * vd / ( vd + 60.0 ) * ${veil.k.toFixed(4)} * exp( - vh / ${veil.h.toFixed(1)} ) ) );
-        fLaid = fVeil * vk; fTint = fLaid * exp( - vd / 5000.0 ); fogFactor = 1.0 - ( 1.0 - fogFactor ) * ( 1.0 - fLaid );
+        float vk = ( 1.0 - exp( - vd * vd / ( vd + ${(veil.soft ?? 60).toFixed(1)} ) * ${veil.k.toFixed(5)} * exp( - vh / ${veil.h.toFixed(1)} ) ) );
+        fLaid = fVeil * vk; fTint = ${veil.own ? 'fVeil' : 'fLaid'} * smoothstep( 0.0, 40.0, vd ) * exp( - vd / ${(veil.fade ?? 5000).toFixed(1)} ); fogFactor = 1.0 - ( 1.0 - fogFactor ) * ( 1.0 - fLaid );
       }` : ''}
     #else
       float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
@@ -61,7 +61,7 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
     vec3 fogCol = fogColor;
     #ifdef FOG_EXP2
     // (the veil: a cool blue grey, so that the brick and the crowd stand warm before it, and a little of the hour's own light)
-    { float fl = dot( fogColor, vec3( 0.3333 ) ); fogCol = mix( fogCol, vec3( fl ) * vec3( 0.108, 0.168, 0.275 ), fTint ); }
+    { float fl = dot( fogColor, vec3( 0.3333 ) ); fogCol = mix( fogCol, vec3( fl ) * vec3( ${(veil?.tint ?? [0.108, 0.168, 0.275]).map((v) => v.toFixed(3)).join(', ')} ), fTint ); }
     #endif
     #if defined( STANDARD ) && NUM_DIR_LIGHTS > 0
       vec3 sunC = directionalLights[ 0 ].color;

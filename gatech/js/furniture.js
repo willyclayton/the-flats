@@ -6,12 +6,13 @@ import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILD } from './buildings.js';
 import { MOVE, CYCLE, GREEN, EASE, signalBases, signalPhase } from './people.js';
-import { cell, byCell, shareGeometry, sphereOf } from './cells.js';
+import { cell, byCell, shareGeometry, sphereOf, shadowOf } from './cells.js';
 
 // How far a piece is drawn: a bench or a bin is under two pixels from 300 m on a phone; a
 // fountain's basin, a flagpole and a signal's lamps show from farther.
 const FAR = { bench: 300, bin: 250, bike: 300, water: 250, fountain: 700, flag: 700, signal: 500, stop: 350 };
 
+const HIDDEN = shadowOf({ uYear: BUILD.uYear }, 'uniform float uYear; attribute float aYear;', '  if (uYear < aYear) transformed *= 0.0;', 'furniture');
 // Pieces of one kind in cells (cells.js; guidebook 8.14): each was one instanced mesh over the
 // whole map, never culled and drawn again for the shadows. `items`: [x, y, z, yaw, year, phase].
 // A cell's mesh is made when the camera first comes within `far` of it, on runs of the kind's
@@ -35,7 +36,7 @@ function inCells(group, name, geo, mat, items, far, { shadow = true, phase = fal
       im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + m) * 16), 16);
       im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years.subarray(o0, o0 + m), 1));
       if (phs) im.geometry.setAttribute('aPh', new THREE.InstancedBufferAttribute(phs.subarray(o0, o0 + m), 1));
-      im.castShadow = shadow; im.receiveShadow = true;
+      im.castShadow = shadow; im.receiveShadow = true; im.customDepthMaterial = HIDDEN;
       im.name = name;
       return im;
     });

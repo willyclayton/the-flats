@@ -37,7 +37,7 @@ const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707
 
 const CONFIG = {
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
-  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 26, k: 0.0075 } },
+  atmosphere: { groundY: -40, scaleHeight: 260, sunGlow: 0.45, veil: { ...EDGE, y: -10, h: 120, soft: 250, k: 0.0009, fade: 6000, tint: [0.2, 0.27, 0.4], own: 1 } },
   date: new Date(2026, 8, 26), hour: HOURS.day,        // (a Saturday in September: the light of a game)
   fogDensity: 0.00023,
   // the views ?bench measures (shared/app/fps.js), a game on in each: what a visitor sees. `at`: explore.js, go()
@@ -224,7 +224,9 @@ class TheFlats extends SpotApp {
     const sbUntil = (x, z, name) => {
       let g = 0;
       for (const q of this.recordsAt(x, z)) if (q.sanborn && q.gone > g) g = q.gone;
-      for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.y > g) g = f.y;
+      // (its pavements and crossings, which have no name, lie on either side of the street's box)
+      const e = name ? 0 : 4.5;
+      for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] - e && x < f.box[2] + e && z > f.box[1] - e && z < f.box[3] + e && f.y > g) g = f.y;
       // (its pavements have no name: they wait with it by lying along it)
       if (!name) g = Math.max(g, lateNear(x, z));
       // (a stretch the USGS maps date: the street of that name on its line)
@@ -288,7 +290,7 @@ class TheFlats extends SpotApp {
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
     const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };
-    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, freeUntil });
+    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, oldStreets, freeUntil });
     scene.add(this.cars);
     this.lampPosts = buildLamps({ osm, terrain, streets, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
     scene.add(this.lampPosts);
@@ -510,7 +512,8 @@ class TheFlats extends SpotApp {
       const on = BUILD.uNight.value * strength;
       const F = this.terrain.field;
       if (F) this.floods.position.set(F.cx, this.terrain.heightAt(F.cx, F.cz) + 90, F.cz);
-      this.floods.intensity = 11000 * on; FLOOD.value = 0.42 * on; setFlood(12 * on);
+      this.floods.intensity = 9200 * on; this.floods.color.setHex(y >= 2020 ? 0xfdf9ee : 0xffeed0);   // (metal halide lamps to 2019, a grass more yellow than mint: photograph of 2008)
+      FLOOD.value = 0.42 * on; setFlood(12 * on);
       this.floodGlow?.update(on);
     }
   }

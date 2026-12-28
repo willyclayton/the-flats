@@ -911,7 +911,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
 // and a red one at the tail lamps (they face the camera and keep a least size on the screen, so a
 // street's traffic reads from the air as white and red points). The same instances as the era's
 // vehicles (their attributes, no copies); nothing is drawn by day.
-const FRONT = { old: [2.0, 1.0, 0.5, 1.8], mid: [2.7, 0.68, 0.68, 2.7], now: [2.3, 0.7, 0.58, 2.33],
+const FRONT = { old: [2.0, 1.0, 0.5, 1.8], forties: [2.3, 0.84, 0.66, 2.5], mid: [2.7, 0.68, 0.68, 2.7], now: [2.3, 0.7, 0.58, 2.33],
   suv: [2.36, 0.9, 0.6, 2.41], van: [2.97, 0.95, 0.7, 2.97], bus: [5.37, 0.85, 0.9, 5.37], lorry: [7.87, 1.2, 0.9, 8.01] };   // head lamps: x, y, z; tail x
 function carLights(src, n, routes, era) {
   const [fx, fy, fz, tx] = FRONT[era.model];

@@ -21,15 +21,16 @@ export const inAround = (x, z, d = 0) => x > AROUND.x0 - d && x < AROUND.x1 + d 
 export const inBlock = (x, z) => x > BLOCK.x0 && x < BLOCK.x1 && z > BLOCK.z0 && z < BLOCK.z1;
 export const nearField = (x, z, r = NEAR) => Math.hypot(x - FIELD.x, z - FIELD.z) < r;
 
-// the records to keep (a building's parts go with it); those of the skyline marked `sky`
+// the records to keep (a building's parts go with it); those of the skyline marked `sky`, those round the block `near`
+// (cut away on 23 December 2026 and put back on the 28th: from the stands one saw lawns where they stood. tools/add_near.mjs)
 export function keepRecords(records, seen = SKYLINE) {
   const top = new Map();
   for (const r of records) { const k = r.partOf || r.id; top.set(k, Math.max(top.get(k) || 0, r.h + (r.rise || 0))); }
   const keep = new Map();
-  for (const r of records) if (!r.partOf) keep.set(r.id, inBlock(r.cx, r.cz) ? 1 : top.get(r.id) >= SKY_MIN && onSkyline(r.cx, r.cz) && !r.schematic && (!seen || seen.has(r.id)) ? 2 : 0);
+  for (const r of records) if (!r.partOf) keep.set(r.id, inBlock(r.cx, r.cz) ? 1 : r.schematic ? 0 : inAround(r.cx, r.cz) ? 3 : top.get(r.id) >= SKY_MIN && onSkyline(r.cx, r.cz) && (!seen || seen.has(r.id)) ? 2 : 0);
   return records.filter((r) => {
     const k = keep.get(r.partOf || r.id);
-    if (k === 2) r.sky = true;
+    if (k === 2) r.sky = true; else if (k === 3) r.near = true;
     return !!k;
   });
 }

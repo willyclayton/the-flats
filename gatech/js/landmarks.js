@@ -60,7 +60,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // (a model's own origin is the middle of the field in its first year: it has moved twice)
     const fieldAt = (y) => (y >= 2002 ? [F.cx, F.cz] : (GRANT_FIELD.fields.find((f) => y < f.g) || GRANT_FIELD.fields[0]).c);
-    models = new Models(group, (y) => { const c = fieldAt(y); return [c[0], gy + 0.3, c[1]]; }, (x,z) => terrain.heightAt(x,z));
+    models = new Models(group, (y) => { const c = fieldAt(y); return [c[0], gy + 0.3, c[1]]; });
     // the field's paint, sharp at any distance, in the look of the year (fieldPaint.js)
     const tilt = Math.asin(Math.max(-1, Math.min(1, F.ex * (F.ez > 0 ? -1 : 1))));
     const paint = fieldPaint((y) => { const c = fieldAt(y); return [c[0] - F.cx, 0.38, c[1] - F.cz]; }, -tilt);

@@ -426,11 +426,14 @@ export class Terrain {
         // (the walks along it too: their paving is in the same map)
         if (r.tunnel || !ROADW[r.c] || f.name && !(r.name || '').startsWith(f.name)) continue;
         g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);
-        for (let i = 1; i < r.p.length; i++) {
-          if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) continue;
-          const [u0, v0] = P(r.p[i - 1]), [u1, v1] = P(r.p[i]);
-          g3.beginPath(); g3.moveTo(u0, v0); g3.lineTo(u1, v1); g3.stroke();
+        // (one line from end to end: piece by piece it left a wedge without a year on the outside of every bend)
+        g3.beginPath();
+        for (let i = 1, on = false; i < r.p.length; i++) {
+          if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) { on = false; continue; }
+          if (!on) g3.moveTo(...P(r.p[i - 1]));
+          g3.lineTo(...P(r.p[i])); on = true;
         }
+        g3.stroke();
       }
     }
     // today's drives (service roads): the verge under them waits as the drives themselves do
@@ -521,11 +524,13 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-10';
+    m.customProgramCacheKey = () => 'gt-ground-13';
     return m;
   }
 }
 
+// (metres past the mapped blocks where the planted trees end, trees.js)
+export const WOODS = 460;
 const ALBEDO = /* glsl */`
   vec2 wp = vWPos.xz;
   vec2 luv = (wp - uLand.xy) / uLand.z;
@@ -582,6 +587,16 @@ const ALBEDO = /* glsl */`
   float trod = smoothstep(0.02, 0.35, walkNear) * (1.0 - smoothstep(0.6, 0.95, walkNear)) * smoothstep(0.35, 0.8, g2.r * 0.55 + g3.r * 0.45);
   rough = mix(rough, mix(soil, rough, 0.35) * 0.9, clamp(trod * 0.7 + smoothstep(0.7, 0.95, g1.r * 0.55 + g3.b * 0.45) * 0.45, 0.0, 0.8));
   lawn = mix(lawn, rough, offField);
+  // the grass years of the field after the track was laid: worn through before the benches and in the half circles behind the goals, thin between
+  // the hash marks (the aerial of 1952). The field's middle: 180.5, 24.7 (179 before 1947)
+  if (uYear > 1914.5 && uYear < 1970.99) {
+    vec2 f = abs(wp - vec2(uYear < 1946.5 ? 179.0 : 180.5, 24.7)); float n = g3.r * 0.45 + g3.b * 0.3 + g2.g * 0.25;
+    float bench = (1.0 - smoothstep(1.2, 3.4, abs(f.x - 28.3) + (n - 0.5) * 2.0)) * (1.0 - smoothstep(11.0, 19.0, f.y + (n - 0.5) * 8.0));
+    float ends = smoothstep(63.0, 68.0, f.y) * (1.0 - smoothstep(77.0, 82.0, f.y)) * (1.0 - smoothstep(17.0, 27.0, f.x)) * smoothstep(0.3, 0.75, n);
+    float mid = (1.0 - smoothstep(4.0, 14.0, f.x)) * (1.0 - smoothstep(30.0, 52.0, f.y)) * smoothstep(0.42, 0.8, n) * 0.45;
+    float bare1 = clamp(max(max(bench, ends * 0.85), mid), 0.0, 1.0) * (uYear < 1946.5 ? 0.6 : 0.9);
+    lawn = mix(lawn, mix(lawn * vec3(1.5, 1.25, 0.95), dirt * mix(0.62, 0.85, g3.a), smoothstep(0.35, 0.8, bare1)), bare1);
+  }
   yard = mix(yard, lawn, 0.6);
   col = yard;
   col = mix(col, lawn, wGrass);
@@ -598,11 +613,12 @@ const ALBEDO = /* glsl */`
   col = mix(col, pave, wPave);
   // before the city reached here (the 1880s–1910s): pasture and old fields, not mown lawn
   float past = 1.0 - smoothstep(1898.0, 1930.0, uYear);
-  vec4 nzp = texture2D(uNoise, wp / 61.0 + 0.37);
-  // (a Georgia pasture in summer: green, tufted, yellower where it is dry; red clay where trodden)
-  vec3 pasture = mix(vec3(0.33, 0.4, 0.17), vec3(0.22, 0.31, 0.12), smoothstep(0.3, 0.7, nzp.r)) * mix(0.88, 1.08, nzp.g);
-  pasture = mix(pasture, vec3(0.42, 0.42, 0.2), smoothstep(0.6, 0.8, nzp.a) * 0.4);                 // drier
-  pasture = mix(pasture, vec3(0.5, 0.36, 0.24), smoothstep(0.72, 0.86, nzp.b) * 0.5);               // bare, trodden clay
+  vec4 nzp = clamp((texture2D(uNoise, wp / 61.0 + 0.37) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzq = clamp((texture2D(uNoise, wp.yx / 23.0 + 0.71) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
+  // (a Georgia pasture in summer: green, tufted, yellower where it is dry; red clay where trodden. Rank and grazed, wet and dry, at some 60, 20 and 5 m)
+  vec3 pasture = mix(vec3(0.36, 0.39, 0.17), vec3(0.18, 0.235, 0.09), smoothstep(0.15, 0.85, nzp.r * 0.6 + nzq.g * 0.4)) * mix(0.72, 1.2, nzq.r * 0.5 + g3.g * 0.5);
+  pasture = mix(pasture, vec3(0.5, 0.445, 0.23), smoothstep(0.4, 0.8, nzp.a * 0.55 + nzq.b * 0.45) * 0.8);                 // drier
+  pasture = mix(pasture, vec3(0.5, 0.36, 0.24) * mix(0.75, 1.1, g3.r), smoothstep(0.62, 0.86, nzp.b * 0.5 + nzq.a * 0.3 + g3.b * 0.2) * 0.75);  // bare, trodden clay
+  pasture = mix(pasture, vec3(0.5, 0.37, 0.25), 0.7 * trod);
   pasture *= 0.62 * clamp(grass.g / max(textureLod(tGrass, wp, 9.0).g * 0.8, 0.02), 0.3, 1.9);                // (the lawn's own blades: it was a bare flat colour underfoot, and pale)
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));
   // (the ground convicts were still levelling in 1905: bare clay, and the bank they cut it from)
@@ -627,19 +643,15 @@ const ALBEDO = /* glsl */`
   // beyond the mapped area: Atlanta's tree canopy over the neighbourhoods, roofs showing through
   vec2 dd = max(vec2(${(MAPPED.x0 + 30).toFixed(1)}, ${(MAPPED.z0 + 30).toFixed(1)}) - wp, wp - vec2(${(MAPPED.x1 - 30).toFixed(1)}, ${(MAPPED.z1 - 30).toFixed(1)}));
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));
-  vec4 nzc = texture2D(uNoise, wp / 90.0), nzd = texture2D(uNoise, wp / 23.0 + 0.5);
-  // seen from above, a forest of crowns: clumps of light and shade at tree scale, darker gaps
-  vec4 nzt = texture2D(uNoise, wp / 14.0), nzs = texture2D(uNoise, wp / 5.5 + 0.21);
-  float crowns = smoothstep(0.35, 0.75, nzt.r * 0.6 + nzs.g * 0.55);
-  vec3 canopy = mix(vec3(0.07, 0.1, 0.05), vec3(0.2, 0.27, 0.11), crowns) * mix(0.75, 1.2, nzc.g);
-  canopy = mix(canopy, vec3(0.26, 0.27, 0.14), smoothstep(0.62, 0.8, nzc.b) * 0.5);                 // pines and lawns
-  canopy = mix(canopy, vec3(0.46, 0.45, 0.43), smoothstep(0.66, 0.72, nzd.g) * 0.6);                 // roofs through the trees
-  // (from a low view the canopy read as a lawn over bare hills: it is flat ground in full sun
-  // beside trees that shade themselves. Darker, and uneven at the scale of a neighbourhood: woods,
-  // and streets of houses where more roof and yard shows; 9 December 2026)
-  vec4 nzL = texture2D(uNoise, wp / 430.0 + 0.13);
-  canopy *= 0.7 * mix(0.6, 1.25, nzL.r) * mix(0.8, 1.18, texture2D(uNoise, wp / 140.0 + 0.61).g);
-  canopy = mix(canopy, vec3(0.3, 0.3, 0.26), smoothstep(0.5, 0.75, nzL.b) * 0.45);
+  // under the trees planted there (trees.js) shaded yards and red clay, a sunny gap here and there; past the last of them the crowns themselves,
+  // seen from above: light and dark at the size of a tree and of a clump, roofs showing through. (The noise lies between 0.3 and 0.7: stretched.)
+  vec4 nzc = clamp((texture2D(uNoise, wp / 97.0) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzt = clamp((texture2D(uNoise, wp / 31.0 + 0.5) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzL = clamp((texture2D(uNoise, wp / 430.0 + 0.13) - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+  float crowns = smoothstep(0.2, 0.9, nzt.r * 0.55 + nz3.g * 0.45), out_ = max(dd.x, dd.y);
+  vec3 canopy = mix(vec3(0.030, 0.042, 0.018), vec3(0.125, 0.165, 0.060), crowns) * mix(0.65, 1.3, nzc.g) * mix(0.75, 1.2, nzL.r);
+  canopy = mix(canopy, vec3(0.20, 0.19, 0.085), smoothstep(0.6, 0.95, nzc.b) * 0.5);
+  canopy = mix(canopy, vec3(0.40, 0.385, 0.36) * mix(0.55, 1.1, nzt.a), smoothstep(0.74, 0.8, nzt.g * 0.7 + nzL.b * 0.3));
+  vec3 under = mix(yard * vec3(0.40, 0.42, 0.36), soil * 0.5, smoothstep(0.55, 0.9, g1.r) * 0.5);
+  canopy = mix(under, canopy, smoothstep(${WOODS.toFixed(1)} - 170.0, ${WOODS.toFixed(1)} + 30.0, out_));
   col = mix(col, canopy, beyond);
   wGrass = mix(wGrass, 0.0, beyond); wRoad = mix(wRoad, 0.0, beyond); wPave = mix(wPave, 0.0, beyond);
   col *= mix(0.9, 1.06, nz.b) * 1.12;

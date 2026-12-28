@@ -156,31 +156,39 @@ export function hairpin(w, len, y, gLand, gFoot, { side = 1, painted = false } =
   return kit.group('Hairpin ramp');
 }
 
-// a bank of grass from a wall's foot out to where the ground is reached; free(x, z): where it may lie. Rays go out from the wall, and
-// fan round past an end of it as far as down the map (z); the way out is evened, so that no crease is left where one stops short of the next
-export function lawnOutside(pts, c, ground, foot, free) {
-  const d = lengths(pts), D = d.at(-1), n = Math.ceil(D / 2), K = 8, FAN = 7, rays = [], pos = [], idx = [];
-  const out = (s) => {
-    const [xa, za] = pointAt(pts, d, Math.max(0, s - 1)), [xb, zb] = pointAt(pts, d, Math.min(D, s + 1)), [x, z] = pointAt(pts, d, s);
-    let nx = zb - za, nz = xa - xb; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-    return nx * (x - c[0]) + nz * (z - c[1]) < 0 ? [x, z, -nx, -nz] : [x, z, nx, nz];
+// a bank of grass from a wall's foot out to where the ground is reached. edges: the lines it stops at, [a, b, d] for a x + b z < d. Its
+// height is a mean of the foot's and of the ground's along each line, each by its nearness, so it has no crease; it is laid on a grid whose
+// points past a line go under the ground (the edge is then where the two meet, and clean), and those behind the wall are brought to it.
+// (Until 28 December 2026 it was a fan of rays: they crossed in the hollows and left folds and a sawn edge.)
+export function lawnOutside(pts, c, ground, foot, edges, step = 1.5) {
+  const E = edges.map(([a, b, d]) => { const l = Math.hypot(a, b); return [a / l, b / l, d / l]; }), low = pts[0][1] > pts.at(-1)[1] ? 0 : pts.length - 1, end = pts.at(low ? 0 : -1), q = pts.at(low ? 1 : -2), tip = pts[low];
+  // (it ends straight down the map from the wall's lower end, and square to the wall at the other)
+  const l = Math.hypot(end[0] - q[0], end[1] - q[1]) || 1, sx = Math.sign(end[0] - tip[0]) || 1, sides = [[-sx, 0, -sx * tip[0]], [(end[0] - q[0]) / l, (end[1] - q[1]) / l, ((end[0] - q[0]) * end[0] + (end[1] - q[1]) * end[1]) / l]];
+  const wall = (x, z) => {                  // the nearest point of the wall, and how far outside it (x, z) is
+    let best = [1e9];
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, az] = pts[i - 1], ex = pts[i][0] - ax, ez = pts[i][1] - az, L = ex * ex + ez * ez; if (L < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L)), wx = ax + ex * t, wz = az + ez * t, d = Math.hypot(x - wx, z - wz);
+      if (d < best[0] - 1e-6) { let nx = ez, nz = -ex; if (nx * (wx - c[0]) + nz * (wz - c[1]) < 0) { nx = -nx; nz = -nz; } best = [d, wx, wz, nx * (x - wx) + nz * (z - wz) < 0 ? -1 : 1]; }
+    }
+    return best;
   };
-  for (let i = 0; i <= n; i++) rays.push(out(D * i / n));
-  const low = rays[0][1] > rays.at(-1)[1] ? 0 : n, [x0, z0, ax, az] = rays[low], turn = Math.atan2(ax, az), fan = [];
-  for (let k = 1; k <= FAN; k++) { const a = turn * (1 - k / FAN); fan.push([x0, z0, Math.sin(a), Math.cos(a)]); }
-  if (low) rays.push(...fan); else rays.unshift(...fan.reverse());
-  const reach = rays.map(([x, z, nx, nz]) => { let R = 0; while (R < 32 && free(x + nx * (R + 0.25), z + nz * (R + 0.25))) R += 0.25; return R; });
-  const far = rays.map(([x, z, nx, nz], i) => ground(x + nx * reach[i], z + nz * reach[i]) + 0.05);
-  const even = (a, i) => { let s = 0, w = 0; for (let k = -3; k <= 3; k++) { const v = a[Math.min(a.length - 1, Math.max(0, i + k))], q = 4 - Math.abs(k); s += v * q; w += q; } return s / w; };
-  rays.forEach(([x, z, nx, nz], i) => {
-    const R = Math.min(reach[i], even(reach, i)), f = even(far, i);
-    for (let k = 0; k <= K; k++) { const o = R * k / K, t = k / K; pos.push(x + nx * o, k === K ? ground(x + nx * o, z + nz * o) - 0.1 : Math.max(foot + (f - foot) * t * t * (3 - 2 * t), ground(x + nx * o, z + nz * o) + 0.04), z + nz * o); }
-  });
-  for (let i = 0; i < rays.length - 1; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  // (every triangle wound to face up, each by itself: where rays cross in a hollow of the wall they fold, and the fold showed as a black slit)
-  for (let i = 0; i < idx.length; i += 3) {
-    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
-    if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]), x0 = Math.min(...xs) - 34, z0 = Math.min(...zs) - 2 * step, nx = Math.ceil((Math.max(...xs) + 34 - x0) / step), nz = Math.ceil((Math.max(...zs) + 34 - z0) / step);
+  const at = new Int32Array((nx + 1) * (nz + 1)).fill(-1), pos = [], idx = [], on = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    let x = x0 + i * step, z = z0 + j * step, out = false;
+    for (const [a, b, d] of sides) { const o = a * x + b * z - d; if (o > 1.5 * step) out = true; else if (o > 0) { x -= a * o; z -= b * o; } }
+    if (out) continue;
+    const past = Math.max(...E.map(([a, b, d]) => a * x + b * z - d)); if (past > 1.5 * step) continue;
+    let [dw, wx, wz, side] = wall(x, z), k = 0; if (side < 0) { if (dw > 1.5 * step) continue; x = wx; z = wz; dw = 0; k = 1; }
+    let y;
+    if (past >= 0) { y = ground(x, z) - 0.02 - 0.25 * past; k = 2; }
+    else { let w = 1 / (dw * dw + 0.02), s = foot * w; for (const [a, b, d] of E) { const o = d - a * x - b * z, v = 1 / (o * o + 0.02); s += v * ground(x + a * o, z + b * o); w += v; } y = Math.max(s / w, ground(x, z) + 0.05 * Math.min(1, -past)); }
+    at[j * (nx + 1) + i] = pos.length / 3; pos.push(x, y, z); on.push(k);
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const a = at[j * (nx + 1) + i], b = at[j * (nx + 1) + i + 1], d = at[(j + 1) * (nx + 1) + i], e = at[(j + 1) * (nx + 1) + i + 1];
+    for (const t of (i + j) % 2 ? [[a, d, b], [b, d, e]] : [[a, d, e], [a, e, b]]) if (t.every((v) => v >= 0) && !t.every((v) => on[v])) idx.push(...t);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;

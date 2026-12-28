@@ -53,11 +53,11 @@ but much of it is about the campus and is no longer here.
 
 ## Working on it
 
-- Frame: x east, z south, metres from Tech Tower (180 m west of the field, itself not drawn). Midfield:
+- Frame: x east, z south, metres from Tech Tower (180 m west of the field). Midfield:
   196, 71 to 1912 (placed); 179, 24.7 to 1946 (179, 38.1 in 1925); 180.5, 24.7 to 2001; 177.1, 14.45 from 2002.
-- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full; ground, streets, trees and people to `AROUND` (the blocks round it); beyond, only the
-  buildings that rise over the stands (`data/skyline.js`, `r.sky`). The owner wants nothing drawn that cannot be seen from the stadium (27 December 2026): `docs/look.md`.
-- The data files were cut to it by `tools/trim_flats.mjs`, then `tools/trim_near.mjs`. To widen it, take the files of c3060b4f, change `scope.js` and run the second again.
+- `gatech/js/data/scope.js` says what is kept: `BLOCK` in full; ground, streets, trees, people and buildings (`r.near`, no names) to `AROUND` (the blocks round it); beyond, only the
+  buildings that rise over the stands (`data/skyline.js`, `r.sky`) and trees planted by rule (`trees.js`). The owner wants nothing drawn that cannot be seen from the stadium (27 December 2026): `docs/look.md`.
+- The data files were cut to it by `tools/trim_flats.mjs`, then `tools/trim_near.mjs`. To widen it, take the files of c3060b4f, change `scope.js` and run the second again; `tools/add_near.mjs` put the near buildings back.
 - `data/ghosts.json`: boxes and years of buildings cut away, so the walks beside them keep their dates.
 - The stands are in `data/stadium.js` (the west stand of 1947 and the decks of 1962 and 1967 to this day); those
   built in 2002-03 (east, north, south, the north deck) are `STADIUM` in `history.js`. Check: `node tools/grant_lidar_check.mjs 2018`.

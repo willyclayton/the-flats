@@ -153,3 +153,15 @@ export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infini
   g.dispose();
   return group;
 }
+
+// What a material's own shader hides (by the year, by the distance) must be hidden from the sun as well, or it still casts its shadow:
+// the depth material with the same rule. decl, rule: as put after <common> and <begin_vertex> of the material's own vertex shader
+export function shadowOf(uniforms, decl, rule, key) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + rule);
+  };
+  m.customProgramCacheKey = () => 'gt-shadow-' + key;
+  return m;
+}

@@ -20,6 +20,7 @@ import { BENCHES, HASH } from '../../shared/render/rows.js';
 import { FANS } from '../../shared/render/people.js';
 import { edgeWall } from '../../shared/render/edge.js';
 import { turf as lawnOf } from '../../shared/render/turf.js';
+import { loose, loopBand, loopKerb } from '../../shared/render/loose.js';
 import { pile, PILE_GLSL, PILE_LEAN } from './fieldPaint.js';
 import { boardFace, stackFace, wingFace, ribbonFace, lettering, endPads } from './boards.js';
 
@@ -258,12 +259,12 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
           if (uCrowd > 0.0 && seating && !(vRow.y > 0.4 && vRow.y < 0.5)) {
             float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
             bool tunnel = vPlan.w > 0.5 && vRow.x >= vPlan.y && vRow.x < vPlan.y + vPlan.z && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
-            if (!tunnel) c *= 1.0 - (0.42 * inRow * uFill + 0.1 * (1.0 - inRow)) * smoothstep(0.1, 0.8, uFill);
+            if (!tunnel) c *= 1.0 - (0.22 * inRow * uFill + 0.06 * (1.0 - inRow)) * smoothstep(0.1, 0.8, uFill);   // (squared and more further down)
             if (distance(uEye, vSW) > uFan.z && vProf.z > 0.2) {
               vec2 ox = vec2(sin(vProf.x), cos(vProf.x)), ax = vec2(ox.y, -ox.x); vec3 d3 = normalize(vSW - cameraPosition), fc, fn; float dist = distance(vSW, cameraPosition), lit;
               gFan.a = fans(vRow.y > 0.5 ? vec2(vRow.x, floor(vProf.y + 0.5)) : vec2(floor(vProf.y + 0.5), vRow.x - 1.0), vProf.zw, vec3(dot(d3.xz, ox), d3.y, dot(d3.xz, ax)), vAlong, aisleU, aisleEvery, vPlan, dist * length(vec2(length(dFdx(d3)), length(dFdy(d3)))) * 0.75, dist - 0.1, vSW, fc, fn, lit);
-              c *= 1.0 - 0.45 * inRow * uFill * smoothstep(0.1, 0.8, uFill) * (1.0 - gFan.a);   // (no feet and bags are painted: their shade)
-              gFan.rgb = fc; gSun = mix(gSun, lit, gFan.a); gShade = mix(gShade, lit * 1.28, gFan.a); gMetal *= 1.0 - gFan.a; gN = normalize(mix(gN, vec3(fn.x * ox.x + fn.z * ax.x, fn.y, fn.x * ox.y + fn.z * ax.y), gFan.a) + vec3(0.0, 1e-4, 0.0));
+              c *= 1.0 - 0.5 * inRow * uFill * smoothstep(0.1, 0.8, uFill) * (1.0 - gFan.a);   // (no feet and bags are painted: their shade, and what shows between people in the sun is nearly black)
+              gFan.rgb = fc; gSun = mix(gSun, lit, gFan.a); gShade = mix(gShade, 0.3 + 0.75 * lit, gFan.a); gMetal *= 1.0 - gFan.a; gN = normalize(mix(gN, vec3(fn.x * ox.x + fn.z * ax.x, fn.y, fn.x * ox.y + fn.z * ax.y), gFan.a) + vec3(0.0, 1e-4, 0.0));
             }
           }
           // the GT switch: Georgia Tech's stands, their frame in old gold
@@ -282,7 +283,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats28';
+  m.customProgramCacheKey = () => 'gt-seats33';
   return m;
 };
 
@@ -855,10 +856,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const roofing = { tar: new THREE.MeshStandardMaterial({ color: 0x3d3b39, roughness: 0.95, side: THREE.DoubleSide }), white: new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.8, side: THREE.DoubleSide }) };
   const lamps = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.4, metalness: 0.4, emissive: 0xfff2cc, emissiveIntensity: 0 });
   const paved = new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); finish(paved, false, 0.34, false);
-  const cinder = new THREE.MeshStandardMaterial({ color: 0x4a4541, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  // (cinders: near black in 1952, a dark grey in the colour photograph of 1961 and in 1964, as pale as the grass in 1957 alone)
+  const flat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const cinder = loose(flat(0x5e564d)), kerb = finish(new THREE.MeshStandardMaterial({ color: 0xd6d2c6, roughness: 0.85 }), false, 0.35, false);
   const turf = lawnOf(new THREE.MeshStandardMaterial({ color: 0x59653a, roughness: 1, side: THREE.DoubleSide }), { worn: 0.6 });
   const slabs = finish(new THREE.MeshStandardMaterial({ color: 0xa7a296, roughness: 0.93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true);
-  const surfaced = cinder.clone(); surfaced.color.set(0x40322a);
+  const surfaced = loose(flat(0x483a31), { rake: 0, worn: 0.6, damp: 0.7 });
   const lanes = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const mesh = new THREE.MeshStandardMaterial({ color: 0x9aa19c, roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false });
   const lit = [lamps];
@@ -934,7 +937,7 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
         const lawn = p.arcade.lawn, foot = lawn && st.rim - p.arcade.under - lawn;
         const runs = p.arcade.gap ? [clipX(st.backLine, -Infinity, p.arcade.gap[0] - ox), clipX(st.backLine, p.arcade.gap[1] - ox, Infinity)] : [st.backLine];
         for (const run of runs) hold(streetArcade(run, c, lawn ? (x, z) => Math.max(foot, land(x, z)) : land, st.rim, p.arcade), { ...p, g: p.arcade.g ?? p.g });
-        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, (x, z) => x + ox < 250.2 && x + ox > 113 && z + oz < 128 && 2 * (x + ox) + z + oz < 608), turf); m.receiveShadow = true; hold(m, p, 0.3); }
+        if (lawn) for (const run of runs) { const m = new THREE.Mesh(lawnOutside(run, c, land, foot, [[1, 0, 246.6 - ox], [-1, 0, ox - 113], [0, 1, 128 - oz], [2, 1, 607 - 2 * ox - oz]]), turf); m.receiveShadow = true; hold(m, p, 0.3); }
       }
       if (p.back47) {
         // (its walk, louvres and columns: the wall drawn at the stand's back is the dark behind them)
@@ -1030,7 +1033,8 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       hold(new THREE.Mesh(mergeBoxes(wire), p.board ? timber : mesh), p);
     } else if (p.kind === 'track') {
       const outer = trackRing(p, 1).map(rel), inner = trackRing(p, 0).map(rel);
-      const m = new THREE.Mesh(ringBand(outer, inner, 0.33), p.lanes ? surfaced : cinder);
+      const m = new THREE.Mesh(loopBand(inner, outer, 0.33), p.lanes ? surfaced : cinder);
+      if (p.kerb) { const k = new THREE.Mesh(loopKerb(trackRing(p, -p.kerb / 7).map(rel), inner, 0.2, 0.43), kerb); k.receiveShadow = true; m.add(k); }
       for (let i = 0; p.lanes && i <= p.lanes; i++) {
         const t = 0.025 + 0.94 * i / p.lanes;
         const l = new THREE.Mesh(ringBand(trackRing(p, t + 0.008).map(rel), trackRing(p, t).map(rel), 0.34), lanes); l.receiveShadow = true; m.add(l);
@@ -1069,12 +1073,12 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       // a strip of cinders laid on the ground as it lies (a sprint straight beyond the level field)
       const xs = p.ring.map((q) => q[0] - ox), zs = p.ring.map((q) => q[1] - oz);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-      const n = Math.max(1, Math.ceil((z1 - z0) / 3)), k = p.slab ? Math.ceil((x1 - x0) / 2) : 1, pos = [], idx = [];
+      const n = Math.max(1, Math.ceil((z1 - z0) / 3)), k = p.slab ? Math.ceil((x1 - x0) / 2) : 1, pos = [], lie = [], idx = [];
       const h = (x, z) => (p.slab ? terrain.heightAt(x + ox, z + oz) - gy + 0.37 : Math.max(0.33, groundAt(x, z) + 0.14));
-      for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; for (let j = 0; j <= k; j++) { const x = x0 + (x1 - x0) * j / k; pos.push(x, h(x, z), z); } }
+      for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; for (let j = 0; j <= k; j++) { const x = x0 + (x1 - x0) * j / k; pos.push(x, h(x, z), z); lie.push(x1 - x, z - z0); } }
       for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * (k + 1) + j, b = a + k + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aLie', new THREE.Float32BufferAttribute(lie, 2)); g.setIndex(idx); g.computeVertexNormals();
       const m = new THREE.Mesh(g, p.slab ? slabs : cinder); m.receiveShadow = true;
       hold(m, p, 0.3).traverse((o) => { o.castShadow = false; });
       note(p.ring.map(rel), p, 'track');

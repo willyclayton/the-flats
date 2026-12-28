@@ -73,6 +73,7 @@ function dress(year, gy) {
 export const LOOK = /* glsl */`
   uniform vec3 uTopM, uTop[16], uLeg[8], uSkinC[8], uHairC[8], uHatC[8], uBlockY[${NB}], uBlockC[${NB}]; uniform vec4 uBlock[${NB}]; uniform float uHatK; float guest;
   float fanHat() { return uHatK; }
+  float fanSuit() { return uYear < 1946.0 ? 0.85 : uYear < 1968.0 ? 0.7 : 0.0; }   // (Blueprint 1963, p. 10-11; the prints before it)
   vec3 fanTop(vec4 h, vec3 p) {
     vec3 c = uTop[int(min(h.x * 16.0, 15.0))]; guest = step(0.94, fract(h.y * 17.3 + h.z * 6.1)) * step(uBlockY[0].z, 0.0); float own = fract(h.x * 13.7 + h.w * 5.1 + h.y * 3.3);
     for (int i = 0; i < ${NB}; i++) if (uBlockY[i].z > 0.0 && p.y > uBlockY[i].x && p.y < uBlockY[i].y) { vec2 e = min(p.xz - uBlock[i].xy, uBlock[i].zw - p.xz); if (own < mod(uBlockY[i].z, 2.0) * smoothstep(-4.0, 9.0, min(e.x, e.y))) { c = uBlockC[i]; guest = step(uBlockY[i].z, 1.5); break; } }

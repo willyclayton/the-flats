@@ -14,6 +14,7 @@ See all of it: serve the site and open `shared/render/demo.html` (`?view=0` to `
 | Graphics memory asked for, phone's size, 2026 | 192 MB | 239 MB |
 | Graphics memory asked for, desktop, 2026 | 483 MB | 544 MB |
 
+The next day, with 302 more buildings, planted woods, haze, more parked cars and people traced further out: 50 ms, 23 to 25 a second turned (on a busy computer), 245 MB.
 The turning figure is one quiet pair of runs; the others were drowned by other work on the computer. **No real phone has been tried.** Parts taken out one at a time gave no clear
 winner: the cost is spread over all of them. So a cheaper form means fewer pixels, or a simpler shader for the whole surface, not one line taken out.
 
@@ -27,6 +28,8 @@ winner: the cost is spread over all of them. So a cheaper form means fewer pixel
 | `turf.js` | Grass or carpet with blades, wear, a mower's bands | `turf(material, { worn, mown })` |
 | `rows.js` | Benches, legs and their shade on plain steps | `rowsMaterial({ tread, rise, kind, aisle })` on `stepsGeometry(...)` |
 | `people.js` | A seated crowd, traced on those steps by the shader | `rowsMaterial({ crowd: 0.85, clothes })` |
+| `loose.js` | Cinders, clay, sand, worn asphalt laid in a band, with the drag's marks following its bend | `loose(material, { rake, worn, damp })` on `loopBand(inner, outer, y)`; `loopKerb` for its edge |
+| `woods.js` | Where to plant distant trees: clumps and clearings, by rule | `plant({ box, from, reach, gap, open, keep })` gives places and random numbers |
 | `contact.js` | Soft dark places under feet and bodies, one draw | `new ContactShade(400)` |
 | `edge.js` | A low wall that climbs with steps, along any line | `edgeWall(nose, line, out, { h, t, foot })` |
 | `rings.js` | An outline moved in or out: parapets, copings, soffits | `insetRing(ring, 0.3)`, null where it is too narrow |
@@ -53,7 +56,11 @@ what was there and goes last.
 6. **No cloth under about 4% albedo.** Black in a photograph has its shade in it already.
 7. **Give every edge thickness**: a parapet with a back, a coping, a window set back. At a glance it matters more than texture.
 8. **Set things down**: shade under feet, dirt at a wall's foot, a darker strip beside a parapet.
-9. **Do not invent detail.** Made-up plant on roofs and pale corner stones both looked wrong and were taken out.
+9. **Fill the ground round the subject.** Empty lawns round a finished thing looked falser than any poor texture. Neighbouring buildings, trees in clumps, parked cars and dark roofs did more for the
+   far view than any work on the subject itself.
+10. **What the shader hides, hide from the sun too.** A thing dropped by year or distance in its own shader still casts a shadow until its `customDepthMaterial` has the same rule. Long phantom
+   shadows lay over lawns for days before anyone saw why.
+11. **Do not invent detail.** Made-up plant on roofs and pale corner stones both looked wrong and were taken out.
 
 ## Each piece: what went wrong, what it cannot do, how to better it
 
@@ -78,12 +85,23 @@ height, so that tips take it and gaps stay green.
 stands: `gatech/js/stadium.js`). Everything on it (aisles, benches, people) follows one rule, `benchAt`; draw figures near by with the same one.
 What made aluminium benches read as real beside a photograph: treads and risers nearly as pale as the boards, and dark T-shaped brackets every 1.2 m. Those
 brackets, not the shade, are the pattern one sees from afar.
+The shade between rows can be counted twice, once here and once by the picture's own contact shade: weaken one.
 *Better:* real benches for the first ten metres, the shader beyond.
 
-**people.js.** Up to 20 ellipsoid tests a pixel, so dearest when it fills the screen. No head stands above the top row, nobody cheers, and close up they are
+**people.js.** Up to 25 ellipsoid tests a pixel, so dearest when it fills the screen. No head stands above the top row, nobody cheers, and close up they are
 rounded bodies without faces: use figures or cards within some 30 m. Seen from the foot of a slope one sees only heads, five or six rows
 behind the step that the pixel shows; the first version began at that step and had no heads.
+Measured against a photograph of a full stand in sun (2007), as brightness percentiles of crops of one size: a crowd far off is about a sixth as bright as its clothes, half of it is under a tenth of a
+white wall, and the gaps between people are nearly black. Clothes in their true colours looked pale and flat until that was put in. Two shins instead of one lap made the bodies read as seated people. People
+are traced until a pixel covers 0.42 m; beyond that it is a mean with a spread. `fanSuit()` says how many in dark tops wear an open jacket, white shirt and tie: give it by year.
+At the foot of a stand nobody hides the front row's laps: a rule for heads that is right higher up left the first rows empty.
 *Better:* a strip above the top row to carry its heads; arms and a raised pose.
+
+**loose.js.** The band needs two lines with as many points each. Its colour is its mean: a cinder track measured about as dark as asphalt, not brown.
+*Better:* spikes' marks and puddles near the camera; a ragged edge where it meets grass.
+
+**woods.js.** A rule, not a map: use it only beyond what one models from evidence, and say so. The far edge thins out, or it draws a line.
+*Better:* a second kind of cover (roofs of a town) in the clearings.
 
 **contact.js.** Round blobs. It draws over whatever lies within its slope offset.
 *Better:* stretch the blob along the shoe; fade by the sun when there is a sharp shadow as well.
@@ -110,7 +128,9 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - **Muted sky**: measure it in a photograph. The first was far too blue.
 - **Light sent up by a coloured floor**: right, but hardly seen. *Better:* read the ground's colour from a small map.
 - **Shade that stops the field looking black** came from more sky light (0.54 to 0.60) and a weaker contact shade on near ground, not from the grass's colour.
-- **Still wrong:** the haze looks like fog from above; far crowds are a little pale.
+- **Haze from above** looked like fog lying on the ground. Three things cured most of it: a layer some 120 m deep with a soft top instead of a low slab, a bluer tint than the sky's horizon, and far less of the
+  sun's colour in it. Measure it in a photograph with distances in it: trees at hand, at 1-2 km, the horizon.
+- **Still wrong:** clouds near the sun are flat; from very high up the far ground is like a sea.
 
 ## Things that cost hours
 
@@ -129,6 +149,13 @@ These are in `shared/engine/`. `light.js`, `atmosphere.js`, `post.js` and `skyvi
 - **A test tool that builds the model at the origin quietly drops everything given in map coordinates** (cuts, measured aisles). It passed for days without
   testing them. Check that a tool really applies what it is there to check.
 - Rows round a sharp bend: places along the row must grow with depth, or benches and aisles shear.
+- **Hidden parts sink tens of metres, not centimetres**: a kerb sunk by its own height still showed on every slope.
+- **Draw a map's line in one stroke.** Painted segment by segment, each join left a sliver that belonged to no year, and it showed in every year.
+- **A bank of earth between crooked edges**: a grid whose height comes from the distance to each edge. Fans of triangles between the edges fold.
+- **To name what a pixel shows**, hide the objects one at a time and see which one changes it. A ray cast from the camera misses what a shader moved or discarded.
+- Compare a photograph **at its own hour** before blaming a material, and compare numbers of crops of one size, not impressions.
+- Today's roof colours, measured from the air, are wrong for old years: slate and tar were darker before pale membranes came.
+- **Solving a photograph's camera:** let uncertain heights float with a weak pull. A survey's roof height is a middle value, not the eave one clicks on; one metre wrong in it turned a good fit into a bad one.
 - Before correcting a pose, print the state and speed: a man leaning back was braking, and right.
 
 ### Timing, where it went wrong

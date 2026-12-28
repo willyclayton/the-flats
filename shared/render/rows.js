@@ -62,16 +62,16 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
   } else {
     vec3 floorC = seat < 0.5 ? vec3(0.64, 0.636, 0.62) : seat < 1.5 ? vec3(0.55, 0.54, 0.505) : seat < 2.5 ? vec3(0.46, 0.39, 0.305) : vec3(0.5, 0.49, 0.45);
     if (face == 5.0) {
-      r.c = has ? floorC : vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : seat > 2.5 ? 0.82 : 1.0);
+      r.c = has ? floorC : vec3(0.54, 0.53, 0.5) * (seat > 1.5 && seat < 2.5 ? 0.78 : 1.0);
       // litter, spills and feet leave the middle of the step darker than its nose; the nose worn pale
       float o = at.x * TR.x;
       r.c *= 1.0 - 0.1 * smoothstep(0.03, 0.12, o) + 0.05 * (1.0 - smoothstep(0.0, 0.035, o));
-      r.shade = has ? 1.0 - 0.62 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.3 * smoothstep(TR.x - 0.3, TR.x, o);
+      r.shade = has ? 1.0 - 0.5 * smoothstep(B.x * TR.x - 0.3, B.x * TR.x + 0.06, o) : 1.0 - 0.1 * smoothstep(TR.x - 0.3, TR.x, o);
       if (seat > 1.5 && seat < 2.5) r.c *= 1.0 - 0.6 * fine * step(0.93, fract(o / 0.255));                    // (gaps between the foot boards)
     } else {
-      r.c = has ? floorC * 0.93 : vec3(0.5, 0.49, 0.462) * (seat > 1.5 ? 0.8 : 1.0);
-      if (seat > 1.5 && seat < 2.5) r.c *= at.y > 0.62 ? 1.0 : 0.3;                                          // (open under a timber row)
-      r.shade = has ? (seat < 0.5 ? 0.64 : 0.5) + 0.2 * smoothstep(0.75, 1.0, at.y) : 0.62 + 0.38 * at.y;
+      r.c = has ? floorC * 0.93 : vec3(0.5, 0.49, 0.462) * (seat > 1.5 && seat < 2.5 ? 0.8 : 1.0);
+      if (seat > 1.5 && seat < 2.5) r.c *= at.y > 0.62 ? 1.0 : 0.45;                                          // (open under a timber row)
+      r.shade = has ? (seat < 0.5 ? 0.68 : 0.62) + 0.2 * smoothstep(0.75, 1.0, at.y) : 0.85 + 0.15 * at.y;
     }
   }
   // the sun: past the row's own board, the two toward it, and the noses above
@@ -135,8 +135,8 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
         c = pow(sqrt(c / max(sh, 0.01)), vec3(2.2)) * 1.6; gShade = sh * 0.25; gSun = su * 0.25; gMetal = me * 0.25; n = normalize(n + vec3(0.0, 0.02, 0.0));
         gN = vec3(0.0, n.y, n.x);
         ${people ? `vec3 fc, fn; float lit, a = fans(F, TR, d3.zyx, vAt.x, aisleU, every, vec4(0.0), px, dist - 0.1, (vTurn * vAt), fc, fn, lit);
-        if (benchAt(aisleU, every)) c *= 1.0 - 0.6 * uFill * (1.0 - a);   // (feet, bags and coats nobody painted)
-        c = mix(c, fc, a); gSun = mix(gSun, lit, a); gShade = mix(gShade, lit * 1.28, a); gMetal *= 1.0 - a; gN = normalize(mix(gN, fn.zyx, a) + vec3(0.0, 1e-4, 0.0));` : ''}
+        if (benchAt(aisleU, every)) c *= 1.0 - 0.5 * uFill * (1.0 - a);   // (feet, bags and coats nobody painted)
+        c = mix(c, fc, a); gSun = mix(gSun, lit, a); gShade = mix(gShade, 0.72 + 0.5 * lit, a); gMetal *= 1.0 - a; gN = normalize(mix(gN, fn.zyx, a) + vec3(0.0, 1e-4, 0.0));` : ''}
         diffuseColor.rgb *= c;
       }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.68, gMetal);')
@@ -145,6 +145,6 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
       // (what is painted takes its own light, not that of the step it is painted on)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade;');
   };
-  m.customProgramCacheKey = () => ['rows1', tread, rise, kind, aisle, people, clothes.length].join();
+  m.customProgramCacheKey = () => ['rows5', tread, rise, kind, aisle, people, clothes.length].join();
   return m;
 }

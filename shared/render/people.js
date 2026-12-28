@@ -3,6 +3,7 @@
 export const PLAIN_CLOTHES = /* glsl */`
   vec3 fanPick(float h, vec3 a, vec3 b, vec3 c, vec3 d) { return h < 0.4 ? a : h < 0.65 ? b : h < 0.85 ? c : d; }
   float fanHat() { return 0.3; }
+  float fanSuit() { return 0.3; }   // (of those in a dark top, how many wear it open over a white shirt, with a tie)
   vec3 fanTop(vec4 h, vec3 p) { return fanPick(h.x, vec3(0.62, 0.61, 0.58), vec3(0.08, 0.11, 0.2), vec3(0.42, 0.13, 0.1), vec3(0.3, 0.32, 0.33)) * (0.8 + 0.4 * h.z); }
   vec3 fanLegs(vec4 h, vec3 top) { return fanPick(h.y, vec3(0.1, 0.13, 0.2), vec3(0.4, 0.34, 0.25), vec3(0.06), vec3(0.3)); }
   vec3 fanSkin(vec4 h) { return mix(vec3(0.55, 0.34, 0.24), vec3(0.13, 0.07, 0.045), h.y * h.y); }
@@ -28,11 +29,12 @@ export const FANS = /* glsl */`
   vec4 fanOwn(vec2 c) { return vec4(hCrowd(c + 17.0), hCrowd(c + 31.0), hCrowd(c + 53.0), hCrowd(c + 67.0)); }
   float fans(vec2 F, vec2 T, vec3 d, float along, float aisleU, float every, vec4 plan, float px, float reach, vec3 at, out vec3 col, out vec3 n, out float lit) {
     col = vec3(0.0); n = vec3(0.0, 1.0, 0.0); lit = 1.0;
-    float near = 1.0 - smoothstep(0.09, 0.26, px), K = 0.0, dir = d.x > 0.0 ? -1.0 : 1.0, k0 = floor(F.x + 0.002 * dir);
+    float near = 1.0 - smoothstep(0.17, 0.42, px), K = 0.0, dir = d.x > 0.0 ? -1.0 : 1.0, k0 = floor(F.x + 0.002 * dir);
     if (near > 0.0) {
-      float best = 1e4, dd = max(dot(d.xy, d.xy), 1e-3); vec4 own; vec3 hit = vec3(0.0), hr = vec3(1.0); float part = -1.0, up = 0.0;
+      float best = 1e4, dd = max(dot(d.xy, d.xy), 1e-3); vec4 own; vec3 hit = vec3(0.0), hr = vec3(1.0), body = vec3(0.0); float part = -1.0, up = 0.0, tall = 1.0, first = 0.0;
       // (looked at along the slope, heads stand before the steps five or six rows behind them: the five rows from the first head in the way)
-      float i0 = max(0.0, floor(1.42 / max(T.y - T.x * d.y / max(abs(d.x), 0.05), 0.17)) - 3.0) * step(0.0, d.x);
+      // (but at the foot of the stand nobody hides the front row's laps: never past the fifth row)
+      float i0 = min(max(0.0, floor(1.42 / max(T.y - T.x * d.y / max(abs(d.x), 0.05), 0.17)) - 3.0), max(0.0, k0 - 4.0)) * step(0.0, d.x);
       for (int i = 0; i < 5; i++) {
         float k = k0 + dir * (i0 + float(i)); vec3 S = vec3((k + 0.7 - F.x) * T.x, (k - F.y) * T.y, 0.0);
         float t = dot(S.xy + vec2(0.0, 0.85), d.xy) / dd; if (t < -reach || t > 0.6) continue;
@@ -41,19 +43,31 @@ export const FANS = /* glsl */`
         vec4 h = fanOwn(cell); float h5 = fract(h.x * 7.7 + h.w * 3.1), h6 = fract(h.y * 9.1 + h.z * 4.3), stood = step(0.93, fract(h.x * 23.3 + h.w * 11.9)) * 0.42, big = 0.9 + 0.17 * h5;
         S.z = mid - along + (fract(h.x * 9.7 + h.z * 5.3) - 0.5) * 0.16; S.x += (fract(h.y * 7.9 + h.w * 3.7) - 0.4) * 0.2; S.y += stood;
         float lean = 0.2 * (h.x - 0.5) + 0.05 * sin(uBreeze * (0.5 + 0.9 * h6) + h5 * 40.0), bow = -0.16 * h6 * (1.0 - step(0.1, stood));
-        vec3 c[4], r[4];
+        vec3 c[5], r[5];
         c[0] = S + vec3(bow - 0.03, 1.2 * big, lean); r[0] = vec3(0.115, 0.14, 0.098);
-        c[1] = S + vec3(bow * 0.8, 0.93 * big, lean * 0.7); r[1] = vec3(0.125, 0.15, 0.222);
-        c[2] = S + vec3(bow * 0.4, 0.71 * big, lean * 0.35); r[2] = vec3(0.145, 0.32, 0.195);
-        c[3] = S + vec3(-0.2 + 0.2 * step(0.1, stood), 0.47 - stood, 0.0); r[3] = vec3(0.27 - 0.33 * stood, 0.12 + stood, 0.185);
-        for (int j = 0; j < 4; j++) { float q = fanBall(-c[j], d, r[j]); if (q < best && q > -reach && q < 0.02) { best = q; hit = d * q - c[j]; hr = r[j]; part = float(j); own = h; up = d.y * q - S.y + stood; } }
+        c[1] = S + vec3(bow * 0.8, 0.92 * big, lean * 0.7); r[1] = vec3(0.12, 0.17, 0.215);
+        c[2] = S + vec3(bow * 0.4, 0.71 * big, lean * 0.35); r[2] = vec3(0.15, 0.35, 0.203);
+        bool up_ = stood > 0.1; float side = S.z - d.z / d.x * (S.x - 0.36) < 0.0 ? 0.088 : -0.088;   // (of the two shins the one on this side of the sight line)
+        c[3] = S + (up_ ? vec3(0.0, 0.05, side) : vec3(-0.17, 0.49, 0.0)); r[3] = up_ ? vec3(0.12, 0.56, 0.095) : vec3(0.27, 0.1, 0.18);
+        c[4] = S + vec3(-0.36, 0.22, side); r[4] = up_ ? vec3(1e-3) : vec3(0.075, 0.3, 0.07);
+        for (int j = 0; j < 5; j++) { float q = fanBall(-c[j], d, r[j]); if (q < best && q > -reach && q < 0.02) { best = q; hit = d * q - c[j]; hr = r[j]; part = float(j); own = h; up = d.y * q - S.y + stood; body = d * q - S - vec3(bow * 0.55, 0.0, lean * 0.55); tall = big; first = step(k, 0.5) * step(0.0, d.x); } }
       }
       if (part > -0.5) {
         K = near; n = normalize(hit / (hr * hr)); vec3 e = hit / hr, top = fanTop(own, at);
+        // (chest and shoulders shaded as one body, or they lie on each other like two stones; from here on heights as if all were as tall)
+        float w = abs(body.z), y = body.y / tall, soft = 0.012 + px, cloth = 1.0;
+        if (part > 0.5 && part < 2.5) {
+          n = normalize(n * 0.3 + normalize(vec3(body.x / 0.024, (body.y - 0.74 * tall) / 0.17, body.z / 0.05)));
+          float dark = dot(top, vec3(0.33)), vee = 0.012 + 0.21 * (y - 0.72);   // (a jacket open on a white shirt, and a tie)
+          if (body.x < 0.0 && dark < 0.09 && own.y < 0.75 && fract(own.x * 31.7 + own.z * 3.7) < fanSuit()) { float in_ = 1.0 - smoothstep(vee - soft, vee + soft, w); top = mix(top, mix(vec3(0.5, 0.49, 0.47), top * 0.6 + vec3(0.03, 0.008, 0.01), 1.0 - smoothstep(0.012, 0.012 + soft, w)), in_ * step(0.72, y)); }
+          cloth = 1.0 - 0.5 * (1.0 - smoothstep(0.0, soft + 0.006, abs(w - 0.142 - 0.05 * max(0.0, 0.8 - y)))) * step(y, 0.93);   // (the line where the arm lies against the side)
+          if (y < 0.76 && w > 0.142 && own.z > 0.6) top = fanSkin(own);   // (short sleeves)
+        }
         // (the face to the field, hair or hat over and behind it)
         col = part < 0.5 ? (e.x < -0.12 && e.y < 0.42 && e.y > -0.9 || e.y < -0.55 ? fanSkin(own) : own.w < fanHat() ? fanCap(own) : fanHair(own)) : part < 2.5 ? top : fanLegs(own, top);
-        if (part > 2.5 && e.x > -0.75 && abs(abs(e.z) - 0.55) < 0.25 && own.z > 0.6) col = fanSkin(own);   // (hands and arms in the lap)
-        lit = mix(0.6, 1.06, smoothstep(0.35, 1.12, up));
+        if (part > 2.5 && part < 3.5 && e.x > -0.75 && abs(abs(e.z) - 0.55) < 0.25 && own.z > 0.6) col = fanSkin(own);   // (hands and arms in the lap)
+        lit = mix(mix(0.16, 0.7, first), 1.0, smoothstep(0.5, 1.12, up));   // (laps and chests lie in the shade of the row before)
+        if (part > 0.5) { col *= cloth; if (part < 2.5) lit *= 0.5 + 0.5 * smoothstep(0.03, 0.13, length(vec2(w, y - 1.1))); }   // (and the throat in the chin's)
       }
     }
     if (near < 1.0) {
@@ -61,7 +75,10 @@ export const FANS = /* glsl */`
       if (fanIn(cell, aisleU, every, plan)) {
         vec4 h = fanOwn(many); vec3 top = fanTop(h, at), mean = guest > 0.5 ? top : mix(uTopM, top, 1.0 / g);
         vec3 far = mean * 0.66 + fanSkin(h) * 0.16 + fanHair(h) * 0.08 + fanLegs(h, top) * 0.1; float f = 1.0 - near, A = max(K + f, 1e-3);
-        col = (col * K + far * f) / A; n = normalize(n * K + (normalize(vec3(-d.x, 0.35 - d.y, -d.z))) * f); lit = (lit * K + 0.8 * f) / A; K = min(A, 1.0);
+        col = (col * K + far * f) / A; n = normalize(n * K + (normalize(vec3(-d.x, 0.35 - d.y, -d.z))) * f); 
+        // (from far off a crowd is a sixth as bright as its clothes in full sun: each stands in the next one's shade. Few are bright, many dark:
+        // in a photograph of 2007 half of a full stand in the sun is under a tenth of a white wall beside it, and one part in twenty as white as the wall)
+        float own = hCrowd(many + 7.0); lit = (lit * K + mix(0.17, 0.02 + 0.6 * own * own * own, 1.0 / g) * f) / A; K = min(A, 1.0);
       }
     }
     return K;

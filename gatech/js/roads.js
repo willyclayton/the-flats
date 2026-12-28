@@ -50,6 +50,12 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     if (!CLS[r.c] || skip(r)) continue;
     for (const p of r.p) count.set(key(p), (count.get(key(p)) || 0) + 1);
   }
+  const lines = roads.filter((r) => CLS[r.c] && !CLS[r.c][1] && !r.gone).map((r) => ({ d: CLS[r.c][0] / 2 + 5, p: r.p.map(([x, z]) => [x / S, z / S]) }));
+  const alongStreet = (x, z) => lines.some(({ d, p }) => p.some(([bx, bz], i) => {
+    if (!i) return false;
+    const ex = bx - p[i - 1][0], ez = bz - p[i - 1][1], px = x - p[i - 1][0], pz = z - p[i - 1][1], t = Math.max(0, Math.min(1, (px * ex + pz * ez) / (ex * ex + ez * ez || 1)));
+    return Math.hypot(px - ex * t, pz - ez * t) < d;
+  }));
   const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
   // (dy: how much higher the ground lay before the freeway was cut, at each point of a street
   // older than it: the ribbon is laid on today's ground and lifted by this before the cut's year)
@@ -126,6 +132,8 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       for (let i = 1; i < P.length; i++) { const d = g * (s[i] - s[i - 1]); mid[i] = Math.min(mid[i - 1] + d, Math.max(mid[i - 1] - d, mid[i])); }
       for (let i = P.length - 2; i >= 0; i--) { const d = g * (s[i + 1] - s[i]); mid[i] = Math.min(mid[i + 1] + d, Math.max(mid[i + 1] - d, mid[i])); }
     }
+    // (what the map calls a sidewalk in a court, most of it away from any street: it came with the buildings)
+    const court = r.fw === 'sidewalk' && P.filter(([x, z]) => alongStreet(x, z)).length * 2 < P.length;
     const base = pos.length / 3;
     let prevE = -1;
     for (let i = 0; i < P.length; i++) {
@@ -157,8 +165,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
       if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
-      // (a street's own pavements wait with it)
-      if (r.fw === 'sidewalk') y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
+      // (a street's own pavements and crossings wait with it)
+      if (r.fw === 'sidewalk' || code === 3) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
+      if (court) y0 = Math.max(y0, nearYear(P[i][0], P[i][1]));
       // kerbs along the streets: a 15 cm face and an 18 cm top
       if (code === 0 && !r.bridge && !r.gone) {
         const kb = kPos.length / 3;
@@ -263,9 +272,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   km.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 0.3;`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 30.0;`);
   };
-  km.customProgramCacheKey = () => 'gt-kerb-2';
+  km.customProgramCacheKey = () => 'gt-kerb-3';
   const kerbs = new THREE.Mesh(kg, km);
   kerbs.receiveShadow = true; kerbs.castShadow = false; kerbs.frustumCulled = false; kerbs.name = 'kerbs';
   // the walks' edges, with their walks' dates
@@ -281,9 +290,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   em.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < aYr - 0.5 || uYear < 1925.0) transformed.y -= 0.5;`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < aYr - 0.5 || uYear < 1925.0) transformed.y -= 30.0;`);
   };
-  em.customProgramCacheKey = () => 'gt-walkedge-2';
+  em.customProgramCacheKey = () => 'gt-walkedge-3';
   const edges = new THREE.Mesh(eg, em);
   edges.receiveShadow = true; edges.frustumCulled = false; edges.name = 'walk-edges';
   const br = buildBridges(terrain);

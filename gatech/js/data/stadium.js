@@ -332,7 +332,8 @@ export const GRANT_FIELD = {
     // five rows of open benches on the track along the west stand's wall, in view from its south end to about z -25 on the print of 25 July 1967; no other year shows them
     { id: 'footRows67', kind: 'stand', y: 1967, g: 1968, how: 'counted', src: ['gta-va494'], line: [[144.2, -25], [144.2, 78]], centre: [180.5, 24.7],
       rows: 5, tread: 0.72, riser: 0.2, y0: 0.35, front: 0, topWalk: 0, parapet: 0, seat: SEAT.dark, back: BACK.boards, bay: 2.4, aisle: 40, plan: false },
-    { id: 'track47', kind: 'track', y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
+    // (its kerb, white on the aerial of 1952 all round the inner edge; its width by eye)
+    { id: 'track47', kind: 'track', kerb: 0.22, y: 1947, g: 1971, how: 'measured', src: ['a49'], ...TRACK49 },
     // steel floodlight towers behind the east stand: three (their shadows on bp52, all three on the aerial
     // of 1957, two on bp61; taken down for the deck). Their height is not measured
     // (three lattice towers stand behind the full east stand on a photograph the library dates 1947: Lane Brothers 1909

@@ -65,7 +65,8 @@ export const BY_NUM = {
   // East Campus residence halls
   '7': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Brown Hall', note: 'The oldest residence hall still in use.' },
   '11': { y: 1926, lv: 4, look: 'oldbrick', nm: 'Harris Hall', src: 'Technique, 2023' },
-  '12': { y: 1928, lv: 3, look: 'oldbrick', roof: 'gable', fac: { bay: 4.95, ww: 0.4, sill: 0.43, head: 0.89, top: 'flat', rows: 1, span: true, on: 'a photograph of 1928' }, nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
+  // (its roof as surveyed: a long gabled hall, the tower on its west side, a low flat kitchen to the east, as the aerial of 1952 shows them)
+  '12': { y: 1928, lv: 3, look: 'oldbrick', fac: { bay: 4.95, ww: 0.4, sill: 0.43, head: 0.89, top: 'flat', rows: 1, span: true, on: 'a photograph of 1928' }, nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
   '13': { y: 1931, lv: 4, look: 'oldbrick', fac: { bay: 3.23, ww: 0.41, top: 'flat', on: 'a photograph of 1939' }, nm: 'Cloudman Hall', arch: 'Bush-Brown & Gailey', note: 'Designed as the dormitory for co-op students.', src: 'SAH Archipedia' },
   '10': { y: 1939, lv: 3, look: 'brick', nm: 'Howell Hall' },
   '14': { y: 1939, lv: 3, look: 'brick', nm: 'Harrison Hall' },

@@ -958,7 +958,10 @@ function buildingMaterial() {
             vec4 nz = texture2D(uNoise, vWall.xy / 23.0);
             vec4 nz2 = texture2D(uNoise, vWall.xy / 4.0);
             bool light = (st == 3 || st == 4 || st == 5 || st == 9);
-            vec3 r = light ? mix(vec3(0.52), vec3(0.6), nz.g) : (st == 7 ? vec3(0.5, 0.49, 0.48) : mix(vec3(0.35, 0.34, 0.33), vec3(0.41, 0.4, 0.38), nz.g));
+            // (tar and gravel, a dark grey: the aerial photograph of 1952. White sheets come with a new roof, some time from 1976 on)
+            bool old = uYear < 1976.0 + 22.0 * fract(seed * 5.7);
+            vec3 r = st == 7 ? vec3(0.36, 0.355, 0.345) : mix(vec3(0.1, 0.097, 0.092), vec3(0.2, 0.19, 0.175), clamp(fract(seed * 9.1) * 0.8 + nz.g * 0.3, 0.0, 1.0));
+            if (light) r = old ? r * 1.25 : mix(vec3(0.4), vec3(0.52), nz.g);
             vec2 rp = vWall.xy;
             float pw = max(length(dFdx(rp)), length(dFdy(rp)));      // a pixel, in metres of roof
             if (kind > 3.5 && kind < 4.5) r = mix(vec3(0.17, 0.27, 0.1), vec3(0.3, 0.38, 0.16), nz2.r);
@@ -969,7 +972,7 @@ function buildingMaterial() {
               gGlass = (1.0 - gap) * 0.7;
             }
             // the colour measured on the aerial photograph, with the same membrane/gravel grain
-            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.62 * mix(0.95, 1.05, nz.g);   // (the photograph was exposed for the ground: its roofs are too bright to light again)
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5 && !old) r = pow(S2L(vTint.rgb), vec3(1.25)) * 0.62 * mix(0.95, 1.05, nz.g);   // (the photograph was exposed for the ground: its roofs are too bright to light again)
             col = r * mix(0.94, 1.05, nz2.g);
             if (kind < 3.5) {
               float wr = smoothstep(0.0, 30.0, vAge) * uWeather;
@@ -1000,8 +1003,15 @@ function buildingMaterial() {
             // ------------------------------------------------ pitched roofs: slate or shingles
             vec4 nz = texture2D(uNoise, vWall.xy / 9.0);
             float rows = step(0.85, fract(vWall.z / 0.3));
-            vec3 r = st == 6 ? mix(vec3(0.2, 0.19, 0.18), vec3(0.34, 0.25, 0.2), seed) : mix(vec3(0.2, 0.21, 0.23), vec3(0.27, 0.28, 0.3), nz.r);
-            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) r = S2L(vTint.rgb) * 0.6 * mix(0.9, 1.1, nz.r);
+            vec3 r = st == 6 ? mix(vec3(0.085, 0.082, 0.078), vec3(0.17, 0.12, 0.092), seed) : mix(vec3(0.085, 0.09, 0.098), vec3(0.14, 0.145, 0.155), nz.r);
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) {
+              // (today's covering; before it, what every aerial photograph to the 1960s shows, a grey no paler than the brick)
+              vec3 t = pow(S2L(vTint.rgb), vec3(1.2)); float top = max(t.r, max(t.g, t.b));
+              t *= mix(0.42, 0.75, smoothstep(0.3, 0.7, 1.0 - min(t.r, min(t.g, t.b)) / max(top, 1e-3)));   // (clay tiles keep their red)
+              float lum = dot(t, vec3(0.3, 0.59, 0.11));
+              if (uYear < 1976.0 + 22.0 * fract(seed * 5.7)) t *= min(1.0, (0.1 + 0.06 * fract(seed * 9.1)) / max(lum, 1e-3));
+              r = t * mix(0.9, 1.1, nz.r);
+            }
             r *= 1.0 - rows * 0.28 * (1.0 - smoothstep(0.05, 0.2, fwidth(vWall.z / 0.3)));
             col = r * mix(0.85, 1.1, nz.g);
             // the black streaks of algae on Southern shingle roofs, running down the slope, and
@@ -1080,7 +1090,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-18';
+  m.customProgramCacheKey = () => 'gt-buildings-19';
   return m;
 }
 
