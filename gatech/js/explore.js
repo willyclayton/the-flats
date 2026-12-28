@@ -18,7 +18,7 @@ import { bindCompare } from './compare.js';
 import { bindPhotos } from './photos.js';
 import { typing } from '../../shared/engine/util.js';
 
-export const HOURS = { day: 16.6, night: 20.5 };
+export const HOURS = { day: 17.2, night: 20.5 };
 const $ = (id) => document.getElementById(id), rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp;
 
 // what each change is shown by: the part of the stadium (west, east, north, south, its height over the

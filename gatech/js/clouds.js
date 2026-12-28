@@ -7,7 +7,7 @@
 // (Until 23 December 2026: a flat sheet of noise 1.8 km up.)
 import * as THREE from 'three';
 
-const NOISE = 64, STRIPS = 8, COVER = 0.36;
+const NOISE = 64, STRIPS = 8, COVER = 0.45;
 const VERT = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 const NOISE_FRAG = /* glsl */`

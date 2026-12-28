@@ -42,7 +42,7 @@ What makes the picture, and where to change it. The stadium itself is in
 
 ## The veil (25 December 2026)
 
-- From outside the stadium stands in its real city at the end of an afternoon (16:36 on 26 September; a year with a documented
+- From outside the stadium stands in its real city at the end of an afternoon (17:12 on 26 September, 16:36 until 27 December 2026; a year with a documented
   game keeps that game's hour). The haze begins at the edge of its block (`EDGE`), lies low, and only the skyline rises out of it,
   so nothing beyond competes with the stadium. It replaced the cut-out on a plain backdrop, which had no sky, no bounce
   light and a fixed exposure: its shade was black.
@@ -133,3 +133,13 @@ app.cut.open(true, true); app.setTime(app.sky.dayInfo().set + 0.4);
   stands is kept too: only what moves is drawn into it again, and the kept picture darkened where the two maps differ. Against the whole picture 0.01-0.6% of the pixels differ, at thin edges and blades of grass.
 - From a seat only the bodies in the picture or a little beside it are drawn (`look`, `crowd.js`), on every device: about 300 of 635.
 - `?stills=1` makes any computer do this, `?stills=0` none.
+
+## Shade, contact and highlights (27 December 2026)
+
+- **The sun's share.** An opaque surface writes into the picture's alpha how much of its light came straight from the sun
+  (`light.js`). Contact shade (`creased`, `post.js`) darkens only the rest, so a sunlit crease stays lit.
+- **Contact shade** looks at two sizes, a few decimetres and 4.5 m. A phone gets it on a picture that stands still, worked out once.
+- **Soft shadows** (`sunSoft`, `light.js`) widen with the distance from what casts them; computers only, on the near shadow map.
+- **Bounce**: in the stadium the light from below is the turf's green (`SKYVIS.uFloor`); in tight places a little warm light returns.
+- **Highlights** roll off over a long shoulder: the print curve, `post.js`. White paint in sun measures about 205 of 255; it was 231.
+- **Sky** muted to the photographs of August 2025 (`SKY_SEEN`, `sky.js`); sky light on the scene cut by an eighth (`envDay`).
