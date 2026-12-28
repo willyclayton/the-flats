@@ -64,6 +64,7 @@ what was there and goes last.
    far view than any work on the subject itself.
 10. **What the shader hides, hide from the sun too.** A thing dropped by year or distance in its own shader still casts a shadow until its `customDepthMaterial` has the same rule. Long phantom
    shadows lay over lawns for days before anyone saw why.
+   And let an open sheet (a stand's steps, a roof) cast with both sides, `shadowSide: THREE.DoubleSide`: with one, a sun behind the stand shone through its treads in stripes.
 11. **Do not invent detail.** Made-up plant on roofs and pale corner stones both looked wrong and were taken out.
 
 ## Each piece: what went wrong, what it cannot do, how to better it

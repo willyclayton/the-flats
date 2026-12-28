@@ -87,6 +87,14 @@ Steps 2-5 take little machine time and no rendering. Do them for the **whole** s
 
 **Surfaces from the air:** one small tile of noise read straight shows as a grid at a distance. Read it twice, turned to two angles, at sizes that share no measure. Stains tuned on a small piece are blots on a long wall.
 
+### Learnt from looking at every era from the same few places
+
+- One sheet of nine eras finds what no comparison with a photograph does: it shows what is wrong in *every* year (a shader's fault) beside what is wrong in one (the data's).
+- A fault seen in every year is in the code: find it once. The white shards on one roof were on every roof fitted to the survey.
+- Before curing something odd, read its heights and its source. Of five oddities in 1908 and 1915 two were true: a bank in its own shade, and streets the map really ends there.
+- What today's survey measures and nobody dated (plant on the roofs) needs a rule for the old years from the first day, written as a rule.
+- Open sheets (a stand's steps, a roof) must cast shadows from both sides.
+
 ## How exact each source is
 
 | Source | Good to | Beware |

@@ -561,7 +561,10 @@ const GROW = /* glsl */`
   vK = gk;
   float total = max(1.0, L.w), nF = max(1.0, ceil(total / max(2.8, K.z)));
   vLevel = vis >= 0.999 ? 1e6 : L.z + (floor(vis * nF) + smoothstep(0.0, 0.85, fract(vis * nF))) / nF * total + 0.05;
-  if (vis <= 0.0) transformed.y = L.z - 60.0;
+  // (the plant on the roofs was measured in 2018. Which year each unit came no source says; on a building of before 1960 it is
+  // left off until 1965, a rule and not a record: central air conditioning came to old halls after that)
+  bool early = abs(aMisc.y - ${LOOKS.indexOf('mech')}.0) < 0.5 && gb < 1960.0 && uYear < 1965.0;
+  if (vis <= 0.0 || early) transformed.y = L.z - 60.0;
 `;
 
 function depthMaterial() {
@@ -575,7 +578,7 @@ function depthMaterial() {
       .replace('#include <common>', '#include <common>\nvarying float vK; varying float vLevel; varying float vWY;')
       .replace('void main() {', 'void main() {\n if (vK <= 0.0 || vWY > vLevel) discard;');
   };
-  m.customProgramCacheKey = () => 'gt-bld-depth-3';
+  m.customProgramCacheKey = () => 'gt-bld-depth-4';
   return m;
 }
 
@@ -1139,7 +1142,9 @@ function buildingMaterial() {
             }
           }
           // a building going up, seen over its top: the floor slab where the work has reached
-          if (!gl_FrontFacing) { col = st > 13 && vLevel > 1e5 ? wallC * 0.5 : vec3(0.36, 0.35, 0.33) * mix(0.9, 1.05, texture2D(uNoise, vWPos.xz / 7.0).r); gGlass = 0.0; gEmis = vec3(0.0); }
+          // (on a finished one a face seen from behind is a gable that stands over a lower roof: its own wall, not a slab)
+          if (!gl_FrontFacing && vLevel > 1e5) { if (st > 13) { col = wallC * 0.5; gGlass = 0.0; gEmis = vec3(0.0); } }
+          else if (!gl_FrontFacing) { col = vec3(0.36, 0.35, 0.33) * mix(0.9, 1.05, texture2D(uNoise, vWPos.xz / 7.0).r); gGlass = 0.0; gEmis = vec3(0.0); }
           diffuseColor.rgb = col;
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -1163,7 +1168,7 @@ function buildingMaterial() {
           vec3 up = viewMatrix[1].xyz;
           normal = normalize(normal + cross(up, normal) * paneSlope.x + up * paneSlope.y);
         }
-        if (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`)
+        if (!gl_FrontFacing && (vLevel < 1e5 || vLook.x > 13.5)) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(gRough, 0.05, gGlass);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
@@ -1171,7 +1176,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-26';
+  m.customProgramCacheKey = () => 'gt-buildings-28';
   return m;
 }
 

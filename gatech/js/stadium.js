@@ -44,7 +44,7 @@ export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbo
 
 export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85,
-    side: THREE.DoubleSide, shadowSide: THREE.BackSide });   // (a face seen from behind is still there; its shadow as before)
+    side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });   // (a face seen from behind is still there; both sides throw shade, or the sun behind a stand shines through its treads in stripes)
   m.userData.grantField = grantField;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uFill = grantField ? CROWD.uFill : {value:0.92};

@@ -620,7 +620,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-21';
+    m.customProgramCacheKey = () => 'gt-ground-22';
     return m;
   }
 }
@@ -713,9 +713,9 @@ const ALBEDO = /* glsl */`
   float past = 1.0 - smoothstep(1898.0, 1930.0, uYear);
   vec4 nzp = clamp((texture2D(uNoise, wp / 61.0 + 0.37) - 0.5) * 2.8 + 0.5, 0.0, 1.0), nzq = clamp((texture2D(uNoise, wp.yx / 23.0 + 0.71) - 0.5) * 2.8 + 0.5, 0.0, 1.0);
   // (a Georgia pasture in summer: green, tufted, yellower where it is dry; red clay where trodden. Rank and grazed, wet and dry, at some 60, 20 and 5 m)
-  vec3 pasture = mix(vec3(0.36, 0.39, 0.17), vec3(0.18, 0.235, 0.09), smoothstep(0.15, 0.85, nzp.r * 0.6 + nzq.g * 0.4)) * mix(0.72, 1.2, nzq.r * 0.5 + g3.g * 0.5);
-  pasture = mix(pasture, vec3(0.5, 0.445, 0.23), smoothstep(0.4, 0.8, nzp.a * 0.55 + nzq.b * 0.45) * 0.8);                 // drier
-  pasture = mix(pasture, vec3(0.5, 0.36, 0.24) * mix(0.75, 1.1, g3.r), smoothstep(0.62, 0.86, nzp.b * 0.5 + nzq.a * 0.3 + g3.b * 0.2) * 0.75);  // bare, trodden clay
+  vec3 pasture = mix(vec3(0.36, 0.39, 0.17), vec3(0.18, 0.235, 0.09), smoothstep(0.15, 0.85, nzp.r * 0.6 + nzq.g * 0.4)) * mix(0.8, 1.14, nzq.r * 0.4 + g3.g * 0.6);
+  pasture = mix(pasture, vec3(0.41, 0.40, 0.19), smoothstep(0.2, 0.95, nzp.a * 0.6 + nzq.b * 0.25 + g3.a * 0.15) * 0.6);                 // drier
+  pasture = mix(pasture, vec3(0.5, 0.36, 0.24) * mix(0.75, 1.1, g3.r), smoothstep(0.62, 0.95, nzp.b * 0.5 + nzq.a * 0.3 + g3.b * 0.2) * 0.6);  // bare, trodden clay
   pasture = mix(pasture, vec3(0.5, 0.37, 0.25), 0.7 * trod);
   pasture *= 0.62 * clamp(grass.g / max(textureLod(tGrass, wp, 9.0).g * 0.8, 0.02), 0.3, 1.9);                // (the lawn's own blades: it was a bare flat colour underfoot, and pale)
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));

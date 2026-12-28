@@ -179,3 +179,15 @@ Still to do: clouds near the sun; the present stadium's corners and yards agains
   A zone lying in another at one height is named in the other's `inlay` and cut out of it: laid 3 cm over it, it flickered from the stands.
 - Lawns are calmer (their blotches read as mould from above). Straw and ivy read the noise twice, turned; before, they showed the tile as a grid.
 - `finish()`'s dirt goes by the size of the wall: 0.3 suits a pier, 0.12 a wall of forty metres.
+
+## Roofs, pasture and the stands' shade (28 December 2026, fourth round)
+
+- **White shards on the Tech Tower's roof**, in every year: a finished building's faces seen from behind were painted as the floor slab of one going up
+  (pale, lit from above). Only below `vLevel` now; a finished wall seen from behind is its own wall.
+- **Air handlers on the roofs of 1915**: the plant is measured by the lidar of 2018 and no source dates it. On a building of before 1960 it is left off until 1965:
+  a rule, not a record (`GROW`, `buildings.js`; the shadow has the same rule). Chimneys stay.
+- **The pasture before 1930 looked like camouflage**: noise stretched to full contrast, then a second colour laid at 0.8 between narrow limits. Wide limits and a colour near the first
+  (0.6) make a field; bare clay stays in spots.
+- **Stripes of sun under the west stand** (1996, sun in the west): the stands cast only the faces turned away from the light, so the treads let it through between the risers. Both sides
+  cast now; looked at in 1950, 1996 and 2026, with no speckle on the seats.
+- Looked at and left: the dark band south of the field in 1908 is the bank, 7 m in 8, which looks north and lies in its own shade; the two ends of West Kimball Street are the Sanborn map's of 1911.

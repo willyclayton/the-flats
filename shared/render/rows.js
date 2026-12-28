@@ -110,7 +110,7 @@ export function stepsGeometry({ rows, length, tread = 0.76, rise = 0.4 }) {
 //  crowd: 0 to 1, how full (null: none compiled in); clothes: GLSL as PLAIN_CLOTHES; topMean: the clothes' mean colour, linear.
 //  material.userData: fill, breeze (uniforms). The mesh may be moved and turned, not stretched. The first light must be the sun.
 export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, crowd = null, clothes = PLAIN_CLOTHES, topMean = [0.36, 0.3, 0.28] } = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), people = crowd !== null;
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), people = crowd !== null;
   const U = m.userData = { fill: { value: crowd ?? 0 }, breeze: { value: 0 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uFill: U.fill, uBreeze: U.breeze, uTopM: { value: new THREE.Vector3(...topMean) } });
