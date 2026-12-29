@@ -1,4 +1,4 @@
-// Game day: two teams at a play on the field, the officials, the benches, the vendors in the aisles and the noise. On or off
+// Game day: two teams at a play on the field, the officials, the benches, the vendors in the aisles and the noise (noise.js). On or off
 // with the button. The plays and the dress of each year are data (data/plays.js); how they move is plays.js, the figures players.js.
 import * as THREE from 'three';
 import { loadHumans, peopleData } from './humans.js';
@@ -8,7 +8,9 @@ import { work, working, setOf, bench, scene, figure, state, STATES, RATE } from 
 import { playsOf } from './data/plays.js';
 import { kitsOf, OFFICIALS, VENDOR, COACH, CHEER } from './data/kits.js';
 import { CROWD } from './stadium.js';
+import { SIGHT, inWay } from './crowd.js';
 import { buildSideline } from './sideline.js';
+import { Noise } from './noise.js';
 
 const YD = 0.9144, FT = 0.3048, S0 = 2.6, REST = 3.2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const rnd = (i) => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
@@ -24,9 +26,11 @@ function ballMesh(year) {
   const b = new THREE.Mesh(g, m); b.castShadow = true; b.name = 'ball'; b.raycast = () => {}; return b;
 }
 
+export const PLAYED = (year) => year < 1908 || year > 1911;
+
 export class GameDay {
   constructor(app) { this.app = app; this.on = false; this.t = 0; this.group = new THREE.Group(); this.group.name = 'game'; app.scene.add(this.group); this.key = ''; this.sides = {}; this.small = !!app.coarse; this.now = 0; this.v1 = new THREE.Vector3(); this.q1 = new THREE.Quaternion(); this.cast = !app.coarse && app.quality === 'high'; this.spots(); this.m5 = new THREE.Matrix4(); const c = this.cups = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.036, 0.027, 0.085, 8), new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.8 }), 12); c.count = 0; c.frustumCulled = false; c.raycast = () => {}; this.group.add(c); }
-  start() { this.on = true; loadHumans(this.small); this.noise ??= new Noise(); this.noise.on(!this.app.STILL); }
+  start() { this.on = true; this.away = false; loadHumans(this.small); this.noise ??= new Noise(() => this.app.explore?.where); this.noise.on(!this.app.STILL); }
   stop() { this.on = false; this.sideline?.show(0, false); this.group.visible = false; this.noise?.on(false); CROWD.uJoy.value = 0; }
   clear() { for (const k in this.sides) this.sides[k].dispose(); this.sides = {}; if (this.ball) { this.group.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.dispose(); this.ball = null; } }
   // the year's plays, and those who play them
@@ -42,7 +46,7 @@ export class GameDay {
     this.sides.o = new Side(this.group, OFFICIALS(year), Array.from({ length: this.set.crew }, (_, i) => ({ skin: K.whiteOnly ? 0.35 : rnd(i + 70), tall: 5.9, big: i % 3 === 1 ? 0.3 : 0 })), { shadow: this.cast });
     this.sides.c = new Side(this.group, COACH(year), Array.from({ length: this.small ? 2 : 8 }, (_, i) => ({ skin: K.whiteOnly ? 0.35 : rnd(i + 80), tall: 5.9 })), { shadow: false });
     const ch = CHEER(year); if (ch) this.sides.y = new Side(this.group, ch, Array.from({ length: year < 1959 ? 5 : this.small ? 6 : 10 }, (_, i) => ({ skin: K.whiteOnly ? 0.6 : rnd(i + 120), tall: year < 1959 ? 5.9 : 5.5 })), { shadow: this.cast });
-    this.lanes = this.aisles(); this.sides.v = new Side(this.group, VENDOR(year), this.lanes.map((_, i) => ({ skin: rnd(i + 90), tall: 5.7 })), { shadow: false });
+    this.lanes = this.aisles(); this.hid = null; this.sides.v = new Side(this.group, VENDOR(year), this.lanes.map((_, i) => ({ skin: rnd(i + 90), tall: 5.7 })), { shadow: false });
     this.group.add(this.ball = ballMesh(year));
     this.ground = this.app.explore.gy; this.mid = this.app.explore.middle(year);
   }
@@ -102,11 +106,17 @@ export class GameDay {
   update(dt) {
     const { app } = this, year = app.clock.whole; if (!this.on) return;
     if (!peopleData()) { this.group.visible = false; return; }
+    // (no game was played here from 1908 to 1911, but at Ponce de Leon Park: the media guide of 2009, p. 191. So no teams, no crowd, no noise)
+    const away = !PLAYED(year); if (away !== this.away) { this.away = away; CROWD.uCrowd.value = away ? 0 : 1; CROWD.uJoy.value = 0; this.noise?.on(!away && !app.STILL); }
+    if (away) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
     // (while the years run nobody is on the field)
     if (app.clock.anim) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
     if (this.key !== String(year)) { this.key = String(year); this.setUp(year); }
-    this.group.visible = true; (this.sideline ??= buildSideline(app)).show(year, true); this.t += dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
+    this.group.visible = true; (this.sideline ??= buildSideline(app)).show(year, true); this.t += this.held ? 0 : dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
   }
+  // (replay.js) the first round again from its beginning, held until one sits; and whether a round is played out
+  replay() { this.i = 0; this.t = 0; this.held = true; }
+  over() { const W = this.worked[this.i]; return !!W && this.t - S0 > W.T + REST - 0.6; }
   // the state at a moment of the round: set, the play, the end of it, and the walk back
   draw() {
     const pl = this.plays[this.i], W = this.film(this.i); if (this.t - S0 > W.end) { this.t -= W.end; this.i = (this.i + 1) % this.plays.length; this.t += this.film(this.i).T0; return this.draw(); }
@@ -136,37 +146,18 @@ export class GameDay {
       Y.set(i, V, mx - 31.2 - 0.5 * (i % 2), gy, mz + (i - (Y.n - 1) / 2) * 1.9, -Math.PI / 2);
     }
     // the vendors: up an aisle, a stop to call and to sell, and down again
+    const see = SIGHT.uSee.value.x; if (see !== this.saw) { this.saw = see; this.hid = null; } const hid = this.hid ??= this.lanes.map((L) => inWay(L));   // (not where he would stand before the eye: crowd.js)
     this.lanes.forEach((L, i) => {
       const pace = 0.42, len = L.length - 1, tt = now * pace + i * 7.3, per = len * 2 + 8, u = tt % per, stop = (a) => { const s = Math.floor(a / 4), r = a / 4 - s; return (s + sm(clamp(r * 1.8, 0, 1))) * 4; }, up = u < len + 4, r0 = clamp(up ? stop(u) : len - stop(u - len - 4), 0, len), a = Math.min(len - 1, Math.floor(r0)), g = r0 - a, p = L[a], q2 = L[a + 1], step = sm(clamp((g - 0.2) / 0.5, 0, 1));
-      const was = (this.vend ??= [])[i] ?? r0, moving = Math.abs(r0 - was) > 0.0005; this.vend[i] = r0; const x = p[0] + (q2[0] - p[0]) * g, z = p[2] + (q2[2] - p[2]) * g, y = p[1] + (q2[1] - p[1]) * step;
+      const was = (this.vend ??= [])[i] ?? r0, moving = Math.abs(r0 - was) > 0.0005; this.vend[i] = r0; const x = p[0] + (q2[0] - p[0]) * g, z = p[2] + (q2[2] - p[2]) * g; let y = p[1] + (q2[1] - p[1]) * step;
       if (moving) { run(V, r0 * 0.5, 4.5); for (const e of [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]) V[e] = POSE.tray[e]; V[P.cp] = 0; } else { state(V, ID.stand, 0, V, now, i); blend(V, POSE.tray, POSE.hawk, sm(Math.sin(now * 0.8 + i) * 2)); }
       const out = Math.atan2(L[0][0] - L[len][0], L[0][2] - L[len][2]);
+      if (hid[i]) y = -1e4;
       this.sides.v.set(i, V, x, y, z, moving ? out + (up ? Math.PI : 0) : out + 0.5 * Math.sin(now * 0.3 + i));
     });
     const near = this.small ? 11 : 34; for (const k in this.sides) this.sides[k].end(eye, near * (k === 'v' || k[0] === 'b' ? 0.6 : 1));
-    this.shade(); CROWD.uJoy.value = joy; CROWD.side = !pl.note && pl.offence === 'guests' ? -1 : 1; this.noise?.set(joy, t > -0.2 && t < W.T ? 1 : 0, t, W.whistle);
+    this.shade(); CROWD.uJoy.value = joy; CROWD.side = !pl.note && pl.offence === 'guests' ? -1 : 1; this.noise?.set(joy, t > -0.2 && t < W.T ? 1 : 0, CROWD.uFill.value);
   }
   // how glad the place is: rising as the play breaks, and dying away
   joy(pl, t, W, back) { const a = pl.play.rise ?? 1.5, z = W.T; return t < a ? 0 : clamp((t - a) / Math.max(0.6, z - a - 0.8), 0, 1) * (back > -1 ? clamp(1 - (back + 1) / 4, 0, 1) : 1) * (pl.big ?? 0.45); }
-}
-
-// The noise of a full stadium, made here from filtered noise (no recording is played): a murmur that swells with the play,
-// and the whistle at the end of it
-class Noise {
-  on(yes) {
-    if (yes && !this.c) {
-      try { const c = this.c = new (window.AudioContext || window.webkitAudioContext)(), len = c.sampleRate * 6, b = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let p = 0; for (let i = 0; i < len; i++) { p = p * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = p * (0.8 + 0.2 * Math.sin(i / c.sampleRate * 2 * Math.PI * (ch ? 1 / 2 : 1 / 3))); } for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[len - 4000 + i] * (1 - k); } }
-        const out = this.out = c.createGain(); out.gain.value = 0; out.connect(c.destination);
-        this.g = [[420, 0.7], [900, 0.8], [1900, 0.9]].map(([f, q]) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = 6 - 4000 / c.sampleRate; s.playbackRate.value = 0.9 + Math.random() * 0.2; const w = c.createBiquadFilter(); w.type = 'bandpass'; w.frequency.value = f; w.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(w).connect(g).connect(out); s.start(); return g; });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) c.suspend(); else if (this.live) c.resume(); });
-      } catch (e) { this.c = null; return; }
-    }
-    this.live = yes; if (!this.c) return;
-    if (yes) this.c.resume(); this.out.gain.setTargetAtTime(yes ? 0.55 : 0, this.c.currentTime, 0.4); if (!yes) setTimeout(() => { if (!this.live) this.c.suspend(); }, 1800);
-  }
-  set(joy, playing, t, w) {
-    if (!this.c || !this.live) return; const n = this.c.currentTime, near = [0.30 + 0.12 * playing + 0.7 * joy, 0.12 + 0.08 * playing + 0.9 * joy, 0.03 + 0.55 * joy * joy]; this.g.forEach((g, i) => g.gain.setTargetAtTime(near[i], n, 0.35));
-    if (this.was !== undefined && this.was < w && t >= w) this.whistle(); this.was = t;
-  }
-  whistle() { const c = this.c, n = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(0.09, n + 0.02); g.gain.setValueAtTime(0.09, n + 0.35); g.gain.linearRampToValueAtTime(0, n + 0.45); g.connect(this.out); const l = c.createOscillator(), a = c.createGain(); l.frequency.value = 38; a.gain.value = 160; l.connect(a); for (const f of [2850, 3110]) { const o = c.createOscillator(); o.frequency.value = f; a.connect(o.frequency); o.connect(g); o.start(n); o.stop(n + 0.5); } l.start(n); l.stop(n + 0.5); }
 }

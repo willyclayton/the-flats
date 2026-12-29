@@ -99,6 +99,20 @@ const fr = (x) => x - Math.floor(x), hash = (a, b) => fr(Math.sin(a * 12.9898 + 
 // visitors. Where no photograph shows the visitors' seats, one in sixteen anywhere is taken for theirs, which is a guess)
 const LAG = /* glsl */`uniform vec4 uFrom; float lagOf(vec3 S, vec4 h) { return 0.06 + 0.24 * h.z + 0.26 * smoothstep(15.0, 130.0, distance(S.xz, uFrom.xy)) + 0.12 * (0.5 + 0.5 * sin(S.x * 0.21 + S.z * 0.13) * cos(S.z * 0.17 - S.x * 0.11 + S.y * 0.4)) + 0.62 * (uFrom.w > 0.0 ? guest : 1.0 - guest); }`;
 export const lagOf = (p) => { const q = LOOKS.uFrom.value, d = FACE((Math.hypot(p.x - q.x, p.z - q.y) - 15) / 115); return 0.06 + 0.24 * p.h[2] + 0.26 * d * d * (3 - 2 * d) + 0.12 * (0.5 + 0.5 * Math.sin(p.x * 0.21 + p.z * 0.13) * Math.cos(p.z * 0.17 - p.x * 0.11 + p.yy * 0.4)) + 0.62 * (q.w > 0 ? p.guest : 1 - p.guest); };
+// ---- from a seat one sees the field: whoever would hide it stays down when the rest get up, and one who stands all through before the
+// eye is not there. SIGHT: the eye, and the field's middle, half sizes and level; x0 of the eye 1e9: nobody is sitting
+export const SIGHT = { uSee: { value: new THREE.Vector3(1e9, 0, 0) }, uPitch: { value: new THREE.Vector4() } }, HALF = [24.4 - 3, 50.3 - 3], HEAD = 1.36, TALL = 1.92;
+// does a head this high (y) hide the field from the eye? The line runs to the ground 3 m inside the near line
+export const hides = (x, y, z) => {
+  const E = SIGHT.uSee.value, F = SIGHT.uPitch.value, dx = x - E.x, dz = z - E.z, D = Math.hypot(dx, dz); if (E.x > 1e8 || D < 1e-3) return false;
+  for (const o of [0, 0.3, -0.3]) {
+    const ux = dx - dz / D * o, uz = dz + dx / D * o, a = [(F.x - E.x - HALF[0]) / ux, (F.x - E.x + HALF[0]) / ux].sort((p, q) => p - q), b = [(F.y - E.z - HALF[1]) / uz, (F.y - E.z + HALF[1]) / uz].sort((p, q) => p - q), t = Math.max(a[0], b[0]);
+    if (t > 1 && t < Math.min(a[1], b[1]) && y > E.y + (F.z - E.y) / t) return true;
+  }
+  return false;
+};
+const SEEN = /* glsl */`uniform vec3 uSee; uniform vec4 uPitch;
+  bool hides(vec3 P) { vec2 d = P.xz - uSee.xz; if (uSee.x > 1e8) return false; d += vec2(lessThan(abs(d), vec2(1e-3))) * 2e-3; vec2 a = (uPitch.xy - uSee.xz - vec2(${HALF})) / d, b = (uPitch.xy - uSee.xz + vec2(${HALF})) / d, lo = min(a, b), hi = max(a, b); float t = max(lo.x, lo.y); return t > 1.0 && t < min(hi.x, hi.y) && P.y > uSee.y + (uPitch.z - uSee.y) / t; }`.replaceAll('vec2(' + HALF + ')', `vec2(${HALF[0].toFixed(2)}, ${HALF[1].toFixed(2)})`);
 const CHUNK = 14, UP = 100;                       // (added to the heading of one who stands all through)
 // who has come: singly, in twos and threes, and by the block, so that a thin house is thin in patches (stadium.js paints by the same rule)
 const taken = (row, k, fill) => hash(row, k) < fill + Math.min(fill, 1 - fill) * 0.85 * (hash(row + 3, Math.floor(k / 3)) + hash(Math.floor(row / 5) + 91, Math.floor(k / 13)) - 1);
@@ -235,17 +249,17 @@ function cardMaterial(shots) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.92, transparent: true });   // (their edges are blended, drawn from the far rows forward)
   m.onBeforeCompile = (sh) => {
     litByBanks(sh);
-    Object.assign(sh.uniforms, LOOKS, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uBall: WATCH, uA: { value: shots.rt.textures[0] }, uB: { value: shots.rt.textures[1] } });
+    Object.assign(sh.uniforms, LOOKS, SIGHT, { uYear: BUILD.uYear, uEye: LOD.uEye, uFan: CROWD.uFan, uT: CROWD.uBreeze, uJoy: CROWD.uJoy, uBall: WATCH, uA: { value: shots.rt.textures[0] }, uB: { value: shots.rt.textures[1] } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aSeat, aHash; uniform float uYear, uT, uJoy; uniform vec3 uEye, uFan; uniform vec4 uBall;
-        varying vec3 vTop, vLeg, vSkin, vHair, vR, vU, vF; varying vec2 vQ; varying float vHigh; flat varying vec3 vTile;${LOOK}${LAG}
+        varying vec3 vTop, vLeg, vSkin, vHair, vR, vU, vF; varying vec2 vQ; varying float vHigh; flat varying vec3 vTile;${LOOK}${LAG}${SEEN}
         vec3 cR, cU, cF;`)
       .replace('#include <beginnormal_vertex>', `
         vec3 S = aSeat.xyz, to = uEye - S - vec3(0.0, 0.8, 0.0); float fd = length(to), h5 = fract(aHash.x * 7.7 + aHash.w * 3.1), h6 = fract(aHash.y * 9.1 + aHash.z * 4.3);
         float kind = floor((aSeat.w + 50.0) / ${UP}.0); bool all_ = kind > 0.5; float yaw = aSeat.w - kind * ${UP}.0;
         // (now and then a word with a neighbour; else the ball)
-        float talk = step(0.91, fract(uT * (0.021 + 0.02 * h5) + h6 * 7.0)); vTop = fanTop(aHash, S); float up = kind > 1.5 ? 0.0 : smoothstep(0.0, 0.09, uJoy - lagOf(S, aHash));
+        float talk = step(0.91, fract(uT * (0.021 + 0.02 * h5) + h6 * 7.0)); vTop = fanTop(aHash, S); bool over = hides(S + vec3(0.0, ${TALL}, 0.0)); float up = kind > 1.5 || over ? 0.0 : smoothstep(0.0, 0.09, uJoy - lagOf(S, aHash));
         if (talk > 0.5 && kind < 1.5 && up < 0.5) yaw += fract(h6 * 13.0) < 0.5 ? -0.85 : 0.85;
         else if (uBall.w > 0.0 && kind < 1.5) { vec2 b = uBall.xz - S.xz; float a = atan(b.x, b.y) - yaw; a -= 6.2831853 * floor(a / 6.2831853 + 0.5); yaw += clamp(a, -1.0, 1.0) * 0.45 * uBall.w; }
         float rel = atan(to.x, to.z) - yaw, side = floor(rel / 0.78539816 + 0.5), lift = atan(to.y, length(to.xz)) > 0.33 ? 1.0 : 0.0, tip = lift > 0.5 ? ${LIFTS[1]} : ${LIFTS[0]};
@@ -262,7 +276,7 @@ function cardMaterial(shots) {
         hips += stood ? (all_ ? (kind > 1.5 ? 0.025 * sin(uT * 11.0 + h5 * 9.0) : 0.0) : -0.42 * (1.0 - smoothstep(0.5, 1.0, up))) + (frame > 2.5 ? 0.06 * max(0.0, sin(beat)) : 0.0) : 0.42 * smoothstep(0.0, 0.5, up);
         vHigh = max(hips + y, 0.0);
         float x = position.x * size.x * 0.6666667 * grown * (0.95 + 0.14 * h6) + vHigh * (0.16 * (aHash.x - 0.5) + 0.028 * sin(uT * (0.5 + 0.9 * h6) + h5 * 40.0));
-        vec3 transformed = fd > uFan.x && fd <= uFan.z ? S + vec3(0.0, hips, 0.0) + cR * x + cU * y + cF * 0.12 : vec3(0.0, -1e4, 0.0);
+        vec3 transformed = fd > uFan.x && fd <= uFan.z && !(over && kind > 0.5 && kind < 1.5) ? S + vec3(0.0, hips, 0.0) + cR * x + cU * y + cF * 0.12 : vec3(0.0, -1e4, 0.0);
         vQ = vec2(position.x + 0.5, position.y); if (flip < 0.0) vQ.x = 1.0 - vQ.x;
         vLeg = fanLegs(aHash, vTop); vSkin = fanSkin(aHash); vHair = aHash.w < fanHat() ? fanCap(aHash) : fanHair(aHash);
         vR = normalize(mat3(viewMatrix) * cR) * flip; vU = normalize(mat3(viewMatrix) * cU); vF = normalize(mat3(viewMatrix) * cF);`);
@@ -281,7 +295,7 @@ function cardMaterial(shots) {
       // vFlat: a few pixels high, a round body's normals average to one that faces the eye, and it took a third more sun than it does near)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat vFA = smoothstep(0.1, 1.15, vHigh), vFlat = smoothstep(0.015, 0.09, fwidth(vQ.y)); reflectedLight.indirectDiffuse *= mix(0.6, 1.35, vFA) * (1.0 - 0.1 * vFlat); reflectedLight.directDiffuse *= mix(0.5, 0.94, vFA) * (1.0 - 0.28 * vFlat);');
   };
-  m.customProgramCacheKey = () => 'gt-fan-card-10';
+  m.customProgramCacheKey = () => 'gt-fan-card-11';
   return m;
 }
 
@@ -310,6 +324,9 @@ function walksOf(plan) {
   }
   return out;
 }
+// (one whose way would pass between the eye and the field a few rows off does not go at all, sooner than vanish on the way)
+export const inWay = (way) => { const E = SIGHT.uSee.value; return E.x < 1e8 && way.some(([x, y, z]) => Math.hypot(x - E.x, z - E.z) < 9 && hides(x, y + TALL, z)); };
+const hidden = (w) => inWay([w.seat, ...w.way.map((p) => [p.x, p.y, p.z])]);
 const WALK = Array.from({ length: 16 }, (_, i) => 'walk' + String(i).padStart(2, '0')), PACE = 1.25, SHUFFLE = 0.55;   // (rows, and metres, a second)
 
 export class Crowd {
@@ -370,12 +387,15 @@ export class Crowd {
   }
   // which of the pictures of people are far enough to be kept with what stands still (post.js, layers)
   stay(eye, r) { for (const s of this.stands) for (const c of s.chunks || []) if (c.far) c.far.userData.still = c.sphere.center.distanceTo(eye) - c.sphere.radius > r; }
-  update(eye, year, on = true) {
+  // a slow machine keeps real people round one, fewer of them, and the pictures of them nearer; the paint has the rest. (With none
+  // at all, as it was, the painted figures stood before a seat: flat on the steps, and without heads)
+  lighten(more) { this.reach = more ? [6, 45] : [9, 80]; this.cap = more ? 30 : 60; this.close = more ? 0 : 6; this.gone = 0; this.key = this.goKey = ''; }
+  update(eye, year) {
     CROWD.uFill.value = occupancy[Math.floor(year)] ?? 0.92;
     const F = CROWD.uFan.value, [R0, R2] = this.reach;
     // (while the years run, paint: the house would have to be seated afresh for each)
     this.rest = Math.abs(year - (this.then ?? year)) < 1e-4 ? (this.rest ?? 9) + 1 : 0; this.then = year;
-    if (!on || !CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, FIELD); return; }
+    if (!CROWD.uCrowd.value || this.rest < 6) { this.group.visible = false; F.set(0, 0, 0); this.key = ''; if (CROWD.uCrowd.value) dress(year, FIELD); return; }
     dress(year, FIELD);
     const box = this.box ??= new THREE.Box3();
     let waits = false, any = false; const live = [];
@@ -413,7 +433,7 @@ export class Crowd {
     const ball = this.ball?.parent ? this.ball : (this.ball = this.group.parent?.getObjectByName('ball')), W = WATCH.value;
     if (ball) { W.set(ball.position.x, ball.position.y, ball.position.z, 0.85); if (CROWD.uJoy.value < 0.02) Q.set(W.x, W.z, 0, Q.w); else { Q.x += (W.x - Q.x) * 0.03; Q.y += (W.z - Q.y) * 0.03; } } else W.w = 0;
     // the real bodies: chosen again only when the camera has moved (their own movement is the shader's)
-    const key = year.toFixed(1) + live.length + (d ? 'd' : '') + (waits ? Math.random() : '');
+    const E = SIGHT.uSee.value, key = year.toFixed(1) + live.length + (d ? 'd' : '') + (E.x < 1e8 ? E.x.toFixed(1) + ':' + E.z.toFixed(1) : '') + (waits ? Math.random() : '');
     if (d && any && (this.last.distanceTo(eye) > 0.3 || key !== this.key)) { this.last.copy(eye); this.key = key; this.near = this.choose(eye, Math.floor(year), live); this.faced = null; }
     if (d && any) this.look(eye);
     if (d && any) this.move(Math.floor(year));
@@ -429,9 +449,16 @@ export class Crowd {
     }
     at.sort((a, b) => a[0] - b[0]);
     if (at.length > this.cap) { R = at[this.cap][0]; at.length = this.cap; }
-    // (but the seat one looks from, and those straight before it: a head there hides the field)
-    const clear = ([D, c, i]) => { if (D < 0.5) return false; if (D > 1.7) return true; const q = i * 4, w = c.seat[q + 3], a = w > UP / 2 ? w - UP : w; return (c.seat[q] - eye.x) * Math.sin(a) + (c.seat[q + 2] - eye.z) * Math.cos(a) < 0.35; };
-    this.round = at.filter(clear).map(([D, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; p.off = D; return p; });
+    // (but the seat one looks from, those straight before it, and whoever else would hide the field, one's neighbours too: `hides`, across the shoulders)
+    const E = SIGHT.uSee.value, sat = E.x < 1e8, from = sat ? E : eye;
+    const clear = ([, c, i]) => {
+      const q = i * 4, S = c.seat, w = S[q + 3], stood = w > UP / 2, a = stood ? w - UP : w, x = S[q] - from.x, z = S[q + 2] - from.z, D = Math.hypot(x, S[q + 1] + 0.8 - from.y, z), on = x * Math.sin(a) + z * Math.cos(a);
+      if (D < 0.5) return false; if (D <= 1.7 && on >= 0.35) return false;
+      if (!sat) return true; if (stood) return D > 2.6 && !hides(S[q], S[q + 1] + TALL, S[q + 2]);
+      return ![-0.3, 0, 0.3].some((o) => hides(S[q] + o * Math.cos(a), S[q + 1] + HEAD, S[q + 2] - o * Math.sin(a)));
+    };
+    this.round = at.filter(clear).map(([D, c, i], n) => { const p = this.person(c, i, y); p.lod = n < this.close ? 0 : 1; p.off = D; p.low = sat && !p.stands && (D < 2.6 || hides(p.x, p.yy + TALL, p.z)); return p; });      // (nor do one's neighbours: an arm thrown up beside one fills the picture)
+    for (const w of this.walks || []) w.hid = hidden(w);
     return R;
   }
   // of those, the ones in the picture or a little beside it (a third of them, from a seat); the nearest always, for their shadows
@@ -472,7 +499,7 @@ export class Crowd {
   move(y) {
     const d = peopleData(), joy = CROWD.uJoy.value, now = CROWD.uBreeze.value, dt = Math.min(0.1, Math.max(0, now - (this.now ?? now))) || 0; this.now = now;
     let stir = this.stir; this.stir = false;
-    for (const p of this.folk) { const to = joy > lagOf(p) + 0.045 ? 1 : 0; if (p.up === null || Math.abs(p.up - to) > 1 || !dt) { if (p.up !== to) { p.up = to; stir = true; } } else if (p.up !== to) { p.up = to ? Math.min(1, p.up + dt * 2.1) : Math.max(0, p.up - dt * 1.3); stir = true; } }
+    for (const p of this.folk) { const to = !p.low && joy > lagOf(p) + 0.045 ? 1 : 0; if (p.up === null || Math.abs(p.up - to) > 1 || !dt) { if (p.up !== to) { p.up = to; stir = true; } } else if (p.up !== to) { p.up = to ? Math.min(1, p.up + dt * 2.1) : Math.max(0, p.up - dt * 1.3); stir = true; } }
     if (stir) {
       this.bodies.begin();
       for (const p of this.folk) {
@@ -495,7 +522,7 @@ export class Crowd {
       this.goKey = key; const l = live.flatMap((s) => s.walks || []).sort((a, b) => a.seed - b.seed).slice(0, this.gone);
       if (this.goFar) { this.group.remove(this.goFar); this.goFar.geometry.dispose(); this.goFar = null; } this.walks = l; if (!l.length) return;
       const own = new Uint8Array(l.length * 4); l.forEach((w, i) => { for (let c = 0; c < 4; c++) own[i * 4 + c] = 255 * fr(w.seed * (91.7 + c * 37.1)); });
-      this.goC = { seat: new Float32Array(l.length * 4), own, sphere: new THREE.Sphere(new THREE.Vector3(), 1e5) }; this.goFar = this.mesh(this.goC); this.goFar.renderOrder = -0.0001;
+      this.goC = { seat: new Float32Array(l.length * 4), own, sphere: new THREE.Sphere(new THREE.Vector3(), 1e5) }; this.goFar = this.mesh(this.goC); this.goFar.renderOrder = -0.0001; for (const w of l) w.hid = hidden(w);
     }
     if (!this.walks?.length) return;
     const T = CROWD.uBreeze.value, S = this.goC.seat, eye = this.last, M = this.M, R = this.near ?? 0; this.goers.begin();
@@ -505,7 +532,7 @@ export class Crowd {
       let x, yy, z, yaw, walks = false, far = 0;
       if (t < a) { const r = t * PACE, k = Math.min(n - 1, Math.floor(r)), g = r - k, p = w.way[k], q = w.way[k + 1]; x = p.x + (q.x - p.x) * g; z = p.z + (q.z - p.z) * g; yy = p.y + (q.y - p.y) * soft((g - 0.2) / 0.5); walks = t > 0; yaw = Math.atan2(q.x - p.x, q.z - p.z) + (back && walks ? Math.PI : 0); far = r * 0.8; }
       else { const g = Math.min(1, (t - a) / b), p = w.way[n], q = w.seat; x = p.x + (q[0] - p.x) * g; yy = q[1]; z = p.z + (q[2] - p.z) * g; walks = !sit; yaw = q[3]; if (!sit) { let o = Math.atan2(q[0] - p.x, q[2] - p.z) + (back ? Math.PI : 0) - yaw; o -= Math.round(o / 6.283185) * 6.283185; yaw += o * 0.6; } far = g * w.side; }
-      S[i * 4] = x; S[i * 4 + 1] = yy; S[i * 4 + 2] = z; S[i * 4 + 3] = yaw + (sit ? 0 : 2 * UP);
+      if (w.hid) { S[i * 4 + 1] = -1e4; return; } S[i * 4] = x; S[i * 4 + 1] = yy; S[i * 4 + 2] = z; S[i * 4 + 3] = yaw + (sit ? 0 : 2 * UP);
       if (!d || Math.hypot(x - eye.x, yy + 0.8 - eye.y, z - eye.z) > R) return;
       const p = this.person(this.goC, i, y), s = p.tall, v = s * p.wide, fx = Math.sin(yaw), fz = Math.cos(yaw), f = fr(far / 1.45) * 16, e = Math.floor(f), pose = [d.pose[sit ? p.sitting[0] : walks ? WALK[e % 16] : 'stand'], d.pose[sit ? p.sitting[1] : walks ? WALK[(e + 1) % 16] : 'pockets'], (p.hat ? 1 : 0) + (sit ? 2 : 0) + (p.early ? 4 : 0) + (p.sex === 'f' ? 8 : 0), p.seed], gait = [p.own, 0, walks ? 1 + f - e : 0];
       M.set([fz * v, 0, -fx * v, 0, 0, s, 0, 0, fx * v, 0, fz * v, 0, x, yy + (sit ? SITS : 2.93 * s), z, 1]);

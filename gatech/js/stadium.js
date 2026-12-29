@@ -265,7 +265,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             float al = abs(fract(aisleU + 0.5) - 0.5) * 2.0, inRow = 1.0 - smoothstep(1.0 - 1.5 / aisleEvery, 1.0 - 0.9 / aisleEvery, al);
             bool tunnel = vPlan.w > 0.5 && vRow.x >= vPlan.y && vRow.x < vPlan.y + vPlan.z && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
             if (!tunnel) c *= 1.0 - (0.22 * inRow * uFill + 0.06 * (1.0 - inRow)) * smoothstep(0.1, 0.8, uFill);   // (squared and more further down)
-            if (distance(uEye, vSW) > uFan.z && vProf.z > 0.2) {
+            if (distance(uEye, vSW) > max(uFan.z, 16.0) && vProf.z > 0.2) {   // (never close by: a bare bench sooner than a flat figure)
               vec2 ox = vec2(sin(vProf.x), cos(vProf.x)), ax = vec2(ox.y, -ox.x); vec3 d3 = normalize(vSW - cameraPosition), fc, fn; float dist = distance(vSW, cameraPosition), lit;
               gFan.a = fans(vRow.y > 0.5 ? vec2(vRow.x, floor(vProf.y + 0.5)) : vec2(floor(vProf.y + 0.5), vRow.x - 1.0), vProf.zw, vec3(dot(d3.xz, ox), d3.y, dot(d3.xz, ax)), vAlong, aisleU, aisleEvery, vPlan, dist * length(vec2(length(dFdx(d3)), length(dFdy(d3)))) * 0.75, dist - 0.1, (fract(vProf.y + 0.5) - 0.5) * 4.0, vSW, fc, fn, lit);
               c *= 1.0 - 0.5 * inRow * uFill * smoothstep(0.1, 0.8, uFill) * (1.0 - gFan.a);   // (no feet and bags are painted: their shade, and what shows between people in the sun is nearly black)

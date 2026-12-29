@@ -95,7 +95,7 @@ export function lineUp(pl, set) {
   const wide = F.filter(([k]) => k === 'X' || k === 'Z'); let cb = 0; const seen = {}, deep = (F.find(([k]) => k === 'QB')?.[2] ?? 0) < -4;
   F.forEach(([part, x, y], i) => men.push({ part, side: 0, x, y, i }));
   D.forEach(([part, x, y], i) => { if (part === 'CB' && wide.length) x = wide[cb++ % wide.length][1] * 0.97; men.push({ part, side: 1, x, y, i: 11 + i }); });
-  const nf = pl.los < 0 ? 0 : clamp((50 - pl.los - 6) / 12, 0.25, 1);      // (no room behind them near their own goal)
+  const nf = pl.los < 0 ? 0 : clamp(((pl.goal ?? 50) - pl.los - 6) / 12, 0.25, 1);      // (no room behind them near their own goal)
   for (const m of men) {
     const k = m.side + m.part, n = seen[k] = (seen[k] ?? -1) + 1, q = NUMBERS[m.part], given = play.men?.[m.side ? 'd' : 'o']?.[m.part + (n || '')]; m.j = m.i % 11; m.team = m.side ^ off;
     m.num = given?.num ?? (set.both ? BOTH[m.team][m.j] : Array.isArray(q) ? q[n % q.length] : q ?? 30 + m.i * 5); m.id = m.part + (n || ''); if (m.side && m.y > 6 && play.form !== 'off' && pl.los >= 0) m.y = Math.max(6, m.y * Math.max(nf, 0.45)); if (given?.at) [m.x, m.y] = given.at;
@@ -141,7 +141,7 @@ export function* working(plays, at, set) {
   const o2 = [0, 0]; let now = -PRE; const ahead = (m, t) => { if (m.way && t < Math.min(m.free ?? 1e9, m.hitAt ?? 1e9)) return m.way(t, o2); o2[0] = m.x + m.vx * Math.min(t - now, 1); o2[1] = m.y + m.vy * Math.min(t - now, 1); return o2; };
   const owner = (t) => { let o = null; for (const b of hold) if ((b.to || (b.air && b.how !== 'snap')) && b.t <= t) o = b; return o?.to ? by(o.to) : null; }, flight = (t) => hold.find((b) => b.air && b.how !== 'snap' && t >= b.t && t < b.t + b.over);
   // how it ends: he is brought down at a yard line (going on a little as he falls), or is over the goal line, or out at the side
-  if (lastTo && (tk ? tk.at !== undefined : play.whistle === undefined)) { const m = by(lastTo.to), up = m.side === 0, goal = up ? 50 - pl.los : -50 - pl.los, y = tk ? tk.at - (up ? 1 : -1) * 1.5 : goal; for (let t = lastTo.t; t < 30 && m.way; t += DT) { m.way(t, o2); if (up ? o2[1] >= y : o2[1] <= y) { if (tk) { tk.t = t; whistle = t + 0.95; } else whistle = t + 0.45; break; } if (!tk && Math.abs(o2[0] + px) > 26.4) { whistle = t + 0.35; break; } } }
+  if (lastTo && (tk ? tk.at !== undefined : play.whistle === undefined)) { const m = by(lastTo.to), up = m.side === 0, goal = (up ? 1 : -1) * (pl.goal ?? 50) - pl.los, y = tk ? tk.at - (up ? 1 : -1) * 1.5 : goal; for (let t = lastTo.t; t < 30 && m.way; t += DT) { m.way(t, o2); if (up ? o2[1] >= y : o2[1] <= y) { if (tk) { tk.t = t; whistle = t + 0.95; } else whistle = t + 0.45; break; } if (!tk && Math.abs(o2[0] + px) > 26.4) { whistle = t + 0.35; break; } } }
   else if (tk) whistle = play.whistle ?? tk.t + 0.95;
   if (tk) tk.t0 = tk.t;
   for (const m of men) if (m.way) m.free = m === by(lastTo?.to ?? 'K') || m.passer ? whistle : Math.min(whistle, m.K.at(-1)[0] + (play.routes[(m.side ? 'd:' : '') + m.id].at(-1).stop ? 1e9 : 0));

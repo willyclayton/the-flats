@@ -9,6 +9,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | Script | What it checks |
 | --- | --- |
 | `explore_test.js [phone] [1\|2\|3]` | What a visitor presses: the years, a seat, the field, back out, night, the crowd, Compare, the photographs; that nothing scrolls and every control can be tapped. Run the parts side by side |
+| `strollers_test.js [years]` | The people on foot: nobody in a wall, on the field or a carriageway, nobody faster than a brisk walk, and what they cost a frame |
 | `probe.js <path> <out.png> "<js>"` | Load a page, run a snippet with `app`, render, screenshot (the general tool) |
 | `eye.sh <out.png> <x> <z> <yawDeg> [year] [pitch]` | A view at eye level in walk mode (0 = north, 90 = west) |
 | `stamp_test.js` | An old copy of the page reloads itself once; a current one does not |

@@ -75,6 +75,8 @@ but much of it is about the campus and is no longer here.
 - Many small things go through `cell()` (`cells.js`), never one unculled mesh.
 - Phones: every control tappable at 390 px; never cover the year. Back closes what
   is open (`shared/app/back.js`): a new layer goes in `layers()` (`explore.js`).
+- Arriving with no year in the address: a game's front page while the model loads (`arrival.js`, `paper.js`, `data/papers.js`), then its play from a seat (`replay.js`). People on foot: `strollers.js` (`tests/strollers_test.js`); the crowd's noise: `noise.js`. No games in 1908-11 (`PLAYED`). Sources, and what is a guess: `game-day.md`.
+- From a seat nobody in front may hide the field (`hides`, `SIGHT` in `crowd.js`): look at any change to the crowd from a seat.
 - After changing plays or how players move: `node tests/plays_test.mjs`. Games' weather and hours: `data/skies.js`.
 - Check with `tests/probe.js` (load, run a snippet, screenshot) on desktop and phone sizes.
 - Frame rates on a real device: `gatech/?bench` (six views, a table to copy), `?bench=parts`, `?fps=1` (`shared/app/fps.js`).

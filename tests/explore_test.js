@@ -29,7 +29,8 @@ const server = http.createServer((q, r) => {
   ok(await get(() => app.clock.whole === 1970 && document.getElementById('year').textContent === '1970'), 'opens in the address\'s year');
   ok(await get(() => document.scrollingElement.scrollHeight <= innerHeight && document.scrollingElement.scrollWidth <= innerWidth && getComputedStyle(document.body).overflow === 'hidden'), 'the page does not scroll');
   const layout = await get(() => {
-    const out = [], B = [...document.querySelectorAll('button, #dock a')].filter((b) => b.offsetParent && !b.closest('dialog')).map((b) => [b.id || b.textContent.trim(), b.getBoundingClientRect(), b.tagName]);
+    const out = [], B = [...document.querySelectorAll('button, #dock a')].filter((b) => b.offsetParent && !b.closest('dialog')).map((b) => [b.id || b.textContent.trim(), b.getBoundingClientRect(), b.tagName]).filter(([, r], i, l) => !/^\d{4}$/.test(l[i][0]) || (r.left >= 0 && r.right <= innerWidth));      // (the steps run on past a phone's side)
+   
     for (const [n, r, t] of B) { if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.push(n + ' is off the screen'); if (t === 'BUTTON' && (r.height < 44 || r.width < 28)) out.push(`${n} is ${Math.round(r.width)} by ${Math.round(r.height)}`); }
     B.forEach(([n, a], i) => B.slice(i + 1).forEach(([m, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push(n + ' over ' + m); }));
     return out;
@@ -46,7 +47,7 @@ const server = http.createServer((q, r) => {
     ok(await until(() => !app.explore.playing), 'and stops');
   }
   if (part < 2) {
-  await press('#stops button:nth-child(3)');
+  await get(() => [...document.querySelectorAll('#stops button')].find((b) => b.textContent === '1925').click());
   ok(await until(() => app.clock.whole === 1925), 'a change takes one to its year');
   ok(await get(() => /horseshoe/.test(document.getElementById('what').textContent) && document.querySelector('#stops [aria-current]').textContent === '1925'), 'and says what changed');
   await get(() => app.explore.typeYear('1953')); await get(() => document.getElementById('yearIn').dispatchEvent(new Event('input')));
@@ -87,10 +88,13 @@ const server = http.createServer((q, r) => {
   ok(await until((a) => app.walk.seated && !app.fly && Math.hypot(app.walk.seated.x - a[0], app.walk.seated.y - a[1], app.walk.seated.z - a[2]) > 14, one), 'the button again goes on to another stand');
   await press('[data-at=field]');
   ok(await until(() => app.state.mode === 'walk' && !app.walk.seated && Math.abs(app.camera.position.x - 180) < 30), 'one can stand on the field');
+  ok(await until(() => { const u = new URL(location.href).searchParams, s = (u.get('spot') || '').split('~').map(Number), f = app.walk.feet; return u.get('at') === 'field' && Math.hypot(s[0] - f.x, s[2] - f.z) < 0.3; }), 'and the address names the spot');
   const end = await get(() => app.walk.feet.z); await press('[data-at=field]');
   ok(await until((z) => app.state.mode === 'walk' && Math.abs(app.walk.feet.z - z) > 60, end), 'and at its other end');
   await press('[data-at=outside]');
   ok(await until(() => app.cut.k === 0 && app.state.mode === 'orbit'), 'and go back out');
+  ok(await until(() => { const u = new URL(location.href).searchParams; return !u.has('at') && !u.has('spot') && +u.get('year') === app.clock.whole; }), 'and the address says so');
+  await get(() => app.explore.typeYear('19')); await page.keyboard.press('Enter'); ok(await get(() => app.clock.whole !== 1905 && document.getElementById('yearIn').hidden), 'half a year typed changes nothing');
   // the view one left is the one to come back to
   await get(() => { app.explore.idle = false; app.camera.position.set(330, 90, 160); app.controls.target.set(176, -12, 0); app.controls.update(); });
   await page.waitForTimeout(1500); const left = await get(() => app.camera.position.toArray());
@@ -121,6 +125,14 @@ const server = http.createServer((q, r) => {
   await page.keyboard.press('Escape'); ok(await until(() => !document.getElementById('compareBox').open && !app.rest), 'and closed again');
   await press('#photos'); ok(await until(() => document.getElementById('photoBox').open && /^\d{4}$/.test(document.getElementById('photoYear').textContent)), 'the photographs');
   await press('#photoGo'); ok(await until(() => !document.getElementById('photoBox').open && app.clock.whole > 1905), 'and the year of one, in the model');
+  await get(() => app.clock.set(1963)); await press('#paperOpen');
+  ok(await until(() => document.getElementById('paperBox').open && /Alabama/.test(document.querySelector('#paper h2').textContent) && document.getElementById('paperYear').textContent === '1962'), 'the paper opens on the game nearest to the year');
+  await press('#paperNext'); ok(await get(() => document.getElementById('paperYear').textContent === '1976'), 'and turns to the next');
+  await press('#paperPrev'); await press('#paperGo');
+  ok(await until(() => !document.getElementById('paperBox').open && app.clock.whole === 1962 && app.explore.replay.live && app.walk.seated), 'its play is seen from a seat');
+  ok(await get(() => document.body.classList.contains('replaying') && /McNames/.test(document.getElementById('whatText').textContent)), 'and says what is played');
+  await page.keyboard.press('a'); ok(await until(() => !app.explore.replay.on && !document.body.classList.contains('replaying')), 'and a key gives the head back');
+  await get(() => app.explore.replay.start(1905)); ok(await until(() => app.explore.replay.live && app.explore.where === 'field'), 'that of 1905 from the side of the field');
   }
   await browser.close(); server.close();
   console.log(bad.length ? `${bad.length} failed` : 'all passed'); process.exit(bad.length ? 1 : 0);

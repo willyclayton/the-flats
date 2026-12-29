@@ -11,11 +11,15 @@ import * as THREE from 'three';
 import { YEAR0, YEAR1, MILESTONES, stadiumName, holds } from './data/site.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { SKIES } from './data/skies.js';
-import { seatsOf } from './crowd.js';
+import { seatsOf, SIGHT } from './crowd.js';
 import { EDGE } from './cutout.js';
 import { Ways } from './ways.js';
 import { bindCompare } from './compare.js';
 import { bindPhotos } from './photos.js';
+import { bindPaper } from './paper.js';
+import { Replay, NOTED } from './replay.js';
+import { GAMES } from './data/plays.js';
+import { PLAYED } from './gameday.js';
 import { typing } from '../../shared/engine/util.js';
 
 export const HOURS = { day: 17.2, night: 20.5 };
@@ -47,13 +51,16 @@ export class Explore {
     W.blockedAt = (x, z) => shut?.(x, z) || (this.where === 'round' && !this.ways.free(x, z));
     W.addVolume({ id: 'slabs', inside: null, x0: EDGE.x0, x1: EDGE.x1, z0: EDGE.z0, z1: EDGE.z1, base: 0, range: (x, z) => (this.where === 'round' && !W.blockedAt(x, z) ? [this.ways.floor(x, z), Infinity] : null) });
     app.cfg.walkBounds = () => { if (this.where === 'round') return { x0: EDGE.x0 + 1, x1: EDGE.x1 - 1, z0: EDGE.z0 + 1, z1: EDGE.z1 - 1 }; const [x, z] = this.middle(); return { x0: x - 34, x1: x + 34, z0: z - 66, z1: z + 66 }; };
+    this.replay = new Replay(app, this, (y) => this.call(y));
+    for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => this.replay.stop(), { capture: true, passive: true });      // (a touch gives the head back)
     this.buildStops(); this.bindYear(); this.bindTools(); this.bindModel(); this.bindKeys();
-    this.compare = bindCompare(app, this); this.photos = bindPhotos(app, this);
+    this.compare = bindCompare(app, this); this.photos = bindPhotos(app, this); bindPaper(app, this);
     this.onYear(app.clock.year);
     app.clock.onRest = () => this.rested();
     this.resize(true);
     if (params.has('night')) this.setNight(true, true);
     if (params.has('crowd') || !params.has('still')) this.setCrowd(true);      // (a game is on when one arrives)
+    if (window.__arrive) this.arrive(window.__arrive);
     const at = params.get('at');
     if (at === 'stands' || at === 'field') {
       const [x, h, z, yaw, pitch] = (params.get('spot') || '').split('~').map(Number), ok = [x, h, z, yaw, pitch].every(Number.isFinite);
@@ -64,10 +71,11 @@ export class Explore {
   }
 
   // ------------------------------------------------------------ the year --
+  // the changes as a flight of steps, each a little higher than the one before (style.css); a phone shows the part of it round the year
   buildStops() {
     this.stops = STOPS.map((m) => {
       const b = document.createElement('button');
-      b.textContent = m.y;
+      b.textContent = m.y; b.style.setProperty('--i', $('stops').childElementCount);
       b.setAttribute('aria-label', `${m.y}: ${m.label}`); b.title = m.label;
       b.addEventListener('click', () => { this.hold(); this.goYear(m.y); });
       $('stops').append(b);
@@ -100,7 +108,7 @@ export class Explore {
     num.addEventListener('click', () => { if (!g?.moved) this.typeYear(String(this.app.clock.whole), true); });
     const close = (apply) => {
       if (inp.hidden) return;
-      const v = parseInt(inp.value, 10);
+      const v = /^\d{4}$/.test(inp.value.trim()) ? +inp.value : NaN;      // (a year half typed is no year)
       inp.hidden = true; num.hidden = false;
       if (!apply || !Number.isFinite(v)) return;
       const y = clamp(v, YEAR0, YEAR1);
@@ -128,12 +136,18 @@ export class Explore {
     $('year').textContent = Y; $('year').setAttribute('aria-label', `${Y}. Drag sideways or press to type another year`);
     $('name').textContent = name;
     $('seats').textContent = [rest && 'at ' + rest, n && n[0].toUpperCase() + n.slice(1) + ' seats'].filter(Boolean).join(' · ');
-    $('whatName').textContent = m.y === Y ? m.label : `${m.label} (${m.y})`;
-    $('whatText').textContent = m.text;
-    this.stops.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    this.says = [m.y === Y ? m.label : `${m.label} (${m.y})`, m.text]; this.what();
+    this.stops.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); b.classList.toggle('past', i < on); b.style.setProperty('--r', clamp(i - on, -4, 4)); });
+    this.showStop();
     $('prev').disabled = Y <= YEAR0; $('next').disabled = Y >= YEAR1;
     this.meshes = null; this.addrT = 0.7;
     if (this.where === 'stands') this.reseat = 0.2;
+  }
+  what([name, text] = this.says) { $('whatName').textContent = name; $('whatText').textContent = text; }
+  // (where the flight is wider than the window, the year's step to its middle)
+  showStop() {
+    const l = $('stops'), b = l.querySelector('[aria-current]'); if (!b || l.scrollWidth <= l.clientWidth + 1) return;
+    l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: this.app.STILL || this.app.reducedMotion.matches ? 'auto' : 'smooth' });
   }
   // straight to a year, the camera left where it is
   jump(y) { this.app.clock.set(y); }
@@ -176,10 +190,11 @@ export class Explore {
 
   // ----------------------------------------------------- the model's view --
   resize(home = false) {
+    this.showStop();
     const cam = this.app.camera;
     this.lift = 0; this.left = null;
     const phone = innerWidth < 900, r = (id) => $(id).getBoundingClientRect();
-    const t = phone ? r('title').bottom + 4 : innerHeight * 0.2, b = phone ? innerHeight - r('when').top + 4 : innerHeight - r('stops').top - 60;
+    const t = phone ? r('title').bottom + 4 : innerHeight * 0.2, b = phone ? innerHeight - r('when').top + 4 : innerHeight - r('stops').top - 110;
     this.free = { t, b, h: Math.max(120, innerHeight - t - b) };
     this.lift = (b - t) / 2;
     const f = this.home();
@@ -267,6 +282,7 @@ export class Explore {
     if (me !== this.token) return;
     if (where === 'stands') app.sitAt(eye, yaw, pitch);
     else app.walkFrom(eye.clone(), THREE.MathUtils.radToDeg(yaw), pitch);
+    this.addrT = 0.7;
     if (!now && where !== 'round') this.hint(true);
   }
   // the place's button pressed again: the next stand round the field, or the field's other end
@@ -274,7 +290,7 @@ export class Explore {
     const { app } = this, [mx, mz] = this.middle();
     if (this.where === 'field') { const f = app.walk.feet, s = f.z > mz ? -1 : 1; return this.go('field', { x: mx + 6 * s, z: mz + 36 * s }, false, { yaw: s > 0 ? 0.22 : Math.PI + 0.22, pitch: 0.08 }); }
     const list = [];
-    for (const [x, h, z] of [[-50, 10, 12], [-80, 32, 6], [0, 9, -78], [6, 26, -98], [82, 28, -6], [49, 7.5, -20], [0, 8, 78]]) {
+    for (const [x, h, z] of [[-50, 10, 12], [-80, 32, 6], [0, 9, -78], [6, 26, -98], [82, 28, -6], [43, 5, -20], [0, 8, 78]]) {
       const s = this.nearestSeat(new THREE.Vector3(mx + x, this.gy + h, mz + z), 26);
       if (s && list.every((q) => Math.hypot(q[0] - s[0], q[1] - s[1], q[2] - s[2]) > 14)) list.push(s);
     }
@@ -354,6 +370,12 @@ export class Explore {
     ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), app.camera);
     this.pickables();
     const hit = ray.intersectObjects(this.meshes, false)[0], [mx, mz] = this.middle();
+    // (from a seat, whoever sits in the way is what is pointed at, not the ground seen past him)
+    if (this.where === 'stands') {
+      const o = ray.ray.origin, d = ray.ray.direction, h2 = d.x * d.x + d.z * d.z; let t = hit?.distance ?? Infinity, who = null;
+      for (const p of app.crowd?.round || []) { const s = ((p.x - o.x) * d.x + (p.z - o.z) * d.z) / h2, y = o.y + d.y * s; if (s > 0.3 && s < t && y > p.yy && y < p.yy + 1.4 && Math.hypot(o.x + d.x * s - p.x, o.z + d.z * s - p.z) < 0.3) { t = s; who = p; } }
+      const s = who && this.nearestSeat(new THREE.Vector3(who.x, who.yy, who.z), 2); if (s) return { at: 'stands', seat: s };
+    }
     const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -this.gy), new THREE.Vector3());
     const onField = (p) => Math.abs(p.x - mx) < 28 && Math.abs(p.z - mz) < 60;
     if (hit && !(onField(hit.point) && hit.point.y < this.gy + 1)) {
@@ -378,7 +400,7 @@ export class Explore {
       if (this.app.state.mode !== 'orbit') return;
       if (this.where === 'outside') { this.hold(); this.app.cancelFly(); }
     };
-    dom.addEventListener('pointerdown', (e) => { touched(); this.tip(null); down = down || !e.isPrimary ? { off: true } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+    dom.addEventListener('pointerdown', (e) => { touched(); this.tip(null); down = down || !e.isPrimary || !$('yearIn').hidden ? { off: true } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
     dom.addEventListener('wheel', touched, { passive: true });
     addEventListener('pointercancel', () => { down = null; });
     addEventListener('pointerup', (e) => {
@@ -410,10 +432,11 @@ export class Explore {
   // --------------------------------------------------- night, crowd, notes --
   bindTools() {
     $('night').addEventListener('click', () => { this.lent = false; this.setNight(!this.night); });
-    $('crowd').addEventListener('click', () => this.setCrowd(!this.crowd));
+    $('crowd').addEventListener('click', () => { this.setCrowd(!this.crowd); if (this.crowd && !PLAYED(this.app.clock.whole)) this.note('No games here from 1908 to 1911: Tech played at Ponce de Leon Park.'); });
     for (const b of $('where').children) b.addEventListener('click', () => { if (b.dataset.at !== this.where) this.go(b.dataset.at); else if (this.app.state.mode === 'walk') this.next(); });
     this.app.walk.onZoom = (k) => { this.hint(false); this.zoomTo = clamp(this.zoomTo * k, 1, CLOSER); };
     this.app.walk.onLooked = () => { this.addrT = 0.7; };
+    addEventListener('popstate', () => { this.addrT = 0.3; });      // (the entry gone back to still names the place one left: shared/app/back.js)
     this.hint(!this.app.STILL);
   }
   setNight(on, now = false) {
@@ -439,13 +462,20 @@ export class Explore {
       : c ? 'Drag to turn it. Tap a seat to sit there.' : 'Drag to turn it, scroll to zoom. Click a seat to sit there.';
     h.classList.toggle('on', on);
   }
+  // one arrives to a game (arrival.js): its play from a seat, then the model, if nothing is touched
+  async arrive(year) {
+    while (!window.__ready) await new Promise((r) => setTimeout(r, 100));
+    this.replay.start(year, () => this.go('outside'));
+  }
+  // what is being replayed, while it is
+  call(year) { document.body.classList.toggle('replaying', !!year); this.what(year ? [`The play of ${year}`, GAMES[year][0].note] : undefined); }
   note(text) {
     const n = $('note'); n.textContent = text; n.classList.add('on');
     clearTimeout(this.noteT); this.noteT = setTimeout(() => n.classList.remove('on'), 5000);
   }
   bindKeys() {
     addEventListener('keydown', (e) => {
-      if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+      if (!window.__ready || typing(e) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
       const k = e.key;
       if (/^[12]$/.test(k)) { e.preventDefault(); this.typeYear(k); }
       else if (k === '[' || k === ',') { this.hold(); this.jump(this.app.clock.whole - 1); }
@@ -459,12 +489,14 @@ export class Explore {
   // what the phone's back gesture closes
   layers() {
     const dlg = (id) => ({ id, el: () => $(id), open: () => $(id).open, close: () => $(id).close() });
-    return [{ id: 'inside', open: () => this.where !== 'outside', close: () => this.go('outside') }, dlg('compareBox'), dlg('photoBox')];
+    return [{ id: 'inside', open: () => this.where !== 'outside', close: () => this.go('outside') }, dlg('compareBox'), dlg('photoBox'), dlg('paperBox')];
   }
 
   // ------------------------------------------------------------ each frame --
   update(dt) {
-    const { app } = this, cam = app.camera; this.weather();
+    const { app } = this, cam = app.camera; this.weather(); this.replay.update(dt);
+    // (a seat has the field before it: crowd.js, hides)
+    if (this.where === 'stands' && this.anchor) { const [x, z] = this.middle(); SIGHT.uSee.value.copy(this.anchor); SIGHT.uPitch.value.set(x, z, this.gy, 0); } else SIGHT.uSee.value.x = 1e9;
     // the eye's angle: wider from a seat than of the model
     const want = this.where === 'outside' ? 50 : cam.aspect < 0.8 ? 78 : cam.aspect < 1.2 ? 68 : 60;
     if (Math.abs(this.fov - want) > 0.05) this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3);
@@ -493,6 +525,7 @@ export class Explore {
   keepAddress(dt) {
     if (this.addrT === undefined || this.app.STILL || this.app.clock.anim || this.playing || document.body.classList.contains('scrubbing')) return;
     if ((this.addrT -= dt) > 0) return;
+    if (this.where !== 'outside' && !this.app.walk.enabled) return;      // (on the way there: named on arrival)
     this.addrT = undefined;
     try {
       const u = new URL(location.href), y = this.app.clock.whole;
@@ -501,7 +534,7 @@ export class Explore {
       else {
         const w = this.app.walk, p = this.where === 'stands' ? this.anchor.clone().setY(this.anchor.y - EYE) : w.feet, deg = THREE.MathUtils.radToDeg;
         u.searchParams.set('at', this.where);
-        if (w.enabled) u.searchParams.set('spot', [p.x, p.y - this.gy, p.z, deg(Math.atan2(Math.sin(w.yaw), Math.cos(w.yaw))), deg(w.pitch)].map((v) => +v.toFixed(1)).join('~'));
+        u.searchParams.set('spot', [p.x, p.y - this.gy, p.z, deg(Math.atan2(Math.sin(w.yaw), Math.cos(w.yaw))), deg(w.pitch)].map((v) => +v.toFixed(1)).join('~'));
       }
       if (u.href !== location.href) history.replaceState(history.state, '', u);
     } catch (e) { /* file:// */ }

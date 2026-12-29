@@ -179,16 +179,16 @@ export const GRANT_FIELD = {
     { id: 'presshut20', kind: 'hut', y: 1920, g: 1925, how: 'placed', src: ['gta-vac002-416', 'bp1923-p117a', 'bp1923-p59b'], at: [115, 17], w: 3, len: 6.5, h: 1.95, y0: 12.85, hip: true },
     // the wooden east stand (hsr: "entirely of wood"). To 1915 a roofed one of 13 bays of 3 m, 14 posts, a white front of
     // boards with one gap (photographs of about 1912-13, 1914 and 1915; from 1913, the map of 1911's stands before it): its length to 4 m, its place to 8 m, by the houses behind it
-    { id: 'east13', kind: 'stand', y: 1913, g: 1916, how: 'placed', src: ['gt-021433', 'bp1915-p117d', 'bp1915-p117h', 'bp1916-p118c'], line: [[XE + 2.2, 84.2], [XE + 2.2, 45]],
+    { id: 'east13', kind: 'stand', y: 1913, g: 1919, how: 'placed', src: ['gt-021433', 'bp1915-p117d', 'bp1915-p117h', 'bp1916-p118c'], line: [[XE + 2.2, 84.2], [XE + 2.2, 45]],
       rows: 11, tread: 0.76, riser: 0.36, y0: 0.4, front: 1.5, parapet: 0, seat: SEAT.timber, back: BACK.boards, endBack: BACK.boards, bay: 3, aisle: 19 },
-    { id: 'eastRoof13', kind: 'roof', on: 'east13', y: 1913, g: 1916, how: 'counted', src: ['gt-021433', 'bp1915-p117d'], timber: { x0: 225, x1: 231.6, z0: 45, z1: 84.2, y: 8.7, yb: 8.4, post: { x: 225.7, y: 3.2 }, bays: 13, boards: 2.6, ends: 0.8 } },
-    { id: 'eastFront13', kind: 'barrier', y: 1913, g: 1916, how: 'counted', src: ['bp1915-p117d', 'bp1915-p117g'], style: 'board', tone: 'white', h: 1.1, level: 0.9, lines: [[[222.3, 45], [222.3, 66.6]], [[222.3, 68.6], [222.3, 84.2]]] },
+    { id: 'eastRoof13', kind: 'roof', on: 'east13', y: 1913, g: 1919, how: 'counted', src: ['gt-021433', 'bp1915-p117d'], timber: { x0: 225, x1: 231.6, z0: 45, z1: 84.2, y: 8.7, yb: 8.4, post: { x: 225.7, y: 3.2 }, bays: 13, boards: 2.6, ends: 0.8 } },
+    { id: 'eastFront13', kind: 'barrier', y: 1913, g: 1919, how: 'counted', src: ['bp1915-p117d', 'bp1915-p117g'], style: 'board', tone: 'white', h: 1.1, level: 0.9, lines: [[[222.3, 45], [222.3, 66.6]], [[222.3, 68.6], [222.3, 84.2]]] },
     // then an open one, twenty rows counted in 1921, the top seat 7.3 m up to 0.4, its north end at z -22, a low board front with pale rails and
-    // white posts along its rim. It stood by 1919; whether from 1916, 1917 or 1918 is not known. In 1922 seats ran on south of it
-    { id: 'east14', kind: 'stand', y: 1916, g: 1924, how: 'counted', src: ['hsr', 'gsu-ajc-2916', 'smartech-015611', 'bp1923-p117a'], line: [[XE + 1, 84], [XE + 1, -22]],
+    // white posts along its rim. It stood by 1919; whether from 1916, 1917 or 1918 is not known, so the roofed one is kept until then. In 1922 seats ran on south of it
+    { id: 'east14', kind: 'stand', y: 1919, g: 1924, how: 'counted', src: ['hsr', 'gsu-ajc-2916', 'smartech-015611', 'bp1923-p117a'], line: [[XE + 1, 84], [XE + 1, -22]],
       rows: 20, tread: 0.66, riser: 0.3, y0: 0.5, front: 0.8, parapet: 0, seat: SEAT.timber, back: BACK.boards, endBack: BACK.boards, bay: 2.4, aisle: 13 },
-    { id: 'eastRail16', kind: 'barrier', y: 1916, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'white', h: 1, every: 2, level: 7.3, lines: [[[XE + 14.1, 84], [XE + 14.1, -22]]] },
-    { id: 'eastRails16', kind: 'barrier', y: 1916, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'pale', h: 1, every: 2, level: 0.8, lines: [[[XE + 0.9, 84], [XE + 0.9, -22]]] },
+    { id: 'eastRail16', kind: 'barrier', y: 1919, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'white', h: 1, every: 2, level: 7.3, lines: [[[XE + 14.1, 84], [XE + 14.1, -22]]] },
+    { id: 'eastRails16', kind: 'barrier', y: 1919, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'pale', h: 1, every: 2, level: 0.8, lines: [[[XE + 0.9, 84], [XE + 0.9, -22]]] },
     // the fences. A white rail round the field, the crowd behind it (1912 to 1915; its distance from the lines by eye); a pale
     // board fence along the top of the east bank, dark boards on the west street north of the stand (1914, as far as they show)
     { id: 'rail13', kind: 'barrier', y: 1913, g: 1916, how: 'placed', src: ['gt-021433', 'gt-015614', 'bp1916-p118c'], style: 'rail', tone: 'white', h: 1.05, lines: [[[148.4, -34], [209.6, -34], [209.6, 83.4], [148.4, 83.4], [148.4, -34]]] },

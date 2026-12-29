@@ -49,6 +49,7 @@ Two teams, officials, benches, cheerleaders and vendors: `gatech/js/gameday.js` 
 
 | Year | Play | Source |
 |---|---|---|
+| 1905 | Georgia misses a drop kick, Butler runs it back the whole 110 yards | Birmingham *Age-Herald*, 19 November 1905, p. 11; the end and his path not given |
 | 1916 | Cumberland fumbles, Marshall Guill runs in 10 yards | Wikipedia, 1916 Cumberland v. Georgia Tech; no path given |
 | 1917 | Strupper round right end, 70 yards (67 on another page) | *Technique*, 9 October 1917, pp. 1, 4 |
 | 1928 | Lumpkin intercepts Notre Dame, some thirty yards to the 3; Randolph plunges over | *Technique*, 26 October 1928, p. 4 |
@@ -207,6 +208,38 @@ Homecoming: 1976, 2015, 2023, 2024. Other Grant Field weather READ in yearbooks:
 
 Officials: white knickers through 1984; referee white cap, others black (1979-84); white shorts in one 1983 game (SEEN YB1980-85).
 Which side: today Tech WEST, visitors EAST (EXTRACT rateyourseats.com). In 1976 a Tech run went "down the west sidelines" (READ YB1977), which does not place a bench. Historic side NOT PROVED.
+
+## The front pages
+
+`gatech/js/data/papers.js` (17 games), drawn by `paper.js` and shown while the model loads by `arrival.js`. The pages are **ours, not facsimiles**: the headlines and the text are written new from the sources below, and the page says so. A crowd, an hour or a price that no source gives is left out. A photograph is said to be of the game only where its own caption says so. Sources, with the words relied on:
+
+- **1905-10-07, North Georgia Agricultural College (Dahlonega).** Birmingham Age-Herald, 8 Oct 1905, p. 11, https://www.loc.gov/resource/sn85038485/1905-10-08/ed-1/?sp=11 : "The Georgia School of Technology opened the season here today by defeating the North Georgia Agricultural college of Dahlonega by a score of 54 to 0."; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364, pp. 191-192: "Home games on campus at The Flats, future site of Grant Field"
+- **1905-11-18, Georgia.** Birmingham Age-Herald, 19 Nov 1905, p. 11, https://www.loc.gov/resource/sn85038485/1905-11-19/ed-1/?sp=11 : "The feature of the game was the hundred and ten yard run of Butler, Tech’s quarter back, who received the ball on his own goal line when Georgia missed an attempted drop kick and ran through the whole Georgia team for a touchdown." / "The second half begun in the dark, and was called before it was over" (OCR corrected); Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364, pp. 191-192: 46-0 at The Flats; Blue Print 1908, https://repository.gatech.edu/handle/1853/12285: "rolled up a big score on Georgia"
+- **1916-10-07, Cumberland.** Birmingham Age-Herald, 8 Oct 1916, p. 15 (Associated Press), https://www.loc.gov/resource/sn85038485/1916-10-08/ed-1/?sp=15 : "Georgia Tech scored 32 touchdowns with 30 goals from touchdowns against Cumberland here today for a total of 222 points to 0. The score is the 1916 season record, and one of the largest in football." (OCR corrected); https://en.wikipedia.org/wiki/1916_Cumberland_vs._Georgia_Tech_football_game (Guill 10-yard fumble return; first downs); Heisman in Blue Print 1917, https://repository.gatech.edu/handle/1853/14411: "the result was a world's record of 222 points rolled up in 45 minutes of play."; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364: 978 yards, no pass thrown
+- **1917-10-06, Pennsylvania.** Technique, 9 Oct 1917, https://repository.gatech.edu/handle/1853/26136: "Hill hit the line for 2 yards. Strupper followed around right end for 70 yards and a touchdown. Fincher kicked goal."; Richmond Times-Dispatch, 7 Oct 1917, p. 30, https://www.loc.gov/resource/sn83045389/1917-10-07/ed-1/?sp=30 : "The Jackets' first score was made in less than two minutes ... Strupper ... ran seventy yards through a broken field for a touchdown." (spells Harlan "Harland"); https://en.wikipedia.org/wiki/1917_Georgia_Tech_Golden_Tornado_football_team (68 yards for the run)
+- **1927-12-03, Georgia (then ranked first).** Technique, 9 Dec 1927, https://repository.gatech.edu/handle/1853/33527: "Playing in mud, almost ankle deep in places" / "Thomason intercepted a pass and raced 58 yards before being downed by Lautzenheiser"; https://en.wikipedia.org/wiki/1927_Georgia_Bulldogs_football_team (ranking)
+- **1928-10-20, Notre Dame.** Technique, 26 Oct 1928, p. 4, https://repository.gatech.edu/handle/1853/33491: "Lumpkin intercepted one of the Irish passes and raced some thirty yards to Notre Dame's three yard line, and on the next play Bob Randolph, Jacket Fullback drove the ball over for the second touchdown"; https://en.wikipedia.org/wiki/1928_Georgia_Tech_Golden_Tornado_football_team (attendance)
+- **1952-11-15, Alabama.** Technique, 18 Nov 1952, pp. 3-4, https://repository.gatech.edu/handle/1853/33676: "George Morris recovered on the Tide's 28" / "23 straight games without a defeat" / "some 20 million television fans"; evidence/grant-field/attendance.csv (38,063)
+- **1962-11-17, Alabama (then ranked first).** Technique, 30 Nov 1962, p. 16, https://repository.gatech.edu/handle/1853/24196: "senior fullback Mike McNames intercepted a 'Bama pass on the Tide 40 and returned it to the 16 yard line. With a third down situation on the nine, McNames carried it into the end zone. Lothridge added the point after touchdown."; evidence/grant-field/attendance.csv (52,971)
+- **1976-11-06, Notre Dame.** Technique, 12 Nov 1976, pp. 27-28, https://repository.gatech.edu/handle/1853/33595: "Lanier called an end around, and Drew Hill ran 46 yards to the Notre Dame 18. A personal foul penalty on the Irish added ten yards"; evidence/grant-field/attendance.csv (50,079)
+- **1985-11-30, Georgia (then ranked 20th).** Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364: "95 (td) Gary Lee Georgia, 1985"; Technique, 17 Jan 1986, https://repository.gatech.edu/handle/1853/80452: "Tech's 20-16 victory over UGA was the last game played in Grant Field before the demolition began."; https://en.wikipedia.org/wiki/1985_Georgia_Tech_Yellow_Jackets_football_team (attendance, TBS)
+- **1990-10-13, Clemson.** Technique, 19 Oct 1990, pp. 34-35, https://repository.gatech.edu/handle/1853/79232: "Tisdel took the kickoff in the end zone and broke through the Clemson front. He had gotten 87 yards before being knocked out of bounds ... set up an Edwards 5-yard touchdown run which proved to be the winning score."; evidence/grant-field/attendance.csv (46,066)
+- **1999-11-27, Georgia.** Technique, 3 Dec 1999, pp. 29, 31, https://repository.gatech.edu/handle/1853/81135: "Manget's 38-yard attempt was blocked by Georgia linebacker Kendrell Bell"; evidence/grant-field/attendance.csv (46,450)
+- **2008-11-01, Florida State (No. 15 in the Technique, No. 16 in attendance.csv).** Technique, 7 Nov 2008, pp. 30, 36, https://repository.gatech.edu/handle/1853/25903; https://en.wikipedia.org/wiki/2008_Georgia_Tech_Yellow_Jackets_football_team; evidence/grant-field/attendance.csv (53,528)
+- **2009-09-10, Clemson.** https://ramblinwreck.com/clemson-vs-georgia-tech-sep-10-2009/ : "Demaryius Thomas 34 yd pass from Scott Blair" / "Jerrard Tarrant 85 yd punt return"; https://clemsontigers.com/news/2009/09/10/clemson-comeback-falls-short-vs-no-15-georgia-tech
+- **2015-10-24, Florida State (No. 9).** https://ramblinwreck.com/florida-state-vs-georgia-tech-oct-24-2015/ : "field goal attempt from 56 BLOCKED, recovered by GT Austin, Lan. at GT22 ... (blocked by Gamble, P.), Austin, Lan. for 78 yards ... TOUCHDOWN, clock 00:00"; Technique, 30 Oct 2015, pp. 20, 24, https://repository.gatech.edu/handle/1853/80322
+- **2023-10-28, North Carolina (No. 17).** https://ramblinwreck.com/football-recap-unc-2023/ : "Smith bolting 70 yards up the middle for a touchdown to get the Jackets back within 42-39 with 10:40 remaining"; evidence/grant-field/attendance.csv (35,945)
+- **2024-11-09, Miami (No. 4).** https://ramblinwreck.com/football-recap-miami-2024/ : "drilled Ward from behind, stripped the ball from his hands and tackle Jordan van den Berg fell on the loose ball"
+
+Where they disagree: Penn's crowd in 1917 is 10,000 or 7,000, and Miami's in 2024 is 47,358 or 47,538, so neither is printed.
+
+**No games in 1908-11.** The media guide of 2009 (p. 191) puts Tech's home games of those years at Ponce de Leon Park. There are no teams, no crowd and no noise at the field then (`PLAYED`, `gameday.js`).
+
+## The people on foot
+
+`gatech/js/strollers.js`; check: `tests/strollers_test.js`. **Where they can go** is worked out from the model: the ground of `ways.js` less the carriageways, buildings, steep banks, the field, and whatever stands in the way. **How many there are, where they gather, and what they are doing is a guess**; no source was looked for. In 1905, when no stand is drawn, all stand round the field. Known to be thin or missing: the west concourse and Techwood Drive's pavement have few, and nobody crosses a street.
+
+**The noise** (`noise.js`) is made from synthetic voices, not a recording, and is not evidence of how any year sounded.
 
 ## Attendance and reproducibility
 

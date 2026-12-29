@@ -2,6 +2,7 @@
 // it ended are from the sources in evidence/grant-field/game-day.md; what no source gives (the formation, the way the others
 // ran, most numbers, which goal unless said) is made up. The rest are ordinary plays of their years, nobody's in particular.
 // los: yards past midfield, toward the goal attacked; dir 1 attacks the south goal, -1 the north; x: yards off the middle.
+// goal: yards from midfield to the goal line, 50 but for the field of 110 yards before 1912.
 const own = (y) => y - 50, opp = (y) => 50 - y;
 const T = (x, y, t, stop) => ({ x, y, t, stop }), G = (x, y, v) => ({ x, y, v });
 // the ball: from the centre's hand; in one's hands; thrown, pitched, kicked, punted, dropped (where to, how high, for how long)
@@ -27,7 +28,9 @@ const GUNPASS = { form: 'gun', kind: 'pass', ball: [SNAP(-5.2), TO('QB', 0.36), 
 const TRY = (y, straight) => { const h = holding(straight); return { form: 'kick', kind: 'try', straight, whistle: 3.7, ball: [...h.ball, KICK(0.3, y + 13, 7.5, 2.0)], routes: h.routes, acts: h.acts.map((a) => (a.who === 'H' ? { ...a, for: 4.7 } : a)), rise: 1.6 }; };
 
 // ---- plays that were played here ----
-const GAMES = {
+export const GAMES = {
+  1905: [{ note: '18 November 1905: Georgia miss a drop kick and Butler runs it back the whole 110 yards. Tech 46, Georgia 0.', offence: 'guests', dir: 1, los: 30, goal: 55, big: 0.9, play: { form: 'wing', kind: 'kick', near: 2.4, men: { o: { TB: { at: [-0.4, -9.4] } }, d: { DB1: { at: [0, 23] } } }, ball: [SNAP(-9.4, -0.4, 0.5), TO('TB', 0.5), AIR('punt', 1.7, 1.5, 25, 1.3, 2.5, { by: 'TB' }), TO('d:DB1', 4.2)], routes: { TB: [T(-0.4, -9.4, 0.7), T(-0.2, -8, 1.7), G(1, 0, 5)], 'd:DB1': [T(1.2, 24.4, 3.4), T(1.5, 25, 4.2), G(-4, 21, 6.4), G(-13, 14, 8), G(-20, 2, 8.8), G(-22.5, -14, 9), G(-22, -100, 9)] }, acts: [{ who: 'TB', t: 1.45, for: 0.22, pose: 'plant' }, { who: 'TB', t: 1.67, for: 0.45, pose: 'follow' }], loose: 4.2, score: true, rise: 5 } },
+    { offence: 'tech', dir: 1, los: -8, goal: 55, play: PLUNGE }, { offence: 'tech', dir: 1, los: -2, x: -3, goal: 55, play: SWEEP }],
   1916: [{ note: '7 October 1916: Cumberland fumbles and Marshall Guill runs it in, on the way to 222–0.', offence: 'guests', dir: 1, los: own(14), x: 2, big: 0.5, score: true, play: { form: 'wing', kind: 'run', carrier: 'TB', near: 1.5, ball: [SNAP(-5), TO('TB', 0.36), AIR('loose', 1.7, 4.6, -4, 0.1, 0.9), TO('d:LB1', 2.85)], routes: { TB: [T(0.5, -5, 0.45), T(3.6, -2.9, 1.7), T(4.4, -2.4, 2.2, true)], 'd:LB1': [T(3.6, 0, 1.7), T(4.6, -3.7, 2.85), G(6, -10, 7.6), G(7, -30, 8.4)] }, loose: 2.85, score: true, rise: 1.9 } }],
   1917: [{ note: '6 October 1917: Everett Strupper goes round right end, about 70 yards, on Tech’s second play against Penn.', offence: 'tech', dir: 1, los: own(32), big: 0.8, score: true, play: { form: 'wing', kind: 'run', carrier: 'TB', near: 3.2, ball: [SNAP(-5), TO('TB', 0.36)], routes: { TB: [T(0.3, -5.2, 0.45), T(7.6, -4.7, 1.9), T(13, 1, 2.95), G(15, 9, 8.4), G(11.5, 17, 8), G(16.5, 28, 8.4), G(15, 44, 8.8), G(16, 90, 8.8)] }, score: true, rise: 2.2 } }],
   1928: [{ note: '20 October 1928: Father Lumpkin intercepts Notre Dame and returns it some thirty yards to the 3.', offence: 'guests', dir: -1, los: own(24), big: 0.8, play: { form: 'wing', kind: 'pass', carrier: 'TB', near: 2.6, ball: [SNAP(-5), TO('TB', 0.36), AIR('pass', 1.95, 2, 9, 2.4, 0.85), TO('d:LB1', 2.8)], routes: { TB: [T(-0.8, -7.8, 1.35, true)], RE: [G(7, 14)], LE: [G(-6, 14)], 'd:LB1': [T(1.4, 6.8, 1.9), T(2, 9, 2.8), G(5, 5, 6.5), G(9, -4, 8.2), G(11, -40, 8.3)] }, loose: 2.8, tackle: { at: -21 }, rise: 2.7 } },

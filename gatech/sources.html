@@ -11,7 +11,7 @@
   body { margin: 0; background: #e6ecf1; color: #0b2342; font: 16px/1.6 'Libre Franklin', system-ui, sans-serif; }
   main { max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; }
   a { color: #7a5a08; }
-  a.back { display: inline-block; margin-bottom: 18px; text-decoration: none; font-weight: 600; }
+  a.back { display: inline-block; padding: 12px 12px 12px 0; margin: -12px 0 6px; text-decoration: none; font-weight: 600; }
   h1 { font: 400 46px/1.05 'League Gothic', sans-serif; margin: 0 0 8px; }
   h2 { font: 400 28px/1.1 'League Gothic', sans-serif; margin: 36px 0 8px; }
   p.lead { font-size: 18px; margin-top: 0; }
@@ -21,6 +21,7 @@
 <body>
 <main>
 <a class="back" href="./">← Back to the stadium</a>
+<script>/* (to the year and the place one came from) */ try { const r = new URL(document.referrer), h = new URL('./', location.href); if (r.origin === h.origin && r.pathname.replace(/index\.html$/, '') === h.pathname) document.querySelector('.back').href = r.href; } catch { }</script>
 <h1>About the dates and sources</h1>
 <p class="lead">The model shows Georgia Tech’s football stadium in any year from 1905 to today, with the buildings round it. Downtown and Midtown are simplified scenery.</p>
 

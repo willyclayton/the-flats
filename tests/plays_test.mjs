@@ -14,7 +14,7 @@ export async function load(u, c, n) { if (/gatech\\/js\\/|vendor\\/three/.test(u
 const M = await import('../gatech/js/motion.js'), L = await import('../gatech/js/plays.js'), { playsOf } = await import('../gatech/js/data/plays.js'), { Vector3 } = await import('three');
 const args = process.argv.slice(2), V0 = args.includes('-v'), years = args.filter((a) => /^\d+$/.test(a)).map(Number), YEARS = years.length ? years : [1905, 1916, 1917, 1925, 1928, 1952, 1955, 1962, 1970, 1976, 1990, 1999, 2008, 2009, 2012, 2015, 2023, 2024, 2025];
 // where a carrier is down or goes out or over, from the line of scrimmage (evidence: scratch notes of the sources in data/plays.js)
-const ENDS = { 1916: [[-14, 'over']], 1917: [[68, 'over']], 1928: [[-21, 'down'], [3, 'over']], 1952: [[9, 'over']], 1962: [[-13, 'down'], [9, 'over']], 1976: [[46, 'down'], [8, 'over']], 1990: [[-22, 'out'], [5, 'over']], 1999: [[0, 'down']], 2009: [[-62, 'over'], [34, 'over']], 2015: [[-61, 'over']], 2023: [[70, 'over']] };
+const ENDS = { 1905: [[-85, 'over']], 1916: [[-14, 'over']], 1917: [[68, 'over']], 1928: [[-21, 'down'], [3, 'over']], 1952: [[9, 'over']], 1962: [[-13, 'down'], [9, 'over']], 1976: [[46, 'down'], [8, 'over']], 1990: [[-22, 'out'], [5, 'over']], 1999: [[0, 'down']], 2009: [[-62, 'over'], [34, 'over']], 2015: [[-61, 'over']], 2023: [[70, 'over']] };
 const YD = 1, hyp = Math.hypot; let bad = 0; const fail = (s) => { bad++; console.log('  FAIL ' + s); }, all = { slip: 0, slips: 0, n: 0, v: 0, a: 0, j: 0, jump: 0, hand: 0 };
 let cpu = 0, frames = 0, bake = 0;
 for (const year of YEARS) {

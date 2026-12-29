@@ -15,6 +15,7 @@ import { HDR, SKYVIS } from '../../shared/engine/light.js';
 import { Humans, loadHumans } from './humans.js';
 import { Crowd } from './crowd.js';
 import { GameDay } from './gameday.js';
+import { Strollers } from './strollers.js';
 import { nearField } from './data/scope.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { YARDS } from './data/yards.js';
@@ -335,7 +336,7 @@ class TheFlats extends SpotApp {
     this.time = 0;
     this.clock = new YearClock((y) => this.onYear(y));
     this.BUILD = BUILD;   // (the buildings' uniforms, for tests)
-    const y = parseFloat(this.params.get('year'));
+    const y = parseFloat(this.params.get('year') ?? window.__arrive);
     this.cut = new Cutout(this);
     this.clock.set(Number.isFinite(y) ? y : YEAR1);
     progress(0.95, 'Sounding the whistle'); await this.nextFrame();
@@ -464,7 +465,7 @@ class TheFlats extends SpotApp {
   note(text) { this.explore?.note(text); }
   onResize() { this.explore?.resize(); }
 
-  applyToggle(name, on) { if (name === 'gameday') { CROWD.uCrowd.value = on ? 1 : 0; if (on) (this.game ??= new GameDay(this)).start(); else this.game?.stop(); } }
+  applyToggle(name, on) { if (name === 'gameday') { CROWD.uCrowd.value = on ? 1 : 0; if (on) (this.game ??= new GameDay(this)).start(); else this.game?.stop(); if (on && !this.strollers) this.scene.add((this.strollers = new Strollers(this)).group); } }
   // is this building drawn in this year
   shown(r, y) { return standing(r, y); }
   // what casts shadows changes with the year, and with the Wreck or the scooter where it is near
@@ -474,7 +475,7 @@ class TheFlats extends SpotApp {
     k += (this._modelN || 0) * 1e4;
     // (the people near by walk, and their shadows with them: a computer's only)
     if (this.game?.group.visible && this.game.cast) k += this.game.now * 1e-2;
-    if (this.fine && this.humans?.count) k += MOVE.uTime.value * 1e-3;
+    if (this.fine && (this.humans?.count || this.strollers?.close)) k += MOVE.uTime.value * 1e-3;
     return k;
   }
   // what stands, for the light of the sky and the wide shadows: the year alone
@@ -500,7 +501,7 @@ class TheFlats extends SpotApp {
     // (the crowd sits in the drawn stands: a Blender model of the year has none of its seats)
     if (this.crowd) this.crowd.group.visible = !this.landmarks.models?.at(this.clock.year);
     if (this.crowd) this.crowd.view = this.camera;
-    this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);
+    this.crowd?.update(LOD.uEye.value, this.clock.year);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
     if (sunY > 0.06) CROWD.uSunAt.value.copy(this.sky.sunDir); else CROWD.uSunAt.value.set(0, -1, 0);   // (the benches' shade)
@@ -559,6 +560,7 @@ class TheFlats extends SpotApp {
     this.syncLighting();
     this.explore?.update(dt);
     this.game?.update(dt);
+    this.strollers?.update(dt);
   }
 
   // On a phone a picture that stands still is kept, and only what moves is drawn over it (post.js, layers): the owner's iPhone
@@ -581,7 +583,7 @@ class TheFlats extends SpotApp {
     this.crowd?.stay(eye, this.coarse ? 22 : Infinity);
     // (by day the sun's shadows of what moves are drawn with it: post.js, layersFine)
     const sun = this.sky.sun; this.post.caster = !this.coarse && sun.castShadow && sun.intensity > 0.01 ? sun : null;
-    return [inside ? null : this.people, inside && eye.y < this.explore.gy + 16 ? null : this.traffic, this.humans?.group, this.crowd?.group, w === 'stands' ? null : this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group].filter(Boolean);
+    return [inside ? null : this.people, inside && eye.y < this.explore.gy + 16 ? null : this.traffic, this.humans?.group, this.crowd?.group, w === 'stands' ? null : this.grass?.mesh, this.floodGlow?.mesh, this.game?.group, this.game?.sideline?.group, this.strollers?.group].filter(Boolean);
   }
   keepStill() {
     if (!this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
@@ -682,7 +684,7 @@ class TheFlats extends SpotApp {
       if (this.humans) { this.humans.radius = 14; this.humans.cap = 16; this.humans.close = 0; }
     }
     else if (G.level === 4) R.setPixelRatio(0.7);
-    this.govLevel = G.level;
+    this.govLevel = G.level; if (G.level === 2 || G.level === 4) this.crowd?.lighten(G.level === 4);
   }
 }
 

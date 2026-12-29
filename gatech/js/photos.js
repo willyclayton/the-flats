@@ -32,6 +32,6 @@ export function bindPhotos(app, explore) {
   $('photoGo').addEventListener('click', () => { const y = list[k][4]; box.close(); explore.goYear(y); });
   box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
   let x = null;
-  img.addEventListener('pointerdown', (e) => { x = e.clientX; });
+  img.addEventListener('pointerdown', (e) => { x = e.isPrimary ? e.clientX : null; });      // (two fingers turn no page)
   img.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 40) show(k + (e.clientX < x ? 1 : -1)); x = null; });
 }

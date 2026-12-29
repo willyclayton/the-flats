@@ -27,6 +27,9 @@ export function bindCompare(app, explore) {
     for (let y = YEAR0; y <= YEAR1; y++) s.add(new Option(names.has(y) ? `${y}, ${names.get(y)}` : y, y));
     s.addEventListener('change', () => { $(i ? 'numB' : 'numA').textContent = s.value; refresh([i]); });
   });
+  // (a phone turned: both again, in the window's new shape)
+  let turned = 0;
+  addEventListener('resize', () => { clearTimeout(turned); turned = setTimeout(() => { if (!box.open) return; camera.aspect = app.camera.aspect; camera.fov = app.camera.fov; camera.updateProjectionMatrix(); refresh([0, 1]); }, 250); });
   box.addEventListener('close', () => { app.rest = rest; for (const c of stills) c.width = c.height = 0; });
   $('compareClose').addEventListener('click', () => box.close());
   $('compare').addEventListener('click', () => {

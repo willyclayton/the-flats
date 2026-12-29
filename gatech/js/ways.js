@@ -5,19 +5,23 @@ import * as THREE from 'three';
 import { EDGE } from './cutout.js';
 
 const C = 0.5, W = Math.ceil((EDGE.x1 - EDGE.x0) / C), H = Math.ceil((EDGE.z1 - EDGE.z0) / C);
+export const GRID = { C, W, H };
 
 export class Ways {
-  constructor(app) { this.app = app; this.year = null; }
+  // (own: by the ground as it lay in the very year. The visitor's own are reckoned by the ground before the field was levelled, up to 4 m
+  // out in places: put right, floors drawn over the lowered ground, as North Avenue's vestibule, would count as walls and shut him out)
+  constructor(app, own = false) { this.app = app; this.own = own; this.year = null; }
   // meshes: what is drawn of the stadium
-  reckon(meshes, year) {
-    if (this.year === year) return;
-    this.year = year;
+  reckon(meshes, year) { if (this.year !== year) for (const _ of this.steps(meshes, year)); }
+  // the same a little at a time, for those who can wait (strollers.js)
+  *steps(meshes, year) {
+    this.year = null;
     // (the ground as it lay in the year, with the paving laid round the stadium since: Terrain.floorAt)
-    const now = year >= 1988 ? year : 0;
+    const now = this.own || year >= 1988 ? year : 0;
     if (this.now !== now) { this.now = now; this.land = null; }
     const T = this.app.terrain, land = this.land ??= new Float32Array(W * H).fill(NaN);
     const shut = this.shut = new Uint8Array(W * H), slab = this.slab = new Float32Array(W * H);
-    const landAt = (k) => (Number.isNaN(land[k]) ? land[k] = T.floorAt(EDGE.x0 + (k % W + 0.5) * C, EDGE.z0 + (Math.floor(k / W) + 0.5) * C, 0, year) : land[k]);
+    const landAt = (k) => (Number.isNaN(land[k]) ? land[k] = T.floorAt(EDGE.x0 + (k % W + 0.5) * C, EDGE.z0 + (Math.floor(k / W) + 0.5) * C, this.own ? year : 0) : land[k]);
     const low = T.heightAt(T.field.cx, T.field.cz) - 1, P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], M = new THREE.Matrix4();
     const mark = (x, y, z, flat) => {
       const i = Math.floor((x - EDGE.x0) / C), j = Math.floor((z - EDGE.z0) / C);
@@ -29,10 +33,11 @@ export class Ways {
       if (up >= 1.9 && year >= 1924 && x > 113 && x < 245.5 && z > -57 && z < 125) shut[k] = 1;
       if (up > 0.55 && up < 1.9) shut[k] = 1; else if (flat && up > 0.02 && up <= 0.55 && up > slab[k]) slab[k] = up;
     };
-    const mesh = (o, m) => {
+    const mesh = function* (o, m) {
       const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count;
       const top = low + 16;
       for (let t = 0; t + 2 < n; t += 3) {
+        if (t % 1536 === 0) yield;
         for (let q = 0; q < 3; q++) P[q].fromBufferAttribute(p, ix ? ix.getX(t + q) : t + q).applyMatrix4(m);
         const [a, b, c] = P;
         if (Math.min(a.y, b.y, c.y) > top || Math.max(a.y, b.y, c.y) < low) continue;
@@ -45,9 +50,10 @@ export class Ways {
     for (const o of meshes) {
       if (!o.geometry?.attributes.position?.array) continue;
       o.updateWorldMatrix(true, false);
-      if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); mesh(o, M.premultiply(o.matrixWorld)); }
-      else mesh(o, o.matrixWorld);
+      if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); yield* mesh(o, M.premultiply(o.matrixWorld)); }
+      else yield* mesh(o, o.matrixWorld);
     }
+    this.year = year;
   }
   at(x, z) { const i = Math.floor((x - EDGE.x0) / C), j = Math.floor((z - EDGE.z0) / C); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; }
   free(x, z) { const k = this.at(x, z); return k >= 0 && !this.shut[k]; }

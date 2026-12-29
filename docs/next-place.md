@@ -95,6 +95,18 @@ Steps 2-5 take little machine time and no rendering. Do them for the **whole** s
 - What today's survey measures and nobody dated (plant on the roofs) needs a rule for the old years from the first day, written as a rule.
 - Open sheets (a stand's steps, a roof) must cast shadows from both sides.
 
+### Learnt from pressing everything and sitting in every seat
+
+- Test from where a visitor is. The field was hidden by one's neighbours only from a seat, never in a view from above, and only in the picture drawn for slow machines. Look at each fallback from a seat as well.
+- A list of steps shows where the evidence is thin. For each step write down source and words; where nothing changed, say so and do not make up a change.
+- A piece known "by 1919" starts in 1919. The older one stays until then.
+- Check a record against a second source: the media guide's list of venues showed that four seasons had been drawn with games that were played across town.
+- People on foot: smooth the path first and then set a party side by side along it; sideways steps on a sharp corner send the outer one through a wall or at a run. Walk each round once in advance and drop it if anybody touches a wall or hurries.
+- `floorAt` takes the year third and `heightAt` fourth. Mixed up, they give heights that look right and are not.
+- A time budget for a frame works only if every single step in it is short. The longest step is what is felt.
+- The browser's back entry keeps its old address: read the state it brings, not the address.
+- A crowd's noise is many voices laid over one another with the high notes taken off. Filtered noise with a tone in it is heard as a whistle.
+
 ## How exact each source is
 
 | Source | Good to | Beware |
