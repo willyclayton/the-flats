@@ -63,7 +63,7 @@ export class Strollers {
   update(dt, budget = this.small ? 3 : 5) {
     const { app } = this, y = app.clock.whole;
     if (!CROWD.uCrowd.value) { if (this.year !== -1) this.drop(); return; }
-    this.still = app.clock.anim || y !== this.was ? 0 : this.still + dt; this.was = y;
+    this.still = app.clock.anim || app.explore?.playing || y !== this.was ? 0 : this.still + dt; this.was = y;
     if (this.year !== y && this.year !== -1) this.drop();
     if (this.still < 0.7) return;
     if (this.year === -1) { this.year = y; this.work = this.plan(y); if (!peopleData()) loadHumans(this.small); }

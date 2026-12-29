@@ -61,7 +61,7 @@ svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColo
 #what { margin: 6px 0 16px; min-height: 4.35em; color: var(--soft); text-wrap: pretty; }
 #what b { color: var(--ink); font-weight: 650; }
 #what b::after { content: '.'; }
-body.inside:not(.replaying) #whatText { display: none; }
+body.inside:not(.replaying) #whatText, body.touring #whatText { display: none; }
 body.inside:not(.replaying) #what { min-height: 0; }
 
 #seat { grid-area: seat; padding-bottom: 60px; text-align: right; }

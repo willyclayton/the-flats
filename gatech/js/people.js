@@ -319,6 +319,8 @@ const PLACE = /* glsl */`
 // form: ['near' | 'far', D]: a vehicle's full model is drawn within D metres of the camera, its
 // far one (cars.js FAR_MODELS) beyond; which, for each vehicle, is decided here on where it is now
 function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
+  // (one stands in the street: a vehicle that would drive over the eye is not drawn while it does; half its length and a step)
+  const F = FRONT[kind.slice(4)], half = kind !== 'walk' && form?.[0] === 'near' ? (F ? Math.max(F[0], F[3]) : 2.4) + 0.8 : 0;
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: kind === 'walk' ? 0.85 : 0.35, metalness: kind === 'walk' ? 0 : 0.45, vertexColors: kind !== 'walk' });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep });
@@ -338,7 +340,8 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
         transformed *= grow;
         transformed = vec3(transformed.x * cy + transformed.z * sy, transformed.y, -transformed.x * sy + transformed.z * cy);
         transformed += vec3(p2.x, gy, p2.y);
-        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}${kind === 'walk' && form?.[0] === 'near' ? ' || (distance(uEye, vec3(p2.x, gy, p2.y)) < uHum)' : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
+        ${half ? 'vec2 eyeAt = uEye.xz - p2;' : ''}
+        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}${kind === 'walk' && form?.[0] === 'near' ? ' || (distance(uEye, vec3(p2.x, gy, p2.y)) < uHum)' : ''}${half ? ` || (uEye.y - gy < 4.0 && abs(eyeAt.x * cy - eyeAt.y * sy) < ${half.toFixed(2)} && abs(eyeAt.x * sy + eyeAt.y * cy) < 1.7)` : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
     if (kind === 'walk') {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');

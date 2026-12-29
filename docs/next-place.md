@@ -141,6 +141,10 @@ Buildings that stand today: lidar gives eaves, ridge and ground, the aerial the 
 - **A hint shown on a press can be put away by that same press.** Show it after the event is over.
 - **Long reckonings in small steps, by the clock**: the first play of a year took a third of a second or more in one frame, the walkers' ground as much. Yield by work done (cells marked), not by pieces; start while the years are still running; check that the result is the same to the byte.
 - **Where one stands in the shade the eye gets used to it.** One shade for the view from outside and for under the stands is wrong for one of them.
+- **A tour is one movement.** A close-up for each change, with the way back between, read as cuts and zooms. One slow turn round the whole, the years changing by the same clock, distance eased over the ring: 22 changes in about a minute. Measure it: never backwards, no jump between two frames, no change of distance one can see.
+- **Choosing a year must not move the camera.** The view is the visitor's; only their own press on a place moves it.
+- **"On the field" means at the play**, not at its middle: some ten metres behind the ball, facing the way it goes, and on to the next spot as soon as a play is over, not when the next begins.
+- **Whatever drives where one can stand will drive through the eye.** A vehicle over the eye is not drawn (`people.js`). Find such things by running the clock in steps from one place, at desktop size: small windows have less traffic.
 
 ## What to take along
 

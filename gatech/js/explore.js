@@ -2,11 +2,12 @@
 //
 //   outside   the stadium as a model on its plinth (cutout.js): drag turns it, the wheel or a pinch zooms
 //   stands    seated: tap any seat to sit in it, the arrows go from seat to seat; the year can change round it
-//   field     standing on the grass: tap to walk there
-//   In both a drag looks round and the wheel or a pinch looks closer; the place's button again goes on to the next stand, or the other end.
+//   field     standing on the grass, behind the side with the ball while a game is on (behind): tap to walk there
+//   In both a drag looks round and the wheel or a pinch looks closer; the place's button again goes on to the next stand, or the other side of the play.
 //
 // A year is reached by its change (the row at the foot: site.js MILESTONES), year by year, by dragging the
-// numeral sideways, or by typing it. A change seen from outside brings the camera to the part that changed.
+// numeral sideways, or by typing it. The camera stays where it is. Play runs through all of them in about a minute, once round the
+// stadium in one turn (tour).
 import * as THREE from 'three';
 import { YEAR0, YEAR1, MILESTONES, stadiumName, holds } from './data/site.js';
 import { GRANT_FIELD } from './data/stadium.js';
@@ -19,23 +20,16 @@ import { bindCompare } from './compare.js';
 import { bindPhotos } from './photos.js';
 import { bindPaper } from './paper.js';
 import { Replay, NOTED } from './replay.js';
-import { GAMES } from './data/plays.js';
+import { GAMES, playsOf } from './data/plays.js';
 import { PLAYED } from './gameday.js';
 import { typing } from '../../shared/engine/util.js';
 
 export const HOURS = { day: 17.2, night: 20.5 };
 const $ = (id) => document.getElementById(id), rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp;
 
-// what each change is shown by: the part of the stadium (west, east, north, south, its height over the
-// field), and where the camera stands (degrees: 0 south of it, 90 east) and how high it looks from.
-// The others are shown by the whole of it.
-const PARTS = {
-  1925: [[94, 258, -56, 140, 14], 28, 38], 1947: [[84, 154, -64, 84, 20], 58, 26],
-  1958: [[130, 226, -84, 4, 16], 18, 28], 1962: [[192, 262, -64, 86, 30], -58, 26], 1967: [[86, 154, -66, 84, 32], 58, 24],
-  1986: [[108, 252, 44, 146, 16], 16, 34], 2003: [[92, 258, -140, 60, 30], 24, 32],
-};
 const WHOLE = [EDGE.x0, EDGE.x1, -132, 128, 24];
 const STOPS = MILESTONES.filter((m) => !m.name);      // (the row of years)
+const EACH = 2.8, TURN = 2 * Math.PI / (STOPS.length * EACH), YD = 0.9144;      // (the tour: seconds a change is given; once round in all of them)
 const EYE = 1.2;      // (a seated spectator's eye over the step)
 const STEPS = { ArrowUp: [1, 0], KeyW: [1, 0], ArrowDown: [-1, 0], KeyS: [-1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
 const CLOSER = 4;      // (how much closer one can look from a seat or the field)
@@ -152,13 +146,11 @@ export class Explore {
   }
   // straight to a year, the camera left where it is
   jump(y) { this.app.clock.set(y); }
-  // to a year, through the years between; from outside the camera goes to what changed
-  goYear(y, { move = true } = {}) {
-    const { app } = this, m = MILESTONES.find((q) => q.y === y), d = Math.abs(y - app.clock.year);
+  // to a year, through the years between, the camera left where it is
+  goYear(y, secs = 0) {
+    const { app } = this, d = Math.abs(y - app.clock.year);
     this.idle = false; this.hint(false);
-    if (app.STILL || app.reducedMotion.matches || d < 0.01) app.clock.set(y); else app.clock.animateTo(y, clamp(0.9 + d * 0.04, 1.1, app.coarse ? 1.6 : 2.6));
-    if (move && this.where === 'outside' && m) { const f = PARTS[y] ? this.fit(...PARTS[y]) : this.home(); return app.flyTo(f.pos, f.target, 1700, { free: true }); }
-    return Promise.resolve();
+    if (app.STILL || app.reducedMotion.matches || d < 0.01) app.clock.set(y); else app.clock.animateTo(y, secs || clamp(0.9 + d * 0.04, 1.1, app.coarse ? 1.6 : 2.6));
   }
   rested() {
     if (this.where === 'stands') this.reseat = 0;
@@ -173,21 +165,36 @@ export class Explore {
     const to = d > 0 ? list.find((q) => q > y) : [...list].reverse().find((q) => q < y);
     if (to !== undefined) this.goYear(to);
   }
-  // the years, change by change
+  // the years, change by change, from the first of them (or from where the tour was stopped), in one turn round the stadium
   async play() {
-    const me = this.playing = (this.plays = (this.plays || 0) + 1), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    this.syncPlay();
-    let k = STOPS.findLastIndex((q) => q.y <= this.app.clock.whole) + 1;
-    if (k >= STOPS.length) k = 0;
-    for (; k < STOPS.length; k++) {
-      this.goYear(STOPS[k].y);
-      await wait(2700 + clamp(STOPS[k].text.length * 34, 1500, 5200));
-      if (this.playing !== me) return;
-    }
-    this.playing = 0; this.syncPlay();
+    const me = this.playing = (this.plays = (this.plays || 0) + 1), { app } = this, last = this.stopped, k = last && STOPS[last - 1].y === app.clock.whole ? last : 0;
+    this.stopped = 0; this.syncPlay(); this.idle = false; this.hint(false);
+    if (this.where !== 'outside') { this.left = null; await this.go('outside', null, false, 'tour'); if (this.playing !== me) return; }
+    app.cancelFly();
+    const s = new THREE.Spherical().setFromVector3(app.camera.position.clone().sub(app.controls.target));
+    this.tour = { k, t: 0, next: 0, v: 0, s0: s.clone(), az: s.theta, from: app.controls.target.clone(), d: this.round() };
   }
-  hold() { if (this.playing) { this.playing = 0; this.syncPlay(); } }
-  syncPlay() { const b = $('play'), on = !!this.playing; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Stop' : 'Play the years'); b.querySelector('span').textContent = on ? 'Stop' : 'Play'; }
+  // how far off the whole of it is seen from each side: a smooth ring, so that the turn neither cuts anything off nor jerks
+  round() {
+    const n = 48, tilt = this.tilt, el = this.tourEl = innerWidth < innerHeight ? 33 : 26, D = Array.from({ length: n }, (_, i) => this.fit(WHOLE, i * 360 / n, el).d); this.tilt = tilt;
+    return D.map((_, i) => { let a = 0, w = 0; for (let j = -7; j <= 7; j++) { const q = 1 + Math.cos(j / 8 * Math.PI); a += D[(i + j + n) % n] * q; w += q; } return Math.min(a / w, this.far * 1.18); });
+  }
+  // each frame of it: the years by its own clock, the camera on its ring, reached in the first seconds from wherever it was
+  turn(dt) {
+    const T = this.tour, { camera, controls } = this.app, over = T.k >= STOPS.length; dt = Math.min(dt, 0.1); T.t += dt;
+    if (!over && T.t >= T.next) { this.goYear(STOPS[T.k].y, T.k ? 1 : 1.6); T.next = T.t + EACH + (T.k ? 0 : 1.2); T.k++; }
+    else if (over && T.t >= T.next) { this.tour = null; this.playing = 0; this.syncPlay(); return; }
+    if (this.app.reducedMotion.matches) return;
+    // (it gathers way, and in the last year comes to rest)
+    const e = THREE.MathUtils.smootherstep(T.t, 0, 3.6), stop = over ? clamp((T.next - T.t) / 2.4, 0, 1) : 1;
+    T.az += TURN * THREE.MathUtils.smoothstep(T.t, 0, 2.5) * stop * stop * (3 - 2 * stop) * dt;
+    const n = T.d.length, u = ((T.az / (2 * Math.PI)) % 1 + 1) % 1 * n, i = Math.floor(u), d = T.d[i] + (T.d[(i + 1) % n] - T.d[i]) * (u - i), mix = THREE.MathUtils.lerp;
+    const to = this._mid ??= new THREE.Vector3(); to.set((WHOLE[0] + WHOLE[1]) / 2, this.gy + WHOLE[4] * 0.3, (WHOLE[2] + WHOLE[3]) / 2);
+    controls.target.lerpVectors(T.from, to, e);
+    camera.position.setFromSpherical(T.s1 = (T.s1 ?? new THREE.Spherical()).set(mix(T.s0.radius, d, e), mix(T.s0.phi, rad(90 - this.tourEl), e), T.az)).add(controls.target); camera.lookAt(controls.target);
+  }
+  hold() { if (!this.playing) return; this.stopped = this.tour?.k ?? 0; if (this.stopped >= STOPS.length) this.stopped = 0; this.tour = null; this.playing = 0; this.syncPlay(); }
+  syncPlay() { const b = $('play'), on = !!this.playing; b.classList.toggle('on', on); document.body.classList.toggle('touring', on); b.setAttribute('aria-label', on ? 'Stop' : 'Play the years'); b.querySelector('span').textContent = on ? 'Stop' : 'Play'; }
 
   // ----------------------------------------------------- the model's view --
   resize(home = false) {
@@ -238,11 +245,12 @@ export class Explore {
   }
   async go(where, at = null, now = false, view = null) {
     if (where === 'round') { this.pickables(); this.ways.reckon(this.meshes, this.app.clock.whole); const p = this.ways.near(at.x, at.z); if (!p) return; at = { x: p[0], z: p[1] }; }
+    if (view !== 'tour') this.hold();
     const { app } = this, { camera, controls } = app, cur = camera.position.clone();
-    this.idle = false; this.hint(false); this.tip(null);
+    this.idle = false; this.follow = null; if (app.game && !this.replay.on) app.game.held = false; this.hint(false); this.tip(null);
     // (the view one leaves is the one to come back to)
-    if (this.where === 'outside' && where !== 'outside') this.left = app.fly || now ? null : { pos: cur.clone(), target: controls.target.clone(), change: this.changeOf(app.clock.whole) };
-    let eye, look;
+    if (this.where === 'outside' && where !== 'outside') this.left = app.fly || now ? null : { pos: cur.clone(), target: controls.target.clone() };
+    let eye, look, spot = null;
     if (where === 'stands') {
       let s = at || this.bestSeat();
       if (!s) { this.note(`No stands are drawn in ${app.clock.whole}: no source shows where any stood.`); return; }
@@ -251,12 +259,13 @@ export class Explore {
       eye = new THREE.Vector3(s[0], s[1] + EYE, s[2]); look = new THREE.Vector3(mx, this.gy + 1, mz);
       this.anchor = eye.clone(); this.reseat = null; this.slide = null;
     } else if (where === 'field') {
-      // (by itself: near one end, looking up the field to the stand that closes the other: the south one to 1985)
+      // (by itself: behind the side with the ball, and its play from the beginning; with no game, near one end, looking up the field to the stand that closes the other: the south one to 1985)
+      if ((at?.play || !at) && (at = at || this.behind())) { view = { yaw: at.yaw, pitch: 0.02 }; spot = at; if (at.ready) { app.game.i = at.i; app.game.t = 0; app.game.held = true; } }
       const [mx, mz] = this.middle(), B = app.cfg.walkBounds(), way = app.clock.year < 1986 ? -1 : 1, x = clamp(at ? at.x : mx + 6, B.x0, B.x1), z = clamp(at ? at.z : mz + 36 * way, B.z0, B.z1);
       eye = new THREE.Vector3(x, app.terrain.floorAt(x, z, app.clock.year) + 1.62, z);
       // (facing the way one looked from outside; else the length of the field)
-      const f = at && this.where === 'outside' ? controls.target.clone().sub(cur).setY(0).normalize() : new THREE.Vector3(-0.22, 0, -way).normalize();
-      look = eye.clone().addScaledVector(f, 30); look.y += 2.6;
+      const f = spot ? new THREE.Vector3(-Math.sin(spot.yaw), 0, -Math.cos(spot.yaw)) : at && this.where === 'outside' ? controls.target.clone().sub(cur).setY(0).normalize() : new THREE.Vector3(-0.22, 0, -way).normalize();
+      look = eye.clone().addScaledVector(f, 30); look.y += spot ? 0.6 : 2.6;
     }
     if (where === 'round') {
       // (along the stands' side one is on, the way one looked)
@@ -273,7 +282,7 @@ export class Explore {
     this.addrT = 0;
     if (where === 'outside') {
       app.cut.open(false, now);
-      const k = this.changeOf(app.clock.whole), m = MILESTONES[k], f = this.left?.change === k ? this.left : m.y === app.clock.whole && PARTS[m.y] && app.clock.whole !== YEAR1 ? this.fit(...PARTS[m.y]) : this.home();
+      const f = this.left ?? this.home();
       if (now) { camera.position.copy(f.pos); controls.target.copy(f.target); controls.update(); return; }
       await app.flyTo(f.pos, f.target, 1900, { free: true });
       return;
@@ -284,13 +293,42 @@ export class Explore {
     if (me !== this.token) return;
     if (where === 'stands') app.sitAt(eye, yaw, pitch);
     else app.walkFrom(eye.clone(), THREE.MathUtils.radToDeg(yaw), pitch);
+    if (spot) { if (!this.replay.on && app.game) app.game.held = false; this.follow = { ...spot, x: eye.x, z: eye.z }; }
     this.addrT = 0.7;
     if (!now && where !== 'round' && !this.replay.on) this.hint(true);
   }
-  // the place's button pressed again: the next stand round the field, or the field's other end
+  // where one stands to a play: some way behind the side with the ball, clear of its deepest man (side -1: behind the other), looking the way it goes; once it is over, to the one after
+  behind(side = 1) {
+    const g = this.app.game, y = this.app.clock.whole; if (!this.crowd || !PLAYED(y)) return null;
+    const ready = g?.key === String(y), i = !ready ? 0 : g.over() && g.worked[(g.i + 1) % g.plays.length] ? (g.i + 1) % g.plays.length : g.i, pl = ready ? g.plays[i] : playsOf(y)[0], D = pl.dir ?? 1, [mx, mz] = this.middle(y), men = ready ? g.worked[i].men.filter((m) => m.side < 2).map((m) => m.y0 * side) : [];
+    const deep = clamp(4.5 - Math.min(0, ...men), 11, 20) * YD, B = this.app.cfg.walkBounds(), x = mx - D * (pl.x ?? 0) * YD + 1.7 * D * side;
+    return { x: clamp(x, B.x0, B.x1), z: clamp(mz + D * pl.los * YD - D * side * deep, B.z0, B.z1), yaw: D * side > 0 ? Math.PI : 0, side, ready, i, key: `${y}/${i}/${ready}` };
+  }
+  // left there, one goes along to the next play, round the men and not through them; a step or a look of one's own ends it
+  keepUp(dt) {
+    const F = this.follow, { app } = this, w = app.walk; if (!F || !w.enabled || app.clock.anim) return;
+    const own = F.auto && w.auto === F.auto;
+    if (own) {
+      if (w.auto.lookHold < 1e6) { F.looks = true; w.auto.lookHold = 1e9; }
+      if (!F.looks) { const b = app.game?.ball?.position, to = w.auto.i < w.auto.pts.length - 1 && b ? Math.atan2(w.feet.x - b.x, w.feet.z - b.z) : F.yaw, d = to - w.yaw; w.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 2.2)); }
+      return;
+    }
+    if (Math.hypot(w.feet.x - F.x, w.feet.z - F.z) > 1.2) { this.follow = null; return; }
+    if (F.auto && !F.looks) { const d = F.yaw - w.yaw; w.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 2.2)); }
+    const n = this.behind(F.side); if (!n || n.key === F.key || app.game?.key !== String(app.clock.whole)) return;
+    F.key = n.key; const far = Math.hypot(n.x - F.x, n.z - F.z); if (far < 1.5 && n.yaw === F.yaw) return;
+    const P = (x, z) => new THREE.Vector3(x, 0, z), [mx] = this.middle(), out = mx + 19 * (F.x < mx ? -1 : 1), pts = [P(n.x, n.z)]; if (n.yaw !== F.yaw || far > 25) pts.unshift(P(out, F.z + (n.z - F.z) * 0.25), P(out, F.z + (n.z - F.z) * 0.75));
+    let len = 0, p = F; for (const q of pts) { len += Math.hypot(q.x - p.x, q.z - p.z); p = q; }
+    Object.assign(F, n); w.autoWalk(pts, { speed: clamp(len / 6, 1.6, 10) }); F.auto = w.auto; w.auto.lookHold = 1e9; F.looks = false;
+  }
+  // the place's button pressed again: the next stand round the field, or the other side of the play
   next() {
     const { app } = this, [mx, mz] = this.middle();
-    if (this.where === 'field') { const f = app.walk.feet, s = f.z > mz ? -1 : 1; return this.go('field', { x: mx + 6 * s, z: mz + 36 * s }, false, { yaw: s > 0 ? 0.22 : Math.PI + 0.22, pitch: 0.08 }); }
+    if (this.where === 'field') {
+      const f = app.walk.feet, b = this.behind(), o = b && this.behind(-1), s = f.z > mz ? -1 : 1;
+      if (b) return this.go('field', { ...(Math.hypot(b.x - f.x, b.z - f.z) < Math.hypot(o.x - f.x, o.z - f.z) ? o : b), play: true });
+      return this.go('field', { x: mx + 6 * s, z: mz + 36 * s }, false, { yaw: s > 0 ? 0.22 : Math.PI + 0.22, pitch: 0.08 });
+    }
     const list = [];
     for (const [x, h, z] of [[-50, 10, 12], [-80, 32, 6], [0, 9, -78], [6, 26, -98], [82, 28, -6], [43, 5, -20], [0, 8, 78]]) {
       const s = this.nearestSeat(new THREE.Vector3(mx + x, this.gy + h, mz + z), 26);
@@ -432,7 +470,7 @@ export class Explore {
       const p = this.pick(e.clientX, e.clientY);
       if (!p) return;
       if (p.at !== 'stands' && p.at === this.where) { const w = this.app.walk; w.autoWalk([p.point], { speed: clamp(w.feet.distanceTo(p.point) / 5, 2.5, 9) }); return; }
-      this.go(p.at, p.seat || p.point);
+      this.go(p.at, p.seat || (p.at === 'field' && this.behind() ? null : p.point));      // (a game is on: to its play, not to an empty part of the grass)
     });
     if (this.app.coarse) return;
     let last = 0;
@@ -517,13 +555,13 @@ export class Explore {
 
   // ------------------------------------------------------------ each frame --
   update(dt) {
-    const { app } = this, cam = app.camera; this.weather(); this.replay.update(dt);
+    const { app } = this, cam = app.camera; this.weather(); this.replay.update(dt); if (this.tour) this.turn(dt); if (this.follow) this.keepUp(dt);
     // (a seat has the field before it: crowd.js, hides)
     if (this.where === 'stands' && this.anchor) { const [x, z] = this.middle(); SIGHT.uSee.value.copy(this.anchor); SIGHT.uPitch.value.set(x, z, this.gy, 0); } else SIGHT.uSee.value.x = 1e9;
     // (on foot, under the stands too, the eye has got used to the shade: more of its light is seen there than from outside)
     { const K = SKYVIS.uSkyK.value, w = this.where === 'round' && !app.fly ? 0.7 : 0.22; if (K.w !== w) K.w = app.STILL || Math.abs(w - K.w) < 0.01 ? w : K.w + (w - K.w) * Math.min(1, dt * 2.5); }
     // (where one can walk, worked out while nothing else is: standing there is then no wait. After the people on foot have their ways)
-    if (this.where === 'outside' && !app.STILL && !app.clock.anim && !app.fly && this.ways.year !== app.clock.whole && (!this.crowd || app.strollers?.done)) { this.pickables(); this.ways.ahead(this.meshes, app.clock.whole, 3); }
+    if (this.where === 'outside' && !app.STILL && !this.playing && !app.clock.anim && !app.fly && this.ways.year !== app.clock.whole && (!this.crowd || app.strollers?.done)) { this.pickables(); this.ways.ahead(this.meshes, app.clock.whole, 3); }
     // the eye's angle: wider from a seat than of the model
     const want = this.where === 'outside' ? 50 : cam.aspect < 0.8 ? 78 : cam.aspect < 1.2 ? 68 : 60;
     if (Math.abs(this.fov - want) > 0.05) this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3);
@@ -532,9 +570,9 @@ export class Explore {
     if (Math.abs(cam.fov - fov) > 1e-4) { cam.fov = fov; cam.updateProjectionMatrix(); }
     if (this.hoursTo !== undefined && Math.abs(this.hours - this.hoursTo) > 0.004) { this.hours += (this.hoursTo - this.hours) * Math.min(1, dt * 3.2); if (Math.abs(this.hours - this.hoursTo) < 0.01) this.hours = this.hoursTo; app.setTime(this.hours); }
     if (this.where === 'outside') { const d = cam.position.distanceTo(app.controls.target) / this.far, b = document.body.classList; if (d < 0.92) b.add('near'); else if (d > 0.96) b.remove('near'); }
-    // the model turns slowly until it is touched, and while the years play; not on a phone or a slow computer, where a picture that stands still is
+    // the model turns slowly until it is touched; not on a phone or a slow computer, where a picture that stands still is
     // kept (keepStill, main.js) and one that turns, however slowly, is drawn whole every time
-    if (!app.coarse && !app.slow && (this.idle || this.playing) && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
+    if (!app.coarse && !app.slow && this.idle && this.where === 'outside' && !app.fly && !app.reducedMotion.matches) {
       const t = app.controls.target;
       cam.position.sub(t).applyAxisAngle(this._up ??= new THREE.Vector3(0, 1, 0), Math.min(dt, 0.1) * 0.045).add(t); cam.lookAt(t);
     }

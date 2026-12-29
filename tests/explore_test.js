@@ -41,10 +41,15 @@ const server = http.createServer((q, r) => {
     ok(await until(() => !!app.walk.seated && app.cut.k === 1 && !app.fly), 'the flight to a seat arrives');
     await press('[data-at=outside]');
     ok(await until(() => app.cut.k === 0 && !app.fly && app.state.mode === 'orbit'), 'and the one back');
-    await get(() => { app.clock.set(1958); window.seen = []; app.explore.play(); });
-    ok(await until(() => { const y = app.clock.whole; if (!seen.includes(y)) seen.push(y); return seen.includes(1962) && seen.includes(1967) && !app.fly; }), 'Play goes from change to change');
+    // the tour: from the first year on, in one turn: always the same way round, never a jump, never nearer or farther by much
+    await get(() => { app.clock.set(1958); app.camera.position.set(330, 90, 160); window.seen = []; window.path = []; app.explore.play(); const tick = () => { if (!app.explore.playing) return; const c = app.camera.position, t = app.controls.target, y = app.clock.whole; if (app.explore.tour) path.push([Math.atan2(c.x - t.x, c.z - t.z), c.distanceTo(t), app.explore.tour.t]); if (seen.at(-1) !== y && !app.clock.anim) seen.push(y); requestAnimationFrame(tick); }; tick(); });
+    ok(await page.waitForFunction(() => seen.includes(1921) && app.explore.tour.t > 14, null, { timeout: 160000 }).then(() => true, () => false), 'Play goes from change to change, from the first');
+    const way = await get(() => { let back = 0, jump = 0, all = 0; const late = path.filter((p) => p[2] > 4).map((p) => p[1]); for (let i = 1; i < path.length; i++) { let d = path[i][0] - path[i - 1][0]; d = Math.atan2(Math.sin(d), Math.cos(d)); all += d; back = Math.min(back, d); jump = Math.max(jump, d); } return { back, jump, all, near: Math.min(...late) / Math.max(...late) }; });
+    ok(way.back > -1e-3 && way.jump < 0.03 && way.all > 0.7 && way.near > 0.8, `and turns one way without a jump (${JSON.stringify(way)})`);
     await page.keyboard.press(' ');
     ok(await until(() => !app.explore.playing), 'and stops');
+    await get(() => { window.was = app.clock.anim ? app.clock.anim.to : app.clock.whole; app.explore.goYear(was); }); await until(() => !app.clock.anim); await get(() => app.explore.play());
+    ok(await until(() => app.explore.tour && app.clock.whole >= was && !app.clock.anim), 'and goes on from there'); await get(() => app.explore.hold());
   }
   if (part < 2) {
   await get(() => [...document.querySelectorAll('#stops button')].find((b) => b.textContent === '1925').click());
@@ -89,8 +94,9 @@ const server = http.createServer((q, r) => {
   await press('[data-at=field]');
   ok(await until(() => app.state.mode === 'walk' && !app.walk.seated && Math.abs(app.camera.position.x - 180) < 30), 'one can stand on the field');
   ok(await until(() => { const u = new URL(location.href).searchParams, s = (u.get('spot') || '').split('~').map(Number), f = app.walk.feet; return u.get('at') === 'field' && Math.hypot(s[0] - f.x, s[2] - f.z) < 0.3; }), 'and the address names the spot');
-  const end = await get(() => app.walk.feet.z); await press('[data-at=field]');
-  ok(await until((z) => app.state.mode === 'walk' && Math.abs(app.walk.feet.z - z) > 60, end), 'and at its other end');
+  const line = () => get(() => { const g = app.game, on = g.key === String(app.clock.whole), b = app.explore.behind(), o = app.explore.behind(-1), f = app.walk.feet; return { on, d: Math.hypot(b.x - f.x, b.z - f.z), off: Math.hypot(o.x - f.x, o.z - f.z) }; });
+  await until(() => app.game?.key === String(app.clock.whole) && !app.walk.auto); ok((await line()).d < 2, 'behind the side with the ball');
+  await press('[data-at=field]'); await until(() => app.state.mode === 'walk' && !app.fly); ok((await line()).off < 2, 'and behind the other');
   await press('[data-at=outside]');
   ok(await until(() => app.cut.k === 0 && app.state.mode === 'orbit'), 'and go back out');
   ok(await until(() => { const u = new URL(location.href).searchParams; return !u.has('at') && !u.has('spot') && +u.get('year') === app.clock.whole; }), 'and the address says so');
@@ -136,7 +142,7 @@ const server = http.createServer((q, r) => {
   }
   if (part < 2) {      // (a sky first made from the year's own photograph, and then another year's: it froze the page, 28 December 2026)
     await page.goto(`http://localhost:${server.address().port}/gatech/?q=low&year=1962`); await page.waitForFunction(() => window.__ready, null, { timeout: 90000 });
-    await get(() => { window.app = window.__app; app.renderer.setPixelRatio(0.35); app.explore.goYear(1963, { move: false }); });
+    await get(() => { window.app = window.__app; app.renderer.setPixelRatio(0.35); app.explore.goYear(1963); });
     ok(await until(() => app.clock.whole === 1963 && !app.clock.anim), 'from 1962, arrived in, to the next year');
     const n = await get(() => app.renderer.info.render.frame); ok(await until((k) => app.renderer.info.render.frame > k + 3, n), 'and the picture still runs');
   }

@@ -11,7 +11,7 @@ export class Replay {
   async start(year, after = null) {
     const { app, explore } = this, me = ++this.token, off = () => me !== this.token; this.on = true; this.after = after; this.live = false;
     explore.hold(); explore.setCrowd(true); explore.hint(false); explore.weather();
-    if (app.clock.whole !== year || app.clock.anim) { explore.goYear(year, { move: false }); while (app.clock.anim) { await wait(60); if (off()) return; } }
+    if (app.clock.whole !== year || app.clock.anim) { explore.goYear(year); while (app.clock.anim) { await wait(60); if (off()) return; } }
     for (let i = 0; app.game?.key !== String(year); i++) { if (i > 250) return this.stop(); await wait(60); if (off()) return; }
     const g = app.game; g.replay(); this.year = year;
     // (where no stand is drawn, from the side line past the last of those by the benches, where the run comes by: plays.js, bench)

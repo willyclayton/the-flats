@@ -109,8 +109,8 @@ export class GameDay {
     // (no game was played here from 1908 to 1911, but at Ponce de Leon Park: the media guide of 2009, p. 191. So no teams, no crowd, no noise)
     const away = !PLAYED(year); if (away !== this.away) { this.away = away; CROWD.uCrowd.value = away ? 0 : 1; CROWD.uJoy.value = 0; this.noise?.on(!away && !app.STILL); }
     if (away) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
-    // (while the years run nobody is on the field)
-    if (app.clock.anim) { this.coach(app.clock.anim.to, 4); this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
+    // (while the years run nobody is on the field, nor in the tour, whose years are too short for a play)
+    if (app.clock.anim || app.explore?.playing) { if (!app.explore?.playing) this.coach(app.clock.anim.to, 4); this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
     // (a year's first round is a long reckoning: a few thousandths of a second of it a frame, the field empty until it is done)
     if (this.key !== String(year)) {
       const C = this.coach(year, app.STILL ? Infinity : 8); let done = false;
