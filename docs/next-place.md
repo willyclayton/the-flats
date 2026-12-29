@@ -117,6 +117,11 @@ Buildings that stand today: lidar gives eaves, ridge and ground, the aerial the 
 - **Tests that pay:** the drawn heights against the survey (median and spread by part), outline points against drawn corners, triangles by year, the same shots before and after.
 - **Watch the phone from the start:** graphics memory was the limit (a lost picture at about 440 MB), then heat. Large ground maps and trim on far buildings were the two big spenders.
 
+- **A ray from a photograph is a direction, not a place.** Without a known plane it put a platform 125 m away 3-4 m off. If the thing still stands, ask the survey first (a metre grid of greatest heights, printed as text); use the photograph for what it looks like.
+- **Before comparing, write down where the photographer stood and which way they looked**, and check it with one thing that is only on one side. One picture was read as the wrong end of a stand.
+- **Take a colour from the sunlit and the shaded side together.** Steel noted as navy from a picture taken in shade was slate grey: blue sky colours every shadow.
+- **Measure cost in pairs, old and new in turn, twice.** One reading alone said 81 ms and 10 pictures a second; it was the computer that was busy. In turn both versions gave 59-60 ms.
+
 ## What to take along
 
 | Folder | What it is |

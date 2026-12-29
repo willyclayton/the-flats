@@ -565,12 +565,13 @@ export const GRANT_FIELD = {
     // the north-east corner's walkway, the glazed room under its awning and the two blocks of seats over it (x 187 to 200): photographs
     // of 16 November 2019 and August 2025, the heights through the second's camera; the rows over the room are not counted
     { id: 'cornerNE03', kind: 'front', what: 'cornerNE', y: 2003, g: 2008, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: '' },
-    { id: 'cornerNE08', kind: 'front', what: 'cornerNE', y: 2008, g: 2020, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'white' },
+    { id: 'cornerNE08', kind: 'front', what: 'cornerNE', y: 2008, g: 2019, how: 'measured', src: ['cm-o2-2010', 'cm-fanning-aug-2025', 'fulton'], look: 'white' },   // (the room under a plain slab then; its awning first seen in November 2019)
+    { id: 'cornerNE19', kind: 'front', what: 'cornerNE', y: 2019, g: 2020, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'awning' },
     { id: 'cornerNE20', kind: 'front', what: 'cornerNE', y: 2020, g: 2022, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'navy' },
     { id: 'cornerNE22', kind: 'front', what: 'cornerNE', y: 2022, g: 2025, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025', 'fulton'], look: 'sheet' },
     { id: 'cornerNE25', kind: 'front', what: 'cornerNE', y: 2025, how: 'measured', src: ['cm-fanning-aug-2025'], look: 'screen' },
     { id: 'overNE03', kind: 'stand', deck: true, y: 2003, how: 'measured', src: ['cm-stadium-nov-2019', 'cm-fanning-aug-2025'], line: [[199.8, -67.6], [187, -67.6]], centre: [177, 14],
-      rows: 12, tread: 0.69, riser: 0.264, y0: 8.85, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[193.8, -67.6]], topWalk: 0.6, frame: { own: true, rail: false } },
+      rows: 12, tread: 0.69, riser: 0.264, y0: 8.85, front: 0.2, fascia: 0.5, seat: SEAT.aluminium, back: BACK.wall, bay: 6.5, aisles: [[189.7, -67.6]], topWalk: 0.6, frame: { own: true, rail: false } },
     // The building on the corner before it, by blocks (edge.js); the Rice Center of 1996 on its west, of which the north deck of 2003 left the north end
     { id: 'edge82', kind: 'front', what: 'edge', y: 1982, g: 2024, how: 'measured', src: ['lidar', 'fulton', 'gsu-ajc-5253', 'factbook'] },
     { id: 'edgeRamp90', kind: 'front', what: 'edge', y: 1990, g: 1996, how: 'placed', src: ['gsu-ajc-5253'], look: 'ramp' },
@@ -586,11 +587,13 @@ export const GRANT_FIELD = {
     // fits/cm35f7-2018.json; the survey; the county's photograph). Rows not counted: the deck's tread. Gone with the
     // deck's east end in 2024.
     { id: 'lowNE03', kind: 'stand', deck: true, y: 2003, g: 2024, how: 'measured', src: ['lidar', 'fulton', 'cm_35f70dfc0271'], line: [[219.5, -62.2], [200, -62.2]], centre: [177, 14],
-      rows: 17, tread: 0.835, riser: 0.41, y0: 10.9, front: 0.2, seat: SEAT.aluminium, back: BACK.steel, bay: 6.5 },
-    // Under the deck's front it is closed: a dark glazed band 12.1 to 15.5 m above the field along x 140 to 200 and a
-    // fascia to 17.2 m (the same camera; 13.9 to 18.2 through that of 2008, so good to 1.5 m)
-    { id: 'clubN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271', 'cm_4ccc1a34ad43'], line: [[136, -76.6], [200, -76.6]], w: 1.2, y0: 14.2, h: 17.3, look: BACK.pressbox, bay: 4 },
-    { id: 'sillN03', kind: 'wall', plan: false, y: 2003, how: 'measured', src: ['cm_35f70dfc0271'], line: [[136, -76.5], [200, -76.5]], w: 1.4, y0: 11.8, h: 14.2, look: BACK.wall, bay: 8 },
+      rows: 17, tread: 0.835, riser: 0.41, y0: 10.9, front: 0.2, fascia: 0.8, soffit: 1.1, seat: SEAT.aluminium, back: BACK.wall, endBack: BACK.wall, bay: 6.5, frame: { own: true, rail: false } },   // (its steel: northDeck, fronts.js)
+    // Under the deck's front, round the bend to its west end, the club: a white wall, a glazed band 14.6 to 16.65 m above the field and a dark fascia over it;
+    // from x 181 to 195 a recess behind two low walls (the camera of a photograph of 2009-12, fits/cm-o2-2010.json; the same on those of 2007, 2008, 2018 and August 2025)
+    { id: 'clubN03', kind: 'front', what: 'field', y: 2003, how: 'measured', src: ['cm-o2-2010', 'cm_35f70dfc0271', 'cm_4ccc1a34ad43'], look: 'north' },
+    // At the deck's rim a platform on the rows, on the county's photograph of 2005, its flat roof from that of 2008 (place and height: the survey of 2018)
+    { id: 'rimBox05', kind: 'front', what: 'rimBox', y: 2005, g: 2008, how: 'measured', src: ['fulton', 'lidar'], look: false },
+    { id: 'rimBox08', kind: 'front', what: 'rimBox', y: 2008, how: 'measured', src: ['lidar', 'fulton', 'cm-o2-2010'], look: true },
     // the paved walk at the foot of the west stand: on the county's photographs of 2005 to 2020, gone by that of 2022,
     // when the carpet runs to the wall (2003 is too soft to say)
     { id: 'walkW05', kind: 'ground', y: 2005, g: 2020, how: 'measured', src: ['fulton', 'cm_058476e73c9f'], ring: [[140.7, -50], [144.8, -50], [144.8, 73], [140.7, 73]] },

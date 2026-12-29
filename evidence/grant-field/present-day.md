@@ -326,3 +326,19 @@ The brick squares of Gate 10 were two sheets a hand apart: each is now cut out o
 a narrow flight between walls x 231.5-233.6, z 94-101; the walled areaway x 149-156.5, z -105…-67 of 1990; the low wing x 117-131, z -106…-94 (1990, gone by 2000); the split legs of the bridge's foot round a bed
 (x 175-185, z 128-135, 2000); a cooling unit x 123-125.5, z 88-97. *Not drawn on purpose:* the cars on the two aprons beside the field, for games are played there.
 *Known to be off:* Techwood's east kerb lies at about x 262.4 since a parking bay was cut into it (first seen 2000); ours is 2.4 m nearer.
+
+## 22. The north stand, after two photographs and the survey (28 December 2026)
+
+Cameras: `fits/cm-o2-2010.json` (from the west stand, 2009-12). The deck's west end: `Bobby_Dodd_Stadium_upper_north_stands.jpg` on Wikimedia Commons, a November about 2018, seen from the north-west; not solved, compared by eye.
+
+| Piece | Years | What was read |
+|---|---|---|
+| The club under the deck's front | from 2003 | white wall 10.6-14.6 m over the field, glass to 16.6, a dark fascia to 17.9; a recess at x 181.1-194.7, bare concrete to x 199.9 |
+| Three grey trusses under the rows east of the club | 2003-2024 | x 200.3 solved to 0.3 m; 207.6 and 217.4 placed where their columns were seen |
+| Platform at the deck's rim | from 2005 | x 173.8-182, z -111.9…-107.3; two dark things and no roof in 2005, a white roof from 2008 (aerials), 39.65-40.05 m high in the 2018 survey |
+| The room at the north-east corner | 2008-2018 plain, awning from 2019 | |
+| The west end | from 2003 | slate grey steel, not navy; a girder up the end under the stepped concrete; clear screens along the rim and down both ends; smooth pale grey panels closing the end below the concourse, one dark slot; two lamp posts. Extent of the panels placed by eye |
+
+*Seen and not drawn:* two thin red and white masts behind the stand (place unknown); the forked foot of the end column; dark chair backs scattered over the west benches (which seats is not known).
+*A mistake to learn from:* the platform was first placed 3-4 m off and 2.5 m too low by following a photograph's ray to an assumed plane. The survey gave it in one query.
+The photograph of the west end was first taken for the east end: the rim is on the left when one looks from the north-west.

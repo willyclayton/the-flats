@@ -47,7 +47,7 @@ Row rowOf(vec2 F, vec2 d, float dAlong, float reach, vec3 sun, float sunAlong, f
   bool onBoard = face < 4.5 || face > 6.5;
   r.n = face == 1.0 || face == 5.0 || face == 7.0 ? vec3(0.0, 1.0, 0.0) : face == 3.0 ? vec3(1.0, 0.0, 0.0) : face == 4.0 ? vec3(0.0, -1.0, 0.0) : vec3(-1.0, 0.0, 0.0);
   if (onBoard) {
-    if (leg) { r.c = seat < 0.5 ? vec3(0.3, 0.3, 0.3) : vec3(0.3, 0.3, 0.29); r.shade = 0.55; }
+    if (leg) { r.c = seat < 0.5 ? vec3(0.44, 0.45, 0.46) : vec3(0.3, 0.3, 0.29); r.shade = seat < 0.5 ? 0.72 : 0.55; }
     else {
       if (club) { r.c = vec3(0.65, 0.54, 0.315); if (face > 6.5) r.c *= 1.0 - 0.3 * fine * pow(2.0 * abs(fract(al / 0.5) - 0.5), 4.0); }      // (a shell of plastic, its edges turned from one)
       else if (seat < 0.5) { r.c = vec3(0.72, 0.715, 0.7); r.metal = 1.0; if (face == 1.0) r.c *= 1.0 - 0.13 * fine * step(0.72, fract((at.x - B.x) * TR.x / 0.05)); }
@@ -148,6 +148,6 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
       // (what is painted takes its own light, not that of the step it is painted on)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade;');
   };
-  m.customProgramCacheKey = () => ['rows11', tread, rise, kind, aisle, people, clothes.length].join();
+  m.customProgramCacheKey = () => ['rows12', tread, rise, kind, aisle, people, clothes.length].join();
   return m;
 }

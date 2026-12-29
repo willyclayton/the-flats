@@ -976,6 +976,7 @@ export const STREET_FIX = [
 const LOWER = { tread: 0.69, riser: 0.205, front: 0.75, parapet: 0.78 };
 const DECK = { deck: true, how: 'measured', src: ['lidar', 'fulton'], rows: 39, tread: 0.835, riser: 0.4475, y0: 16.75, walks: [{ after: 7, w: 1.85, up: 1.03 }], topWalk: 0.7, parapet: 0.2, frame: { own: true }, bay: 8 };
 const WING = [[135.95, -75.9], [124.3, -70.4], [119.1, -65.2]], DECK_AISLES = [189.2, 175.2, 161.2, 148.6, 135.95], WING_AISLES = [[125.7, -71.1], [122.95, -69.05]];
+const UNDER_BOX = [{ plain: true, ring: [[174, -107.3], [181.8, -107.3], [181.8, -112], [174, -112]] }];   // (bare rows under the platform at its rim: rimBox, fronts.js)
 export const NEWALK = [[186.5, -61.9], [210.7, -61.9], [214.3, -60.5], [214.5, -58.2], [217.7, -56.6], [222.5, -51.9], [224.2, -48], [227.2, -46.8], [227.7, -45], [227.7, -35.6]];
 export const STADIUM = {
   field: 1913,
@@ -1026,10 +1027,10 @@ export const STADIUM = {
     // The free-standing north upper deck: seven rows, a walk with a wall 1.03 m high behind it, 32 rows; its first row 18.3 m above the field, its
     // last 35 m. Its east end (x 218) is off the county's photographs of 2018 and 2022: the survey's grid is cut at x 200 there. Four
     // mouths 4.2 m wide open from the walk and one more in the wing
-    { side: 'N2', y: 2003, g: 2024, ...DECK, line: [[218, -75.9], ...WING], aisles: [204.2, ...DECK_AISLES].map((x) => [x, -75.9]).concat(WING_AISLES),
+    { side: 'N2', y: 2003, g: 2024, ...DECK, cuts: UNDER_BOX, line: [[218, -75.9], ...WING], aisles: [204.2, ...DECK_AISLES].map((x) => [x, -75.9]).concat(WING_AISLES),
       voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[204.7, -75.9], [189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
     // Its east end taken down for the Fanning Center: its end at x 196 (to 1 m) through the camera of a photograph of 2025
-    { side: 'N2', y: 2024, ...DECK, src: ['chronology 1983–2024', 'cm_ca1d69153914'], line: [[196, -75.9], ...WING], aisles: DECK_AISLES.map((x) => [x, -75.9]).concat(WING_AISLES),
+    { side: 'N2', y: 2024, ...DECK, cuts: UNDER_BOX, src: ['chronology 1983–2024', 'cm_ca1d69153914'], line: [[196, -75.9], ...WING], aisles: DECK_AISLES.map((x) => [x, -75.9]).concat(WING_AISLES),
       voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
   ],
 };

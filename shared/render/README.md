@@ -220,6 +220,9 @@ people or agents one subject each and separate files, and look at every picture 
 **Tiled noise from the air.** One tile read along the world's axes shows as a grid from some 30 m up, whatever its picture. Read it twice, each turned to its own angle, at sizes that share no measure, and let the finest
 fade out by `fwidth`. **Dirt by size:** `finish(mat, paving, dirt)` with 0.3 is right on a pier and blotchy on a long wall; use about 0.12 there.
 
+- Small dark parts under pale benches (brackets, legs) read as black ticks from afar: keep them within a third of the bench's own tone.
+- Clear screens: a transparent sheet throws a whole shadow unless `castShadow` is set to false on it. Set it where every mesh passes last: one place that turned shadows on for all undid it for screens and nets alike.
+
 ## What to do next, the most useful first
 
 1. Time it on a real phone, and give the surfaces a cheaper form for the time a view is turned.

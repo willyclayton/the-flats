@@ -10,13 +10,17 @@ import { FIELD } from './data/site.js';
 import { lettering, plate, monogramFace, goldBand, signFace } from './boards.js';
 
 const std = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const steel = finish(std(0x31435c, 0.55, 0.25), false, 0.16, false);        // (the north deck's navy frame)
+const steel = finish(std(0x7a808a, 0.6, 0.1), false, 0.16, false);          // (the north deck's slate grey frame)
+const cap = finish(std(0x31435c, 0.55, 0.25), false, 0.16, false);           // (the caps of its stair towers)
 const bronze = std(0x2b2523, 0.5, 0.4), goldLine = std(0xb39452, 0.4, 0.5), rail = std(0xb9bfc4, 0.5, 0.5);
 const plank = finish(std(0xcbbd9f, 0.9), false, 0.3, false), roofing = finish(std(0x8d8a83, 0.95), false, 0.3, false), walk = finish(std(0xb7b2a6, 0.93), true, 0.25);
 const gravel = finish(std(0x9c8b70, 1), false, 0.3, false), metal = std(0xc4c6c3, 0.6, 0.15);     // (the roof of tan stones on every aerial of 2000 to 2022)
 const wood = std(0x8a5a35, 0.7), bin = std(0x55585a, 0.7);
 const leaf = std(0x3f5a2b, 1), mark = std(0x2e2a28, 0.9);
 
+const lowSteel = finish(std(0x5a6370, 0.6, 0.2), false, 0.16, false), roofPale = std(0xd2d0bd, 0.75);
+// (clear plastic along the rim of the north deck: bluish, seen from both sides, no shadow)
+const screen = new THREE.MeshStandardMaterial({ color: 0x9cc3da, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false });
 const CONCOURSE_Y = DECK - FIELD;      // (the concourse's floor, 2.4 m under the lintel: the entrance opens on it)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -221,11 +225,11 @@ export function anclien(ox, oz, ground, named) {
   out.add(kit.group('Gate 10')); out.name = 'Gate 10'; return out;
 }
 
-// The north upper deck from behind (17 November 2012): navy rakers with long raking columns, the steps of its underside, two
+// The north upper deck from behind (17 November 2012): steel rakers with long raking columns, the steps of its underside, two
 // brick stair towers, the balcony of its concourse. Rakers 12.8 m apart by the cross-ratios of that photograph; the
 // towers and the floors are placed by eye against them. east: where the deck ends (cut back in 2024)
 export function northDeck(ox, oz, ground, { east = 218 } = {}) {
-  const kit = new Kit(), out = new THREE.Group();
+  const kit = new Kit(), clear = new Kit(), out = new THREE.Group();
   const S = (d) => 16.35 + 0.494 * d;                      // (the underside)
   const pt = (o, n, d, drop) => V(o[0] + n[0] * d - ox, S(d) - drop, o[1] + n[1] * d - oz);
   const frames = [217.4, 208, 197.5, 182.3, 169.4, 156.6, 143.8].filter((x) => x < east - 4).map((x) => ({ o: [x, -75.9], n: [0, -1], D: 33.8 }));
@@ -247,9 +251,10 @@ export function northDeck(ox, oz, ground, { east = 218 } = {}) {
     for (const [k, w] of [[0.34, 0.3], [0.53, 0.3], [0.73, 0.34]]) girder(kit, steel, P(A, k, 1), P(B, k, 1), 0.3, w + 0.2);
     for (const [k, j] of [[0.98, 0.73], [0.73, 0.53]]) { const m = P(A, j, 1).lerp(P(B, j, 1), 0.5); bar(kit, steel, P(A, k, 1), m, 0.16, 0.16); bar(kit, steel, P(B, k, 1), m, 0.16, 0.16); }
     // the rim: a deep navy beam, a pale kerb, a clear screen between thin posts
-    const a = pt(A.o, A.n, A.D + 0.45, 0), b = pt(B.o, B.n, B.D + 0.45, 0), L = a.distanceTo(b);
+    const a = pt(A.o, A.n, A.D + 1.75, 0), b = pt(B.o, B.n, B.D + 1.75, 0), L = a.distanceTo(b);
     a.y += 1.2; b.y += 1.2; girder(kit, steel, a, b, 0.6, 2.3); a.y += 1.25; b.y += 1.25; bar(kit, pier, a, b, 0.75, 0.2);
     for (let k = 0; k * 1.6 < L; k++) { const q = a.clone().lerp(b, k * 1.6 / L); kit.box(steel, q.x, q.y + 0.85, q.z, 0.06, 1.6, 0.06); }
+    bar(clear, screen, a.clone().setY(a.y + 0.9), b.clone().setY(b.y + 0.9), 0.02, 1.4);
     // the stepped underside: a rib to every other row
     for (let r = 1; r < 20; r++) { const k = r / 20, d = 33.8 * k, low = d < 13.4 ? Math.max(-0.02, S(d) - 20.45) : -0.02; bar(kit, plank, P(A, k, low), P(B, k, low), 0.85, 0.42); }   // (held under the floors of the stairs' mouths)
     // the concourse 12 m up: its floor's edge beam, a rail, a block wall behind, lamps
@@ -261,12 +266,45 @@ export function northDeck(ox, oz, ground, { east = 218 } = {}) {
     const f = e(A, 7).setY(13.7), g = e(B, 7).setY(13.7), n = Math.hypot(g.x - f.x, g.z - f.z); if (n > 2.5) bar(kit, darkBlock, f, g.clone().lerp(f, 2.2 / n), 0.3, 3.4);
     for (const t of [0.3, 0.7]) { const v = e(A, 12.8).lerp(e(B, 12.8), t); kit.box(iron, v.x, 16.8, v.z, 0.03, 2.8, 0.03); kit.add(globe, new THREE.ConeGeometry(0.26, 0.32, 8).translate(v.x, 15.4, v.z)); }
   }
+  // each end of the deck: a girder on its face under the stepped concrete, a clear screen up the side (seen at the west end, a November about 2018)
+  for (const [o, n, e] of [[[Math.max(east, 196), -75.9], [0, -1], [1, 0]], [[119.1, -65.2], [-0.707, -0.707], [-0.707, 0.707]]]) {
+    const at = (d, y, k) => V(o[0] + n[0] * d + e[0] * k - ox, y, o[1] + n[1] * d + e[1] * k - oz);
+    girder(kit, steel, at(0.3, 15.9, 0.14), at(34.2, 34, 0.14), 0.34, 1.3);
+    bar(clear, screen, at(7.9, 22.75, -0.05), at(35, 37, -0.05), 0.02, 1.15);
+    if (e[0] > 0) continue;
+    // its west end is closed by smooth grey panels: a wall from the ground to the concourse with one dark slot, a triangle over it up to the girder; two lamp posts at the rim
+    const turn = -Math.atan2(n[1], n[0]), wall = (mat, d0, d1, y0, y1, t = 0.2, k = 0.3) => { const c = at((d0 + d1) / 2, (y0 + y1) / 2, k); kit.add(mat, new THREE.BoxGeometry(d1 - d0, y1 - y0, t).rotateY(turn).translate(c.x, c.y, c.z)); };
+    const low = Math.min(...[-3, 0, 4, 8, 11].map((d) => foot(o[0] + n[0] * d, o[1] + n[1] * d)));
+    for (let d = -3; d < 11.2; d += 1.42) wall(slabGrey, d + 0.012, d + 1.408, low, 11.9);
+    wall(inside, 8.3, 8.75, low + 1, 11.7, 0.24);
+    const tri = new THREE.Shape([[1.2, 12], [11.2, 12], [11.2, S(11.2) - 0.6], [1.2, S(1.2) - 0.6]].map(([d, y]) => new THREE.Vector2(d, y))), c = at(0, 0, 0.3);
+    kit.add(slabGrey, slab(tri, 0.16).rotateY(turn).translate(c.x, 0, c.z));
+    for (const d of [33.4, 34.6]) { const p = at(d, 0, -0.2); kit.box(rail, p.x, 38.2, p.z, 0.14, 4.6, 0.14); kit.box(rail, p.x, 40.5, p.z, 0.7, 0.16, 0.3); }
+  }
+  // the rows that come down before the front at the east end (to 2024) hang on three trusses of grey steel, and a stepped block at the end; a clear screen on it
+  // (the camera of a photograph of 2009-12, fits/cm-o2-2010.json: 0.3 m; the two farther frames are placed where their columns were seen)
+  if (east > 210) {
+    for (const x of [200.3, 207.6, 217.4]) {
+      const p = (z, y) => V(x - ox, y, z - oz), go = (z0, y0, z1, y1, t = 0.24) => bar(kit, lowSteel, p(z0, y0), p(z1, y1), t, t), g = ground(x - ox, -66.1 - oz);
+      girder(kit, lowSteel, p(-62.4, 9.95), p(-76.8, 15.95), 0.3, 0.5); girder(kit, lowSteel, p(-62.2, 10.05), p(-67.9, 10.05), 0.3, 0.45);
+      kit.box(lowSteel, x - ox, (g + 10) / 2, -66.1 - oz, 0.36, 10 - g, 0.36);
+      go(-74.2, 14.8, -74.2, 11.2); go(-70.2, 13, -70.2, 10.9); go(-74.2, 14.8, -78.5, 12.7); go(-74.2, 14.8, -71.7, 10.9); go(-78.8, 13.4, -78.8, 15.8); go(-67.9, 10.1, -74.2, 11.3);
+      kit.box(lowSteel, x - ox, 14.7, -74.2 - oz, 0.08, 0.8, 0.8);
+    }
+    for (const [z0, z1, y] of [[-72, -70.4, 10.9], [-70.4, -68.8, 10.2], [-68.8, -67.2, 9.5]]) kit.box(pier, 200.05 - ox, (NEH + y) / 2, (z0 + z1) / 2 - oz, 0.3, y - NEH, z1 - z0);
+    clear.box(screen, 200.05 - ox, 11.55, -69.6 - oz, 0.04, 1.3, 4.8);
+    // the rail along its west end, up with the rows
+    const a = V(199.95 - ox, 11.2, -62.2 - oz), b = V(199.95 - ox, 18, -76.2 - oz); for (const h of [0.55, 1.05]) bar(kit, rail, a.clone().setY(a.y + h), b.clone().setY(b.y + h), 0.045, 0.045);
+    for (let k = 0; k <= 10; k++) { const q = a.clone().lerp(b, k / 10); kit.box(rail, q.x, q.y + 0.5, q.z, 0.05, 1.1, 0.05); }
+    const c = V(200 - ox, 12.15, -62.1 - oz), d = V(219.5 - ox, 12.15, -62.1 - oz); for (const h of [0, -0.45]) bar(kit, rail, c.clone().setY(12.15 + h), d.clone().setY(12.15 + h), 0.045, 0.045);
+    for (let k = 0; k <= 13; k++) kit.box(rail, c.x + 19.5 * k / 13, 11.6, c.z, 0.05, 1.1, 0.05);
+  }
   // a stair tower: u along the rim, v out from it; s: the side its stairs run down
   const tower = (x, z, turn, s) => {
     const M = new THREE.Matrix4().makeRotationY(turn).setPosition(x - ox, 0, z - oz), g = foot(x, z), B = (mat, u, y, v, w, h, d) => kit.box(mat, u, y, v, w, h, d, M);
     B(brick, 0, (g + 18.1) / 2, 0, 6, 18.1 - g, 5); for (const k of [-1, 1]) { B(brick, k * 2.6, (18.1 + 20.4) / 2, 0, 0.8, 2.3, 5); B(pier, k * 2.6, 20.52, 0, 0.95, 0.25, 5.15); B(brick, k * 2.55, (g + 18.1) / 2, 2.54, 0.9, 18.1 - g, 0.12); }
-    B(brick, 0, 19.25, -2.2, 4.4, 2.3, 0.6); B(pier, 0, 18.1, 2.42, 4.5, 0.3, 0.4); B(steel, 0, 21.7, 0, 5.4, 3.4, 4.7);
-    for (let k = -4; k <= 4; k++) B(steel, k * 0.6, 21.7, 2.37, 0.05, 3.4, 0.04);
+    B(brick, 0, 19.25, -2.2, 4.4, 2.3, 0.6); B(pier, 0, 18.1, 2.42, 4.5, 0.3, 0.4); B(cap, 0, 21.7, 0, 5.4, 3.4, 4.7);
+    for (let k = -4; k <= 4; k++) B(cap, k * 0.6, 21.7, 2.37, 0.05, 3.4, 0.04);
     B(inside, 0, 19, 2.1, 4.4, 1.7, 0.1); for (let k = 0; k < 9; k++) B(steel, 0, 18.35 + k * 0.19, 2.25, 4.4, 0.05, 0.2); B(steel, 0, 19.1, 2.3, 0.1, 1.7, 0.14);
     for (const y of [12, 6.3]) for (const k of [-1, 1]) {
       const u = k * 4.7; B(steel, u, y - 0.35, 1.6, 3.4, 0.5, 3.2); B(lightBlock, u, y - 0.05, 1.6, 3.4, 0.1, 3.2);
@@ -289,7 +327,22 @@ export function northDeck(ox, oz, ground, { east = 218 } = {}) {
   base(133, 166.2); base(172.6, 185);
   { const g = Math.max(ground(185 - ox, -97.6 - oz), ground(195 - ox, -97.6 - oz)), x = 190 - ox, z = -98 - oz; kit.box(glass, x, g + 2.6, z, 9.6, 5.4, 0.08); kit.box(steel, x, g + 6, z - 0.15, 10.2, 1.5, 0.6); for (let i = 0; i <= 8; i++) kit.box(iron, x - 4.8 + i * 1.2, g + 2.6, z - 0.08, 0.07, 5.4, 0.16); for (let k = 0; k <= 5; k++) kit.box(iron, x, g + k * 1.06, z - 0.08, 9.6, 0.07, 0.16); for (const s of [-1, 1]) kit.box(brick, x + s * 5.4, g + 3.2, z, 0.8, 7.2, 0.9);
     words(out, 'Georgia Tech Football', 7.4, 0.62, '#ece8dc', x, g + 6, z - 0.47, Math.PI); }
-  const m = kit.group('North deck frame'); out.add(m); out.name = 'North deck frame'; return out;
+  const m = kit.group('North deck frame'), s = clear.group('Clear screens'); s.traverse((o) => { o.castShadow = false; }); out.add(m, s); out.name = 'North deck frame'; return out;
+}
+
+// The platform on the north deck's topmost rows: a concrete floor level with the rim, and from 2008 a flat ribbed roof on thin posts, 8.2 m by 4.5,
+// 40.05 m above the field in front and 39.65 behind (the survey of 2018). How high its floor stands is read off the photograph of 2009-12
+export function rimBox(ox, oz, ground, roof) {
+  const kit = new Kit(), x0 = 174 - ox, x1 = 181.8 - ox, x = (x0 + x1) / 2, z0 = -107.4 - oz, z1 = -111.7 - oz, z = (z0 + z1) / 2, floor = 36.75;
+  kit.box(pier, x, floor - 1.1, z, x1 - x0, 2.2, z0 - z1);
+  for (const h of [0.55, 1.05]) { kit.box(rail, x, floor + h, z0 - 0.08, x1 - x0, 0.045, 0.045); for (const u of [x0 + 0.05, x1 - 0.05]) kit.box(rail, u, floor + h, z, 0.045, 0.045, z0 - z1); }
+  for (let k = 0; k <= 6; k++) kit.box(rail, x0 + 0.05 + (x1 - x0 - 0.1) * k / 6, floor + 0.55, z0 - 0.08, 0.05, 1.1, 0.05);
+  if (roof) {
+    for (let k = 0; k < 4; k++) for (const q of [z0 - 0.3, z1 + 0.3]) kit.box(rail, x0 + 0.15 + (x1 - x0 - 0.3) * k / 3, (floor + 39.5) / 2, q, 0.09, 39.5 - floor, 0.09);
+    const tilt = Math.atan2(0.4, 4.5); kit.add(roofPale, new THREE.BoxGeometry(8.2, 0.24, 4.62).rotateX(-tilt).translate(x, 39.73, -109.6 - oz));
+    for (let k = 0; k <= 20; k++) kit.add(roofPale, new THREE.BoxGeometry(0.05, 0.05, 4.62).rotateX(-tilt).translate(x - 4.08 + k * 0.408, 39.87, -109.6 - oz));
+  }
+  return kit.group('Platform at the rim');
 }
 
 // Gates of the west drive and the north-east corner. Gate 2 (5 December 2019) and Gate 4 (early 2020) stand under and beside the west
@@ -316,10 +369,24 @@ export function portal(ox, oz, ground, { at, turn, w, h, tone = 'bronze', gate, 
 // east deck's front: a white wall behind the last row and dark glass over it up to the deck, white posts 1.25 m apart, every second one wider (the camera of
 // fits/cm-o1-2010.json); a balcony at each end, its lit board red in 2016: the words on it cannot be read, so none are drawn. There the glass is set back over the walk
 export const fieldBrick = bond(std(0x84483a, 0.92), { mortar: [0.6, 0.52, 0.38], vary: 0.42, dark: 0.14, foot: 0 });   // (redder than the street's, cream joints, a few bricks dark: 2007, 2025)
-const plain = std(0xf1f0ea, 0.7);
+const plain = std(0xf1f0ea, 0.7), clubDark = finish(std(0x2c2624, 0.6), false, 0.16, false);
 const redLit = new THREE.MeshStandardMaterial({ color: 0x4a0f0c, emissive: 0xb03a26, emissiveIntensity: 0.4, roughness: 0.5 });
 export function fieldside(ox, oz, what) {
   const kit = new Kit(), B = (mat, x0, y0, z0, x1, y1, z1) => kit.box(mat, (x0 + x1) / 2 - ox, (y0 + y1) / 2, (z0 + z1) / 2 - oz, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
+  if (what === 'north') {                                      // (the club under the north deck: fits/cm-o2-2010.json)
+    const C = course([[119, -65.5], [124.4, -70.5], [136, -76], [181.1, -76]].map(([x, z]) => [x - ox, z - oz])), L = C.L;
+    C.put(kit, plain, 0, L, 10.6, 14.6, 0.1, 0.3); C.put(kit, glass, 0, L, 14.6, 16.62, -0.05, 0.08);
+    for (let i = 0, n = Math.round(L / 1.02); i <= n; i++) { const u = Math.min(L - 0.13, i * L / n), w = i % 2 ? 0.05 : 0.12; C.put(kit, plain, u, u + w, 14.6, 16.62, 0.04, 0.12); }
+    C.put(kit, clubDark, 0, L, 16.6, 17.86, 0.42, 0.4); B(clubDark, 181.1, 16.6, -75.98, 194.6, 17.86, -75.58);
+    // the recess: its glass 3.5 m back, the end of the band turned into it, two low walls and the aisle between them
+    B(deckFloor, 181.1, 11.7, -76, 194.7, 11.9, -79.6); B(inside, 181.1, 16.35, -75.9, 194.7, 16.5, -79.6); B(glass, 181.1, 11.9, -79.6, 194.7, 16.4, -79.5);
+    for (let i = 0; i <= 11; i++) { const x = 181.16 + i * 1.225; B(plain, x - 0.03, 11.9, -79.5, x + 0.03, 16.4, -79.42); } for (const y of [14, 16.3]) B(plain, 181.1, y, -79.5, 194.7, y + 0.06, -79.42);
+    B(plain, 181, 11.8, -76, 181.2, 14.6, -79.6); B(glass, 181.05, 14.6, -76, 181.15, 16.4, -79.6);
+    for (const [a, b] of [[182.1, 188.5], [189.6, 194.5]]) B(plain, a, 11.9, -76.1, b, 14.35, -75.9);
+    // the plain concrete beside it, a column in it with a dark head
+    B(pier, 194.6, 11.7, -76.2, 199.9, 17.2, -75.95); B(inside, 196.9, 16.7, -75.95, 197.7, 17.5, -75.6);
+    return kit.group('North club front');
+  }
   if (what.startsWith('club')) {
     for (const [x, a, b] of [[235, -48, -30.25], [231.3, -30.25, 59], [235, 59, 78]]) {
       const low = x < 235 ? 5.6 : 6.4;
@@ -402,7 +469,7 @@ export function obelisk(ox, oz, ground, [x, z]) {
 // face where it cuts the corner over the lower rows, the stepped wall of the rows that go on up at x 186.5, the glazed room under a striped awning.
 // `screen`: the navy screen on its scaffold before the new building, and the sections' signs (August 2025)
 const ribbed = finish(std(0x73797a, 0.7, 0.25), false, 0.25, false), ribShade = std(0x474c4f, 0.85), hallGrey = finish(std(0x74726b, 0.7), false, 0.12, false), galv = std(0x9ea3a3, 0.55, 0.45), signBlue = std(0x16294a, 0.7), deckFloor = finish(std(0x9b978d, 0.93), true, 0.3, false), awn = std(0xe4e4df, 0.8), coverGrey = std(0x6d7683, 0.8);
-const NEH = 6.45;
+const NEH = 6.45, slabGrey = finish(std(0x8f908c, 0.9), false, 0.2, false);
 export function cornerNE(ox, oz, ground, look) {
   const kit = new Kit(), R = (q) => [q[0] - ox, q[1] - oz], F = course(NEWALK.map(R)), B = (mat, a, y0, c, b, y1, d) => kit.box(mat, (a + b) / 2 - ox, (y0 + y1) / 2, (c + d) / 2 - oz, Math.abs(b - a), y1 - y0, Math.abs(d - c));
   // the floor, the edge, the face on the slant
@@ -421,8 +488,11 @@ export function cornerNE(ox, oz, ground, look) {
   const w = new THREE.Shape(); w.moveTo(61.9, 5); w.lineTo(61.9, 7.3); w.lineTo(64.4, 7.9); w.lineTo(75.8, 12.2); w.lineTo(75.8, 5.5); w.closePath();
   kit.add(pier, new THREE.ExtrudeGeometry(w, { depth: 0.28, bevelEnabled: false }).rotateY(Math.PI / 2).translate(186.36 - ox, 0, -oz));
   // the room: dark glass between pale posts, the striped awning
-  B(inside, 187, NEH, -72.8, 199.9, 8.8, -67.4); B(glass, 187, NEH + 0.1, -67.3, 199.9, 8.6, -67.2); for (let i = 0; i <= 8; i++) B(paint, 187 + 1.6 * i, NEH, -67.22, 187.1 + 1.6 * i, 8.65, -67.1); B(paint, 187, NEH, -67.25, 199.9, NEH + 0.14, -67.08); B(signBlue, 187, 8.55, -67.4, 199.9, 9, -66.55);
-  for (let i = 0; i < 26; i++) kit.add(i % 2 ? signBlue : awn, new THREE.BoxGeometry(0.498, 0.05, 1.25).rotateX(0.32).translate(187.25 + i * 0.4985 - ox, 8.5, -66.52 - oz));
+  B(inside, 187, NEH, -72.8, 199.9, 8.8, -67.4); B(glass, 187, NEH + 0.1, -67.3, 199.9, 8.6, -67.2); for (let i = 0; i <= 8; i++) B(paint, 187 + 1.6 * i, NEH, -67.22, 187.1 + 1.6 * i, 8.65, -67.1); B(paint, 187, NEH, -67.25, 199.9, NEH + 0.14, -67.08); 
+  if (!look || look === 'white') {                              // (before its awning: pale walls beside the glass, a plain slab and a white ledge)
+    B(pier, 187, NEH, -67.3, 188.4, 8.4, -67.02); B(pier, 197.6, NEH, -67.3, 199.9, 8.4, -67.02); B(slabGrey, 187, 8.4, -67.5, 199.4, 8.86, -66.7); B(paint, 187, 8.86, -67.5, 199.4, 9.35, -67.36);
+  } else B(signBlue, 187, 8.55, -67.4, 199.9, 9, -66.55);
+  if (look && look !== 'white') for (let i = 0; i < 26; i++) kit.add(i % 2 ? signBlue : awn, new THREE.BoxGeometry(0.498, 0.05, 1.25).rotateX(0.32).translate(187.25 + i * 0.4985 - ox, 8.5, -66.52 - oz));
   // (the screen follows the new building's front: its place and top through the photograph's camera, to about 1 m)
   const M = course([[200.2, -62.9], [206, -63.5], [211, -64], [216.5, -64.2], [220, -63.1], [223.2, -61.2], [226.4, -58.6]].map(R)), split = 18.4;
   if (look === 'screen') {

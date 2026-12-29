@@ -15,7 +15,7 @@ import { northFront, northRain, frontName, southWall, pavementFence } from './no
 import { goals, barrier, timberRoof, westFront, westEnd, hipHut, gableBox, gridBoard, radioBox, rimRooms, frameGym, cornerStair, gangway } from './early.js';
 import { streetArcade, lawnOutside, openBack, hairpin, board, techwoodFront, callaway, festival } from './concourse.js';
 import * as mid from './midcentury.js';
-import { wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, namesBand, sectionSigns, fieldside, fieldBrick, techwoodNames } from './fronts.js';
+import { wardlaw, anclien, northDeck, rimBox, portal, obelisk, fanning, cornerNE, namesBand, sectionSigns, fieldside, fieldBrick, techwoodNames } from './fronts.js';
 import { edge } from './edge.js';
 import { yards, yardNW, fanStair, gateOld, southBank } from './yards.js';
 import { LOOK, LOOKS } from './crowd.js';
@@ -288,7 +288,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats40';
+  m.customProgramCacheKey = () => 'gt-seats41';
   return m;
 };
 
@@ -891,7 +891,7 @@ function earlyPiece(p, { ox, oz, c, stands, land }) {
 // grow)` puts an object on the clock (landmarks.js); `terrain.heightAt` gives the ground.
 // Returns { outlines, lit }: outlines for the plan ([{ ring, hole, from, to, kind, id }]), and the
 // lamps' materials (lit at night).
-const FRONTS = { edge, yards, southBank, yardNW, fanStair, gateOld, wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, names: (ox, oz, _, o) => namesBand(ox, oz, o), signs: sectionSigns, field: (ox, oz, _, o) => fieldside(ox, oz, o), techwoodNames };
+const FRONTS = { edge, yards, southBank, yardNW, fanStair, gateOld, wardlaw, anclien, northDeck, portal, obelisk, fanning, cornerNE, rimBox, names: (ox, oz, _, o) => namesBand(ox, oz, o), signs: sectionSigns, field: (ox, oz, _, o) => fieldside(ox, oz, o), techwoodNames };
 export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const [ox, gy, oz] = origin;
   CROWD.uField.value = gy;
@@ -1604,7 +1604,7 @@ export function buildBowl(stands,frame,add,seats,F,stadiumOutlines = [],track = 
     const base = new THREE.Group();
     group.add(base);
     const under = s.side==='NU';                                    // (its back is what the street sees under the deck)
-    const spec = {...s,deck:!!s.deck,fan:true,seat:SEAT.aluminium,back:under ? -1 : s.side==='N2' ? BACK.steel : BACK.wall,endBack:s.side==='N2' ? undefined : BACK.wall,
+    const spec = {...s,deck:!!s.deck,fan:true,seat:SEAT.aluminium,back:under ? -1 : BACK.wall,endBack:BACK.wall,
       mark:s.mark && map(s.mark),aisles:s.aisles?.map(map),voms:s.voms ? {...s.voms,at:s.voms.at.map(map)} : null,cuts:s.cuts?.map((c) => ({...c,ring:c.ring.map(map)}))};
     const line = s.line.map((q) => map(q).slice(0,2)), st = sweepStand(line,[0,0],() => (s.deck ? 0 : -8.4),spec);
     const {aLook,aRow,aPlan,position} = st.geo.attributes;

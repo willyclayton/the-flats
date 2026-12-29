@@ -94,3 +94,5 @@ Already close: w479134200 Georgia-Pacific (pink), w261043963 191 Peachtree.
 - Fulton County aerials worked; crops in `aer/tools/.aerial-cache/crops/` beside this file.
 
 Pictures made: `z1.jpg` Roosevelt and Palmer Houses, North Avenue Apartments; `z2.jpg` the three big towers, 2016; `z5.jpg` Life of Georgia and the east deck, 1970; `z6.jpg`, `z7.jpg` stadium fronts; `m1.jpg` the model in the same views as `c1.jpg` and `c2.jpg`; `aer2.jpg`, `aer4.jpg` the two lots from the air.
+
+Second look, 28 December 2026, against a photograph of 2009-12 (`fits/cm-o2-2010.json`): the Renaissance tower's walls paler, Spire and ViewPoint with white and grey walls and dark glass by floors. Still plain: Spire's lantern, ViewPoint's curved crown.

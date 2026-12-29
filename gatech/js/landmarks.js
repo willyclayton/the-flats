@@ -44,7 +44,8 @@ function drape(rings, at) {
 export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) {
   const group = new THREE.Group(); group.name = 'landmarks';
   const timed = [];
-  const add = (obj, from, to = 99999, grow = 0.85) => { obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (!obj.parent) group.add(obj); timed.push({ obj, from, to, grow, sy: obj.scale.y }); return obj; };
+  // (a clear screen or a net throws no shadow: the shadow map knows only whole ones)
+  const add = (obj, from, to = 99999, grow = 0.85) => { obj.traverse((o) => { if (o.isMesh) { o.castShadow = !(o.material.transparent && o.material.opacity < 0.6); o.receiveShadow = true; } }); if (!obj.parent) group.add(obj); timed.push({ obj, from, to, grow, sy: obj.scale.y }); return obj; };
   const concrete = new THREE.MeshStandardMaterial({ color: 0xa9a59c, roughness: 0.9 });
   let stadiumOutlines = [], stadiumLit = [], models = null;
 
