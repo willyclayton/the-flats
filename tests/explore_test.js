@@ -134,6 +134,12 @@ const server = http.createServer((q, r) => {
   await page.keyboard.press('a'); ok(await until(() => !app.explore.replay.on && !document.body.classList.contains('replaying')), 'and a key gives the head back');
   await get(() => app.explore.replay.start(1905)); ok(await until(() => app.explore.replay.live && app.explore.where === 'field'), 'that of 1905 from the side of the field');
   }
+  if (part < 2) {      // (a sky first made from the year's own photograph, and then another year's: it froze the page, 28 December 2026)
+    await page.goto(`http://localhost:${server.address().port}/gatech/?q=low&year=1962`); await page.waitForFunction(() => window.__ready, null, { timeout: 90000 });
+    await get(() => { window.app = window.__app; app.renderer.setPixelRatio(0.35); app.explore.goYear(1963, { move: false }); });
+    ok(await until(() => app.clock.whole === 1963 && !app.clock.anim), 'from 1962, arrived in, to the next year');
+    const n = await get(() => app.renderer.info.render.frame); ok(await until((k) => app.renderer.info.render.frame > k + 3, n), 'and the picture still runs');
+  }
   await browser.close(); server.close();
   console.log(bad.length ? `${bad.length} failed` : 'all passed'); process.exit(bad.length ? 1 : 0);
 })().catch((e) => { console.log('FAIL  ' + e.message); process.exit(1); });

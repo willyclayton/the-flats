@@ -34,10 +34,10 @@ export class GameDay {
   stop() { this.on = false; this.sideline?.show(0, false); this.group.visible = false; this.noise?.on(false); CROWD.uJoy.value = 0; }
   clear() { for (const k in this.sides) this.sides[k].dispose(); this.sides = {}; if (this.ball) { this.group.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.dispose(); this.ball = null; } }
   // the year's plays, and those who play them
-  setUp(year) {
+  setUp(year, first = null) {
     this.clear(); const L = this.plays = playsOf(year), K = kitsOf(year, L[0]);
     this.year = year; this.worked = []; this.next = null; this.i = 0; this.t = 0;
-    this.set = setOf(year); const w0 = this.first = work(this.plays, 0, this.set), white = (i) => 0.35 + rnd(i) * 0.02;
+    this.set = setOf(year); const w0 = this.first = first ?? work(this.plays, 0, this.set), white = (i) => 0.35 + rnd(i) * 0.02;
     // (a side is dressed by which has the ball: Tech, or the visitors)
     const kits = [K.tech, K.guests]; this.bare = K.numbers === false;
     for (const s of [0, 1]) this.sides[s] = new Side(this.group, kits[s], Array.from({ length: 11 }, (_, j) => { const m = w0.men.find((o) => o.side < 2 && o.team === s && o.j === j); return { num: this.bare ? -1 : m.num, skin: K.whiteOnly ? white(j) : rnd(j * 3 + s * 7 + 1), big: m.big, tall: m.tall }; }), { shadow: this.cast });
@@ -110,9 +110,24 @@ export class GameDay {
     const away = !PLAYED(year); if (away !== this.away) { this.away = away; CROWD.uCrowd.value = away ? 0 : 1; CROWD.uJoy.value = 0; this.noise?.on(!away && !app.STILL); }
     if (away) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
     // (while the years run nobody is on the field)
-    if (app.clock.anim) { this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
-    if (this.key !== String(year)) { this.key = String(year); this.setUp(year); }
+    if (app.clock.anim) { this.coach(app.clock.anim.to, 4); this.sideline?.show(0, false); this.group.visible = false; this.key = ''; return; }
+    // (a year's first round is a long reckoning: a few thousandths of a second of it a frame, the field empty until it is done)
+    if (this.key !== String(year)) {
+      const C = this.coach(year, app.STILL ? Infinity : 8); let done = false;
+      if (C.first) {
+        if (!C.set) { this.setUp(year, C.first); C.set = true; C.g = this.making(0); if (app.STILL) while (!C.g.next().done); }
+        const end = performance.now() + 8; do done = !!C.g.next().done; while (!done && performance.now() < end);
+      }
+      if (!done) { this.sideline?.show(0, false); this.group.visible = false; return; }
+      this.coming = null; this.key = String(year);
+    }
     this.group.visible = true; (this.sideline ??= buildSideline(app)).show(year, true); this.t += this.held ? 0 : dt; this.now += dt; this.dt = Math.max(dt, 1e-3); this.draw();
+  }
+  // the first round of a year to come, `ms` thousandths of a second of it (while the years run, it is that of the year they run to)
+  coach(year, ms) {
+    if (this.coming?.year !== year || (this.coming.set && this.app.clock.anim)) this.coming = { year, g: working(playsOf(year), 0, setOf(year)) };
+    const C = this.coming, end = performance.now() + ms; while (!C.first && PLAYED(year)) { const r = C.g.next(); if (r.done) C.first = r.value; if (performance.now() >= end) break; }
+    return C;
   }
   // (replay.js) the first round again from its beginning, held until one sits; and whether a round is played out
   replay() { this.i = 0; this.t = 0; this.held = true; }

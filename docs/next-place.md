@@ -133,6 +133,14 @@ Buildings that stand today: lidar gives eaves, ridge and ground, the aerial the 
 - **Before comparing, write down where the photographer stood and which way they looked**, and check it with one thing that is only on one side. One picture was read as the wrong end of a stand.
 - **Take a colour from the sunlit and the shaded side together.** Steel noted as navy from a picture taken in shade was slate grey: blue sky colours every shadow.
 - **Measure cost in pairs, old and new in turn, twice.** One reading alone said 81 ms and 10 pictures a second; it was the computer that was busy. In turn both versions gave 59-60 ms.
+- **Arrive in every year, do not only step to it.** A cloud layer first made in 1962 froze the page there; stepping through the years never showed it. And three.js's loop ends for good at the first thrown error: catch and log it round each frame.
+- **Look from the odd places too**: under each stand, at a corner seat, beside a walker, behind the press box. From the usual views none of the noise, the hidden fields or the black collars showed.
+- **Ask with a ray whether a seat sees the field**, and give the next one that does. It costs one ray a point; test first against what hid the last seat.
+- **The background of a picture atlas is seen**: at a distance its colour bleeds into the parts beside it. Fill it with the neighbour's colour, not black.
+- **A photograph can lengthen a thing's life** as well as begin it: a fence thought gone was in a picture of five years later.
+- **A hint shown on a press can be put away by that same press.** Show it after the event is over.
+- **Long reckonings in small steps, by the clock**: the first play of a year took a third of a second or more in one frame, the walkers' ground as much. Yield by work done (cells marked), not by pieces; start while the years are still running; check that the result is the same to the byte.
+- **Where one stands in the shade the eye gets used to it.** One shade for the view from outside and for under the stands is wrong for one of them.
 
 ## What to take along
 

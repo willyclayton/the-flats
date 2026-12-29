@@ -12,6 +12,7 @@ import { YEAR0, YEAR1, MILESTONES, stadiumName, holds } from './data/site.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { SKIES } from './data/skies.js';
 import { seatsOf, SIGHT } from './crowd.js';
+import { SKYVIS } from '../../shared/engine/light.js';
 import { EDGE } from './cutout.js';
 import { Ways } from './ways.js';
 import { bindCompare } from './compare.js';
@@ -42,7 +43,7 @@ const CLOSER = 4;      // (how much closer one can look from a seat or the field
 export class Explore {
   constructor(app, params) {
     this.app = app;
-    this.where = 'outside'; this.token = 0; this.playing = 0; this.idle = !params.has('still');
+    this.where = 'outside'; this.token = 0; this.playing = 0; this.idle = !params.has('still'); this.night = false;
     this.fov = app.camera.fov; this.zoom = this.zoomTo = 1; this.seats = new WeakMap(); this.gy = app.terrain.heightAt(app.terrain.field.cx, app.terrain.field.cz);
     this.lift = 0; this.hours = app.sky.hours;
     this.ways = new Ways(app);
@@ -52,7 +53,7 @@ export class Explore {
     W.addVolume({ id: 'slabs', inside: null, x0: EDGE.x0, x1: EDGE.x1, z0: EDGE.z0, z1: EDGE.z1, base: 0, range: (x, z) => (this.where === 'round' && !W.blockedAt(x, z) ? [this.ways.floor(x, z), Infinity] : null) });
     app.cfg.walkBounds = () => { if (this.where === 'round') return { x0: EDGE.x0 + 1, x1: EDGE.x1 - 1, z0: EDGE.z0 + 1, z1: EDGE.z1 - 1 }; const [x, z] = this.middle(); return { x0: x - 34, x1: x + 34, z0: z - 66, z1: z + 66 }; };
     this.replay = new Replay(app, this, (y) => this.call(y));
-    for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => this.replay.stop(), { capture: true, passive: true });      // (a touch gives the head back)
+    for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => { const live = this.replay.live; this.replay.stop(); if (live) setTimeout(() => { if (this.app.walk.seated && !this.replay.on) this.hint(true); }); }, { capture: true, passive: true });      // (a touch gives the head back; the words after it, since the touch itself hides them)
     this.buildStops(); this.bindYear(); this.bindTools(); this.bindModel(); this.bindKeys();
     this.compare = bindCompare(app, this); this.photos = bindPhotos(app, this); bindPaper(app, this);
     this.onYear(app.clock.year);
@@ -243,8 +244,9 @@ export class Explore {
     if (this.where === 'outside' && where !== 'outside') this.left = app.fly || now ? null : { pos: cur.clone(), target: controls.target.clone(), change: this.changeOf(app.clock.whole) };
     let eye, look;
     if (where === 'stands') {
-      const s = at || this.bestSeat();
+      let s = at || this.bestSeat();
       if (!s) { this.note(`No stands are drawn in ${app.clock.whole}: no source shows where any stood.`); return; }
+      s = this.seeing(s);
       const [mx, mz] = this.middle();
       eye = new THREE.Vector3(s[0], s[1] + EYE, s[2]); look = new THREE.Vector3(mx, this.gy + 1, mz);
       this.anchor = eye.clone(); this.reseat = null; this.slide = null;
@@ -283,7 +285,7 @@ export class Explore {
     if (where === 'stands') app.sitAt(eye, yaw, pitch);
     else app.walkFrom(eye.clone(), THREE.MathUtils.radToDeg(yaw), pitch);
     this.addrT = 0.7;
-    if (!now && where !== 'round') this.hint(true);
+    if (!now && where !== 'round' && !this.replay.on) this.hint(true);
   }
   // the place's button pressed again: the next stand round the field, or the field's other end
   next() {
@@ -353,6 +355,27 @@ export class Explore {
       for (let i = 0; i < l.length; i += 3) { const d = (l[i] - p.x) ** 2 + (l[i + 1] - p.y) ** 2 + (l[i + 2] - p.z) ** 2; if (d < bd && l[i + 1] >= low) { bd = d; best = [l[i], l[i + 1], l[i + 2]]; } }
     }
     return best;
+  }
+  // does the field show from a seat: its middle, either half and the near side of each, all but one of the five (a press box, a stair or a wall stands before some)
+  sees(s) {
+    this.pickables(); const [mx, mz] = this.middle(), ray = this._see ??= new THREE.Raycaster(), eye = new THREE.Vector3(s[0], s[1] + EYE, s[2]); let miss = 0;
+    const w = clamp(eye.x - mx, -20, 20), l = clamp(eye.z - mz, -20, 20);
+    for (const [x, z] of [[0, 0], [0, -28], [0, 28], [w, l - 14], [w, l + 14]]) { const d = new THREE.Vector3(mx + x, this.gy + 1, mz + z).sub(eye); ray.near = 0.6; ray.far = d.length() - 1; ray.set(eye, d.normalize());
+      // (what hid the field from the last seat asked first: it mostly hides it from the next as well)
+      const hid = (this._hid && this.meshes.includes(this._hid) && ray.intersectObject(this._hid, false).length ? this._hid : null) ?? ray.intersectObjects(this.meshes, false)[0]?.object;
+      if (hid) { this._hid = hid; if (++miss > 1) return false; }
+    }
+    return true;
+  }
+  // the seat itself, or the nearest round it from which the field shows (one in each few asked)
+  seeing(s) {
+    if (this.sees(s)) return s;
+    const far = (q) => Math.hypot(q[0] - s[0], q[1] - s[1], q[2] - s[2]), tried = [s];
+    for (const q of this.seatsNear(new THREE.Vector3(...s), 24).sort((a, b) => far(a) - far(b))) {
+      if (tried.some((t) => Math.hypot(t[0] - q[0], t[2] - q[2]) < 2 + far(q) * 0.35)) continue;
+      if (this.sees(q)) return q; if (tried.push(q) > 20) break;
+    }
+    return s;
   }
   // the seat the button takes one to: the west stand, near the middle of the field, some twenty rows up
   bestSeat() { const [x, z] = this.middle(); return this.nearestSeat(new THREE.Vector3(x - 50, this.gy + 10, z + 12)); }
@@ -465,7 +488,7 @@ export class Explore {
   // one arrives to a game (arrival.js): its play from a seat, then the model, if nothing is touched
   async arrive(year) {
     while (!window.__ready) await new Promise((r) => setTimeout(r, 100));
-    this.replay.start(year, () => this.go('outside'));
+    this.replay.start(year, async () => { await this.go('outside'); if (this.where === 'outside') this.hint(true); });
   }
   // what is being replayed, while it is
   call(year) { document.body.classList.toggle('replaying', !!year); this.what(year ? [`The play of ${year}`, GAMES[year][0].note] : undefined); }
@@ -497,6 +520,10 @@ export class Explore {
     const { app } = this, cam = app.camera; this.weather(); this.replay.update(dt);
     // (a seat has the field before it: crowd.js, hides)
     if (this.where === 'stands' && this.anchor) { const [x, z] = this.middle(); SIGHT.uSee.value.copy(this.anchor); SIGHT.uPitch.value.set(x, z, this.gy, 0); } else SIGHT.uSee.value.x = 1e9;
+    // (on foot, under the stands too, the eye has got used to the shade: more of its light is seen there than from outside)
+    { const K = SKYVIS.uSkyK.value, w = this.where === 'round' && !app.fly ? 0.7 : 0.22; if (K.w !== w) K.w = app.STILL || Math.abs(w - K.w) < 0.01 ? w : K.w + (w - K.w) * Math.min(1, dt * 2.5); }
+    // (where one can walk, worked out while nothing else is: standing there is then no wait. After the people on foot have their ways)
+    if (this.where === 'outside' && !app.STILL && !app.clock.anim && !app.fly && this.ways.year !== app.clock.whole && (!this.crowd || app.strollers?.done)) { this.pickables(); this.ways.ahead(this.meshes, app.clock.whole, 3); }
     // the eye's angle: wider from a seat than of the model
     const want = this.where === 'outside' ? 50 : cam.aspect < 0.8 ? 78 : cam.aspect < 1.2 ? 68 : 60;
     if (Math.abs(this.fov - want) > 0.05) this.fov = app.STILL ? want : this.fov + (want - this.fov) * Math.min(1, dt * 3);
@@ -514,7 +541,7 @@ export class Explore {
     // seated while the stands change: the seat nearest to the one chosen
     if (this.where === 'stands' && this.reseat !== null && this.reseat !== undefined && !app.clock.anim && !app.fly && (this.reseat -= dt) <= 0) {
       this.reseat = null;
-      const s = this.nearestSeat(this.anchor.clone().setY(this.anchor.y - EYE));
+      const n = this.nearestSeat(this.anchor.clone().setY(this.anchor.y - EYE)), s = n && this.seeing(n);
       if (!s) { this.note(`No stands are drawn in ${app.clock.whole}: no source shows where any stood.`); this.go('outside'); }
       else this.slide = new THREE.Vector3(s[0], s[1] + EYE, s[2]);
     }

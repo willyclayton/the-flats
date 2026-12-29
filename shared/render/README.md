@@ -92,7 +92,8 @@ What made aluminium benches read as real beside a photograph: treads and risers 
 brackets, not the shade, are the pattern one sees from afar.
 The shade between rows can be counted twice, once here and once by the picture's own contact shade: weaken one. (Done: this one is soft, and a fifth of the sun is thrown back into the shaded steps.)
 Old boards are not brown: weathered planks on concrete photograph as pale grey, a little darker than the steps. Four kinds of seat are in it (`kind`). Aisles are 1.1 m; in every photograph from 1932
-on they are 1.05 to 1.1 m, narrower than one draws them by feel. Rain does not run down through rows of seats: use `wearLevel`, not `wear`, on steps.
+on they are 1.05 to 1.1 m, narrower than one draws them by feel. From below, a ray that climbs as fast as the steps do never meets them and the tracing
+turned to noise: such rays (`d.x - d.y < 0.02`) get the plain underside. Look at every stand from underneath as well. Rain does not run down through rows of seats: use `wearLevel`, not `wear`, on steps.
 *Better:* real benches for the first ten metres, the shader beyond.
 
 **people.js.** Up to 25 ellipsoid tests a pixel, so dearest when it fills the screen. No head stands above the top row, nobody cheers, and close up they are

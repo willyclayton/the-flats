@@ -278,6 +278,7 @@ From the audits in [audit/](audit/README.md), which name the sources. Where a ro
 | 1913 | Grant Field | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 | In April, 1913, Mr. John W. Grant of Atlanta gave $15,000 for building the first permanent stands, and the Board of Trustees ... named the athletic field the Hugh Inman Grant Field |
 | 1915 | West stand | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 | In 1915 ... the concrete west stands were completed at an additional cost of $20,000. |
 | 1921 | The bank cut | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 ; gatech/js/data/stadium.js:199-201 | The work completed in 1921 represents an outlay of approximately $30,000 |
+| 1924 | East stand | Technique, 23 May 1924, https://repository.gatech.edu/handle/1853/76499 ; https://ramblinwreck.com/facilities/bobby-dodd-stadium/ | concrete stands similar to those already on the field and with a capacity of eleven thousand / completed in time for the 1924 season |
 | 1925 | The horseshoe | Technique, 18 Sept 1925, https://repository.gatech.edu/handle/1853/71926 | The new units have a seating capacity of 20,000. These combined with the old concrete stands give the stadium a capacity of 26,183. |
 | 1929 | Floodlights | Technique, 27 Sept 1929, https://repository.gatech.edu/handle/1853/76192 | to be played partly under the powerful beams of the forty-eight brilliant flood lights, placed at intervals around the field |
 | 1936 | Techwood Homes | Technique, 25 Sept 1936, https://repository.gatech.edu/handle/1853/29278 ; Technique, 28 Jan 1938, https://repository.gatech.edu/handle/1853/25279 ; gatech/js/data/history.js:647, 718 | the construction, now very nearly completed, of two buildings—the new Chemistry Annex, and the Auditorium-Gymnasium. |
@@ -290,12 +291,15 @@ From the audits in [audit/](audit/README.md), which name the sources. Where a ro
 | 1986 | South stand gone | Technique, 17 Jan 1986, https://repository.gatech.edu/handle/1853/80452 ; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | Tech's 20-16 victory over UGA was the last game played in Grant Field before the demolition began. |
 | 1988 | Bobby Dodd | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | In their place is the William C. Wardlaw Center ... opened in 1988. Seating capacity was reduced to 46,000. |
 | 1995 | Grass again | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 ; gatech/js/data/history.js:647, 655 | Natural grass returned to Grant Field in 1995 after 24 seasons with artificial turf. |
-| 2003 | Rebuilt | evidence/grant-field/chronology.md | (43,719 for 2002; 55,000 for 2003) |
+| 2003 | Rebuilt | evidence/grant-field/chronology.md | (43,719 for 2002; 55,000 for 2003; the south, east and north lower stands are new, the west stand of 1947 was kept) |
 | 2009 | Video board | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | a new, larger video board and ribbon boards installed just in time for the start of the 2009 season |
 | 2020 | Turf and LEDs | evidence/grant-field/chronology.md | (Legion NXT turf and LED lights, 2020) |
-| 2023 | Hyundai Field | evidence/grant-field/chronology.md | (name, 2023) |
+| 2023 | Hyundai Field | https://ramblinwreck.com/facilities/bobby-dodd-stadium/ | (name, August 2023) |
 | 2026 | Today | evidence/grant-field/chronology.md | (opened 14 May 2026) |
 
+- **1907**: the media guide puts home games from 19 October 1907 at Ponce de Leon Park, so the step of 1908 says "from late 1907".
+- **The name of 1988** is dated by the athletic association: "known as Grant Field until April 1988".
+- **7 October 1916**: the photograph of the Cumberland game (Wikimedia Commons, `Tech_vs_Cumberland_1916.jpg`, credited to Cumberland University) shows the board fence on the east bank and the white rail, both kept until then only to 1915. The date is Commons' word.
 - **1905**: the source of the field's labour is in dispute (students, *Blue Print* 1914; convicts, see above), so the page names neither.
 - **1914**: half of the concrete west stand was ready that season and all of it in 1915. Which half is not recorded, so there is no step for it.
 - **1936** is not a change to the stadium: no stand was built or lost that year. The step is for its neighbours, Techwood Homes and the gymnasium then going up.

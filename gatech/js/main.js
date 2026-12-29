@@ -592,15 +592,17 @@ class TheFlats extends SpotApp {
     if (!this.coarse && !this.slow) return null;
     c.updateMatrixWorld();
     const far = this.state.mode === 'orbit' ? c.position.distanceTo(this.controls.target) : 1, was = K.cam, S = this.sky, h = S.horizon;
-    const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
+    const key = [this.clock.year, S.hours, S.grey, S.fog.density, BUILD.uNight.value, SKYVIS.uSkyK.value.w, CROWD.uCrowd.value, this._modelN, this.clouds?.mesh.visible, innerWidth, innerHeight, this.renderer.getPixelRatio()].join();
     let calm = !this.fly;
     for (let i = 0; i < 16 && calm; i++) calm = Math.abs(c.matrixWorld.elements[i] - was[i]) < (i > 11 ? 1e-4 * far : 1e-4) && Math.abs(c.projectionMatrix.elements[i] - was[16 + i]) < 1e-4;
     const same = calm && key === K.key && !this.busy();
     K.calm = calm ? (K.calm || 0) + 1 : 0;
     if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
-    if (K.same < 6) {
+    // (a replay's head goes after the ball: one sharpness to the end of it, not a jump at every pause)
+    const live = !!this.explore?.replay?.live;
+    if (K.same < 6 || live) {
       if (this.post.scale > 0.7 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
-      this.post.scale = K.calm >= 3 ? 1 : !this.coarse ? Math.max(0.5, Math.min(0.75, 1 / this.renderer.getPixelRatio())) : now < K.slow ? 0.62 : 0.75;
+      this.post.scale = K.calm >= (live ? Infinity : 3) ? 1 : !this.coarse ? Math.max(0.5, Math.min(0.75, 1 / this.renderer.getPixelRatio())) : now < K.slow ? 0.62 : 0.75;
       return null;
     }
     this.post.scale = 1; K.n = K.sum = 0;

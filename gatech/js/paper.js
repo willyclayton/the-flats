@@ -32,5 +32,5 @@ export function bindPaper(app, explore) {
   $('paperClose').addEventListener('click', () => box.close());
   $('paperPrev').addEventListener('click', () => show(k - 1)); $('paperNext').addEventListener('click', () => show(k + 1));
   $('paperGo').addEventListener('click', () => { const p = PAPERS[k], y = yearOf(p); box.close(); if (explore.replay.tells(p.date)) explore.replay.start(y); else explore.goYear(y); });
-  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
+  addEventListener('keydown', (e) => { if (!box.open) return; if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
 }

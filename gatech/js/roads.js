@@ -813,7 +813,7 @@ function roadMaterial(cutYear) {
             dirt = mix(dirt, dirt * vec3(0.72, 0.68, 0.66), smoothstep(0.45, 1.0, cl.b * (0.85 + 0.2 * rut)) * 0.55);          // (still damp in the hollows)
             dirt *= 1.0 + 0.2 * smoothstep(0.62, 0.74, texture2D(uNoise, wp / 0.9).b) * (1.0 - smoothstep(0.01, 0.05, fwidth(u)));
             // grass comes in from the sides
-            if (sfOf(vRd.w) < 0.5 && abs(v) > hw - 0.15 - 0.95 * smoothstep(0.35, 0.68, cf.r * 0.5 + texture2D(uNoise, wp / 11.0).b * 0.5) && paved < 0.5 && open > 0.5) discard;
+            if (sfOf(vRd.w) < 0.5 && abs(v) > hw - 0.1 - 0.5 * smoothstep(0.35, 0.68, cf.r * 0.5 + texture2D(uNoise, wp / 11.0).b * 0.5) - 0.55 * smoothstep(0.3, 0.75, texture2D(uNoise, wp / 0.7).b) && paved < 0.5 && open > 0.5) discard;
           }
           vec3 col;
           if (code < 0.5 || (code > 0.5 && code < 1.5) || (code > 4.5)) {

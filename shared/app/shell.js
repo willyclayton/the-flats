@@ -194,7 +194,7 @@ export class SpotApp {
     if (this.STILL || this.params.has('bench')) return;     // (?bench says so in its table)
     this.keepPlace?.();
     let last = 0;
-    try { last = +sessionStorage.getItem('flats-lost') || 0; sessionStorage.setItem('flats-lost', String(Date.now())); sessionStorage.setItem('flats-gov', String(Math.max(1, +sessionStorage.getItem('flats-gov') || 0))); } catch (e) { last = Date.now(); }
+    try { last = +sessionStorage.getItem('flats-lost') || 0; sessionStorage.setItem('flats-lost', String(Date.now())); sessionStorage.setItem('flats-gov2', String(Math.max(1, +sessionStorage.getItem('flats-gov2') || 0))); } catch (e) { last = Date.now(); }
     const again = Date.now() - last < 60000;
     $('loadMsg').textContent = again ? 'The picture was lost. Tap to load it again.' : 'Loading the picture again';
     $('loading').classList.remove('done');
@@ -329,7 +329,7 @@ export class SpotApp {
       const t0 = performance.now();
       if (calmCap && !this.fly && !this.busy?.() && t0 - lastInput > 1500 && t0 - lastDraw < this.capMs) return;
       lastDraw = t0; this.drawn++;
-      loop();
+      try { loop(); } catch (e) { this.reportError(e); }   // (one bad picture must not stop those after it: three.js ends its loop on a throw)
       this.loopMs = performance.now() - t0;   // (the page's own work in this frame, for fps.js)
     });
     this.step = loop;   // one frame on demand (used by the tests)

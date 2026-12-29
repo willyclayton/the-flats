@@ -85,14 +85,23 @@ export class Strollers {
     const roads = streetIndex({ scale: app.osm.scale, roads: app.osm.roads.filter((r) => !['service', 'track'].includes(r.c)) }, {});
     const [mx, mz] = E.middle(y), field = y < 1913 ? [mx - 31, mx + 31, mz - 62, mz + 62] : y < 1924 ? [120, 224, -33, 118] : [118, 246, -38, 126];
     const old = []; for (const o of app.oldStreets) if ((o.gone || 9999) > y) for (let i = 1; i < o.p.length; i++) old.push([...o.p[i - 1], ...o.p[i], (o.w || 8) / 2]);
+    // (the old streets marked once each, over their own cells: asked at every cell they were most of the reckoning)
+    const lane = new Uint8Array(n);
+    for (const [ax, az, bx, bz, w] of old) {
+      const dx = bx - ax, dz = bz - az, r = w + 4, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - EDGE.x0) / C)), i1 = Math.min(W - 1, Math.floor((Math.max(ax, bx) + r - EDGE.x0) / C)), j0 = Math.max(0, Math.floor((Math.min(az, bz) - r - EDGE.z0) / C)), j1 = Math.min(H - 1, Math.floor((Math.max(az, bz) + r - EDGE.z0) / C));
+      for (let j = j0; j <= j1; j++) { if (j % 32 === 0) yield; for (let i = i0; i <= i1; i++) {
+        const x = EDGE.x0 + (i + 0.5) * C, z = EDGE.z0 + (j + 0.5) * C, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+        if (d < r) lane[j * W + i] |= d < w ? 3 : 1;
+      } }
+    }
     for (let k = 0; k < n; k++) {
-      if (k % 256 === 0) yield;
+      if (k % 64 === 0) yield;
       const x = EDGE.x0 + (k % W + 0.5) * C, z = EDGE.z0 + (Math.floor(k / W) + 0.5) * C; if (Number.isNaN(ways.land[k])) ways.land[k] = T.floorAt(x, z, y);
       h[k] = ways.land[k] + ways.slab[k];
       if (no[k]) continue;
       if ((x > field[0] && x < field[1] && z > field[2] && z < field[3]) || app.groundedAt(x, z, y) || roads.hit(x, z, 0.1)) { no[k] = 1; continue; }
-      for (const [ax, az, bx, bz, w] of old) { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (d < w) { no[k] = 1; break; } if (d < w + 4) near[k] = 1; }
-      if (!near[k] && roads.hit(x, z, 4)) near[k] = 1;
+      if (lane[k]) { near[k] = 1; if (lane[k] & 2) no[k] = 1; }
+      if (!no[k] && !near[k] && roads.hit(x, z, 4)) near[k] = 1;
     }
     for (let k = 2 * W; k < n - 2 * W; k++) {
       if (k % 4096 === 0) yield;
@@ -299,10 +308,17 @@ export class Strollers {
     // (two who meet give way a little, if there is room to)
     const push = (q, x, z) => { if (this.clr[this.ways.at(q.x + x, q.z + z)] > 0.15) { q.x += x; q.z += z; } };
     for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) { const a = near[i], b = near[j], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); if (l > 0.55 || l < 0.01) continue; const s = (0.55 - l) / 2 / l; push(a, -dx * s, -dz * s); push(b, dx * s, dz * s); }
+    // (and they go round whoever is looking, to the side they pass on; one who has no room to is not drawn, rather than looked into)
+    for (const q of near) {
+      const x = q.x - eye.x, z = q.z - eye.z; if (Math.hypot(x, z) > 0.95 || Math.abs(eye.y - q.y - 1.2) > 1.3) continue;
+      const sx = Math.cos(q.yaw), sz = -Math.sin(q.yaw), side = x * sx + z * sz, on = x * Math.sin(q.yaw) + z * Math.cos(q.yaw), more = (Math.sqrt(Math.max(0, 0.95 ** 2 - on * on)) - Math.abs(side)) * (side < 0 ? -1 : 1);
+      push(q, sx * more, sz * more); q.off = Math.hypot(q.x - eye.x, q.z - eye.z) < 0.6;
+    }
     this.group.visible = near.length > 0; this.pools.begin(); const blob = this.shade(R), m4 = this.m4 ??= new THREE.Matrix4();
     near.forEach((q, n) => {
       const p = crowd.person(this.c, q.i, y), s = p.tall, v = s * p.wide, fx = Math.sin(q.yaw), fz = Math.cos(q.yaw), f = fr(q.d / (STRIDE * s) + p.seed) * 16, e = Math.floor(f), lod = n < R.full ? 0 : 1, go = q.go;
       S[q.i * 4 + 1] = AWAY;                      // (a body: no picture)
+      if (q.off) { if (blob) blob.setMatrixAt(n, m4.makeScale(0, 0, 0)); return; }
       M.set([fz * v, 0, -fx * v, 0, 0, s, 0, 0, fx * v, 0, fz * v, 0, q.x, q.y + 2.93 * s, q.z, 1]);
       // (at a walk, between two frames of it; setting off and stopping, between it and standing)
       const [a, b, mix] = go >= 1 ? [WALK[e], WALK[(e + 1) % 16], 1 + f - e] : go > 0 ? [p.rest[0], WALK[e], 1 + go] : [...p.rest, 0], pose = [d.pose[a], d.pose[b], (p.hat ? 1 : 0) + (p.early ? 4 : 0) + (p.sex === 'f' ? 8 : 0), p.seed], gait = [p.own, 0, mix];

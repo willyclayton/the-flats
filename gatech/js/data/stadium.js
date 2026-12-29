@@ -104,8 +104,8 @@ export const GRANT_FIELD = {
 
     // the board fence, 12 ft high: "enclosed within board fence 12' high" on the map of 1911, which draws its line only from the
     // grandstand to the platform and the north seats; elsewhere it is placed on the block's own lines (one running up and along
-    // the bank, on the photograph of 1910)
-    { id: 'fence11', kind: 'barrier', y: 1908, g: 1913, how: 'placed', src: ['sb11', 'gta-022251'], style: 'board', tone: 'pale', h: 3.66, lines: [[[145.5, 33.5], [165, 14.5], [183, 14.5]], [[219, 18.5], [253, 18.5], [253, 143], [106, 143], [105, 94]]] },
+    // the bank, on the photograph of 1910; the south one inside the avenue's edge as drawn, z 138.5)
+    { id: 'fence11', kind: 'barrier', y: 1908, g: 1913, how: 'placed', src: ['sb11', 'gta-022251'], style: 'board', tone: 'pale', h: 3.66, lines: [[[145.5, 33.5], [165, 14.5], [183, 14.5]], [[219, 18.5], [253, 18.5], [253, 137.6], [106, 137.6], [105, 94]]] },
     // the goals: a plain pair with tall uprights (the photograph of 1910), on the goal lines of a field of 110 yards
     { id: 'goals10', kind: 'goals', y: 1910, g: 1913, how: 'placed', src: ['gta-022251'], x: 196, z: [71 - 50.29, 71 + 50.29] },
 
@@ -189,10 +189,10 @@ export const GRANT_FIELD = {
       rows: 20, tread: 0.66, riser: 0.3, y0: 0.5, front: 0.8, parapet: 0, seat: SEAT.timber, back: BACK.boards, endBack: BACK.boards, bay: 2.4, aisle: 13 },
     { id: 'eastRail16', kind: 'barrier', y: 1919, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'white', h: 1, every: 2, level: 7.3, lines: [[[XE + 14.1, 84], [XE + 14.1, -22]]] },
     { id: 'eastRails16', kind: 'barrier', y: 1919, g: 1924, how: 'counted', src: ['smartech-015611'], style: 'rail', tone: 'pale', h: 1, every: 2, level: 0.8, lines: [[[XE + 0.9, 84], [XE + 0.9, -22]]] },
-    // the fences. A white rail round the field, the crowd behind it (1912 to 1915; its distance from the lines by eye); a pale
+    // the fences. A white rail round the field, the crowd behind it (1912 to 1915, and the photograph of 7 October 1916; its distance from the lines by eye); a pale
     // board fence along the top of the east bank, dark boards on the west street north of the stand (1914, as far as they show)
-    { id: 'rail13', kind: 'barrier', y: 1913, g: 1916, how: 'placed', src: ['gt-021433', 'gt-015614', 'bp1916-p118c'], style: 'rail', tone: 'white', h: 1.05, lines: [[[148.4, -34], [209.6, -34], [209.6, 83.4], [148.4, 83.4], [148.4, -34]]] },
-    { id: 'bankFence12', kind: 'barrier', y: 1913, g: 1916, how: 'placed', src: ['bp1915-p117d', 'bp1915-p117g', 'bp1916-p118c'], style: 'board', tone: 'pale', h: 1.9, lines: [[[247, -58], [247, 92]]] },
+    { id: 'rail13', kind: 'barrier', y: 1913, g: 1917, how: 'placed', src: ['gt-021433', 'gt-015614', 'bp1916-p118c', 'cumberland1916'], style: 'rail', tone: 'white', h: 1.05, lines: [[[148.4, -34], [209.6, -34], [209.6, 83.4], [148.4, 83.4], [148.4, -34]]] },
+    { id: 'bankFence12', kind: 'barrier', y: 1913, g: 1917, how: 'placed', src: ['bp1915-p117d', 'bp1915-p117g', 'bp1916-p118c', 'cumberland1916'], style: 'board', tone: 'pale', h: 1.9, lines: [[[247, -58], [247, 92]]] },
     { id: 'streetFence14', kind: 'barrier', y: 1914, g: 1916, how: 'placed', src: ['gt-015604'], style: 'board', h: 2.3, lines: [[[109.8, -46.3], [111.2, -84]]] },
     // the open north end of 1921-22, through the camera of the photograph of 19 November 1921: pickets, a board ruled for the score
     // and one for the line-ups (to 4 m)

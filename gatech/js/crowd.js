@@ -453,7 +453,7 @@ export class Crowd {
     const E = SIGHT.uSee.value, sat = E.x < 1e8, from = sat ? E : eye;
     const clear = ([, c, i]) => {
       const q = i * 4, S = c.seat, w = S[q + 3], stood = w > UP / 2, a = stood ? w - UP : w, x = S[q] - from.x, z = S[q + 2] - from.z, D = Math.hypot(x, S[q + 1] + 0.8 - from.y, z), on = x * Math.sin(a) + z * Math.cos(a);
-      if (D < 0.5) return false; if (D <= 1.7 && on >= 0.35) return false;
+      if (D < (sat ? 0.8 : 0.5)) return false; if (D <= 1.7 && on >= 0.35) return false;
       if (!sat) return true; if (stood) return D > 2.6 && !hides(S[q], S[q + 1] + TALL, S[q + 2]);
       return ![-0.3, 0, 0.3].some((o) => hides(S[q] + o * Math.cos(a), S[q + 1] + HEAD, S[q + 2] - o * Math.sin(a)));
     };

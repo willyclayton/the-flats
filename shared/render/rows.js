@@ -131,6 +131,8 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
         float wide = min(1.0, px / max(across, 0.02) / length(TR)), fine = 1.0 - smoothstep(0.012, 0.05, px), aisleU = vAt.x / every;
         vec3 s = vec3(sun.z / TR.x, sun.y / TR.y, 0.0); if (abs(s.x) < 1e-4) s.x = 1e-4;
         vec3 c = vec3(0.0), n = vec3(0.0); float su = 0.0, sh = 0.0, me = 0.0;
+        if (d.x - d.y < 0.02) { c = vec3(0.24); gShade = 0.6; gSun = 1.0; gN = normalize(cross(dFdx(vAt), dFdy(vAt))); if (dot(gN, d3) > 0.0) gN = -gN; }   // (from under the stand: no row's top is met, only the steps' plain underside)
+        else {
         for (int i = 0; i < 4; i++) {
           Row r = rowOf(F + (float(i) - 1.5) * 0.25 * wide, d, d3.x, dist - 0.1, s, sun.x, vAt.x, aisleU, every, TR, ${kind.toFixed(1)}, false, fine);
           c += r.c * r.c * r.shade; n += r.n * r.shade; su += r.sun; sh += r.shade; me += r.metal;
@@ -140,6 +142,7 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
         ${people ? `vec3 fc, fn; float lit, a = fans(F, TR, d3.zyx, vAt.x, aisleU, every, vec4(0.0), px, dist - 0.1, 0.0, (vTurn * vAt), fc, fn, lit);
         if (benchAt(aisleU, every)) c *= 1.0 - 0.5 * uFill * (1.0 - a);   // (feet, bags and coats nobody painted)
         c = mix(c, fc, a); gSun = mix(gSun, lit, a); gShade = mix(gShade, 0.72 + 0.5 * lit, a); gMetal *= 1.0 - a; gN = normalize(mix(gN, fn.zyx, a) + vec3(0.0, 1e-4, 0.0));` : ''}
+        }
         diffuseColor.rgb *= c;
       }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.68, gMetal);')
@@ -148,6 +151,6 @@ export function rowsMaterial({ tread = 0.76, rise = 0.4, kind = 0, aisle = 12, c
       // (what is painted takes its own light, not that of the step it is painted on)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade;');
   };
-  m.customProgramCacheKey = () => ['rows12', tread, rise, kind, aisle, people, clothes.length].join();
+  m.customProgramCacheKey = () => ['rows13', tread, rise, kind, aisle, people, clothes.length].join();
   return m;
 }

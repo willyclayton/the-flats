@@ -3,7 +3,7 @@ import { stamped } from '../../shared/engine/materials.js';
 
 const $ = (id) => document.getElementById(id);
 // (the list is of everything at the stadium; these show people or pages, not the place)
-const NOT = /collage|reunion|meeting with|laughing|stack of cups|push-ups|cheerleaders?:|recognized|banner|Spread of|displays their colors|Lindbergh|handshake/i;
+const NOT = /collage|reunion|meeting with|laughing|stack of cups|push-ups|cheerleaders?:|recognized|banner|Spread of|displays their colors|Lindbergh|handshake|Julius Brown Dorm/i;
 
 export function bindPhotos(app, explore) {
   const box = $('photoBox'), img = $('photo');
@@ -30,7 +30,7 @@ export function bindPhotos(app, explore) {
   $('photoPrev').addEventListener('click', () => show(k - 1));
   $('photoNext').addEventListener('click', () => show(k + 1));
   $('photoGo').addEventListener('click', () => { const y = list[k][4]; box.close(); explore.goYear(y); });
-  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
+  addEventListener('keydown', (e) => { if (!box.open) return; if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
   let x = null;
   img.addEventListener('pointerdown', (e) => { x = e.isPrimary ? e.clientX : null; });      // (two fingers turn no page)
   img.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 40) show(k + (e.clientX < x ? 1 : -1)); x = null; });

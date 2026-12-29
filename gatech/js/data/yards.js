@@ -126,10 +126,16 @@ export const paved90 = (x, z) => NORTH.some((Z) => Array.isArray(Z.ring) && Z.su
 
 const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [d, e] = R[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 // the height of the highest sheet or deck at a point in a year, or null (its rings as laid: roads.js)
+const laid = { year: null, of: 0, list: [] };
 export function sheetOver(x, z, year, ground) {
+  // (a year's own sheets, by their boxes: this is asked for every half metre round the stadium)
+  if (laid.year !== year || laid.of !== YARDS.length) {
+    if (YARDS.some((Z) => !Z.flat)) laid.list = YARDS; else { laid.year = year; laid.of = YARDS.length; laid.list = YARDS.filter((Z) => year >= Z.y && year < (Z.g || 1e9)); }
+    for (const Z of laid.list) if (Z.flat && Z.z0 === undefined) { Z.z0 = Math.min(...Z.flat.map((q) => q[1])); Z.z1 = Math.max(...Z.flat.map((q) => q[1])); }
+  }
   let h = null;
-  for (const Z of YARDS) {
-    if (!Z.flat || x < Z.x0 || x > Z.x1 || year < Z.y || year >= (Z.g || 1e9) || !inside(Z.flat, x, z)) continue;
+  for (const Z of laid.list) {
+    if (!Z.flat || x < Z.x0 || x > Z.x1 || z < Z.z0 || z > Z.z1 || year < Z.y || year >= (Z.g || 1e9) || !inside(Z.flat, x, z)) continue;
     h = Math.max(h ?? -1e9, Z.h ? Z.h(x, z, ground) : ground(x, z) + Z.up + (Z.over ? Z.over(x, z) : 0));
   }
   return h;

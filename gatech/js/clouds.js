@@ -115,7 +115,7 @@ export function buildClouds(renderer, sky, size = 1024) {
     update(now = false) {
       const s = sky.sunDir;
       if (sky.grey) { mesh.visible = inEnv.visible = false; hid = true; return; }   // (an overcast sky is the dome's own: sky.js)
-      if (hid) { hid = false; mesh.visible = inEnv.visible = strip < 0 || !!to.texture; }
+      if (hid) { hid = false; mesh.visible = inEnv.visible = !!U.tMap.value; }      // (none yet if the page opened on the grey day)
       if (strip < 0 && s.y > -0.25 && forSun.dot(s) < Math.cos(1.5 * Math.PI / 180)) { forSun.copy(s); strip = 0; }
       if (strip >= 0) do step(); while (now && strip >= 0);
       // the light on them: the sun's, whitened by the cloud; the sky's; at night the city's glow

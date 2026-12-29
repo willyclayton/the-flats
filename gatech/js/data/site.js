@@ -28,17 +28,18 @@ export const YEAR0 = 1905, YEAR1 = 2026;
 const NAMES = [[1913, 'The Flats'], [1988, 'Grant Field'], [2023, 'Bobby Dodd Stadium at Historic Grant Field'], [99999, 'Bobby Dodd Stadium at Hyundai Field']];
 export const stadiumName = (y) => NAMES.find(([to]) => y < to)[1];
 export const shortName = (n) => n.replace(/ at .*/, '');
-const HOLDS = [[1915, 1924, 'about 5,600'], [1925, 1947, 'about 30,000'], [1947, 1958, 'about 40,000'], [1958, 1962, '44,000'], [1962, 1967, '52,300'], [1967, 1986, 'about 58,000'], [2002, 2003, '43,719'], [2003, 2024, '55,000'], [2024, 99999, '51,913']];
+const HOLDS = [[1915, 1924, 'about 5,600'], [1925, 1947, 'about 30,000'], [1947, 1958, 'about 40,000'], [1958, 1962, '44,000'], [1962, 1967, '52,300'], [1967, 1986, 'about 58,000'], [1988, 2002, 'about 46,000'], [2002, 2003, '43,719'], [2003, 2024, '55,000'], [2024, 99999, '51,913']];
 export const holds = (y) => HOLDS.find(([a, b]) => y >= a && y < b)?.[2] || '';
 
 // (name: only the name changed that year: the page says so, but the row of years is of what was built).
 // Each year's source and words: evidence/grant-field/chronology.md
 export const MILESTONES = [
   { y: 1905, label: 'The Flats', text: 'The field is levelled and wooden stands go up. No source shows where they stood, so they are drawn from 1908.' },
-  { y: 1908, label: 'Wooden stands', text: 'A map shows a wooden grandstand and bleachers. Football is played across town, at Ponce de Leon Park, until 1912.' },
+  { y: 1908, label: 'Wooden stands', text: 'A map shows a wooden grandstand and bleachers. From late 1907 to 1911 football is played across town, at Ponce de Leon Park.' },
   { y: 1913, label: 'Grant Field', text: 'John W. Grant gives $15,000 for the first permanent stands. The field is named for his son, Hugh Inman Grant.' },
   { y: 1915, label: 'West stand', text: 'The concrete west stand is finished, for another $20,000, and a running track goes round the field.' },
   { y: 1921, label: 'The bank cut', text: 'The bank round the field is graded. A picket fence and a scoreboard are up.' },
+  { y: 1924, label: 'East stand', text: 'A concrete stand planned for 11,000 goes up on the east side, with an indoor running track beneath it.' },
   { y: 1925, label: 'The horseshoe', text: 'The south stand joins the east and west sides: a horseshoe for about 30,000, with a towered front on North Avenue.' },
   { y: 1929, label: 'Floodlights', text: 'Forty-eight floodlights stand round the field for a game that begins at half past five.' },
   { y: 1936, label: 'Techwood Homes', text: 'Techwood Homes opens across the road, and a gymnasium is going up at the north end.' },
@@ -51,7 +52,7 @@ export const MILESTONES = [
   { y: 1986, label: 'South stand gone', text: 'The south stand comes down after the Georgia game of 30 November 1985.' },
   { y: 1988, label: 'Bobby Dodd', text: 'The Wardlaw Center opens at the south end, and the stadium is renamed for the coach, Bobby Dodd.' },
   { y: 1995, label: 'Grass again', text: 'Grass returns after 24 seasons of artificial turf.' },
-  { y: 2003, label: 'Rebuilt', text: 'The lower bowl is rebuilt for 2002 and the north upper deck follows in 2003: 55,000 seats.' },
+  { y: 2003, label: 'Rebuilt', text: 'New lower stands open on the south, east and north in 2002, the north upper deck in 2003: 55,000 seats.' },
   { y: 2009, label: 'Video board', text: 'A larger video board and ribbon boards go up for the season.' },
   { y: 2020, label: 'Turf and LEDs', text: 'Artificial turf replaces the grass, and LED lamps light the field.' },
   { y: 2023, name: true, label: 'Hyundai Field', text: 'The name becomes Bobby Dodd Stadium at Hyundai Field.' },

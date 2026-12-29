@@ -191,3 +191,5 @@ Still to do: clouds near the sun; the present stadium's corners and yards agains
 - **Stripes of sun under the west stand** (1996, sun in the west): the stands cast only the faces turned away from the light, so the treads let it through between the risers. Both sides
   cast now; looked at in 1950, 1996 and 2026, with no speckle on the seats.
 - Looked at and left: the dark band south of the field in 1908 is the bank, 7 m in 8, which looks north and lies in its own shade; the two ends of West Kimball Street are the Sanborn map's of 1911.
+- **Shade under the stands** (29 December 2026): what is left in deep shade (`uSkyK.w`) is 0.22 from outside and from a seat, and rises to 0.7 on foot, as an eye gets used to it (`explore.js`, update).
+- Looked at and left: the pale scrap in the dark gate of the east side (from 2003), the grass on the west bank stretched on its slope, seated people a little over their benches in thin rows.

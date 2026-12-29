@@ -215,12 +215,14 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
             c = mix(c, vec3(0.42, 0.41, 0.4), far * 0.5);
           }
           if (back > 8.5) c = vec3(0.17, 0.165, 0.155);
-          gTraced = vProf.z > 0.2 && seating && !(vRow.y > 0.4 && vRow.y < 0.5);
+          vec2 oxT = vec2(sin(vProf.x), cos(vProf.x)); vec3 dT = normalize(vSW - cameraPosition);
+          // (from under the stand a line of sight comes up through the steps and meets no row's top: their plain underside)
+          gTraced = vProf.z > 0.2 && seating && !(vRow.y > 0.4 && vRow.y < 0.5) && dot(dT.xz, oxT) / vProf.z - dT.y / vProf.w > 0.02;
           if (gTraced) {
             // the row as it stands: board, legs, step and shade (BENCHES)
-            vec2 TR = vProf.zw, ox = vec2(sin(vProf.x), cos(vProf.x)), ax = vec2(ox.y, -ox.x);
-            vec3 d3 = normalize(vSW - cameraPosition);
-                        vec2 F = vRow.y > 0.5 ? vec2(vRow.x, floor(vProf.y + 0.5)) : vec2(floor(vProf.y + 0.5), vRow.x - 1.0);
+            vec2 TR = vProf.zw, ox = oxT, ax = vec2(ox.y, -ox.x);
+            vec3 d3 = dT;
+            vec2 F = vRow.y > 0.5 ? vec2(vRow.x, floor(vProf.y + 0.5)) : vec2(floor(vProf.y + 0.5), vRow.x - 1.0);
             vec2 d = vec2(dot(d3.xz, ox) / TR.x, d3.y / TR.y);
             if (abs(d.x) < 1e-4) d.x = 1e-4; if (abs(d.y) < 1e-4) d.y = -1e-4;
             // (what a pixel spans along the noses: from the distance and the lie of the stand, smooth over every edge)
@@ -288,7 +290,7 @@ export const seatsMaterial = ({ painted = true, grantField = true } = {}) => {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = tipped(-vViewPosition, normal, relief(vSW) * (1.0 - 0.8 * gMetal), faceDirection);\n normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), gFar * step(0.15, vRow.y)));\n if (gTraced) normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n if (gTraced) { reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun; reflectedLight.indirectDiffuse *= gShade; reflectedLight.indirectSpecular *= gShade * gShade; }');
   };
-  m.customProgramCacheKey = () => 'gt-seats41';
+  m.customProgramCacheKey = () => 'gt-seats42';
   return m;
 };
 
